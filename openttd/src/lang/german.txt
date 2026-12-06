@@ -57,6 +57,15 @@ STR_CARGO_PLURAL_TOFFEE                                         :{G=n}Karamell
 STR_CARGO_PLURAL_BATTERIES                                      :{G=p}Batterien
 STR_CARGO_PLURAL_PLASTIC                                        :{G=n}Plastik
 STR_CARGO_PLURAL_FIZZY_DRINKS                                   :{G=w}Limonade
+STR_CARGO_PLURAL_ROAD_VEHICLES                                  :{G=p}Straßenfahrzeuge
+STR_CARGO_PLURAL_MARIJUANA                                      :{G=n}Marihuana
+STR_CARGO_PLURAL_STUDENTKY                                      :{G=p}Studentinnen
+STR_CARGO_PLURAL_HEMP_FIBRE                                     :{G=w}Hanffaser
+STR_CARGO_PLURAL_POTATOES                                       :{G=p}Kartoffeln
+STR_CARGO_PLURAL_ALCOHOL                                        :{G=m}Alkohol
+STR_CARGO_PLURAL_MUSHROOMS                                      :{G=p}Pilze
+STR_CARGO_PLURAL_EXPLOSIVES                                     :{G=p}Sprengstoffe
+STR_CARGO_PLURAL_ELECTRICITY                                    :{G=m}Strom
 
 # Singular cargo name
 STR_CARGO_SINGULAR_NOTHING                                      :
@@ -91,6 +100,15 @@ STR_CARGO_SINGULAR_TOFFEE                                       :{G=n}Karamell
 STR_CARGO_SINGULAR_BATTERY                                      :{G=w}Batterie
 STR_CARGO_SINGULAR_PLASTIC                                      :{G=n}Plastik
 STR_CARGO_SINGULAR_FIZZY_DRINK                                  :{G=w}Limonade
+STR_CARGO_SINGULAR_ROAD_VEHICLE                                 :{G=n}Straßenfahrzeug
+STR_CARGO_SINGULAR_MARIJUANA                                    :{G=n}Marihuana
+STR_CARGO_SINGULAR_STUDENTKA                                    :{G=w}Studentin
+STR_CARGO_SINGULAR_HEMP_FIBRE                                   :{G=w}Hanffaser
+STR_CARGO_SINGULAR_POTATOES                                     :{G=p}Kartoffeln
+STR_CARGO_SINGULAR_ALCOHOL                                      :{G=m}Alkohol
+STR_CARGO_SINGULAR_MUSHROOMS                                    :{G=p}Pilze
+STR_CARGO_SINGULAR_EXPLOSIVE                                    :{G=m}Sprengstoff
+STR_CARGO_SINGULAR_ELECTRICITY                                  :{G=m}Strom
 
 # Quantity of cargo
 STR_QUANTITY_NOTHING                                            :
@@ -125,6 +143,15 @@ STR_QUANTITY_TOFFEE                                             :{WEIGHT_LONG} K
 STR_QUANTITY_BATTERIES                                          :{COMMA} Batterie{P "" n}
 STR_QUANTITY_PLASTIC                                            :{VOLUME_LONG} Plastik
 STR_QUANTITY_FIZZY_DRINKS                                       :{COMMA} Limonade{P "" n}
+STR_QUANTITY_ROAD_VEHICLES                                      :{COMMA}{NBSP}Straßenfahrzeug{P "" e}
+STR_QUANTITY_MARIJUANA                                          :{WEIGHT_LONG} Marihuana
+STR_QUANTITY_STUDENTKY                                          :{COMMA}{NBSP}Studentin{P "" nen}
+STR_QUANTITY_HEMP_FIBRE                                         :{WEIGHT_LONG} Hanffaser
+STR_QUANTITY_POTATOES                                           :{WEIGHT_LONG} Kartoffeln
+STR_QUANTITY_ALCOHOL                                            :{VOLUME_LONG} Alkohol
+STR_QUANTITY_MUSHROOMS                                          :{WEIGHT_LONG} Pilze
+STR_QUANTITY_EXPLOSIVES                                         :{COMMA}{NBSP}Kiste{P "" n} Sprengstoff
+STR_QUANTITY_ELECTRICITY                                        :{COMMA}{NBSP}MWh Strom
 STR_QUANTITY_N_A                                                :k.A.
 
 # Two letter abbreviation of cargo name
@@ -160,6 +187,15 @@ STR_ABBREV_TOFFEE                                               :KM
 STR_ABBREV_BATTERIES                                            :BA
 STR_ABBREV_PLASTIC                                              :PL
 STR_ABBREV_FIZZY_DRINKS                                         :LI
+STR_ABBREV_ROAD_VEHICLES                                        :SF
+STR_ABBREV_MARIJUANA                                            :MJ
+STR_ABBREV_STUDENTKY                                            :SK
+STR_ABBREV_HEMP_FIBRE                                           :HF
+STR_ABBREV_POTATOES                                             :KA
+STR_ABBREV_ALCOHOL                                              :AL
+STR_ABBREV_MUSHROOMS                                            :PI
+STR_ABBREV_EXPLOSIVES                                           :SP
+STR_ABBREV_ELECTRICITY                                          :ST
 STR_ABBREV_ALL                                                  :ALLE
 
 # 'Mode' of transport for cargoes
@@ -168,6 +204,7 @@ STR_BAGS                                                        :{COMMA}{NBSP}S{
 STR_TONS                                                        :{COMMA}{NBSP}Tonne{P "" n}
 STR_LITERS                                                      :{COMMA}{NBSP}Liter{P "" ""}
 STR_ITEMS                                                       :{COMMA}{NBSP}Stück{P "" ""}
+STR_ROAD_VEHICLES_UNIT                                          :{COMMA}{NBSP}Straßenfahrzeug{P "" e}
 STR_CRATES                                                      :{COMMA}{NBSP}Kiste{P "" n}
 
 STR_COLOUR_DEFAULT                                              :Standard
@@ -414,6 +451,7 @@ STR_TOOLBAR_TOOLTIP_LANDSCAPING                                 :{BLACK}Landscha
 STR_TOOLBAR_TOOLTIP_SHOW_SOUND_MUSIC_WINDOW                     :{BLACK}Sound-/Musikfenster öffnen
 STR_TOOLBAR_TOOLTIP_SHOW_LAST_MESSAGE_NEWS                      :{BLACK}Letzte Mitteilung/Nachricht oder Nachrichtenhistorie öffnen, oder alle Mitteilungen löschen
 STR_TOOLBAR_TOOLTIP_LAND_BLOCK_INFORMATION                      :{BLACK}Gebietsinformation, Screenshotmenü, OpenTTD-Mitwirkendenliste oder Entwicklerwerkzeuge öffnen
+STR_TOOLBAR_TOOLTIP_GOD_EYE                                     :{BLACK}Gottesauge: Klicke auf eine Stelle der Karte, um dort in der Ich-Perspektive zu sein; die rechte Maustaste bricht ab
 STR_TOOLBAR_TOOLTIP_SWITCH_TOOLBAR                              :{BLACK}Werkzeugleisten wechseln
 
 # Extra tooltips for the scenario editor toolbar
@@ -480,6 +518,7 @@ STR_MAP_MENU_MAP_OF_WORLD                                       :Weltkarte
 STR_MAP_MENU_EXTRA_VIEWPORT                                     :Zusatzansicht
 STR_MAP_MENU_LINGRAPH_LEGEND                                    :Frachtverbindungen
 STR_MAP_MENU_SIGN_LIST                                          :Schilderliste
+STR_MAP_MENU_FIRST_PERSON                                       :Ich-Perspektive
 
 # Town menu
 STR_TOWN_MENU_TOWN_DIRECTORY                                    :Städteverzeichnis
@@ -511,6 +550,8 @@ STR_RAIL_MENU_RAILROAD_CONSTRUCTION                             :Gleisbau
 STR_RAIL_MENU_ELRAIL_CONSTRUCTION                               :Bau elektrifizierter Strecken
 STR_RAIL_MENU_MONORAIL_CONSTRUCTION                             :Einschienenbahnbau
 STR_RAIL_MENU_MAGLEV_CONSTRUCTION                               :Magnetschwebebahnbau
+STR_RAIL_MENU_POWER_LINE_CONSTRUCTION                           :Stromleitungsbau
+STR_RAIL_MENU_PIPE_CONSTRUCTION                                 :Pipelinebau
 
 # Road construction menu
 STR_ROAD_MENU_ROAD_CONSTRUCTION                                 :Straßenbau
@@ -525,7 +566,9 @@ STR_AIRCRAFT_MENU_AIRPORT_CONSTRUCTION                          :Flughafenbau
 # Landscaping menu
 STR_LANDSCAPING_MENU_LANDSCAPING                                :Landschaftsbau
 STR_LANDSCAPING_MENU_PLANT_TREES                                :Bäume pflanzen
+STR_LANDSCAPING_MENU_BLUEPRINT                                  :Blaupause kopieren/einfügen
 STR_LANDSCAPING_MENU_PLACE_SIGN                                 :Schild aufstellen
+STR_LANDSCAPING_MENU_PLACE_OBJECT                               :Objekt platzieren
 
 # Music menu
 STR_TOOLBAR_SOUND_MUSIC                                         :Sound/Musik
@@ -539,6 +582,7 @@ STR_NEWS_MENU_DELETE_ALL_MESSAGES                               :Alle Nachrichte
 STR_ABOUT_MENU_LAND_BLOCK_INFO                                  :Gebietsinformationen
 STR_ABOUT_MENU_HELP                                             :Hilfe u. Anleitungen
 STR_ABOUT_MENU_TOGGLE_CONSOLE                                   :Konsole öffnen/schließen
+STR_ABOUT_MENU_NIGHT                                            :Nacht
 STR_ABOUT_MENU_AI_DEBUG                                         :KI-/Skript-Debug
 STR_ABOUT_MENU_SCREENSHOT                                       :Screenshot (Standard: Strg+S)
 STR_ABOUT_MENU_SHOW_FRAMERATE                                   :Bildwiederholrate anzeigen
@@ -646,13 +690,21 @@ STR_GRAPH_CARGO_PAYMENT_CARGO                                   :{TINY_FONT}{BLA
 
 STR_GRAPH_INDUSTRY_CAPTION                                      :{WHITE}{INDUSTRY} – Frachthistorie
 STR_GRAPH_INDUSTRY_RANGE_PRODUCED                               :Produziert
+STR_GRAPH_INDUSTRY_RANGE_PRODUCED_TOOLTIP                       :Graph der von dieser Industrie produzierten Fracht ein-/ausblenden
 STR_GRAPH_INDUSTRY_RANGE_TRANSPORTED                            :Transportiert
+STR_GRAPH_INDUSTRY_RANGE_TRANSPORTED_TOOLTIP                    :Graph der von dieser Industrie abtransportierten Fracht ein-/ausblenden
 STR_GRAPH_INDUSTRY_RANGE_DELIVERED                              :Geliefert
+STR_GRAPH_INDUSTRY_RANGE_DELIVERED_TOOLTIP                      :Graph der an diese Industrie gelieferten Fracht ein-/ausblenden
 STR_GRAPH_INDUSTRY_RANGE_WAITING                                :Warten
+STR_GRAPH_INDUSTRY_RANGE_WAITING_TOOLTIP                        :Graph der an dieser Industrie wartenden Fracht ein-/ausblenden
 
 STR_GRAPH_TOWN_CARGO_CAPTION                                    :{WHITE}{TOWN} – Frachthistorie
 STR_GRAPH_TOWN_RANGE_PRODUCED                                   :Angebot
+STR_GRAPH_TOWN_RANGE_PRODUCED_TOOLTIP                           :Graph der von dieser Stadt produzierten Fracht ein-/ausblenden
 STR_GRAPH_TOWN_RANGE_TRANSPORTED                                :Transportiert
+STR_GRAPH_TOWN_RANGE_TRANSPORTED_TOOLTIP                        :Graph der von dieser Stadt abtransportierten Fracht ein-/ausblenden
+STR_GRAPH_TOWN_RANGE_DELIVERED                                  :Geliefert
+STR_GRAPH_TOWN_RANGE_DELIVERED_TOOLTIP                          :Graph der an diese Stadt gelieferten Fracht ein-/ausblenden
 
 STR_GRAPH_PERFORMANCE_DETAIL_TOOLTIP                            :{BLACK}Zeige detailierte Leistungsaufschlüsselung
 
@@ -869,8 +921,19 @@ STR_NEWS_FIRST_AIRCRAFT_ARRIVAL                                 :{BIG_FONT}{BLAC
 STR_NEWS_TRAIN_CRASH                                            :{BIG_FONT}{BLACK}Zugunglück!{}{COMMA} {P stirbt sterben} in einem Feuerball nach Zusammenstoß
 STR_NEWS_ROAD_VEHICLE_CRASH_DRIVER                              :{BIG_FONT}{BLACK}Fahrzeug verunglückt!{}Fahrer stirbt in Inferno nach Zusammenstoß mit Zug
 STR_NEWS_ROAD_VEHICLE_CRASH                                     :{BIG_FONT}{BLACK}Fahrzeug verunglückt!{}{COMMA} {P stirbt sterben} in Inferno nach Zusammenstoß mit Zug
+STR_NEWS_ROAD_VEHICLE_CRASH_DRIVER_DAMAGES                      :{BIG_FONT}{BLACK}Straßenfahrzeug-Unfall!{}Fahrer stirbt in einem Feuerball nach Kollision mit einem Zug{}{COMPANY} zahlt {CURRENCY_LONG} Schadenersatz
+STR_NEWS_ROAD_VEHICLE_CRASH_DAMAGES                             :{BIG_FONT}{BLACK}Straßenfahrzeug-Unfall!{}{COMMA} sterben in einem Feuerball nach Kollision mit einem Zug{}{COMPANY} zahlt {CURRENCY_LONG} Schadenersatz
 STR_NEWS_AIRCRAFT_CRASH                                         :{BIG_FONT}{BLACK}Flugzeugabsturz!{}{COMMA} {P stirbt sterben} in einem Feuerball auf {STATION}
 STR_NEWS_PLANE_CRASH_OUT_OF_FUEL                                :{BIG_FONT}{BLACK}Flugzeugabsturz!{}Dem Flugzeug ging der Treibstoff aus, {COMMA} {P stirbt sterben} in einem Feuerball
+STR_NEWS_RAID_INDUSTRY_WORKERS                                  :{BIG_FONT}{BLACK}{PRESIDENT_NAME} hat {RAW_STRING} bombardiert. {COMMA} Arbeiter sind gestorben
+STR_NEWS_RAID_INDUSTRY_CLERKS                                   :{BIG_FONT}{BLACK}{PRESIDENT_NAME} hat {RAW_STRING} bombardiert. {COMMA} Angestellte sind gestorben
+STR_NEWS_RAID_INDUSTRY_SHAREHOLDERS                             :{BIG_FONT}{BLACK}{PRESIDENT_NAME} hat {RAW_STRING} bombardiert. {COMMA} Aktionäre auf Besuch sind gestorben
+STR_NEWS_WALKER_TENT_EVICTED                                    :{BIG_FONT}{BLACK}Givmi {PRESIDENT_NAME} wurde mit dem Zelt von einem Baugrundstück vertrieben
+STR_NEWS_RAID_INDUSTRY_EVERYBODY                                :{BIG_FONT}{BLACK}{PRESIDENT_NAME} hat {RAW_STRING} bombardiert. Alle dort sind gestorben
+STR_NEWS_RAID_TOWN                                              :{BIG_FONT}{BLACK}{PRESIDENT_NAME} hat {TOWN} bombardiert. {COMMA} Einwohner sind gestorben, {COMMA} Häuser dem Erdboden gleichgemacht
+STR_NEWS_TRAIN_STOP_CRASH                                       :{BIG_FONT}{BLACK}Givmi {PRESIDENT_NAME} hat es nicht geschafft zu bremsen und seinen Zug zu Bruch gefahren
+STR_NEWS_TRAIN_STOP_CRASH_TOW                                   :{BIG_FONT}{BLACK}Givmi hat es nicht geschafft, seinen Zug zu bremsen, und hat ein Wrack
+STR_NEWS_TRAIN_SOLD_FOR_SCRAP                                   :{BIG_FONT}{BLACK}Givmi {PRESIDENT_NAME} hat seinen Zug für {CURRENCY_LONG} verkauft
 
 STR_NEWS_DISASTER_ZEPPELIN                                      :{BIG_FONT}{BLACK}Zeppelinabsturz bei {STATION}!
 STR_NEWS_DISASTER_SMALL_UFO                                     :{BIG_FONT}{BLACK}Fahrzeug bei Zusammenstoß mit einem „UFO“ zerstört!
@@ -938,6 +1001,10 @@ STR_NEWS_VEHICLE_UNPROFITABLE_PERIOD                            :{WHITE}Zyklus-G
 STR_NEWS_AIRCRAFT_DEST_TOO_FAR                                  :{WHITE}{VEHICLE} kann sein Ziel nicht erreichen, da es außer Reichweite liegt
 
 STR_NEWS_ORDER_REFIT_FAILED                                     :{WHITE}Umrüstung fehlgeschlagen bei {VEHICLE}
+STR_NEWS_TRAIN_DEPOT_FULL_NO_BUY                                :{WHITE}{VEHICLE} kauft keine Wagen, das Depot ist voll ({NUM} Wagen)
+STR_CRASH_REPORT_SENT                                           :{WHITE}Der Absturzbericht des letzten Spiels wurde an die Entwickler gesendet
+STR_NEWS_TRAIN_DEPOT_FULL_NO_DECOUPLE                           :{WHITE}{VEHICLE} koppelt nicht ab, das Depot ist voll ({NUM} Wagen)
+STR_NEWS_TRAIN_BUY_NEVER_FULL                                   :{WHITE}{VEHICLE} kauft keine Wagen: der Auftrag nimmt nur volle, und ein gekaufter Wagen ist leer
 STR_NEWS_VEHICLE_AUTORENEW_FAILED                               :{WHITE}Automatisches Erneuern für {VEHICLE} fehlgeschlagen{}{STRING}
 
 STR_NEWS_NEW_VEHICLE_NOW_AVAILABLE                              :{BIG_FONT}{BLACK}Neue{G r "" s ""} {STRING} jetzt erhältlich!
@@ -1045,6 +1112,7 @@ STR_GAME_OPTIONS_CURRENCY_LVL                                   :Lettlandischer 
 STR_GAME_OPTIONS_CURRENCY_PTE                                   :Portugiesische Escudo
 STR_GAME_OPTIONS_CURRENCY_UAH                                   :Ukrainische Griwna
 STR_GAME_OPTIONS_CURRENCY_VND                                   :Vietnamesischer Dong
+STR_GAME_OPTIONS_CURRENCY_BTC                                   :Bitcoin
 
 STR_GAME_OPTIONS_AUTOSAVE_FRAME                                 :Autosicherung
 STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_TOOLTIP                      :Abstand zwischen den automatischen Spielesicherungen wählen
@@ -1052,6 +1120,7 @@ STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_TOOLTIP                      :Abstand zwische
 # Autosave dropdown
 ###length 5
 STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_OFF                          :Aus
+STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_EVERY_3_MINUTES              :Alle 3 Minuten
 STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_EVERY_10_MINUTES             :Alle 10 Minuten
 STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_EVERY_30_MINUTES             :Alle 30 Minuten
 STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_EVERY_60_MINUTES             :Alle 60 Minuten
@@ -1245,6 +1314,9 @@ STR_WARNING_NO_SUITABLE_AI                                      :{WHITE}Keine ge
 # Settings tree in the Game Options window
 STR_CONFIG_SETTING_FILTER_TITLE                                 :Filter:
 STR_CONFIG_SETTING_EXPAND_ALL                                   :Alles ausklappen
+STR_CONFIG_SETTING_SAVE_CONFIG                                  :Einstellungen speichern
+STR_CONFIG_SETTING_SAVE_CONFIG_TOOLTIP                          :{BLACK}Die Einstellungen jetzt in die Konfigurationsdatei schreiben, nicht erst beim Beenden des Spiels
+STR_CONFIG_SETTING_SAVE_CONFIG_DONE                             :{WHITE}Einstellungen in die Konfigurationsdatei geschrieben
 STR_CONFIG_SETTING_COLLAPSE_ALL                                 :Alles einklappen
 STR_CONFIG_SETTING_RESET_ALL                                    :Alle Werte zurücksetzen
 STR_CONFIG_SETTING_NO_EXPLANATION_AVAILABLE_HELPTEXT            :(keine Erklärung verfügbar)
@@ -1328,6 +1400,10 @@ STR_CONFIG_SETTING_CONSTRUCTION_SPEED_HELPTEXT                  :Begrenzt der ei
 
 STR_CONFIG_SETTING_VEHICLE_BREAKDOWNS                           :Fahrzeugpannen: {STRING}
 STR_CONFIG_SETTING_VEHICLE_BREAKDOWNS_HELPTEXT                  :Einstellen, wie oft unzureichend gewartete Fahrzeuge Pannen haben können
+STR_CONFIG_SETTING_DRAGON_BREAKDOWNS                            :Drachen verursachen Pannen: {STRING2}
+STR_CONFIG_SETTING_DRAGON_BREAKDOWNS_HELPTEXT                   :Ab und zu legen die Drachen einer Drachenfarm einen Zug, ein Straßenfahrzeug oder ein Schiff in der Nähe der Farm lahm; sind Mädchen (Studentinnen) in der Nähe, verursachen die Drachen keine Pannen. Aus: Drachenfarmen legen nie Fahrzeuge lahm
+STR_CONFIG_SETTING_DRAGON_REACH_TILES                           :Reichweite der Drachen einer Drachenfarm: {STRING2}
+STR_CONFIG_SETTING_DRAGON_REACH_TILES_HELPTEXT                  :Wie weit von einer Drachenfarm (in Feldern) ihre Drachen Fahrzeuge lahmlegen
 
 STR_CONFIG_SETTING_SUBSIDY_MULTIPLIER                           :Subventions-Multiplikator: {STRING}
 STR_CONFIG_SETTING_SUBSIDY_MULTIPLIER_HELPTEXT                  :Einstellen, wieviel für subventionierte Verbindungen gezahlt wird
@@ -1350,6 +1426,11 @@ STR_CONFIG_SETTING_CONSTRUCTION_COSTS_HIGH                      :Hoch
 
 STR_CONFIG_SETTING_RECESSIONS                                   :Rezessionen: {STRING}
 STR_CONFIG_SETTING_RECESSIONS_HELPTEXT                          :Falls aktiv, können Rezessionen von Zeit zu Zeit auftreten. Während einer Rezession ist die Produktion aller Industrien viel niedriger (und kehrt zum Ende der Rezession zur gleichen Höhe zurück wie vor der Rezession)
+STR_CONFIG_SETTING_TRAIN_FLIP_REVERSE                           :Züge dürfen beim Wenden umdrehen: {STRING2}
+STR_CONFIG_SETTING_TRAIN_FLIP_REVERSE_HELPTEXT                  :Wo Züge umdrehen dürfen, um die Richtung zu wechseln. Mit „Alle“ dürfen Züge überall umdrehen. Mit „Nur am Streckenende“ drehen Züge in Bahnhöfen nicht um, wenn eine Weiterfahrt nach vorn möglich ist. Mit „Keine“ können Züge nicht umdrehen und fahren bei Bedarf rückwärts, aber langsamer, wenn das hintere Fahrzeug keinen Führerstand hat
+STR_CONFIG_SETTING_TRAIN_FLIP_REVERSE_ALL                       :Alle
+STR_CONFIG_SETTING_TRAIN_FLIP_REVERSE_END_OF_LINE_ONLY          :Nur am Streckenende
+STR_CONFIG_SETTING_TRAIN_FLIP_REVERSE_NONE                      :Keine
 
 
 ###length 3
@@ -1388,6 +1469,44 @@ STR_CONFIG_SETTING_SMOKE_AMOUNT_HELPTEXT                        :Lege fest, wiev
 
 STR_CONFIG_SETTING_TRAIN_ACCELERATION_MODEL                     :Beschleunigungsmodell für Züge: {STRING}
 STR_CONFIG_SETTING_TRAIN_ACCELERATION_MODEL_HELPTEXT            :Wähle das physikalische Modell für die Beschleunigung von Zügen. Im Modell „Original“ hat die Fahrzeugart keinen Einfluss auf das Verhalten bei Steigungen. Im Modell „Realistisch“ wirken sich dagegen bestimmte Fahrzeugwerte (z.B. Länge des Zuges, Zugkraft) auf das Verhalten des Zuges bei Steigungen aus
+STR_CONFIG_SETTING_TRAIN_RESCUE_TOWING                          :Züge warten auf Abschleppen: {STRING2}
+STR_CONFIG_SETTING_TRAIN_RESCUE_TOWING_HELPTEXT                 :Ein Zug mit Panne oder nach einem Unfall bleibt stehen und wartet, bis eine Hilfslok ihn abholt, statt sich selbst zu reparieren oder an Ort und Stelle zu zerfallen. Ausgeschaltet verhalten sich Pannen und Unfälle wie im unveränderten Spiel
+STR_CONFIG_SETTING_RESCUE_WAIT_DAYS                             :Dauer einer Panne: {STRING2}
+STR_CONFIG_SETTING_RESCUE_WAIT_DAYS_HELPTEXT                    :Wie lange ein liegengebliebener oder verunglückter Zug auf eine Hilfslok wartet, bevor er sich selbst repariert. Eine längere Panne vergrößert die Reichweite der Hilfslok
+STR_CONFIG_SETTING_RESCUE_WAIT_DAYS_VALUE                       :{COMMA} Tag{P 0 "" e}
+STR_CONFIG_SETTING_TRAIN_SLOW_FOR_LEVEL_CROSSING                :Züge bremsen vor einem Bahnübergang ab: {STRING2}
+STR_CONFIG_SETTING_TRAIN_SLOW_FOR_LEVEL_CROSSING_HELPTEXT       :Ein Zug nimmt Gas weg, wo die Strecke gefährlich ist, und fährt unter einer Straßenbrücke normal. Der Lokführer schaut voraus, und ein auf dem Übergang erwischtes Auto kommt glimpflicher davon
+STR_CONFIG_SETTING_TRAIN_BRAKE_FOR_CURVES                       :Züge bremsen sanft vor einer Kurve: {STRING2}
+STR_CONFIG_SETTING_TRAIN_BRAKE_FOR_CURVES_HELPTEXT              :Die Geschwindigkeit in der Kurve ist die des Originalspiels (weniger in einer engen, mehr in einer sanften Kurve), nur mit realistischer Beschleunigung. An: Der Lokführer sieht die Kurve kommen und bremst nach der Bremstabelle, um mit ihrer Geschwindigkeit hineinzufahren. Aus: wie im Originalspiel, der Zug bremst hart, sobald er in der Kurve ist
+STR_CONFIG_SETTING_TRAIN_SIGNAL_OVERRUN                         :Bremsen, nicht rechtzeitig bremsen und verunglücken: {STRING2}
+STR_CONFIG_SETTING_TRAIN_SIGNAL_OVERRUN_HELPTEXT                :Das brauche ich. „Beobachtet ETCS, nicht die Strecke“ schaltet die Grenze aus, wie weit der Lokführer ein Signal sieht (Standard; er hält immer rechtzeitig vor Rot). „Sieht 5 Felder“ heißt wirklich, dass er ein Rot weiter als fünf Felder nicht sieht. „20 mit ETCS“ ist zum Bremsen schwerer Züge: er sieht 20 Felder weit. Er sieht nicht über mehr Signale hinaus, als die Einstellung angibt, wie viele gelbe Signale vor einem Rot warnen. Wie stark ein Zug bremst, ist die Bremstabelle unter dieser Einstellung. Die Tabelle betrifft weder das Anfahren noch den Zeitpunkt, an dem der Lokführer zu bremsen beginnt: er plant wie bei ausgeschalteter Einstellung, und mit einer schwachen Tabelle bremst er nicht rechtzeitig. Ein Zug, der ein rotes Signal zu schnell erreicht, fährt daran vorbei und kann in alles dahinter krachen. Drückt man den Stopp-Knopf eines Zuges, fährt ihn niemand mehr: er bremst nur noch mit der Notbremse, schwächer (um wie viel, sagt die Einstellung Notbremse), und ein zu spät gedrückter Stopp kann in einem Unfall enden – der dann in die Zeitung kommt. Ein Hubschrauber kommt zum Wrack und wartet, bis der Abschleppzug es abholt. Nur mit realistischer Zugbeschleunigung
+STR_CONFIG_SETTING_TRAIN_BRAKING_ETCS                           :beobachtet ETCS, nicht die Strecke
+STR_CONFIG_SETTING_TRAIN_BRAKING_5                              :sieht 5 Felder
+STR_CONFIG_SETTING_TRAIN_BRAKING_10                             :sieht 10 Felder
+STR_CONFIG_SETTING_TRAIN_BRAKING_15                             :sieht 15 Felder mit ETCS
+STR_CONFIG_SETTING_TRAIN_BRAKING_20                             :sieht 20 Felder mit ETCS
+STR_CONFIG_SETTING_TRAIN_BRAKE_DROP                             :Bremstabelle: km/h Abnahme auf einem Feld
+STR_CONFIG_SETTING_TRAIN_BRAKE_DROP_HELPTEXT                    :Die Bremstabelle. Oben die Geschwindigkeiten, dazwischen eine Zahl für jeden Bereich: wie viele km/h ein Zug auf einem Feld verliert, während er eine Geschwindigkeit in diesem Bereich fährt. Auf der Grenze zwischen zwei Bereichen bremst er mit dem Mittel beider Zahlen, ab 300 mit der ersten. Jeder Zug gleich, egal wie schwer er ist oder was er zieht. Gilt, wenn „Bremsen, nicht rechtzeitig bremsen und verunglücken“ an ist
+STR_CONFIG_SETTING_TRAIN_BRAKE_DROP_VALUE                       :{COMMA} km/h pro Feld
+STR_CONFIG_SETTING_TRAIN_STOP_BRAKE_WEAKER                      :Notbremse: {STRING2}
+STR_CONFIG_SETTING_TRAIN_STOP_BRAKE_WEAKER_HELPTEXT             :Der Stopp-Knopf ist die Notbremse, der Griff, an dem Fahrgäste ziehen. Um wie viel schwächer ein Zug bremst, wenn man seinen Stopp-Knopf drückt. Gilt, wenn „Bremsen, nicht rechtzeitig bremsen und verunglücken“ an ist (sieht 5 bis 20 Felder)
+STR_CONFIG_SETTING_TRAIN_STOP_BRAKE_WEAKER_30                   :30 % schwächer
+STR_CONFIG_SETTING_TRAIN_STOP_BRAKE_WEAKER_10                   :10 % schwächer
+STR_CONFIG_SETTING_TRAIN_WARNING_SIGNALS                        :Gelbe Signale als Warnung vor Rot: {STRING2}
+STR_CONFIG_SETTING_TRAIN_WARNING_SIGNALS_HELPTEXT               :Wie viele Signale vor einem Rot Gelb zeigen. Durch wie viele davon ein Lokführer die Strecke liest, ist eine eigene Einstellung, die nächste darunter
+STR_CONFIG_SETTING_TRAIN_WARNING_SIGNALS_1                      :1
+STR_CONFIG_SETTING_TRAIN_WARNING_SIGNALS_2                      :2
+STR_CONFIG_SETTING_TRAIN_WARNING_SIGNALS_3                      :3
+STR_CONFIG_SETTING_TRAIN_DRIVER_SIGNALS                         :Lokführer liest die Strecke über Signale: {STRING2}
+STR_CONFIG_SETTING_TRAIN_DRIVER_SIGNALS_HELPTEXT                :Über wie viele Signale voraus ein Lokführer die Strecke liest; dahinter weiß er nichts, wie nah sie auch stehen. Er hält vor Rot, wenn die Signale weit genug auseinander stehen. Mehr lässt schwere Züge bei dicht stehenden Signalen rechtzeitig halten, aber Züge dahinter bremsen früher und fahren mit größerem Abstand. Gilt, wenn „Bremsen, nicht rechtzeitig bremsen und verunglücken“ an ist; jeder Zug kann seinen eigenen Lokführer haben (klicke auf den Namen des Zuges in seinem Fenster)
+STR_CONFIG_SETTING_TRAIN_WARNING_MEMORY                         :Vergisst das Gelb: {STRING2}
+STR_CONFIG_SETTING_TRAIN_WARNING_MEMORY_HELPTEXT                :Wie lange der Lokführer im Kopf behält, was ihm das letzte passierte Signal gesagt hat. Auf 5 gestellt, Alzheimer: der Lokführer erinnert sich nur 5 Felder nach dem gelben Signal daran, dass er bremsen muss. Dort muss ein weiteres Signal stehen. Gilt, wenn „Bremsen, nicht rechtzeitig bremsen und verunglücken“ an ist
+STR_CONFIG_SETTING_TRAIN_WARNING_MEMORY_NEVER                   :nie mit ETCS
+STR_CONFIG_SETTING_TRAIN_WARNING_MEMORY_20                      :nach 20 Feldern mit ETCS
+STR_CONFIG_SETTING_TRAIN_WARNING_MEMORY_15                      :nach 15 Feldern mit ETCS
+STR_CONFIG_SETTING_TRAIN_WARNING_MEMORY_10                      :nach 10 Feldern
+STR_CONFIG_SETTING_TRAIN_WARNING_MEMORY_5                       :nach 5 Feldern
+STR_CONFIG_SETTING_TRAIN_WARNING_MEMORY_3                       :nach 3 Feldern
 
 STR_CONFIG_SETTING_ROAD_VEHICLE_ACCELERATION_MODEL              :Beschleunigungsmodell für Straßenfahrzeuge: {STRING}
 STR_CONFIG_SETTING_ROAD_VEHICLE_ACCELERATION_MODEL_HELPTEXT     :Wähle das physikalische Modell für die Beschleunigung von Straßenfahrzeugen. Im Modell „Original“ hat die Fahrzeugart keinen Einfluss auf das Verhalten bei Steigungen. Im Modell „Realistisch“ wirken sich dagegen bestimmte Leistungswerte (z.B. Zugkraft) auf das Verhalten des Fahrzeuges bei Steigungen aus
@@ -1398,6 +1517,8 @@ STR_CONFIG_SETTING_PERCENTAGE                                   :{COMMA}%
 
 STR_CONFIG_SETTING_ROAD_VEHICLE_SLOPE_STEEPNESS                 :Steigung für Straßenfahrzeuge: {STRING}
 STR_CONFIG_SETTING_ROAD_VEHICLE_SLOPE_STEEPNESS_HELPTEXT        :Der Steigungsgrad, der für einen bergauf bzw. bergab verlaufenden Straßenabschnitt simuliert wird. Höhere Werte machen es für Straßenfahrzeuge schwieriger, die Steigung zu überwinden
+STR_CONFIG_SETTING_ROAD_SPEED_RULES                             :Straßenfahrzeuge halten die Tempolimits der Straßenverkehrsordnung ein: {STRING2}
+STR_CONFIG_SETTING_ROAD_SPEED_RULES_HELPTEXT                    :Autos, Busse, Lkw und Oberleitungsbusse fahren höchstens 50 km/h, wo die Häuser einer Stadt an der Straße stehen, und höchstens 80 km/h sonst auf dem Gebiet einer Stadt; in der Wüste um die Städte der Tropen und außerhalb der Städte so schnell sie können. Straßenbahnen halten ihre eigene Geschwindigkeit, und ein von Hand aus dem Führerhaus gefahrenes Fahrzeug ist nicht begrenzt
 
 STR_CONFIG_SETTING_FORBID_90_DEG                                :Zügen und Schiffen 90°-Kurven verbieten: {STRING}
 STR_CONFIG_SETTING_FORBID_90_DEG_HELPTEXT                       :90-Grad-Kurven entstehen, wenn horizontale Streckenabschnitte unmittelbar auf vertikale Strecken im angrenzenden Feld folgen, so dass der Zug an Stelle der üblichen 45° um eine 90°-Kurve fahren muss. Dies bezieht sich auch auf den Wenderadius von Schiffen
@@ -1537,6 +1658,8 @@ STR_CONFIG_SETTING_WARN_OLD_VEHICLE_HELPTEXT                    :Falls aktiviert
 
 STR_CONFIG_SETTING_NEVER_EXPIRE_VEHICLES                        :Fahrzeuge veralten nie: {STRING}
 STR_CONFIG_SETTING_NEVER_EXPIRE_VEHICLES_HELPTEXT               :Erlauben, dass Fahrzeuge nach ihrem Einführungsdatum ewig verfügbar bleiben
+STR_CONFIG_SETTING_ENGINE_CARE                                  :Lokomotiven ordentlich pflegen: {STRING2}
+STR_CONFIG_SETTING_ENGINE_CARE_HELPTEXT                         :Wenn aktiviert, bleiben Lokomotiven in dem Zustand, in dem sie neu waren: das Alter macht Pannen nie wahrscheinlicher, und ein Besuch im Depot schickt sie nie schlechter hinaus, als sie hineingekommen sind. Pannen haben sie trotzdem – so oft wie eine neue. Die Pflege ist 20 % teurer als die normalen Betriebskosten, und der in der Kaufliste angezeigte Betrag ist der, der berechnet wird. Eine alt gewordene Lok muss deshalb nicht ersetzt werden, und „Fahrzeuge automatisch erneuern, wenn sie alt werden“ ist dafür nicht nötig: der einzige Grund, eine alte Lok zu ersetzen, ist, dass sie Pannen bekommt, und genau das unterbindet diese Einstellung
 
 STR_CONFIG_SETTING_TIMEKEEPING_UNITS                            :Zeiteinheit: {STRING}
 STR_CONFIG_SETTING_TIMEKEEPING_UNITS_HELPTEXT                   :Die Zeitbasis des Spiels wählen. Diese kann später nicht geändert werden.{}{}Kalender-basiert ist die klassische OpenTTD-Erfahrung, in dem ein Jahr aus 12 Monaten besteht und jeder Monat 28-31 Tage hat.{}{}In Wanduhr-basierter Zeit sind Güterproduktion und Finanzen basierend auf 1-minütigen Intervallen, welche etwa so lang wie ein 30-tägiger Monat im Kalender-basierten Modus sind. Diese sind in 12-minütigen Zyklen gruppiert, equivalent zu einem Kalenderjahr.{}{}In beiden Modi gilt immer auch ein klassischer Kalender für das Einführungdatum von Fahrzeugen, Häusern und anderer Infrastruktur
@@ -1556,6 +1679,10 @@ STR_CONFIG_SETTING_TOWN_CARGO_SCALE_HELPTEXT                    :Skaliere die G�
 STR_CONFIG_SETTING_INDUSTRY_CARGO_SCALE                         :Skaliere Güterproduktion durch Industrie: {STRING}
 STR_CONFIG_SETTING_INDUSTRY_CARGO_SCALE_HELPTEXT                :Skaliere die Güterproduktion durch die Industrie um diesen Prozentsatz
 STR_CONFIG_SETTING_CARGO_SCALE_VALUE                            :{NUM}%
+STR_CONFIG_SETTING_CARGO_AGING_RATE                             :Alterungsrate der Frachtbezahlung skalieren: {STRING2}
+STR_CONFIG_SETTING_CARGO_AGING_RATE_HELPTEXT                    :Wie schnell auf ein Fahrzeug geladene Fracht mit der Zeit an Wert verliert
+STR_CONFIG_SETTING_CARGO_AGING_RATE_VALUE                       :{NUM}%
+STR_CONFIG_SETTING_CARGO_AGING_RATE_ZERO                        :Kein Wertverlust
 
 ###setting-zero-is-special
 
@@ -1611,6 +1738,8 @@ STR_CONFIG_SETTING_OIL_REF_EDGE_DISTANCE_HELPTEXT               :Begrenzen, für
 
 STR_CONFIG_SETTING_SNOWLINE_HEIGHT                              :Schneegrenze auf: {STRING}
 STR_CONFIG_SETTING_SNOWLINE_HEIGHT_HELPTEXT                     :Höhe der Schneefallgrenze im subarktischen Klima wählen. Schnee beeinflusst auch die Platzierung von Industrien und Voraussetzungen für Städtewachstum. Dies kann nur im Szenarieneditor geändert werden oder wird ansonsten anhand der Einstellung „Schneebedeckung“ berechnet.
+STR_CONFIG_SETTING_TEMPERATE_SNOW                               :Schnee im gemäßigten Klima: {STRING2}
+STR_CONFIG_SETTING_TEMPERATE_SNOW_HELPTEXT                      :Gibt dem gemäßigten Klima eine Schneegrenze wie in der Arktis. Darüber sind Boden, Schienen, Straßen, Bäume, Tunnel und Bahnhöfe verschneit wie in der Arktis, und dort gegründete Städte bauen arktische Häuser; darunter bleibt das Land gemäßigt grün. Sets (NewGRFs) zeichnen wie bisher. Die Höhe der Grenze ergibt sich aus der Schneebedeckung
 
 STR_CONFIG_SETTING_SNOW_COVERAGE                                :Schneebedeckung: {STRING}
 STR_CONFIG_SETTING_SNOW_COVERAGE_HELPTEXT                       :Regelt die ungefähre Menge von Schneeflächen im subarktischen Klima. Schnee beeinflusst die Platzierung von Industrien und Vorausstzungen für Städtewachstum. Dies kann nur während der Kartenerzeugung benutzt werden. Am Meerespiegel und auf Küstenkacheln wird sich nie Schnee befinden
@@ -1627,6 +1756,12 @@ STR_CONFIG_SETTING_ROUGHNESS_OF_TERRAIN_VERY_SMOOTH             :Sehr eben
 STR_CONFIG_SETTING_ROUGHNESS_OF_TERRAIN_SMOOTH                  :Eben
 STR_CONFIG_SETTING_ROUGHNESS_OF_TERRAIN_ROUGH                   :Zerklüftet
 STR_CONFIG_SETTING_ROUGHNESS_OF_TERRAIN_VERY_ROUGH              :Sehr zerklüftet
+STR_CONFIG_SETTING_AVERAGE_HEIGHT                               :Durchschnittliche Höhe: {STRING2}
+STR_CONFIG_SETTING_AVERAGE_HEIGHT_HELPTEXT                      :Die durchschnittliche Höhe des Landes. „Automatisch“ nimmt den Standard des gewählten Klimas: „Tiefland“ für subtropisch, „Normal“ für gemäßigt und Spielzeugland und „Hochebenen“ für subarktisch.
+STR_CONFIG_SETTING_AVERAGE_HEIGHT_AUTO                          :Automatisch
+STR_CONFIG_SETTING_AVERAGE_HEIGHT_LOWLANDS                      :Tiefland
+STR_CONFIG_SETTING_AVERAGE_HEIGHT_NORMAL                        :Normal
+STR_CONFIG_SETTING_AVERAGE_HEIGHT_PLATEAUS                      :Hochebenen
 
 ###length 4
 
@@ -1669,6 +1804,8 @@ STR_CONFIG_SETTING_SERVICEATHELIPAD_HELPTEXT                    :Warte Helikopte
 
 STR_CONFIG_SETTING_LINK_TERRAFORM_TOOLBAR                       :Werkzeugleiste für Landschaftsbau an die Bauwerkzeuge binden: {STRING}
 STR_CONFIG_SETTING_LINK_TERRAFORM_TOOLBAR_HELPTEXT              :Öffne gemeinsam mit der Bauleiste für eine Transportart auch die Bauleiste für Landschaftsgestaltung
+STR_CONFIG_SETTING_BUILD_WINDOW_FAR_END                         :Baufenster am anderen Ende ihrer Werkzeugleiste öffnen: {STRING2}
+STR_CONFIG_SETTING_BUILD_WINDOW_FAR_END_HELPTEXT                :Zum Spielen auf dem Handy: die Werkzeuge für Depots, Bahnhöfe, Signale und Wegpunkte werden am rechten Bildschirmrand ausgerichtet, damit sie den Teil der Karte, auf dem gebaut wird, nicht verdecken. Ist die Landschaftsbau-Leiste daneben offen, wird das Fenster rechts darunter ausgerichtet
 
 STR_CONFIG_SETTING_SMALLMAP_LAND_COLOUR                         :Farbe für Land auf der Weltkarte: {STRING}
 STR_CONFIG_SETTING_SMALLMAP_LAND_COLOUR_HELPTEXT                :Farbe von Landflächen auf der Weltkarte
@@ -1687,6 +1824,7 @@ STR_CONFIG_SETTING_LINKGRAPH_COLOURS_GREYSCALE                  :Graustufe
 
 STR_CONFIG_SETTING_SCROLLMODE                                   :Verhalten beim Verschieben der Zusatzansicht: {STRING}
 STR_CONFIG_SETTING_SCROLLMODE_HELPTEXT                          :Verhalten beim Verschieben der Karte. Die „Mausposition gesperrt“-Optionen funktionieren nicht auf allen Systemen, wie den webbasierten Versionen, Touchscreens, Linux mit Wayland und anderen
+STR_CONFIG_SETTING_SCROLLMODE_PINNED                            :Ansicht mit RMT bewegen, Mauszeiger festgehalten (eigene Taste dieser Funktion)
 ###length 4
 STR_CONFIG_SETTING_SCROLLMODE_DEFAULT                           :Bewege Zusatzansicht mit rechter Maustaste, Mausposition fixiert
 STR_CONFIG_SETTING_SCROLLMODE_RMB_LOCKED                        :Bewege die Karte mit rechter Maustaste, Mausposition fixiert
@@ -1695,6 +1833,10 @@ STR_CONFIG_SETTING_SCROLLMODE_LMB                               :Bewege die Kart
 
 STR_CONFIG_SETTING_SMOOTH_SCROLLING                             :Weicher Bildlauf beim Springen zu einer Position: {STRING}
 STR_CONFIG_SETTING_SMOOTH_SCROLLING_HELPTEXT                    :Lege fest, auf welche Weise die Hauptansicht an eine bestimmte Position wechselt (z.B. wenn ein Punkt auf der Weltkarte angeklickt wird oder der Standort eines Bahnhofs angezeigt werden soll). Ist diese Option eingeschaltet, schwenkt die Ansicht über die Karte, bis sie am gewünschten Punkt angekommen ist. Ist sie ausgeschaltet, springt die Ansicht sofort an die gewünschte Position
+STR_CONFIG_SETTING_SMOOTH_ZOOM                                  :Sanfter Zoom: {STRING2}
+STR_CONFIG_SETTING_SMOOTH_ZOOM_HELPTEXT                         :Ein Zoomschritt der Hauptansicht wird als Wachsen oder Schrumpfen der Karte um den Mauszeiger gezeigt, nicht als Schnitt. Nur wo die Grafikkarte die Karte zeichnet
+STR_CONFIG_SETTING_ORBIT_VIEW                                   :Umkreisungsansicht (mittlere Maustaste): {STRING2}
+STR_CONFIG_SETTING_ORBIT_VIEW_HELPTEXT                          :Aus: die mittlere Maustaste dreht und neigt die Karte selbst. An: in beliebiger Richtung gezogen, verlässt sie die Karte für eine Kamera, die um die Stelle in der Mitte der Ansicht kreist, seitwärts und nach oben oder unten; die rechte Taste verschiebt die Karte darunter, das Mausrad bringt sie näher oder weiter weg. Zwei Klicks mit der mittleren Taste zentrieren die Ansicht und zeigen wieder die Karte
 
 STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT                  :Traditionelles Auswahlverhalten des Werkzeugleistenmenüs: {STRING}
 STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT_HELPTEXT         :Auswahlverhalten von Werkzeugleistenmenüs auswählen. Falls aus, werden Werkzeugleistenmenüs offen bleiben, bis eine Auswahl getroffen wurde. Falls an, werden Werkzeugleistenmenüs aktiv, wenn die Maustaste losgelassen wurde.
@@ -1784,26 +1926,40 @@ STR_CONFIG_SETTING_TIMETABLE_MODE_TICKS                         :Ticks
 
 STR_CONFIG_SETTING_TIMETABLE_SHOW_ARRIVAL_DEPARTURE             :Zeige Ankunft und Abfahrt im Fahrplan: {STRING}
 STR_CONFIG_SETTING_TIMETABLE_SHOW_ARRIVAL_DEPARTURE_HELPTEXT    :Zeige geschätzte Ankunfts- und Abfahrtzeiten in Fahrplänen
+STR_CONFIG_SETTING_COUPLE_AUTO_REVERSE                          :„Rückwärts hinaus“ bei einem Kuppel-Auftrag selbst ausfüllen: {STRING2}
+STR_CONFIG_SETTING_COUPLE_AUTO_REVERSE_HELPTEXT                 :An: „Zum Kuppeln fahren“ bei einem Auftrag drückt für dich auch „Rückwärts hinaus“, sodass der Zug nach dem Kuppeln den Weg zurückfährt, den er gekommen ist; nimmt man „Zum Kuppeln fahren“ weg, wird es auch wieder weggenommen. Aus: nichts wird ausgefüllt, und die Taste gehört dir. „Automatisch“ wird nie ausgefüllt – das drückst du selbst
 
 STR_CONFIG_SETTING_QUICKGOTO                                    :Schnelle Erzeugung von Aufträgen für Fahrzeuge: {STRING}
 STR_CONFIG_SETTING_QUICKGOTO_HELPTEXT                           :Setze die Vorauswahl des Mauszeigers auf „Fahre zu“, wenn ein Auftragsfenster mit weniger als zwei Einträgen geöffnet wird.
+STR_CONFIG_SETTING_DEFAULT_RAIL_ROAD_TYPE                       :Standard-Gleis-, Straßen- und Straßenbahntyp (nach neuem/geladenem Spiel): {STRING2}
+STR_CONFIG_SETTING_DEFAULT_RAIL_ROAD_TYPE_HELPTEXT              :Gleis-, Straßen- und Straßenbahntyp, der nach dem Starten oder Laden eines Spiels gewählt wird. „Erster verfügbarer“ wählt den ältesten Typ, „Letzter verfügbarer“ den neuesten und „Meistgenutzter“ den Typ, der gerade am meisten verwendet wird
+STR_CONFIG_SETTING_DEFAULT_RAIL_ROAD_TYPE_FIRST                 :Erster verfügbarer
+STR_CONFIG_SETTING_DEFAULT_RAIL_ROAD_TYPE_LAST                  :Letzter verfügbarer
+STR_CONFIG_SETTING_DEFAULT_RAIL_ROAD_TYPE_MOST_USED             :Meistgenutzter
 
 ###length 3
 
 STR_CONFIG_SETTING_SHOW_TRACK_RESERVATION                       :Reservierte Gleise hervorheben: {STRING}
 STR_CONFIG_SETTING_SHOW_TRACK_RESERVATION_HELPTEXT              :Hebt reservierte Fahrabschnitte hervor, um bei der Problemanalyse zu helfen, wenn Züge die Einfahrt in pfadbasierte Streckenabschnitte verweigern
+STR_CONFIG_SETTING_SHOW_RAIL_FENCES                             :Zäune entlang der Gleise anzeigen: {STRING2}
+STR_CONFIG_SETTING_SHOW_RAIL_FENCES_HELPTEXT                    :Zeichnet die Zäune, die das Spiel am Rand eines Gleisfeldes setzt, wo es an fremdes Land grenzt. Das lässt nur das Bild weg; sonst ändert sich am Spiel nichts, und Wiedereinschalten bringt jeden Zaun zurück
 
 STR_CONFIG_SETTING_PERSISTENT_BUILDINGTOOLS                     :Belasse Bauwerkzeuge aktiv nach Benutzung: {STRING}
 STR_CONFIG_SETTING_PERSISTENT_BUILDINGTOOLS_HELPTEXT            :Die Bauwerkzeuge für Brücken, Tunnel, etc. nach Benutzung weiter aktiviert lassen
 
 STR_CONFIG_SETTING_AUTO_REMOVE_SIGNALS                          :Automatische Entfernung von Signalen während der Errichtung von Bahntrassen: {STRING}
 STR_CONFIG_SETTING_AUTO_REMOVE_SIGNALS_HELPTEXT                 :Automatische Entfernung von Signalen während der Errichtung der Bahntrasse, wenn diese sich im Weg befinden. Hinweis: Dies kann zu Unfällen führen
+STR_CONFIG_SETTING_DEMOLISH_STATION_CONFIRM                     :Vor dem Abriss eines Bahnhofs nachfragen: {STRING2}
+STR_CONFIG_SETTING_DEMOLISH_STATION_CONFIRM_HELPTEXT            :Wenn das Abrisswerkzeug einen Bahnhof entfernen würde, erst nachfragen. Das Entfernen einzelner Bahnhofsfelder mit dem Werkzeug zum Entfernen von Bahnhöfen fragt nie
 
 STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT                     :Zeitraffer Geschwindigkeitslimit: {STRING}
 STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT_HELPTEXT            :Begrenzen, wie schnell das Spiel läuft, wenn Zeitraffer aktiviert ist. 0 = unlimitiert (so schnell, wie ihr Computer es erlaubt). Eingaben unter 100% können das Spiel verlangsamen. Das obere Limit hängt von den technischen Spezifikationen ihres Computer ab und kann großen Einfluss auf das Spiel haben
 STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT_VAL                 :{NUM}% normale Spielgeschwindigkeit
 ###setting-zero-is-special
 STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT_ZERO                :Keine Beschränkung (so schnell wie ihr Computer es erlaubt)
+STR_CONFIG_SETTING_SLOW_MOTION_SPEED                            :Zeitlupen-Geschwindigkeit: {STRING2}
+STR_CONFIG_SETTING_SLOW_MOTION_SPEED_HELPTEXT                   :Wie schnell das Spiel in Zeitlupe läuft, damit man Fahrzeuge genau beobachten kann. Ein Doppelklick auf die Schnellvorlauf-Taste schaltet sie ein, ein einfacher Klick kehrt zur normalen Geschwindigkeit zurück
+STR_CONFIG_SETTING_SLOW_MOTION_SPEED_VAL                        :{NUM}% der normalen Spielgeschwindigkeit
 
 STR_CONFIG_SETTING_SOUND_TICKER                                 :Nachrichtenticker: {STRING}
 STR_CONFIG_SETTING_SOUND_TICKER_HELPTEXT                        :Soundeffekte für Kurzfassungen von Nachrichten abspielen (Ticker)
@@ -1888,12 +2044,27 @@ STR_CONFIG_SETTING_SERVINT_DISABLED                             :Deaktiviert
 
 STR_CONFIG_SETTING_NOSERVICE                                    :Wartung deaktivieren, wenn Pannen abgeschaltet: {STRING}
 STR_CONFIG_SETTING_NOSERVICE_HELPTEXT                           :Schicke Fahrzeuge nicht zur Wartung, wenn Pannen ausgeschaltet sind
+STR_CONFIG_SETTING_IMPROVEDLOAD                                 :An Bahnhöfen ein Fahrzeug nach dem anderen beladen: {STRING2}
+STR_CONFIG_SETTING_IMPROVEDLOAD_HELPTEXT                        :Wenn an, belädt ein Bahnhof ein Fahrzeug nach dem anderen. Ein Fahrzeug, das auf volle Ladung wartet, beansprucht, was am Bahnhof ist, für sich und füllt sich ganz, während Fahrzeuge an den anderen Bahnsteigen nichts bekommen, bis sie an der Reihe sind; wer zuerst kommt, lädt zuerst. Wenn aus, laden alle gleichzeitig und teilen sich, was da ist, sodass eine volle Ladung länger dauert, aber niemand untätig steht. Das ist die Einstellung für das ganze Spiel; ein einzelner Bahnhof wird mit der Taste Der Reihe nach in seinem eigenen Fenster davon ausgenommen
 
 STR_CONFIG_SETTING_STATION_LENGTH_LOADING_PENALTY               :Verringerung der Ladegeschwindigkeit für Züge die länger als die Station sind: {STRING}
 STR_CONFIG_SETTING_STATION_LENGTH_LOADING_PENALTY_HELPTEXT      :Falls aktiviert, laden Züge, die zu lang für den Bahnhof sind, langsamer, als solche, die passen. Diese Option hat keine Auswirkung auf die Wegfindung
 
 STR_CONFIG_SETTING_WAGONSPEEDLIMITS                             :Berücksichtige Waggonhöchstgeschwindigkeit: {STRING}
 STR_CONFIG_SETTING_WAGONSPEEDLIMITS_HELPTEXT                    :Begrenze die Höchstgeschwindigkeit eines Zuges durch die jeweiligen Höchstgeschwindigkeiten der mitgeführten Waggons
+STR_CONFIG_SETTING_NO_ENGINE_CARGO                              :Keine Fracht auf Lokomotiven: {STRING2}
+STR_CONFIG_SETTING_ORIGINAL_ROADVEH                             :Die eigenen Straßenfahrzeuge des Spiels: {STRING2}
+STR_CONFIG_SETTING_ORIGINAL_SHIPS                               :Die eigenen Schiffe des Spiels: {STRING2}
+STR_CONFIG_SETTING_ORIGINAL_AIRCRAFT                            :Die eigenen Flugzeuge des Spiels: {STRING2}
+STR_CONFIG_SETTING_ORIGINAL_TRAINS                              :Die eigenen Züge und Wagen des Spiels: {STRING2}
+STR_CONFIG_SETTING_ORIGINAL_VEHICLES_HELPTEXT                   :Ein Fahrzeugset schaltet die eigenen Fahrzeuge des Spiels meist aus, weil es sie ersetzen will, und genau dafür installiert man es. „Wie die Sets sagen“ überlässt das ihnen. „Immer“ bringt die eigenen Fahrzeuge des Spiels zurück, egal was ein Set mit ihnen gemacht hat, und „Nie“ nimmt sie weg, auch wo kein Set etwas dagegen hatte. Jede Fahrzeugart wird einzeln gefragt, damit dich ein Lkw-Set nicht die Züge des Spiels kostet. Bereits gebaute Fahrzeuge fahren so oder so weiter, und ein Fahrzeug kommt nur in die Klimazonen zurück, für die es gebaut wurde
+STR_CONFIG_SETTING_ORIGINAL_VEHICLES_AS_SETS                    :Wie die Sets sagen
+STR_CONFIG_SETTING_ORIGINAL_VEHICLES_ALWAYS                     :Immer
+STR_CONFIG_SETTING_ORIGINAL_VEHICLES_NEVER                      :Nie
+STR_CONFIG_SETTING_VEHICLES_ORIGINAL                            :{ORANGE}Die eigenen Fahrzeuge des Spiels
+STR_CONFIG_SETTING_NO_ENGINE_CARGO_HELPTEXT                     :Wenn aktiviert, transportieren Lokomotiven überhaupt keine Fracht, was auch immer ihr Set angibt – Wagen laden, Loks ziehen. Die Kohle eines Tenders oder der Postraum einer Lok gelten als Brennstoff, nicht als Fracht. Vorhandene Loks verlieren ihre Kapazität (und kippen ihre Fracht aus), wenn dies eingeschaltet oder ein Spielstand damit geladen wird
+STR_CONFIG_SETTING_AIRCRAFT_RANGE                               :Maximale Reichweite von Flugzeugen aktivieren: {STRING2}
+STR_CONFIG_SETTING_AIRCRAFT_RANGE_HELPTEXT                      :Wenn aktiviert, können NewGRFs die maximale Reichweite von Flugzeugen begrenzen
 
 
 STR_CONFIG_SETTING_DISABLE_ELRAILS                              :Deaktiviere elektrifizierte Strecken: {STRING}
@@ -2059,6 +2230,8 @@ STR_CONFIG_SETTING_ZOOM_MIN                                     :Maximale Hinein
 STR_CONFIG_SETTING_ZOOM_MIN_HELPTEXT                            :Maximale Vergrößerung für Kartenansichten. Bedenke, dass höhere Vergrößerungsstufen mehr Arbeitsspeicher benötigen
 STR_CONFIG_SETTING_ZOOM_MAX                                     :Maximale Herauszoomstufe: {STRING}
 STR_CONFIG_SETTING_ZOOM_MAX_HELPTEXT                            :Maximale Verkleinerungsstufe für Kartenansichten. Höhere Verkleinerungsstufen können Ruckeln verursachen
+STR_CONFIG_SETTING_ZOOM_LVL_IN_16X                              :16x
+STR_CONFIG_SETTING_ZOOM_LVL_IN_8X                               :8x
 ###length 6
 STR_CONFIG_SETTING_ZOOM_LVL_MIN                                 :4×
 STR_CONFIG_SETTING_ZOOM_LVL_IN_2X                               :2×
@@ -2069,6 +2242,247 @@ STR_CONFIG_SETTING_ZOOM_LVL_OUT_8X                              :8×
 
 STR_CONFIG_SETTING_SPRITE_ZOOM_MIN                              :Höchste Auflösung der Sprites: {STRING}
 STR_CONFIG_SETTING_SPRITE_ZOOM_MIN_HELPTEXT                     :Limitiert die maximale Auflösung, die von Sprites verwendet wird. Das Limitieren der Sprite-Auflösung verhindert das Verwenden von hochauflösenden Grafiken selbst dann, wenn diese verfügbar sind. Dies kann dabei helfen, eine einheitliche Spieldarstellung zu erhalten, wenn GRF-Dateien mit und ohne hochauflösenden Grafiken verwendet werden
+STR_CONFIG_SETTING_SPRITE_CACHE_SIZE                            :Speicher für Sprites: {STRING2}
+STR_CONFIG_SETTING_SPRITE_CACHE_SIZE_HELPTEXT                   :Wie viel Speicher das Spiel für Sprites verwenden darf – die Bilder des Basissets und der NewGRFs, nicht die 3D-Objekte, die eigenen Speicher haben –, mit einem 32bpp-Blitter (ein Viertel davon mit 8bpp). Ist er voll, wirft das Spiel Sprites weg und lädt sie neu, während sich die Ansicht bewegt, was als Ruckeln sichtbar wird. Viel Sprite-Speicher ist nicht mehr nötig: 16x-Sprites (zin16) sind eine veraltete Technik, ersetzt durch die 3D-Objekte. Der Standard, 2048 MB, reicht für den Standardzoom dieses Spiels, 8x
+STR_CONFIG_SETTING_SPRITE_CACHE_SIZE_VALUE                      :{COMMA} MB
+STR_CONFIG_SETTING_SPRITE_MITCHELL                              :Mitchell zum Verkleinern von Sprites verwenden: {STRING2}
+STR_CONFIG_SETTING_SPRITE_MITCHELL_HELPTEXT                     :Der 8x- und 4x-Zoom eines 32bpp-Sets, das nur feinere Bilder zeichnet (zin16 oder zin8), wird direkt aus seinem feinsten Bild mit dem Mitchell-Filter erzeugt: schärfere Kanten, Schienen und Schriften, helle Teile nicht abgedunkelt. Aus: sie werden halbierend aus dem Mittel jedes 2x2-Blocks erzeugt. Mitchell braucht etwa doppelt so lange zum Laden eines Sprites, was als kurzes Ruckeln sichtbar werden kann, wenn viele neue Bilder auf einmal erscheinen. Sets, die ihr eigenes 8x und 4x zeichnen, bleiben unberührt
+STR_CONFIG_SETTING_THREE_D                                      :3D: drehende Vorschauen und drehbare Kartenansicht: {STRING2}
+STR_CONFIG_SETTING_OBJECT_ORIGINAL_SIZE                         :3D-Fahrzeuge (Züge, Straßenfahrzeuge, Schiffe, Flugzeuge) in der Größe des Originalspiels, größer (BRYLE); aus kleiner (CZTR): {STRING2}
+STR_CONFIG_SETTING_OBJECT_ORIGINAL_SIZE_HELPTEXT                :Jedes Fahrzeug, das das Spiel aus seinem 3D-Objekt zeichnet (die GRFs mit Objekten: nicht aus ihren Bildern), alle auf einmal: in der Größe des Originalspiels, wie die größeren Sets zeichnen (BRYLE), 20 % größer; aus: kleiner, im Maßstab von CZTR. Die Länge von Zügen und Straßenfahrzeugen ist die des Objekts, ein Zug ist also so lang, wie er aussieht. Für ein neues Spiel: im Hauptmenü vor dem Start einstellen
+STR_CONFIG_SETTING_THREE_D_GROUPS                               :3D
+STR_CONFIG_SETTING_THREE_D_GROUP_HOUSES                         :Häuser
+STR_CONFIG_SETTING_THREE_D_HOUSES_MAP                           :Häuser in 3D von oben: {STRING2}
+STR_CONFIG_SETTING_THREE_D_HOUSES_MAP_HELPTEXT                  :Auf der Karte, in der gedrehten Ansicht und den kleinen Ansichten: die Häuser der Städte als 3D-Objekte. Aus: die Originalhäuser von OpenTTD so, wie dieses Spiel sie vor den 3D-Objekten zeichnete – einfache Kästen, wenn sich die Ansicht dreht, ihre Originalbilder, wenn die Ansicht nach Norden zeigt
+STR_CONFIG_SETTING_THREE_D_HOUSES_EYE                           :Häuser in 3D aus den Augen: {STRING2}
+STR_CONFIG_SETTING_THREE_D_HOUSES_EYE_HELPTEXT                  :In der Ich-Perspektive und im Führerstand: die Häuser der Städte als 3D-Objekte. Aus: die Originalhäuser von OpenTTD als einfache Kästen
+STR_CONFIG_SETTING_THREE_D_GROUP_BRIDGES                        :Brücken
+STR_CONFIG_SETTING_THREE_D_BRIDGES_MAP                          :Brücken in 3D von oben: {STRING2}
+STR_CONFIG_SETTING_THREE_D_BRIDGES_MAP_HELPTEXT                 :Auf der Karte, in der gedrehten Ansicht und den kleinen Ansichten: Brücken und Aquädukte aus ihren 3D-Teilen. Aus: die Brücken des Spiels
+STR_CONFIG_SETTING_THREE_D_BRIDGES_EYE                          :Brücken in 3D aus den Augen: {STRING2}
+STR_CONFIG_SETTING_THREE_D_BRIDGES_EYE_HELPTEXT                 :In der Ich-Perspektive und im Führerstand: Brücken und Aquädukte aus ihren 3D-Teilen. Aus: die Brücken des Spiels
+STR_CONFIG_SETTING_THREE_D_GROUP_RAILS                          :Gleise
+STR_CONFIG_SETTING_THREE_D_RAILS_MAP                            :Gleise in 3D von oben: {STRING2}
+STR_CONFIG_SETTING_THREE_D_RAILS_MAP_HELPTEXT                   :Auf der Karte, in der gedrehten Ansicht und den kleinen Ansichten: Gleise aus 3D-Schwellen, Schienen und Schotter. Aus: die Gleise des Spiels oder eines Sets
+STR_CONFIG_SETTING_THREE_D_RAILS_EYE                            :Gleise in 3D aus den Augen: {STRING2}
+STR_CONFIG_SETTING_THREE_D_RAILS_EYE_HELPTEXT                   :In der Ich-Perspektive und im Führerstand: Gleise aus 3D-Schwellen, Schienen und Schotter. Aus: die Gleise des Spiels oder eines Sets
+STR_CONFIG_SETTING_THREE_D_GROUP_CATENARY                       :Oberleitung
+STR_CONFIG_SETTING_THREE_D_CATENARY_MAP                         :Oberleitung in 3D von oben: {STRING2}
+STR_CONFIG_SETTING_THREE_D_CATENARY_MAP_HELPTEXT                :Auf der Karte, in der gedrehten Ansicht und den kleinen Ansichten: die Oberleitung aus 3D-Masten und Drähten. Aus: die Oberleitung des Spiels
+STR_CONFIG_SETTING_THREE_D_CATENARY_EYE                         :Oberleitung in 3D aus den Augen: {STRING2}
+STR_CONFIG_SETTING_THREE_D_CATENARY_EYE_HELPTEXT                :In der Ich-Perspektive und im Führerstand: die Oberleitung aus 3D-Masten und Drähten. Aus: die Oberleitung des Spiels
+STR_CONFIG_SETTING_THREE_D_CATENARY_MASTS_MAP                   :Oberleitungsmasten von oben: {STRING2}
+STR_CONFIG_SETTING_THREE_D_CATENARY_MASTS_MAP_HELPTEXT          :Die Masten der 3D-Oberleitung auf der Karte, in der gedrehten Ansicht und den kleinen Ansichten. Aus: nur ihre Drähte
+STR_CONFIG_SETTING_THREE_D_CATENARY_MASTS_EYE                   :Oberleitungsmasten aus den Augen: {STRING2}
+STR_CONFIG_SETTING_THREE_D_CATENARY_MASTS_EYE_HELPTEXT          :Die Masten der 3D-Oberleitung in der Ich-Perspektive und im Führerstand. Aus: nur ihre Drähte
+STR_CONFIG_SETTING_THREE_D_CATENARY_SPACING                     :Oberleitungsmasten alle: {STRING2}
+STR_CONFIG_SETTING_THREE_D_CATENARY_SPACING_HELPTEXT            :Wie weit die Masten der 3D-Oberleitung entlang des Gleises auseinander stehen, als der Abstand, mit dem Signale gezogen werden
+STR_CONFIG_SETTING_THREE_D_CATENARY_SPACING_VALUE               :{COMMA} Feld{P 0 "" er}
+STR_CONFIG_SETTING_THREE_D_WHEELS                               :Räder von 3D-Fahrzeugen drehen sich: {STRING2}
+STR_CONFIG_SETTING_THREE_D_WHEELS_HELPTEXT                      :Die Räder von Fahrzeugen aus 3D-Objekten drehen sich beim Fahren, und die vorderen lenken in den Kurven (aus der Nähe, im Führerstand und in der Ich-Perspektive zu sehen). Aus: die Räder stehen still
+STR_CONFIG_SETTING_THREE_D_GPU                                  :3D-Bilder von der Grafikkarte zeichnen: {STRING2}
+STR_CONFIG_SETTING_THREE_D_GPU_HELPTEXT                         :Die Bilder der 3D-Fahrzeuge, Figuren und Effekte zeichnet die Grafikkarte (OpenGL 3.3, in einem eigenen Thread) statt des Prozessors. Jeder Schritt mit der Karte wird in 3d_karta.log im OpenTTD-Ordner geschrieben; bringt die Karte das Spiel zum Absturz, schaltet der nächste Start sie aus und sagt, woran es gestorben ist (das Protokoll bleibt als 3d_karta_minule.log)
+STR_CONFIG_SETTING_NIGHT                                        :Nacht: {STRING2}
+STR_CONFIG_SETTING_NIGHT_HELPTEXT                               :Die Karte wie bei Nacht: abgedunkelt, die Lichter der Fahrzeuge an. Nur das Bild ändert sich, nichts am Spiel. Auch im Hilfe-Menü und über die Konsole. Braucht den 32bpp-Blitter
+STR_CONFIG_SETTING_NIGHT_LIGHT                                  :Licht bei Nacht: {STRING2}
+STR_CONFIG_SETTING_NIGHT_LIGHT_HELPTEXT                         :Wie dunkel die Nacht ist (eingeschaltet im Hilfe-Menü oder über die Konsole): von dunkler Nacht bis fast zur Morgendämmerung, mehr Licht zum Sehen. Auf der Karte und in den Ansichten aus den Augen und dem Führerstand
+STR_CONFIG_SETTING_NIGHT_LIGHT_DARK                             :dunkle Nacht
+STR_CONFIG_SETTING_NIGHT_LIGHT_MOON                             :Mondlicht
+STR_CONFIG_SETTING_NIGHT_LIGHT_FULL_MOON                        :Vollmond
+STR_CONFIG_SETTING_NIGHT_LIGHT_BRIGHT_MOON                      :heller Vollmond
+STR_CONFIG_SETTING_NIGHT_LIGHT_DAWN                             :fast Morgendämmerung
+STR_CONFIG_SETTING_EYE_SHADOWS                                  :Schatten in der Ansicht aus den Augen: {STRING2}
+STR_CONFIG_SETTING_EYE_SHADOWS_HELPTEXT                         :Am Tag werfen die Gebäude in den Ansichten aus den Augen und dem Führerstand Sonnenschatten. Die Schattenkarte wird neu erstellt, sobald andere Gebäude in der Nähe sind, was auf einem langsamen Rechner ruckeln kann, wenn der Fußgänger durch eine Stadt geht. Die Lichter bei Nacht sind eine eigene Sache und bleiben so oder so
+STR_CONFIG_SETTING_MAP_GRASS                                    :Grasoberfläche auf der Karte: {STRING2}
+STR_CONFIG_SETTING_MAP_GRASS_HELPTEXT                           :Das Gras des gemäßigten Klimas wird auch auf der Karte als Grasfläche gezeichnet, nicht als die originalen karierten Felder. In der Ansicht aus den Augen ist es immer Gras
+STR_CONFIG_SETTING_EYE_ROADS                                    :Glatte Straßen und glattes Wasser in der Ansicht aus den Augen: {STRING2}
+STR_CONFIG_SETTING_EYE_ROADS_HELPTEXT                           :In der Ansicht aus den Augen werden der Asphalt der Straßen und das Wasser geglättet, und die weißen Markierungen der Straßen bekommen scharfe Kanten, bei Originalstraßen wie bei denen eines Sets. Die Karte bleibt, wie sie ist
+STR_CONFIG_SETTING_CAB_CAMERA                                   :Kamera des Führerstands: {STRING2}
+STR_CONFIG_SETTING_CAB_CAMERA_HELPTEXT                          :Was die Ansicht aus dem Führerstand eines Fahrzeugs zeigt, und die Ansicht aus einem mit E bestiegenen Fahrzeug: das Auge im Kopf des Fahrers mit dem Innenraum des 3D-Modells ringsum, dasselbe Auge ohne das Modell, oder das Auge über dem Dach, das von oben und hinten auf das Fahrzeug blickt. Die Taste Kamera im Fenster schaltet sie durch und blickt wieder nach vorn
+STR_CONFIG_SETTING_CAB_MSTS_KEYS                                :Züge von MSTS mit den Tasten von MSTS fahren: {STRING2}
+STR_CONFIG_SETTING_CAB_MSTS_KEYS_HELPTEXT                       :Wie ein Zug von MSTS aus seinem Führerstand gefahren wird: aus mit den Pfeilen (hoch mehr Leistung, runter die E-Bremse und die Bremse, am Ende gehalten die Notbremse; I die Hupe), an mit den Tasten von MSTS (D und A der Fahrschalter, ' und ; die Bremse, ] und [ die Lokbremse, . und , die E-Bremse, W und S der Fahrtrichtungsschalter, Rücktaste die Notbremse, Leertaste die Hupe). Die Taste unten im Fenster des Führerstands schaltet das auch um
+STR_CONFIG_SETTING_CAB_CAMERA_INSIDE                            :Innenraum
+STR_CONFIG_SETTING_CAB_CAMERA_BARE                              :ohne Innenraum
+STR_CONFIG_SETTING_CAB_CAMERA_ROOF                              :über dem Dach
+STR_CONFIG_SETTING_ROUND_TRACK_CURVES                           :Runde Gleiskurven: {STRING2}
+STR_CONFIG_SETTING_ROUND_TRACK_CURVES_HELPTEXT                  :Eine Gleiskurve – eine Gerade, ein diagonales Stück, eine Gerade – wird in der gedrehten Ansicht als ein runder Bogen über etwa zwei Felder gezeichnet, und ein Zug darauf wird entlang des Bogens gedreht als sein 3D-Abbild gezeichnet. An einer Weiche wird der Abzweig gerundet, der gerade Weg bleibt gerade. Nur das Aussehen: das Gleis wird gebaut und befahren wie immer. Nach Norden ausgerichtet (Winkel 0, zum Bauen) sind die Kurven wie immer. Braucht den 32bpp-Blitter. Aus: die Kurven sind pixelgenau wie immer
+STR_FIRST_PERSON_CAPTION                                        :{WHITE}Ich-Perspektive
+STR_FIRST_PERSON_FULL_TOOLTIP                                   :{BLACK}Die Ansicht über den ganzen Bildschirm, und zurück
+STR_FIRST_PERSON_HERE                                           :Hier
+STR_FIRST_PERSON_HERE_TOOLTIP                                   :{BLACK}Den Fußgänger dorthin setzen, wohin die Hauptansicht blickt
+STR_FIRST_PERSON_COUPLE                                         :Kuppeln
+STR_FIRST_PERSON_DECOUPLE                                       :Abkuppeln
+STR_FIRST_PERSON_CENTRE                                         :Auf der Karte
+STR_FIRST_PERSON_CENTRE_TOOLTIP                                 :{BLACK}Den Ort des Fußgängers in der Hauptansicht zeigen
+STR_FIRST_PERSON_STAND_FRONT                                    :Führerstand vorne
+STR_FIRST_PERSON_STAND_BACK                                     :Führerstand hinten
+STR_FIRST_PERSON_STAND_TOOLTIP                                  :{BLACK}Zum anderen Führerstand wechseln: vorne oder hinten am Fahrzeug
+STR_FIRST_PERSON_RUN                                            :Rennen
+STR_FIRST_PERSON_RUN_TOOLTIP                                    :{BLACK}Rennen statt gehen (Umschalt gedrückt halten rennt auch)
+STR_FIRST_PERSON_WHERE                                          :Bei {TOWN}, Feld {NUM}, {NUM}, Blickrichtung {NUM}°
+STR_FIRST_PERSON_LINE                                           :Gesundheit {NUM}/{NUM} · bei {TOWN}
+STR_FIRST_PERSON_NEAR_TOWN                                      :Bei {TOWN}
+STR_FIRST_PERSON_LINE_AND                                       :{RAW_STRING} · {RAW_STRING}
+STR_FIRST_PERSON_LINE_HINT                                      :{RAW_STRING} · {YELLOW}{RAW_STRING}
+STR_FIRST_PERSON_LINE_HINT_ONLY                                 :{YELLOW}{RAW_STRING}
+STR_FIRST_PERSON_WEAPON_AMMO                                    :{STRING} · {STRING} × {NUM}
+STR_FIRST_PERSON_NEEDS_32BPP                                    :Die Ansicht braucht den 32bpp-Blitter
+STR_FIRST_PERSON_INVENTORY                                      :Inventar (I)
+STR_FIRST_PERSON_INVENTORY_TOOLTIP                              :{BLACK}Was der Fußgänger trägt, Dinge kaufen und benutzen (Taste I)
+STR_FIRST_PERSON_SHOP_HERE                                      :{STRING}: drücke I
+STR_FIRST_PERSON_SELLER_HERE                                    :Hundeverkäufer: drücke I
+STR_FIRST_PERSON_MAT_HERE                                       :Mat verkauft Marihuana: drücke I
+STR_FIRST_PERSON_NURSE_HERE                                     :Krankenschwester, Krankenversicherung: drücke I
+STR_FIRST_PERSON_PLANT_GROWING                                  :Marihuana wächst: Ernte in {NUM} Tag{P "" en}
+STR_FIRST_PERSON_PLANT_RIPE                                     :E: Marihuana ernten
+STR_FIRST_PERSON_TENT_STRIKE                                    :E: Zelt zusammenlegen
+STR_FIRST_PERSON_FISH_WAITING                                   :Warte auf einen Biss · ein Klick holt den Haken ein
+STR_FIRST_PERSON_FISH_BITE                                      :Ein Biss! Klick!
+STR_FIRST_PERSON_FISH_CAUGHT                                    :Gefangen: {STRING}
+STR_FIRST_PERSON_FISH_ESCAPED                                   :Der Fisch ist entkommen
+STR_FIRST_PERSON_FISH_NO_WATER                                  :Dort ist kein Wasser
+STR_FIRST_PERSON_FISH_SWIMMING                                  :Kein Angeln beim Schwimmen
+STR_FIRST_PERSON_PLANT_HAY                                      :E: Marihuana-Heu ernten
+STR_FIRST_PERSON_BOARD_HERE                                     :E: in {VEHICLE} einsteigen
+STR_FIRST_PERSON_HELM_HERE                                      :E: das Steuer von {VEHICLE} übernehmen
+STR_FIRST_PERSON_ASHORE_HERE                                    :E: an Land gehen
+STR_FIRST_PERSON_INTO_WATER_HERE                                :E: ins Wasser steigen
+STR_FIRST_PERSON_PICK_HERE                                      :E: den Pilz pflücken ({RAW_STRING})
+STR_FIRST_PERSON_FEED_DRAGON                                    :E: den Drachen füttern
+STR_FIRST_PERSON_GRILL                                          :E: am Feuer grillen
+STR_FIRST_PERSON_DOOR_OPEN                                      :E: die Tür öffnen
+STR_FIRST_PERSON_DOOR_SHUT                                      :E: die Tür schließen
+STR_FIRST_PERSON_WINDOW_OPEN                                    :E: das Fenster öffnen
+STR_FIRST_PERSON_WINDOW_SHUT                                    :E: das Fenster schließen
+STR_FIRST_PERSON_TAKE_VEHICLE                                   :E: {ENGINE} nehmen
+STR_FIRST_PERSON_RIDING                                         :In {VEHICLE} · {VELOCITY} · du fährst
+STR_FIRST_PERSON_RIDING_ROUTE                                   :In {VEHICLE} · {VELOCITY} · fährt seine Route
+STR_WALKER_INVENTORY_CAPTION                                    :{WHITE}Inventar
+STR_DRAGON_FEED_CAPTION                                         :{WHITE}Den Drachen füttern
+STR_DRAGON_FEED_ITEM                                            :{STRING} ({COMMA})
+STR_DRAGON_FEED_NOTHING                                         :Du hast nichts, was du ihm geben könntest
+STR_FOREST_GRILL_CAPTION                                        :{WHITE}Grill
+STR_FOREST_GRILL_LAMB                                           :Ein Lamm braten
+STR_FOREST_GRILL_PIGLET                                         :Ein Ferkel braten
+STR_FOREST_GRILL_CALF                                           :Ein Kalb braten
+STR_FOREST_GRILL_EAT                                            :Essen
+STR_WALKER_NO_COMPANY                                           :Ein Zuschauer trägt nichts: tritt einer Firma bei
+STR_WALKER_HEALTH                                               :Gesundheit: {NUM}/{NUM}
+STR_WALKER_CARRIED                                              :Du trägst:
+STR_WALKER_ITEM_COUNT                                           :{STRING} × {NUM}
+STR_WALKER_ITEM_COUNT_KEY                                       :{NUM}: {STRING} × {NUM}
+STR_WALKER_QUICK_KEYS_HINT                                      :Maus über ein Ding und 1 bis 9 drücken: seine Schnelltaste
+STR_WALKER_USE                                                  :[benutzen, +{NUM} Gesundheit]
+STR_WALKER_TAKE                                                 :[in die Hand nehmen]
+STR_WALKER_IN_HAND                                              :[in der Hand, wegstecken]
+STR_WALKER_TAKE_LIGHT                                           :[in die linke Hand nehmen]
+STR_WALKER_LIGHT_IN_HAND                                        :[in der linken Hand, löschen]
+STR_WALKER_FOR_SALE                                             :Hier zu kaufen ({STRING}):
+STR_WALKER_NOTHING_FOR_SALE                                     :Hier gibt es nichts zu kaufen. Geh zu einer Kneipe, einem Automaten, einem Coffeeshop oder einem Laden einer Stadt.
+STR_WALKER_BUY                                                  :[kaufen für {CURRENCY_LONG}]
+STR_WALKER_SHOP                                                 :Laden
+STR_WALKER_DOGS_FOR_SALE                                        :Hunde zu verkaufen ({RAW_STRING}):
+STR_WALKER_DOG                                                  :{RAW_STRING}
+STR_WALKER_YOUR_DOG                                             :Dein Hund: {RAW_STRING}
+STR_WALKER_LET_DOG_GO                                           :[gehen lassen]
+STR_WALKER_PLANT                                                :[vor dir pflanzen]
+STR_WALKER_PITCH                                                :[vor dir aufstellen]
+STR_WALKER_MAT_SELLS                                            :Mat verkauft:
+STR_WALKER_NURSE_SELLS                                          :Eine Krankenschwester der Kirche verkauft:
+STR_WALKER_NURSE_INSURANCE                                      :Krankenversicherung für {COMMA} Tage: eine Krankenschwester geht mit dir und heilt dich
+STR_WALKER_INSURED                                              :Krankenversicherung: noch {COMMA} Tag{P "" e}
+STR_WALKER_MATYLDA_SELLS                                        :Matylda verkauft:
+STR_WALKER_ITEM_HAMMER                                          :Großer Hammer
+STR_WALKER_ITEM_ARMOUR                                          :Rüstung
+STR_WALKER_ITEM_BOOTS                                           :Stiefel
+STR_WALKER_ITEM_BEER                                            :Bier
+STR_WALKER_ITEM_CIGARETTES                                      :Zigaretten
+STR_WALKER_ITEM_MARIJUANA                                       :Marihuana
+STR_WALKER_ITEM_GOODS                                           :Güter
+STR_WALKER_ITEM_BOW                                             :Bogen
+STR_WALKER_ITEM_ARROWS                                          :Pfeile
+STR_WALKER_ITEM_CROSSBOW                                        :Armbrust
+STR_WALKER_ITEM_BOLTS                                           :Armbrustbolzen
+STR_WALKER_ITEM_SWORD                                           :Schwert
+STR_WALKER_ITEM_TWO_HANDED_SWORD                                :Zweihänder
+STR_WALKER_ITEM_TORCH                                           :Fackel
+STR_WALKER_ITEM_LANTERN                                         :Laterne
+STR_WALKER_ITEM_MACHINE_GUN                                     :Maschinengewehr
+STR_WALKER_ITEM_BULLETS                                         :Patronen
+STR_WALKER_ITEM_ROCKET_LAUNCHER                                 :Raketenwerfer
+STR_WALKER_ITEM_ROCKETS                                         :Raketen
+STR_WALKER_ITEM_MUSHROOMS                                       :Pilze
+STR_WALKER_ITEM_SEEDLING                                        :Marihuana-Setzling im Topf
+STR_WALKER_ITEM_HAY                                             :Marihuana-Heu
+STR_WALKER_ITEM_WAR_HAMMER                                      :Kriegshammer
+STR_WALKER_ITEM_PITCHFORK                                       :Heugabel
+STR_WALKER_ITEM_PAPER_LANTERN                                   :Papierlaterne
+STR_WALKER_ITEM_IRON_LANTERN                                    :Kerzenlaterne
+STR_WALKER_ITEM_MUSHROOM_GOULASH                                :Pilzgulasch
+STR_WALKER_ITEM_MINE_HAMMER                                     :Bergmannshammer
+STR_WALKER_ITEM_CELTIC_TENT                                     :Keltisches Zelt
+STR_WALKER_ITEM_CAMPING_TENT                                    :Campingzelt
+STR_WALKER_ITEM_FISHING_ROD                                     :Bambus-Angelrute
+STR_WALKER_ITEM_PERCH                                           :Großer grüner Barsch
+STR_WALKER_ITEM_DISCUS                                          :Diskusfisch
+STR_WALKER_ITEM_GOLDFISH                                        :Schleierschwanz-Goldfisch
+STR_WALKER_ITEM_SHORT_ROD                                       :Kurze Angelrute
+STR_ERROR_WALKER_CAN_T_BUY                                      :{WHITE}Kann es nicht kaufen...
+STR_ERROR_WALKER_CAN_T_USE                                      :{WHITE}Kann es nicht benutzen...
+STR_ERROR_WALKER_NOT_SOLD_HERE                                  :{WHITE}Das wird hier nicht verkauft
+STR_ERROR_WALKER_HAS_THIS_DOG                                   :{WHITE}Dieser geht schon mit dir
+STR_ERROR_WALKER_CARRIES_TOO_MANY                               :{WHITE}Mehr kann man nicht tragen
+STR_ERROR_WALKER_CANNOT_USE                                     :{WHITE}Das kann man (noch) nicht benutzen
+STR_ERROR_WALKER_HAS_NONE                                       :{WHITE}Du hast keine
+STR_ERROR_WALKER_CAN_T_PLANT                                    :{WHITE}Kann nicht pflanzen...
+STR_ERROR_WALKER_CAN_T_HARVEST                                  :{WHITE}Kann nicht ernten...
+STR_ERROR_WALKER_CAN_T_FEED                                     :{WHITE}Kann ihn nicht füttern...
+STR_ERROR_WALKER_CANNOT_PLANT_HERE                              :{WHITE}Hier wächst es nicht
+STR_ERROR_WALKER_CAN_T_PITCH                                    :{WHITE}Kann das Zelt nicht aufstellen...
+STR_ERROR_WALKER_CAN_T_STRIKE                                   :{WHITE}Kann das Zelt nicht zusammenlegen...
+STR_ERROR_WALKER_TENT_NOT_FREE                                  :{WHITE}... das Feld vor dir ist kein freies Land (eine Straße, ein Gebäude, Wasser, ein Feld)
+STR_ERROR_WALKER_TENT_NOT_FLAT                                  :{WHITE}... das Feld vor dir ist nicht eben
+STR_ERROR_WALKER_TENT_ALREADY                                   :{WHITE}... dort steht schon ein Zelt
+STR_ERROR_WALKER_TOO_MANY_PLANTS                                :{WHITE}Mehr Pflanzen kannst du nicht haben
+STR_ERROR_WALKER_PLANT_NOT_RIPE                                 :{WHITE}Es ist noch nicht reif
+STR_CAB_VIEW_CAMERA                                             :{BLACK}Kamera: {STRING}
+STR_CAB_VIEW_CAMERA_TOOLTIP                                     :{BLACK}Die nächste Kamera: der Innenraum ums Auge, ohne Innenraum, über dem Dach; der Kopf blickt wieder nach vorn. Die Taste C macht dasselbe
+STR_CAB_VIEW_CONTROLS                                           :{BLACK}Steuerung: {STRING}
+STR_CAB_VIEW_CONTROLS_ARROWS                                    :Pfeile
+STR_CAB_VIEW_CONTROLS_MSTS                                      :MSTS
+STR_CAB_VIEW_CONTROLS_TOOLTIP                                   :{BLACK}Wie der Zug aus seinem Führerstand gefahren wird: mit den Pfeilen (hoch mehr Leistung, runter die E-Bremse und die Bremse, am Ende gehalten die Notbremse; I die Hupe) oder mit den Tasten von MSTS (D/A der Fahrschalter, '/; die Bremse, ]/[ die Lokbremse, ./, die E-Bremse, W/S der Fahrtrichtungsschalter, Rücktaste die Notbremse, Leertaste die Hupe)
+STR_CAB_VIEW_DESK_POWER                                         :{GREEN}Fahrschalter {NUM}/{NUM}
+STR_CAB_VIEW_DESK_IDLE                                          :{SILVER}Fahrschalter 0
+STR_CAB_VIEW_DESK_DYNAMIC                                       :{ORANGE}E-Bremse {NUM}/{NUM}
+STR_CAB_VIEW_DESK_BRAKE                                         :{ORANGE}Bremse {NUM}%
+STR_CAB_VIEW_DESK_ENGINE_BRAKE                                  :{ORANGE}Lokbremse {NUM}%
+STR_CAB_VIEW_DESK_EMERGENCY                                     :{RED}Notbremse
+STR_CAB_VIEW_DESK_NEUTRAL                                       :{SILVER}Fahrtrichtung 0
+STR_CAB_VIEW_DESK_PANTOGRAPH_DOWN                               :{ORANGE}Stromabnehmer unten
+STR_CAB_VIEW_DESK_ALERTER                                       :{RED}Sifa! Drücke Z
+STR_CAB_VIEW_DESK_ALERTER_BRAKED                                :{RED}Sifa-Zwangsbremsung
+STR_CAB_VIEW_AUTO                                               :{BLACK}Route fahren
+STR_CAB_VIEW_AUTO_TOOLTIP                                       :{BLACK}Das Fahrzeug seine Route nach seinen Aufträgen fahren lassen (Taste T): es findet den Weg zu ihnen zurück, abseits der Straße ab der nächsten Straße, auf die es kommt; die Pfeile übernehmen wieder das Steuer, freies Fahren
+STR_CAB_VIEW_DRIVE                                              :{BLACK}Fahren
+STR_CAB_VIEW_LOAD_CARGO                                         :{BLACK}Laden
+STR_CAB_VIEW_LOAD_CARGO_TOOLTIP                                 :{BLACK}Laden, was an der Haltestelle wartet, ein Viertel auf einmal, vor jedem anderen Fahrzeug dort; das Auto steht an einer Durchfahrtshaltestelle deiner Firma. Nochmals gedrückt: anhalten
+STR_CAB_VIEW_UNLOAD_CARGO                                       :{BLACK}Entladen
+STR_CAB_VIEW_UNLOAD_CARGO_TOOLTIP                               :{BLACK}Entladen, was der Bahnhof annimmt, ein Viertel auf einmal, bezahlt als geliefert; das Auto steht an einer Durchfahrtshaltestelle deiner Firma. Nochmals gedrückt: anhalten
+STR_ERROR_CAB_CAN_T_LOAD                                        :{WHITE}Kann nicht laden...
+STR_ERROR_CAB_CAN_T_UNLOAD                                      :{WHITE}Kann nicht entladen...
+STR_CAB_VIEW_DROP_CARGO                                         :{BLACK}Fracht abwerfen
+STR_CAB_VIEW_DROP_CARGO_TOOLTIP                                 :{BLACK}Loslassen, was das Flugzeug trägt, über dem Ort, über den es fliegt (B): eine Bombe für jeden Wagen Sprengstoff an Bord
+STR_ERROR_CAB_CAN_T_DROP                                        :{WHITE}Kann die Fracht nicht abwerfen...
+STR_ERROR_CAB_CAN_T_FIRE                                        :{WHITE}Kann nicht feuern...
+STR_ERROR_CAB_NOT_DRIVEN                                        :{WHITE}... das Fahrzeug fährt seine Route und lädt nach seinen Aufträgen; ein Pfeil übernimmt das Steuer
+STR_ERROR_CAB_NOT_AT_STOP                                       :{WHITE}... das Fahrzeug muss an einer Durchfahrtshaltestelle deiner Firma stehen
+STR_ERROR_CAB_NOT_ACCEPTED                                      :{WHITE}... der Bahnhof nimmt diese Fracht nicht an
+STR_ERROR_CAB_NOTHING_WAITING                                   :{WHITE}... an der Haltestelle wartet nichts, was es transportieren kann
+STR_ERROR_CAB_FULL                                              :{WHITE}... das Fahrzeug ist voll
+STR_ERROR_CAB_EMPTY                                             :{WHITE}... das Fahrzeug ist leer
+STR_CONFIG_SETTING_THREE_D_HELPTEXT                             :Die Kartenansicht dreht sich in jeden Winkel: mittlere Maustaste halten und seitwärts ziehen, oder Y und N drücken (15 Grad pro Druck, mit Strg 45). Zwei Klicks mit der mittleren Taste, Pos1 oder die Leertaste, wenn keine Nachricht oder Fehlermeldung zu schließen ist, stellen die Ansicht wieder nach Norden. Die gedrehte Ansicht ist zum Anschauen: gebaut wird nach Norden ausgerichtet, in 2D. Fahrzeuge, Bahnhöfe und die eigenen Gebäude dieses Spiels drehen sich mit, aus ihren acht Richtungen, die Originalhäuser als Kästen aus ihren eigenen Bildern. Ein Fahrzeug in der Kaufliste und die eigenen Industrien dieses Spiels bekommen eine drehende Vorschau. Aus: das Spiel ist pixelgenau wie immer
+STR_CONFIG_SETTING_SPRITE_ZOOM_LVL_IN_16X                       :16x
+STR_CONFIG_SETTING_SPRITE_ZOOM_LVL_IN_8X                        :8x
 ###length 3
 STR_CONFIG_SETTING_SPRITE_ZOOM_LVL_MIN                          :4x
 STR_CONFIG_SETTING_SPRITE_ZOOM_LVL_IN_2X                        :2x
@@ -2090,6 +2504,32 @@ STR_CONFIG_SETTING_LARGER_TOWNS_VALUE                           :1 von {COMMA}
 STR_CONFIG_SETTING_LARGER_TOWNS_DISABLED                        :Keine
 STR_CONFIG_SETTING_CITY_SIZE_MULTIPLIER                         :Größe von Großstädten bei Spielbeginn: {STRING}×
 STR_CONFIG_SETTING_CITY_SIZE_MULTIPLIER_HELPTEXT                :Durchschnittliche Größe von Großstädten relativ zu normalen Städten bei Spielbeginn
+STR_CONFIG_SETTING_TEMPERATE_TOWNS                              :Gemäßigte Städte: {STRING2}
+STR_CONFIG_SETTING_TEMPERATE_TOWNS_HELPTEXT                     :Wie viele kleine Städte mit den gemäßigten Häusern eine neue Karte zwischen ihren anderen Städten bekommt. Die Zeile des gespielten Klimas ist ausgegraut: das sind die gewöhnlichen Städte. Jede Stadt kann später in ihrem Stadtfenster auf diese Häuser umgestellt werden („Häuser aus“)
+STR_CONFIG_SETTING_ARCTIC_TOWNS                                 :Arktische Städte über der Schneegrenze: {STRING2}
+STR_CONFIG_SETTING_ARCTIC_TOWNS_HELPTEXT                        :An: jede Stadt, die über der Schneegrenze des gemäßigten Klimas gegründet wird – von der Karte oder von einem Spieler –, baut die arktischen Häuser, verschneite Dächer auf dem Schnee; aus: die Städte über der Grenze sind gewöhnlich. Arktische Häuser werden nur über einer Schneegrenze gebaut: Schnee im gemäßigten Klima muss an sein und die Schneegrenze niedrig genug für sie, sonst werden sie gar nicht gebaut – arktische Häuser ohne Schnee gibt es nicht. Jede Stadt wird in ihrem Stadtfenster geändert („Häuser aus“)
+STR_CONFIG_SETTING_TROPIC_TOWNS                                 :Wüstenstädte: {STRING2}
+STR_CONFIG_SETTING_TROPIC_TOWNS_HELPTEXT                        :Wie viele kleine Städte mit den Wüstenhäusern eine neue Karte zwischen ihren anderen Städten bekommt. Die Zeile des gespielten Klimas ist ausgegraut: das sind die gewöhnlichen Städte. Jede Stadt kann später in ihrem Stadtfenster auf diese Häuser umgestellt werden („Häuser aus“)
+STR_CONFIG_SETTING_TOYLAND_TOWNS                                :Spielzeugland-Städte: {STRING2}
+STR_CONFIG_SETTING_TOYLAND_TOWNS_HELPTEXT                       :Wie viele kleine Städte mit den Spielzeugland-Häusern eine neue Karte zwischen ihren anderen Städten bekommt. Die Zeile des gespielten Klimas ist ausgegraut: das sind die gewöhnlichen Städte. Jede Stadt kann später in ihrem Stadtfenster auf diese Häuser umgestellt werden („Häuser aus“)
+STR_CONFIG_SETTING_MARS_TOWNS                                   :Mars-Städte: {STRING2}
+STR_CONFIG_SETTING_MARS_TOWNS_HELPTEXT                          :Wie viele kleine Städte mit den Mars-Häusern eine neue Karte zwischen ihren anderen Städten bekommt. Ihre Häuser kommen aus OpenGFX Mars Houses, die das Spiel selbst herunterlädt, wenn sie fehlen; ohne sie wird keine Mars-Stadt erzeugt. Mars-Häuser entstehen nur in Mars-Städten – jede andere Stadt kann in ihrem Stadtfenster zu einer gemacht werden („Häuser aus“)
+STR_CONFIG_SETTING_CLAY_TOWNS                                   :Lehmstädte: {STRING2}
+STR_CONFIG_SETTING_CLAY_TOWNS_HELPTEXT                          :Wie viele kleine Lehmstädte eine neue Karte zwischen ihren anderen Städten bekommt, wie die Dörfer von Morrowind: sie bauen die gemäßigten Häuser wie jede Stadt, aber in den 3D-Ansichten sind die Häuser Lehmhäuser mit Kuppeln, und die Bäume auf dem Land der Stadt sind Riesenpilze. Die ersten drei sind Drakov, Houbovice und Čarodějov
+STR_CONFIG_SETTING_INDUSTRIES_TEMPERATE                         :Gemäßigte Industrien: {STRING2}
+STR_CONFIG_SETTING_INDUSTRIES_TEMPERATE_HELPTEXT                :An: die Industrien des gemäßigten Klimas in jedem Klima, neben dem, was da ist: das gespielte Klima bekommt die, die ihm fehlen, mit den Frachten, die sie brauchen, und kein Industrieset schaltet sie aus oder setzt seine eigenen an ihre Stelle – die Industrien eines Sets stehen daneben. Aus: das Spiel ist wie immer. Wird beim Start eines neuen Spiels übernommen.
+STR_CONFIG_SETTING_INDUSTRIES_ARCTIC                            :Arktische Industrien: {STRING2}
+STR_CONFIG_SETTING_INDUSTRIES_ARCTIC_HELPTEXT                   :An: die Industrien des arktischen Klimas in jedem Klima, neben dem, was da ist: das gespielte Klima bekommt die, die ihm fehlen, mit den Frachten, die sie brauchen, und kein Industrieset schaltet sie aus oder setzt seine eigenen an ihre Stelle – die Industrien eines Sets stehen daneben. Aus: das Spiel ist wie immer. Wird beim Start eines neuen Spiels übernommen. Die Häuser dieses Klimas müssen im Spiel sein, damit Wasser und Nahrung irgendwohin gehen können: sie können von Hand gebaut, in einem Stadtfenster angehakt oder in den Spieleinstellungen unter Umgebung, Städte eingeschaltet werden.
+STR_CONFIG_SETTING_INDUSTRIES_TROPIC                            :Wüstenindustrien: {STRING2}
+STR_CONFIG_SETTING_INDUSTRIES_TROPIC_HELPTEXT                   :An: die Industrien des Wüstenklimas in jedem Klima, neben dem, was da ist: das gespielte Klima bekommt die, die ihm fehlen, mit den Frachten, die sie brauchen, und kein Industrieset schaltet sie aus oder setzt seine eigenen an ihre Stelle – die Industrien eines Sets stehen daneben. Aus: das Spiel ist wie immer. Wird beim Start eines neuen Spiels übernommen. Die Häuser dieses Klimas müssen im Spiel sein, damit Wasser und Nahrung irgendwohin gehen können: sie können von Hand gebaut, in einem Stadtfenster angehakt oder in den Spieleinstellungen unter Umgebung, Städte eingeschaltet werden.
+STR_CONFIG_SETTING_INDUSTRIES_TOYLAND                           :Spielzeugland-Industrien: {STRING2}
+STR_CONFIG_SETTING_INDUSTRIES_TOYLAND_HELPTEXT                  :An: die Industrien des Spielzeuglands in jedem Klima, neben dem, was da ist: das gespielte Klima bekommt die, die ihm fehlen, mit den Frachten, die sie brauchen, und kein Industrieset schaltet sie aus oder setzt seine eigenen an ihre Stelle – die Industrien eines Sets stehen daneben. Aus: das Spiel ist wie immer. Wird beim Start eines neuen Spiels übernommen.
+STR_CONFIG_SETTING_EXTRA_INDUSTRIES                             :Zusätzliche Industrien: {STRING2}
+STR_CONFIG_SETTING_EXTRA_INDUSTRIES_HELPTEXT                    :An: eigene Industrien des Spiels kommen in jedes Klima: die Marihuana-Plantage, die Marihuana anbaut, und der Coffeeshop in Städten, ein Haus mit einer Palme, der es annimmt – und auch Tabak, Papier, Touristen und Alkohol, wo ein Set sie mitbringt. Die eigenen Lkw und Wagen des Spiels transportieren Marihuana, was kein Set ausschaltet, ebenso Schiffe und Flugzeuge, die Güter transportieren. Wird beim Start eines neuen Spiels übernommen.
+STR_CONFIG_SETTING_NEWGRF_SIDE_BY_SIDE                          :Industriesets nebeneinander: {STRING2}
+STR_CONFIG_SETTING_NEWGRF_SIDE_BY_SIDE_HELPTEXT                 :Industriesets (NewGRFs) verweigern einander: jedes Set nummerierte seine Frachten ab null und überschrieb die des anderen. Dieses Spiel gibt den Frachten jedes Sets eigene Plätze und lässt Sets eine Fracht mit demselben Label teilen. Gibt ein Set auf, weil ein anderes geladen ist, lädt das Spiel erneut mit diesem Set und jedem Set seiner Familie, vor seiner Prüfung versteckt, und beide laufen. Wird beim Start oder Laden eines Spiels übernommen. Aus: ein Set, das ein anderes verweigert, wird wie üblich ausgeschaltet
+STR_CONFIG_SETTING_SPLIT_HOUSE_GRFS                             :Thematische Städte: ein Häuserset pro Stadt: {STRING2}
+STR_CONFIG_SETTING_SPLIT_HOUSE_GRFS_HELPTEXT                    :Mit geladenen Häusersets (NewGRFs) baut jede gewöhnliche Stadt einer neuen Karte nur aus einem von ihnen, die Sets wechseln sich gleichmäßig ab: eine Karte mit zwei Sets bekommt die Hälfte ihrer Städte von jedem. Die eigenen Häuser des Klimas haben keinen Anteil – sie werden bei Bedarf in einem Stadtfenster angehakt. Die Städte der Klima- und Mars-Zeilen werden zusätzlich erzeugt. Aus: Städte mischen wie üblich alle Häuser
 STR_CONFIG_SETTING_TOWN_MIN_DISTANCE                            :Minimale Distanz zwischen Städten: {STRING}
 STR_CONFIG_SETTING_TOWN_MIN_DISTANCE_HELPTEXT                   :Legt die minimale Distanz in Kacheln zwischen Städten für die Kartenerzeugung und Zufallsgründung fest
 
@@ -2226,6 +2666,7 @@ STR_VIDEO_DRIVER_ERROR_HARDWARE_ACCELERATION_CRASH              :{WHITE}… GPU-
 
 # Intro window
 STR_INTRO_CAPTION                                               :{WHITE}OpenTTD
+STR_INTRO_SUBTITLE                                              :decouple von Karel Mácha
 STR_INTRO_VERSION                                               :OpenTTD {REV}
 
 STR_INTRO_NEW_GAME                                              :{BLACK}Neues Spiel
@@ -2537,6 +2978,8 @@ STR_NETWORK_CLIENT_LIST_SERVER_CONNECTION_TYPE_TURN             :{BLACK}Via Umle
 STR_NETWORK_CLIENT_LIST_ADMIN_CLIENT_KICK                       :Hinauswerfen
 STR_NETWORK_CLIENT_LIST_ADMIN_CLIENT_BAN                        :Bannen
 STR_NETWORK_CLIENT_LIST_ADMIN_COMPANY_RESET                     :Löschen
+STR_NETWORK_CLIENT_LIST_ADMIN_COMPANY_ALLOW_ANY                 :Jeden Client erlauben
+STR_NETWORK_CLIENT_LIST_ADMIN_COMPANY_ALLOW_LISTED              :Nur aufgelistete Clients erlauben
 
 STR_NETWORK_CLIENT_LIST_ASK_CAPTION                             :{WHITE}Admin-Aktion
 STR_NETWORK_CLIENT_LIST_ASK_CLIENT_KICK                         :{YELLOW}Sind Sie sicher, dass Sie Spieler '{STRING}' hinauswerfen möchten?
@@ -2725,6 +3168,8 @@ STR_CONTENT_TYPE_GS_LIBRARY                                     :Skript-Biblioth
 # Content downloading progress window
 STR_CONTENT_DOWNLOAD_TITLE                                      :{WHITE}Lade Erweiterungen herunter ...
 STR_CONTENT_DOWNLOAD_INITIALISE                                 :{WHITE}Fordere Dateien an ...
+STR_CONTENT_FETCH_SAVEGAME_CAPTION                              :{WHITE}Hole ein NewGRF, das dieser Spielstand braucht
+STR_CONTENT_FETCH_SAVEGAME_ASKING                               :{WHITE}Frage nach der Version, die dieser Spielstand nennt...
 STR_CONTENT_DOWNLOAD_FILE                                       :{WHITE}Lade momentan herunter: {STRING} ({NUM} von {NUM})
 STR_CONTENT_DOWNLOAD_COMPLETE                                   :{WHITE}Alle Dateien heruntergeladen
 STR_CONTENT_DOWNLOAD_PROGRESS_SIZE                              :{WHITE}{BYTES} von {BYTES} heruntergeladen ({NUM} %)
@@ -2801,11 +3246,14 @@ STR_RAIL_TOOLBAR_RAILROAD_CONSTRUCTION_CAPTION                  :Eisenbahnbau
 STR_RAIL_TOOLBAR_ELRAIL_CONSTRUCTION_CAPTION                    :Bau elektrifizierter Strecken
 STR_RAIL_TOOLBAR_MONORAIL_CONSTRUCTION_CAPTION                  :Einschienenbahnbau
 STR_RAIL_TOOLBAR_MAGLEV_CONSTRUCTION_CAPTION                    :Magnetschwebebahnbau
+STR_RAIL_TOOLBAR_POWER_LINE_CONSTRUCTION_CAPTION                :Stromleitungsbau
+STR_RAIL_TOOLBAR_PIPE_CONSTRUCTION_CAPTION                      :Pipelinebau
 
 STR_RAIL_TOOLBAR_TOOLTIP_BUILD_RAILROAD_TRACK                   :{BLACK}Gleis legen. Strg+Klick, um Gleis zu entfernen. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 STR_RAIL_TOOLBAR_TOOLTIP_BUILD_AUTORAIL                         :{BLACK}Gleis legen mit automatischer Wahl der Ausrichtung. Strg+Klick, um Gleis zu entfernen. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 STR_RAIL_TOOLBAR_TOOLTIP_BUILD_TRAIN_DEPOT_FOR_BUILDING         :{BLACK}Zugdepot bauen (zum Kauf und zur Wartung von Zügen). Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 STR_RAIL_TOOLBAR_TOOLTIP_CONVERT_RAIL_TO_WAYPOINT               :{BLACK}Wegpunkt auf Gleis bauen. Strg+Klick, um einen anderen Wegpunkt zum Verbinden auszuwählen. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
+STR_RAIL_TOOLBAR_TOOLTIP_BUILD_STATION_WAYPOINT                 :{BLACK}Bahnsteig-Wegpunkt. Führt Loks genau zu den Wagen, an die sie kuppeln sollen
 STR_RAIL_TOOLBAR_TOOLTIP_BUILD_RAILROAD_STATION                 :{BLACK}Bahnhof bauen. Strg+Klick, um eine andere Station zum Verbinden auszuwählen. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 STR_RAIL_TOOLBAR_TOOLTIP_BUILD_RAILROAD_SIGNALS                 :{BLACK}Signal auf Gleis errichten. Strg+Klick, um den alternativen Signalstil zu bauen{}Klick+Ziehen, um den gewählten Schienenabschnitt mit Signalen mit dem ausgewählten Abstand zu füllen. Strg+Klick+Ziehen, um Signale bis zur nächsten Kreuzung, Station oder zum nächsten Signal zu füllen. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 STR_RAIL_TOOLBAR_TOOLTIP_BUILD_RAILROAD_BRIDGE                  :{BLACK}Eisenbahnbrücke bauen. Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
@@ -2817,6 +3265,8 @@ STR_RAIL_NAME_RAILROAD                                          :Schienen
 STR_RAIL_NAME_ELRAIL                                            :Elektrifizierte Schienen
 STR_RAIL_NAME_MONORAIL                                          :Einschienenbahn
 STR_RAIL_NAME_MAGLEV                                            :Magnetschwebebahn
+STR_RAIL_NAME_POWER_LINE                                        :Stromleitung
+STR_RAIL_NAME_PIPE                                              :Pipeline
 
 # Rail depot construction window
 STR_BUILD_DEPOT_TRAIN_ORIENTATION_CAPTION                       :{WHITE}Ausrichtung Zugdepot
@@ -2847,21 +3297,39 @@ STR_PICKER_PREVIEW_SHRINK                                       :-
 STR_PICKER_PREVIEW_SHRINK_TOOLTIP                               :Höhe von Vorschaubildern verringern. Strg+Klick, um Minimum zu verringern
 STR_PICKER_PREVIEW_EXPAND                                       :+
 STR_PICKER_PREVIEW_EXPAND_TOOLTIP                               :Höhe von Vorschaubildern erhöhen. Strg+Klick, um Maximum zu erhöhen
+STR_PICKER_DEFAULT_COLLECTION                                   :Standardsammlung
+STR_PICKER_SELECT_COLLECTION_TOOLTIP                            :Eine Sammlung auswählen
+STR_PICKER_COLLECTION_ADD                                       :Hinzufügen
+STR_PICKER_COLLECTION_ADD_TOOLTIP                               :Eine neue Sammlung erstellen
+STR_PICKER_COLLECTION_RENAME                                    :Umbenennen
+STR_PICKER_COLLECTION_RENAME_TOOLTIP                            :Eine Sammlung umbenennen
+STR_PICKER_COLLECTION_DELETE                                    :Löschen
+STR_PICKER_COLLECTION_DELETE_TOOLTIP                            :Eine Sammlung löschen
+STR_PICKER_COLLECTION_RENAME_QUERY                              :Diese Sammlung umbenennen
+STR_PICKER_COLLECTION_DELETE_QUERY                              :Sammlung löschen
+STR_PICKER_COLLECTION_DELETE_QUERY_TEXT                         :{YELLOW}Bist du sicher, dass du diese Sammlung löschen willst?
+STR_PICKER_COLLECTION_DELETE_QUERY_DISABLED_TEXT                :{YELLOW}Bist du sicher, dass du diese Sammlung löschen willst? Sie enthält Einträge aus deaktivierten NewGRFs!
 
 
 
 STR_PICKER_STATION_CLASS_TOOLTIP                                :Wählen Sie eine anzuzeigende Stationsklasse
 STR_PICKER_STATION_TYPE_TOOLTIP                                 :Wählen Sie einen Stationstyp zum Bauen. Strg+Klick, um in gespeicherten Einträgen hinzuzufügen oder zu entfernen
+STR_PICKER_STATION_COLLECTION_TOOLTIP                           :Eine Sammlung von Bahnhöfen zur Anzeige auswählen
 STR_PICKER_WAYPOINT_CLASS_TOOLTIP                               :Wählen Sie eine anzuzeigende Wegpunktklasse
 STR_PICKER_WAYPOINT_TYPE_TOOLTIP                                :Wählen Sie einen zu bauenden Wegpunkt. Strg+Klick, um in gespeicherten Einträgen hinzuzufügen oder zu entfernen
+STR_PICKER_WAYPOINT_COLLECTION_TOOLTIP                          :Eine Sammlung von Wegpunkten zur Anzeige auswählen
 STR_PICKER_ROADSTOP_BUS_CLASS_TOOLTIP                           :Wählen Sie eine anzuzeigende Busstationsklasse
 STR_PICKER_ROADSTOP_BUS_TYPE_TOOLTIP                            :Wählen Sie einen Busstationstyp zum Bauen. Strg+Klick, um in gespeicherten Einträgen hinzuzufügen oder zu entfernen
+STR_PICKER_ROADSTOP_BUS_COLLECTION_TOOLTIP                      :Eine Sammlung von Bushaltestellen zur Anzeige auswählen
 STR_PICKER_ROADSTOP_TRUCK_CLASS_TOOLTIP                         :Wählen Sie eine anzuzeigende Lkw-Stationsklasse
 STR_PICKER_ROADSTOP_TRUCK_TYPE_TOOLTIP                          :Wählen Sie einen Lkw-Stationstyp zum Bauen. Strg+Klick, um in gespeicherten Einträgen hinzuzufügen oder zu entfernen
+STR_PICKER_ROADSTOP_TRUCK_COLLECTION_TOOLTIP                    :Eine Sammlung von Lkw-Ladestellen zur Anzeige auswählen
 STR_PICKER_OBJECT_CLASS_TOOLTIP                                 :Wählen Sie eine anzuzeigende Objektklasse
 STR_PICKER_OBJECT_TYPE_TOOLTIP                                  :Wählen Sie ein zu bauenden Objekttyp. Strg+Klick, um in gespeicherten Einträgen hinzuzufügen oder zu entfernen. Ctrg+Klick+Ziehen, um Gebiet diagonal zu wählen. Zusätzlich Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
+STR_PICKER_OBJECT_COLLECTION_TOOLTIP                            :Eine Sammlung von Objekten zur Anzeige auswählen
 STR_PICKER_HOUSE_CLASS_TOOLTIP                                  :Wählen Sie eine anzuzeigende Stadtzone
 STR_PICKER_HOUSE_TYPE_TOOLTIP                                   :Wählen Sie einen Haustyp zum Bauen. Strg+Klick, um in gespeicherten Einträgen hinzuzufügen oder zu entfernen
+STR_PICKER_HOUSE_COLLECTION_TOOLTIP                             :Eine Sammlung von Häusern zur Anzeige auswählen
 
 STR_HOUSE_PICKER_CAPTION                                        :Hausauswahl
 STR_HOUSE_PICKER_NAME                                           :{BLACK}Name: {GOLD}{STRING}
@@ -2881,6 +3349,13 @@ STR_HOUSE_PICKER_CLASS_ZONE4                                    :Innere Vororte
 STR_HOUSE_PICKER_CLASS_ZONE5                                    :Stadtmitte
 
 STR_HOUSE_PICKER_PROTECT                                        :Upgrades verhindern
+STR_HOUSE_PICKER_YEAR                                           :Häuser von {NUM}
+STR_HOUSE_PICKER_YEAR_ANY                                       :Häuser jedes Jahres
+STR_HOUSE_PICKER_YEAR_TOOLTIP                                   :{BLACK}Das Jahr, dessen Häuser die Liste zeigt – Häuser kommen und gehen mit den Jahren. Klicken, um ein Jahr einzugeben; leer lassen für alle Häuser
+STR_HOUSE_PICKER_YEAR_DOWN_TOOLTIP                              :{BLACK}Ein Jahr zurück
+STR_HOUSE_PICKER_YEAR_UP_TOOLTIP                                :{BLACK}Ein Jahr weiter
+STR_HOUSE_PICKER_YEAR_QUERY_CAPT                                :{WHITE}Häuser welchen Jahres (leer für alle)
+STR_HOUSE_PICKER_HOUSE_SET_TOOLTIP                              :{BLACK}Welche Häuser die Liste zeigt: alle Häuser, die das Klima bietet, die Häuser eines Klimas – egal welches gespielt wird – oder ein Häuserset (GRF). Zum Bau einer thematischen Stadt von Hand
 STR_HOUSE_PICKER_PROTECT_TOOLTIP                                :Auswählen, ob dieses Haus vor dem Ersetzen geschützt wird, wenn die Stadt wächst.
 
 STR_HOUSE_PICKER_REPLACE                                        :Existierende ersetzen
@@ -2982,6 +3457,7 @@ STR_WATERWAYS_TOOLBAR_BUILD_DEPOT_TOOLTIP                       :{BLACK}Werft ba
 STR_WATERWAYS_TOOLBAR_BUILD_DOCK_TOOLTIP                        :{BLACK}Hafen bauen. Strg+Klick, um eine andere Station zum Verbinden auszuwählen. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 STR_WATERWAYS_TOOLBAR_BUOY_TOOLTIP                              :{BLACK}Boje platzieren, welche als Wegpunkt benutzt werden kann. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 STR_WATERWAYS_TOOLBAR_BUILD_AQUEDUCT_TOOLTIP                    :{BLACK}Aquädukt bauen. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
+STR_WATERWAYS_TOOLBAR_BUILD_TUNNEL_TOOLTIP                      :{BLACK}Schiffstunnel bauen, für Boote höchstens 4 m über dem Wasser. Umschalt drücken, um nur die geschätzten Kosten anzuzeigen
 STR_WATERWAYS_TOOLBAR_CREATE_LAKE_TOOLTIP                       :{BLACK}Kanal bauen. Strg+Klick auf dem Meeresspiegel, um stattdessen mit Meerwasser zu fluten
 STR_WATERWAYS_TOOLBAR_CREATE_RIVER_TOOLTIP                      :{BLACK}Flüsse platzieren. Strg+Klick wählt das Gebiet diagonal
 
@@ -2995,6 +3471,25 @@ STR_STATION_BUILD_DOCK_CAPTION                                  :{WHITE}Hafen
 # Airport toolbar
 STR_TOOLBAR_AIRCRAFT_CAPTION                                    :{WHITE}Flughäfen
 STR_TOOLBAR_AIRCRAFT_BUILD_AIRPORT_TOOLTIP                      :{BLACK}Flughafen bauen. Strg+Klick, um eine andere Station zum Verbinden auszuwählen. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
+STR_TOOLBAR_AIRCRAFT_TAXIWAY                                    :{BLACK}Rollweg
+STR_TOOLBAR_AIRCRAFT_TAXIWAY_TOOLTIP                            :{BLACK}Einen asphaltierten Rollweg eines feldweise gebauten Flughafens legen, gezogen wie ein Gleis. Strg+Klick, um eine andere Station zum Verbinden zu wählen
+STR_TOOLBAR_AIRCRAFT_RUNWAY                                     :{BLACK}Landebahn
+STR_TOOLBAR_AIRCRAFT_RUNWAY_TOOLTIP                             :{BLACK}Eine Landebahn bauen: eine gerade Linie entlang einer der Achsen ziehen, mindestens 3 Felder. Strg+Klick, um eine andere Station zum Verbinden zu wählen
+STR_TOOLBAR_AIRCRAFT_STAND                                      :{BLACK}Abstellplatz
+STR_TOOLBAR_AIRCRAFT_STAND_TOOLTIP                              :{BLACK}Einen Abstellplatz bauen, an dem Flugzeuge laden, auf freiem Land oder auf einem Rollweg
+STR_TOOLBAR_AIRCRAFT_HELIPAD                                    :{BLACK}Hubschrauberlandeplatz
+STR_TOOLBAR_AIRCRAFT_HELIPAD_TOOLTIP                            :{BLACK}Einen Hubschrauberlandeplatz auf dem Boden bauen
+STR_TOOLBAR_AIRCRAFT_HELIPORT                                   :{BLACK}Raumhafen
+STR_TOOLBAR_AIRCRAFT_HELIPORT_TOOLTIP                           :{BLACK}Einen Raumhafen bauen: eine Plattform mit einer Zielmarke, von der eine Rakete aufsteigt (Hubschrauber landen dort nicht)
+STR_TOOLBAR_AIRCRAFT_HANGAR                                     :{BLACK}Hangar
+STR_TOOLBAR_AIRCRAFT_HANGAR_TOOLTIP                             :{BLACK}Einen Hangar bauen, sein Eingang zum Rollweg daneben. Einen vorhandenen Hangar anklicken, um seinen Eingang zu drehen
+STR_TOOLBAR_AIRCRAFT_BUILDING                                   :{BLACK}Gebäude
+STR_TOOLBAR_AIRCRAFT_BUILDING_TOOLTIP                           :{BLACK}Ein Flughafengebäude bauen: Terminal, Turm... Ein vorhandenes Gebäude anklicken, um sein Aussehen zu ändern
+STR_TOOLBAR_AIRCRAFT_REMOVE_PIECES                              :{BLACK}Entfernen
+STR_TOOLBAR_AIRCRAFT_REMOVE_PIECES_TOOLTIP                      :{BLACK}Die Felder eines feldweise gebauten Flughafens in einem gezogenen Bereich entfernen
+STR_TOOLBAR_AIRCRAFT_SURFACE_ASPHALT                            :{BLACK}Asphalt
+STR_TOOLBAR_AIRCRAFT_SURFACE_GRAVEL                             :{BLACK}Schotter
+STR_TOOLBAR_AIRCRAFT_SURFACE_TOOLTIP                            :{BLACK}Die Oberfläche neuer Felder eines feldweise gebauten Flughafens: Asphalt oder Schotter. Klicken zum Umschalten
 
 # Airport construction window
 STR_STATION_BUILD_AIRPORT_CAPTION                               :{WHITE}Flughafen bauen
@@ -3024,6 +3519,64 @@ STR_LANDSCAPING_TOOLBAR                                         :{WHITE}Landscha
 STR_LANDSCAPING_TOOLTIP_LOWER_A_CORNER_OF_LAND                  :{BLACK}Eine Landecke absenken. Durch Ziehen wird die erste ausgewählte Ecke abgesenkt und der ausgewählte Bereich auf die neue Eckhöhe gebracht. Strg+Klick+Ziehen wählt das Gebiet diagonal. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 STR_LANDSCAPING_TOOLTIP_RAISE_A_CORNER_OF_LAND                  :{BLACK}Eine Landecke anheben. Mit Klick+Ziehen wird die erste ausgewählte Ecke angehoben und der ausgewählte Bereich auf die neue Eckhöhe gebracht. Strg+Klick+Ziehen wählt das Gebiet diagonal. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 STR_LANDSCAPING_LEVEL_LAND_TOOLTIP                              :{BLACK}Höhe eines Gebietes an die Höhe der zuerst gewählten Ecke angleichen. Strg+Klick+Ziehen wählt das Gebiet diagonal. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
+STR_BLUEPRINT_TOOLBAR                                           :{WHITE}Blaupause kopieren/einfügen
+STR_BLUEPRINT_SLOT                                              :{BLACK}{NUM}
+STR_BLUEPRINT_HEIGHT_POSITIVE                                   :{YELLOW}+{NUM}
+STR_BLUEPRINT_HEIGHT_NEGATIVE                                   :{YELLOW}-{NUM}
+STR_BLUEPRINT_EXPORT                                            :{BLACK}Export
+STR_BLUEPRINT_IMPORT                                            :{BLACK}Import
+STR_BLUEPRINT_EXPORT_IMPORT                                     :{BLACK}Exp/Imp
+STR_BLUEPRINT_INFO_VERSION                                      :{WHITE}Blaupausen-Patch, Version {RAW_STRING}
+STR_BLUEPRINT_EXPORT_MENU_SLOT                                  :Aktiven Platz exportieren...
+STR_BLUEPRINT_EXPORT_MENU_ALL                                   :Alle Plätze in eine Datei exportieren...
+STR_BLUEPRINT_IMPORT_MENU_SLOT                                  :In aktiven Platz importieren...
+STR_BLUEPRINT_IMPORT_MENU_ALL                                   :Alle Plätze aus einer Datei importieren...
+STR_BLUEPRINT_EXPORT_CAPTION                                    :{WHITE}Blaupause exportieren
+STR_BLUEPRINT_IMPORT_CAPTION                                    :{WHITE}Blaupause importieren
+STR_BLUEPRINT_COPY_TO_CLIPBOARD                                 :{BLACK}In die Zwischenablage kopieren
+STR_BLUEPRINT_PASTE_FROM_CLIPBOARD                              :{BLACK}Aus der Zwischenablage einfügen
+STR_BLUEPRINT_QUERY_OVERWRITE_CAPTION                           :{WHITE}Blaupause ersetzen?
+STR_BLUEPRINT_QUERY_OVERWRITE                                   :{YELLOW}Der aktive Platz enthält bereits eine Blaupause. Willst du sie ersetzen?
+STR_BLUEPRINT_QUERY_OVERWRITE_ALL_CAPTION                       :{WHITE}Alle Blaupausen ersetzen?
+STR_BLUEPRINT_QUERY_OVERWRITE_ALL                               :{YELLOW}Das ersetzt den Inhalt aller Blaupausen-Plätze. Willst du fortfahren?
+STR_BLUEPRINT_QUERY_RENAME_CAPTION                              :{WHITE}Blaupause umbenennen
+STR_BLUEPRINT_QUERY_EXPORT_FILE_CAPTION                         :{WHITE}Alle Blaupausen in eine Datei exportieren
+STR_BLUEPRINT_QUERY_IMPORT_FILE_CAPTION                         :{WHITE}Alle Blaupausen aus einer Datei importieren
+STR_BLUEPRINT_QUERY_OVERWRITE_FILE_CAPTION                      :{WHITE}Datei ersetzen?
+STR_BLUEPRINT_QUERY_OVERWRITE_FILE                              :{YELLOW}Eine Datei mit diesem Namen existiert bereits. Willst du sie ersetzen?
+STR_BLUEPRINT_TOOLTIP_SLOT                                      :{BLACK}Zu diesem Blaupausen-Platz wechseln. Hat der Platz einen Namen oder Inhalt, zeigt das Darüberfahren seinen Namen und eine Vorschau. Doppelklick zum Umbenennen
+STR_BLUEPRINT_TOOLTIP_EXPORT_IMPORT                             :{BLACK}Blaupausen exportieren oder importieren
+STR_BLUEPRINT_TOOLTIP_FILE_LIST                                 :{BLACK}Eine Datei anklicken, um sie auszuwählen, oder einen Ordner, um ihn zu öffnen
+STR_BLUEPRINT_TOOLTIP_COPY                                      :{BLACK}Einen Bereich deiner eigenen Infrastruktur auswählen, um ihn in den aktiven Blaupausen-Platz zu kopieren
+STR_BLUEPRINT_TOOLTIP_PASTE                                     :{BLACK}Den Inhalt des aktiven Blaupausen-Platzes auf die Karte einfügen
+STR_BLUEPRINT_TOOLTIP_PASTE_RAIL                                :{BLACK}Schieneninfrastruktur einfügen
+STR_BLUEPRINT_TOOLTIP_PASTE_ROAD                                :{BLACK}Straßeninfrastruktur einfügen
+STR_BLUEPRINT_TOOLTIP_PASTE_WATER                               :{BLACK}Wasserinfrastruktur einfügen
+STR_BLUEPRINT_TOOLTIP_PASTE_AIR                                 :{BLACK}Luftverkehrsinfrastruktur einfügen
+STR_BLUEPRINT_TOOLTIP_CONVERT_RAILTYPE                          :{BLACK}Schieneninfrastruktur beim Einfügen in den aktuellen Gleistyp umwandeln
+STR_BLUEPRINT_TOOLTIP_MIRROR_SIGNALS                            :{BLACK}Signale beim Einfügen spiegeln
+STR_BLUEPRINT_TOOLTIP_UPGRADE_BRIDGES                           :{BLACK}Brücken beim Einfügen aufrüsten
+STR_BLUEPRINT_TOOLTIP_WITH_STATIONS                             :{BLACK}Auch Bahnhöfe und Wegpunkte einfügen
+STR_BLUEPRINT_TOOLTIP_TERRAFORM                                 :{BLACK}Gelände beim Einfügen anpassen. Klicken zum Durchschalten: keine Anpassung, minimale Anpassung, volle Anpassung
+STR_BLUEPRINT_TOOLTIP_TRANSFORMATION                            :{BLACK}Aktuelle Transformation, klicken zum Zurücksetzen
+STR_BLUEPRINT_TOOLTIP_ROTATE_CCW                                :{BLACK}Die Blaupause um 90 Grad gegen den Uhrzeigersinn drehen
+STR_BLUEPRINT_TOOLTIP_ROTATE_CW                                 :{BLACK}Die Blaupause um 90 Grad im Uhrzeigersinn drehen
+STR_BLUEPRINT_TOOLTIP_REFLECT_NW_SE                             :{BLACK}Die Blaupause an der NW-SO-Achse spiegeln
+STR_BLUEPRINT_TOOLTIP_REFLECT_NE_SW                             :{BLACK}Die Blaupause an der NO-SW-Achse spiegeln
+STR_BLUEPRINT_TOOLTIP_HEIGHT_DISPLAY                            :{BLACK}Höhenversatz beim Einfügen
+STR_BLUEPRINT_TOOLTIP_HEIGHT_UP                                 :{BLACK}Die Höhe erhöhen, auf der die Blaupause eingefügt wird
+STR_BLUEPRINT_TOOLTIP_HEIGHT_DOWN                               :{BLACK}Die Höhe verringern, auf der die Blaupause eingefügt wird
+STR_BLUEPRINT_TOOLTIP_INFO                                      :{BLACK}Informationen über den Blaupausen-Patch
+STR_BLUEPRINT_ERROR_NOTHING_TO_COPY                             :{WHITE}Der gewählte Bereich enthält keine Infrastruktur deiner Firma
+STR_BLUEPRINT_ERROR_CLIPBOARD_EXPORT                            :{WHITE}Die Blaupause konnte nicht in die Zwischenablage kopiert werden
+STR_BLUEPRINT_ERROR_CLIPBOARD_PASTE                             :{WHITE}Die Zwischenablage ist leer
+STR_BLUEPRINT_ERROR_INVALID_TEXT                                :{WHITE}Der Text ist keine gültige Blaupause
+STR_BLUEPRINT_ERROR_INVALID_FILE_NAME                           :{WHITE}Ungültiger Dateiname
+STR_BLUEPRINT_ERROR_FILE_NOT_FOUND                              :{WHITE}Blaupausen-Datei nicht gefunden oder kein gültiger Blaupausen-Satz
+STR_BLUEPRINT_ERROR_FILE_WRITE                                  :{WHITE}Die Blaupausen-Datei konnte nicht geschrieben werden
+STR_BLUEPRINT_ERROR_AREA_TOO_LARGE                              :{WHITE}Der gewählte Bereich ist zu groß zum Kopieren
+STR_BLUEPRINT_ERROR_TOO_LARGE                                   :{WHITE}Blaupause zu groß zum Einfügen in einem Mehrspielerspiel
+STR_ERROR_CAN_T_PASTE_BLUEPRINT                                 :{WHITE}Kann die Blaupause hier nicht einfügen...
 STR_LANDSCAPING_TOOLTIP_PURCHASE_LAND                           :{BLACK}Land für künftige Nutzung kaufen. Strg+Klick+Ziehen wählt das Gebiet diagonal. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 
 # Object construction window
@@ -3054,6 +3607,8 @@ STR_TERRAFORM_TOOLTIP_PLACE_ROCKY_AREAS_ON_LANDSCAPE            :{BLACK}Felsige 
 STR_TERRAFORM_TOOLTIP_DEFINE_DESERT_AREA                        :{BLACK}Wüstengebiet platzieren{}Strg+Klick, um Wüstengebiet zu entfernen
 STR_TERRAFORM_TOOLTIP_INCREASE_SIZE_OF_LAND_AREA                :{BLACK}Landfläche zum Anheben/Absenken vergrößern
 STR_TERRAFORM_TOOLTIP_DECREASE_SIZE_OF_LAND_AREA                :{BLACK}Landfläche zum Anheben/Absenken verkleinern
+STR_TERRAFORM_TOOLTIP_LOWER_A_CORNER_OF_LAND                    :{BLACK}Eine Ecke oder einen Bereich Land absenken. Bei Größe 1x1 mit Klick+Ziehen die erste gewählte Ecke absenken und den gewählten Bereich auf die neue Eckhöhe einebnen. Strg+Klick+Ziehen wählt den Bereich diagonal. Umschalt drücken, um nur die geschätzten Kosten anzuzeigen
+STR_TERRAFORM_TOOLTIP_RAISE_A_CORNER_OF_LAND                    :{BLACK}Eine Ecke oder einen Bereich Land anheben. Bei Größe 1x1 mit Klick+Ziehen die erste gewählte Ecke anheben und den gewählten Bereich auf die neue Eckhöhe einebnen. Strg+Klick+Ziehen wählt den Bereich diagonal. Umschalt drücken, um nur die geschätzten Kosten anzuzeigen
 STR_TERRAFORM_TOOLTIP_GENERATE_RANDOM_LAND                      :{BLACK}Erzeuge zufällige Landfläche
 STR_TERRAFORM_SE_NEW_WORLD                                      :{BLACK}Neues Szenario erzeugen
 STR_TERRAFORM_RESET_LANDSCAPE                                   :{BLACK}Landfläche zurücksetzen
@@ -3061,6 +3616,8 @@ STR_TERRAFORM_RESET_LANDSCAPE_TOOLTIP                           :{BLACK}Das gesa
 
 STR_QUERY_RESET_LANDSCAPE_CAPTION                               :{WHITE}Landfläche zurücksetzen
 STR_RESET_LANDSCAPE_CONFIRMATION_TEXT                           :{WHITE}Soll wirklich das gesamte Firmeneigentum entfernt werden?
+STR_QUERY_DEMOLISH_STATION_CAPTION                              :{WHITE}Bahnhof abreißen
+STR_DEMOLISH_STATION_CONFIRMATION_TEXT                          :{WHITE}Bist du sicher, dass du diesen Bahnhof abreißen willst?
 
 # Town generation window (SE)
 STR_FOUND_TOWN_CAPTION                                          :{WHITE}Stadt gründen
@@ -3089,6 +3646,7 @@ STR_FOUND_TOWN_SIZE_RANDOM                                      :{BLACK}Zufälli
 STR_FOUND_TOWN_INITIAL_SIZE_TOOLTIP                             :{BLACK}Stadtgröße festlegen
 STR_FOUND_TOWN_CITY                                             :{BLACK}Großstadt
 STR_FOUND_TOWN_CITY_TOOLTIP                                     :{BLACK}Großstädte wachsen schneller als normale Städte und sind (abhängig von den Einstellungen) bereits bei der Gründung größer
+STR_FOUND_TOWN_HOUSE_SET_TOOLTIP                                :{BLACK}Die Stadt aus einem Häusersatz gründen: die Häuser eines Klimas oder ein Häuserset (GRF), und nur diese. Weitere Sets können später im Stadtfenster dazugemischt werden
 
 STR_FOUND_TOWN_EXPAND_MODE                                      :{YELLOW}Stadterweiterung:
 STR_FOUND_TOWN_EXPAND_BUILDINGS                                 :Gebäude
@@ -3239,6 +3797,7 @@ STR_LAI_WATER_DESCRIPTION_SHIP_DEPOT                            :Werft
 
 STR_LAI_TUNNEL_DESCRIPTION_RAILROAD                             :Eisenbahntunnel
 STR_LAI_TUNNEL_DESCRIPTION_ROAD                                 :Straßentunnel
+STR_LAI_TUNNEL_DESCRIPTION_WATER                                :Schiffstunnel
 
 STR_LAI_BRIDGE_DESCRIPTION_RAIL_SUSPENSION_STEEL                :Stahlhängebrücke
 STR_LAI_BRIDGE_DESCRIPTION_RAIL_GIRDER_STEEL                    :Stahlträgerbrücke
@@ -3260,6 +3819,8 @@ STR_LAI_BRIDGE_DESCRIPTION_AQUEDUCT                             :Aquädukt
 
 STR_LAI_OBJECT_DESCRIPTION_TRANSMITTER                          :Sendemast
 STR_LAI_OBJECT_DESCRIPTION_LIGHTHOUSE                           :Leuchtturm
+STR_LAI_OBJECT_DESCRIPTION_LIGHTHOUSE_KOLEGA                    :Leuchtturm Kolega
+STR_LAI_OBJECT_DESCRIPTION_LIGHTHOUSE_GRRRRF                    :Leuchtturm Kolega z grrrrf
 STR_LAI_OBJECT_DESCRIPTION_COMPANY_HEADQUARTERS                 :Firmensitz
 STR_LAI_OBJECT_DESCRIPTION_COMPANY_OWNED_LAND                   :Firmeneigenes Gelände
 
@@ -3347,7 +3908,11 @@ STR_SAVELOAD_LOAD_BUTTON                                        :{BLACK}Laden
 STR_SAVELOAD_LOAD_TOOLTIP                                       :{BLACK}Ausgewählten Spielstand laden
 STR_SAVELOAD_LOAD_HEIGHTMAP_TOOLTIP                             :{BLACK}Ausgewähltes Höhenrelief laden
 STR_SAVELOAD_LOAD_TOWN_DATA_TOOLTIP                             :{BLACK}Die ausgewählten Stadtdaten laden
+STR_SAVELOAD_LEGACY_IMPORT_OFF                                  :{BLACK}Das Spiel aus einem alten Spielstand von decouple 0.10.4 übernehmen: Karte, Firmen, Fahrzeuge und ihre Aufträge. Züge, Autos, Schiffe und Flugzeuge fahren weiter wie bisher
+STR_SAVELOAD_LEGACY_IMPORT_ON                                   :{ORANGE}Das Spiel aus einem alten Spielstand von decouple 0.10.4 übernehmen: Karte, Firmen, Fahrzeuge und ihre Aufträge. Züge, Autos, Schiffe und Flugzeuge fahren weiter wie bisher
+STR_SAVELOAD_LEGACY_IMPORT_TOOLTIP                              :{BLACK}Für einen Spielstand, den diese Version sonst nicht öffnen kann: die Aufträge des alten Spiels werden in unsere übersetzt (was wo abkuppeln, wohin fahren und kuppeln), Züge bleiben auf ihrem Weg und fahren weiter wie Straßenfahrzeuge, Schiffe und Flugzeuge, wartende Wagen warten weiter. Was nicht genau übersetzt werden konnte, steht in der Konsole. Einschalten, dann Laden nochmal versuchen.
 STR_SAVELOAD_DETAIL_CAPTION                                     :{BLACK}Spielstand-Details
+STR_SAVELOAD_DETAIL_SAVED_AT                                    :{BLACK}Gespeichert: {RAW_STRING}
 STR_SAVELOAD_DETAIL_NOT_AVAILABLE                               :{BLACK}Keine Informationen verfügbar
 STR_SAVELOAD_DETAIL_COMPANY_INDEX                               :{SILVER}{COMMA}: {WHITE}{STRING}
 STR_SAVELOAD_DETAIL_GRFSTATUS                                   :{SILVER}NewGRF: {WHITE}{STRING}
@@ -3378,6 +3943,13 @@ STR_MAPGEN_HEIGHTMAP_HEIGHT                                     :{BLACK}Höchste
 STR_MAPGEN_HEIGHTMAP_HEIGHT_TOOLTIP                             :{BLACK}Wähle den höchsten Punkt der Karte, den das Spiel versuchen soll zu erstellen, gemessen in Metern über dem Meeresspiegel (mNN)
 STR_MAPGEN_HEIGHTMAP_HEIGHT_UP_TOOLTIP                          :{BLACK}Die maximale Höhe des höchsten Gipfels auf der Karte um eins erhöhen
 STR_MAPGEN_HEIGHTMAP_HEIGHT_DOWN_TOOLTIP                        :{BLACK}Die maximale Höhe des höchsten Gipfels auf der Karte um eins verringern
+STR_MAPGEN_TEMPERATE_SNOW                                       :{BLACK}Schnee im gemäßigten Klima:
+STR_MAPGEN_TEMPERATE_SNOW_TOOLTIP                               :{BLACK}Schnee über einer Schneegrenze im gemäßigten Klima, wie in der Arktis; die Höhe der Grenze daneben. Über der Grenze gegründete Städte bauen die arktischen Häuser
+STR_MAPGEN_TEMPERATE_SNOW_ON                                    :{BLACK}An
+STR_MAPGEN_TEMPERATE_SNOW_OFF                                   :{BLACK}Aus
+STR_MAPGEN_SNOW_LINE_TEXT                                       :{BLACK}{NUM}
+STR_MAPGEN_SNOW_LINE_UP_TOOLTIP                                 :{BLACK}Die Schneegrenze um eins anheben
+STR_MAPGEN_SNOW_LINE_DOWN_TOOLTIP                               :{BLACK}Die Schneegrenze um eins absenken
 STR_MAPGEN_SNOW_COVERAGE                                        :{BLACK}Schneebedeckung:
 STR_MAPGEN_SNOW_COVERAGE_UP_TOOLTIP                             :{BLACK}Schneebedeckung um zehn Prozent erhöhen
 STR_MAPGEN_SNOW_COVERAGE_DOWN_TOOLTIP                           :{BLACK}Schneebedeckung um zehn Prozent verringern
@@ -3387,6 +3959,7 @@ STR_MAPGEN_DESERT_COVERAGE_UP_TOOLTIP                           :{BLACK}Wüstena
 STR_MAPGEN_DESERT_COVERAGE_DOWN_TOOLTIP                         :{BLACK}Wüstenbedeckung um zehn Prozent verringern
 STR_MAPGEN_DESERT_COVERAGE_TEXT                                 :{BLACK}{NUM}%
 STR_MAPGEN_TERRAIN_TYPE                                         :{BLACK}Landschaftstyp:
+STR_MAPGEN_AVERAGE_HEIGHT                                       :{BLACK}Durchschnittliche Höhe:
 STR_MAPGEN_SEA_LEVEL                                            :{BLACK}Gewässermenge:
 STR_MAPGEN_SEA_LEVEL_TOOLTIP                                    :{BLACK}Wähle die Meereshöhe
 STR_MAPGEN_QUANTITY_OF_RIVERS                                   :{BLACK}Flüsse:
@@ -3453,6 +4026,7 @@ STR_MAPGEN_HEIGHTMAP_SIZE                                       :{ORANGE}{NUM} �
 
 STR_MAPGEN_TERRAIN_TYPE_QUERY_CAPT                              :{WHITE}Angestrebte Gipfelhöhe
 STR_MAPGEN_HEIGHTMAP_HEIGHT_QUERY_CAPT                          :{WHITE}Höchster Gipfel
+STR_MAPGEN_SNOW_LINE_QUERY_CAPT                                 :{WHITE}Höhe der Schneegrenze
 STR_MAPGEN_SNOW_COVERAGE_QUERY_CAPT                             :{WHITE}Schneebedeckung (in %)
 STR_MAPGEN_DESERT_COVERAGE_QUERY_CAPT                           :{WHITE}Wüstenbedeckung (in %)
 STR_MAPGEN_START_DATE_QUERY_CAPT                                :{WHITE}Startjahr ändern
@@ -3502,6 +4076,10 @@ STR_NEWGRF_SETTINGS_CAPTION                                     :{WHITE}NewGRF-E
 STR_NEWGRF_SETTINGS_INFO_TITLE                                  :{WHITE}Detailierte NewGRF-Informationen
 STR_NEWGRF_SETTINGS_ACTIVE_LIST                                 :{WHITE}Aktivierte NewGRF-Dateien
 STR_NEWGRF_SETTINGS_INACTIVE_LIST                               :{WHITE}Inaktive NewGRF-Dateien
+STR_NEWGRF_SETTINGS_OBJECT_SIZE                                 :Größe der 3D-Fahrzeuge:
+STR_NEWGRF_SETTINGS_OBJECT_SIZE_ORIGINAL                        :vergrößert
+STR_NEWGRF_SETTINGS_OBJECT_SIZE_SMALLER                         :verkleinert
+STR_NEWGRF_SETTINGS_OBJECT_SIZE_TOOLTIP                         :{BLACK}Die Größe jedes Fahrzeugs aus einem 3D-Objekt (Züge, Straßenfahrzeuge, Schiffe, Flugzeuge), aller 3D-NewGRFs auf einmal: die des Originalspiels, größer wie BRYLE, oder kleiner wie CZTR. Setzt den Größenparameter jedes aktiven 3D-NewGRFs, das einen hat, und für ein neues Spiel auch die Spieleinstellung
 STR_NEWGRF_SETTINGS_SELECT_PRESET                               :{ORANGE}Wähle Voreinstellung
 STR_NEWGRF_FILTER_TITLE                                         :{ORANGE}Filter:
 STR_NEWGRF_SETTINGS_PRESET_LIST_TOOLTIP                         :{BLACK}Ausgewählte Voreinstellung laden
@@ -3552,6 +4130,7 @@ STR_NEWGRF_SETTINGS_INCOMPATIBLE                                :{RED}Nicht mit 
 
 # NewGRF save preset window
 STR_SAVE_PRESET_CAPTION                                         :{WHITE}Voreinstellung speichern
+STR_CONSOLE_PROMPT_CAPTION                                      :{WHITE}Konsolenbefehl
 STR_SAVE_PRESET_LIST_TOOLTIP                                    :{BLACK}Liste der verfügbaren Voreinstellungen. Eine wählen, um deren Namen zum Speichern auszuwählen
 STR_SAVE_PRESET_TITLE                                           :{BLACK}Namen der Voreinstellung eingeben
 STR_SAVE_PRESET_EDITBOX_TOOLTIP                                 :{BLACK}Name, der zum Speichern der Voreinstellung verwendet wird
@@ -3611,6 +4190,7 @@ STR_SPRITE_ALIGNER_GOTO_CAPTION                                 :{WHITE}Gehe zu 
 # NewGRF (self) generated warnings/errors
 STR_NEWGRF_ERROR_MSG_INFO                                       :{SILVER}{STRING}
 STR_NEWGRF_ERROR_MSG_WARNING                                    :{RED}Warnung: {SILVER}{STRING}
+STR_NEWGRF_ERROR_WAGON_CARGO_EXCEPTION                          :CZTR Wagons-Cargo funktioniert jetzt mit jedem Industrieset, auch mit FIRS
 STR_NEWGRF_ERROR_MSG_ERROR                                      :{RED}Fehler: {SILVER}{STRING}
 STR_NEWGRF_ERROR_MSG_FATAL                                      :{RED}Schwerer Fehler: {SILVER}{STRING}
 STR_NEWGRF_ERROR_FATAL_POPUP                                    :{WHITE}Das NewGRF „{STRING}“ hat einen kritischen Fehler zurückgegeben:{}{STRING}
@@ -3625,6 +4205,8 @@ STR_NEWGRF_ERROR_OTTD_VERSION_NUMBER                            :{1:STRING} ben�
 STR_NEWGRF_ERROR_AFTER_TRANSLATED_FILE                          :der NewGRF-Datei, die es übersetzen soll,
 STR_NEWGRF_ERROR_TOO_MANY_NEWGRFS_LOADED                        :Zu viele NewGRFs geladen
 STR_NEWGRF_ERROR_STATIC_GRF_CAUSES_DESYNC                       :Das Laden von {1:STRING} als statisches NewGRF mit {2:STRING} könnte Synchronisationsfehler hervorrufen
+STR_NEWGRF_ERROR_CZTR_WAGONS_NOT_READY_FOR_FIRS5                :MIT cztr vagons 1.0.0 FUNKTIONIERT ALLES — ALLE FRACHTEN. Steeltown in den FIRS-Parametern kann ruhig eingestellt werden
+STR_NEWGRF_ERROR_CZTR_WAGONS_FETCHING_FOR_FIRS5                 :Mit FIRS 5 spielt das Spiel CZTR Wagons-Cargo 1.0.0 (alle Frachten) an Stelle von diesem: es wird vom Content-Server geholt und übernimmt von selbst
 STR_NEWGRF_ERROR_UNEXPECTED_SPRITE                              :Unerwartetes Sprite (Sprite {3:NUM})
 STR_NEWGRF_ERROR_UNKNOWN_PROPERTY                               :Unbekannte Action-0-Eigenschaft {4:HEX} (Sprite {3:NUM})
 STR_NEWGRF_ERROR_INVALID_ID                                     :Zugriff auf eine ungültige ID (Sprite {3:NUM})
@@ -3644,6 +4226,7 @@ STR_NEWGRF_CONFIRMATION_TEXT                                    :{YELLOW}Änderu
 STR_NEWGRF_DUPLICATE_GRFID                                      :{WHITE}Datei kann nicht hinzugefügt werden: NewGRF-ID bereits vergeben
 STR_NEWGRF_COMPATIBLE_LOADED                                    :{ORANGE}Passende Datei nicht gefunden (kompatible NewGRF geladen)
 STR_NEWGRF_TOO_MANY_NEWGRFS                                     :{WHITE}Datei kann nicht hinzugefügt werden: Maximale Anzahl von NewGRF-Dateien erreicht
+STR_NEWGRF_BUILTIN_NOT_REMOVABLE                                :{WHITE}Kann nicht entfernt werden: es transportiert alle 128 Frachten
 
 STR_NEWGRF_COMPATIBLE_LOAD_WARNING                              :{WHITE}Kompatible NewGRF(s) für fehlende Dateien geladen
 STR_NEWGRF_DISABLED_WARNING                                     :{WHITE}Fehlende NewGRF-Dateien wurden deaktiviert
@@ -3729,6 +4312,14 @@ STR_TOWN_VIEW_LOCAL_AUTHORITY_TOOLTIP                           :{BLACK}Öffnet 
 STR_TOWN_VIEW_RENAME_TOOLTIP                                    :{BLACK}Stadt umbenennen
 STR_TOWN_VIEW_CARGO_GRAPH                                       :Frachtdiagramm
 STR_TOWN_VIEW_CARGO_GRAPH_TOOLTIP                               :Diagramm der Frachthistorie der Stadt anzeigen
+STR_TOWN_VIEW_HOUSE_SETS                                        :{BLACK}Häuser aus: {RAW_STRING}
+STR_TOWN_VIEW_HOUSE_SETS_TOOLTIP                                :{BLACK}Aus welchen Häusersätzen diese Stadt baut: die Häuser eines Klimas oder ein Häuserset (GRF). Mehrere anhaken, und die Stadt mischt sie. Nichts angehakt: sie baut wie üblich aus allen Häusern, die das Spiel bietet. Bereits stehende Häuser bleiben; es geht darum, was als Nächstes gebaut wird
+STR_TOWN_VIEW_HOUSE_SETS_ALL                                    :alle Häuser
+STR_TOWN_VIEW_HOUSE_SETS_COUNT                                  :{NUM} Set{P "" s}
+STR_TOWN_HOUSE_SET_TEMPERATE                                    :Gemäßigte Häuser
+STR_TOWN_HOUSE_SET_ARCTIC                                       :Arktische Häuser
+STR_TOWN_HOUSE_SET_TROPIC                                       :Wüstenhäuser
+STR_TOWN_HOUSE_SET_TOYLAND                                      :Spielzeugland-Häuser
 
 STR_TOWN_VIEW_EXPAND_BUTTON                                     :{BLACK}Ausdehnen
 STR_TOWN_VIEW_EXPAND_TOOLTIP                                    :{BLACK}Stadt vergrößern
@@ -3870,6 +4461,8 @@ STR_STATION_VIEW_EXCLUSIVE_RIGHTS_SELF                          :{BLACK}Diese St
 STR_STATION_VIEW_EXCLUSIVE_RIGHTS_COMPANY                       :{YELLOW}{COMPANY}{BLACK} hat die exklusiven Transportrechte in dieser Stadt erworben.
 
 STR_STATION_VIEW_RATINGS_BUTTON                                 :{BLACK}Bewertung
+STR_STATION_VIEW_GRADUAL_LOAD_BUTTON                            :Der Reihe nach
+STR_STATION_VIEW_GRADUAL_LOAD_TOOLTIP                           :{BLACK}Der Reihe nach laden
 STR_STATION_VIEW_RATINGS_TOOLTIP                                :{BLACK}Stationsbewertung anzeigen
 STR_STATION_VIEW_SUPPLY_RATINGS_TITLE_MONTH                     :{BLACK}Versorgung pro Monat und lokale Bewertung
 STR_STATION_VIEW_SUPPLY_RATINGS_TITLE_MINUTE                    :{BLACK}Versorgung pro Minute und lokale Bewertung:
@@ -3923,6 +4516,7 @@ STR_STATION_VIEW_CLOSE_AIRPORT_TOOLTIP                          :{BLACK}Luftfahr
 
 # Waypoint/buoy view window
 STR_WAYPOINT_VIEW_CAPTION                                       :{WHITE}{WAYPOINT}
+STR_WAYPOINT_VIEW_STATION_WAYPOINT_LABEL                        :{BLACK}Bahnsteig-Wegpunkt
 STR_WAYPOINT_VIEW_CENTER_TOOLTIP                                :{BLACK}Hauptansicht auf den Wegpunktstandort zentrieren. Mit Strg+Klick wird neue Zusatzansicht beim Wegpunktstandort geöffnet
 STR_WAYPOINT_VIEW_EDIT_TOOLTIP                                  :{BLACK}Wegpunkt umbenennen oder Schild verschieben
 STR_BUOY_VIEW_CENTER_TOOLTIP                                    :{BLACK}Hauptansicht zum Bojenstandort zentrierten. Mit Strg+Klick wird eine neue Zusatzansicht beim Bojenstandort geöffnet
@@ -4005,6 +4599,8 @@ STR_COMPANY_VIEW_RELOCATE_HQ                                    :{BLACK}Verlegen
 STR_COMPANY_VIEW_RELOCATE_HQ_TOOLTIP                            :{BLACK}Errichte Firmensitz für 1% des Firmenwertes an anderer Stelle neu. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 STR_COMPANY_VIEW_INFRASTRUCTURE_BUTTON                          :{BLACK}Details
 STR_COMPANY_VIEW_INFRASTRUCTURE_TOOLTIP                         :{BLACK}Detaillierte Informationen zur Infrastruktur dieser Firma anzeigen
+STR_COMPANY_VIEW_STATISTICS_BUTTON                              :{BLACK}Statistik
+STR_COMPANY_VIEW_STATISTICS_TOOLTIP                             :{BLACK}Zeigen, wie viel von jeder Fracht diese Firma transportiert hat
 STR_COMPANY_VIEW_GIVE_MONEY_BUTTON                              :{BLACK}Verschenke Geld
 STR_COMPANY_VIEW_GIVE_MONEY_TOOLTIP                             :{BLACK}Geld an diese Firma verschenken
 STR_COMPANY_VIEW_HOSTILE_TAKEOVER_BUTTON                        :{BLACK}Feindliche Übernahme
@@ -4039,6 +4635,11 @@ STR_COMPANY_INFRASTRUCTURE_VIEW_STATIONS                        :{WHITE}Stations
 STR_COMPANY_INFRASTRUCTURE_VIEW_AIRPORTS                        :{WHITE}Flughäfen
 STR_COMPANY_INFRASTRUCTURE_VIEW_TOTAL_YEAR                      :{WHITE}{CURRENCY_LONG}/Jahr
 STR_COMPANY_INFRASTRUCTURE_VIEW_TOTAL_PERIOD                    :{WHITE}{CURRENCY_LONG}/Zyklus
+STR_COMPANY_STATISTICS_CAPTION                                  :{WHITE}Statistik von {COMPANY}
+STR_COMPANY_STATISTICS_HEADING                                  :{GOLD}Gesamtmenge transportierter Fracht
+STR_COMPANY_STATISTICS_CARGO_NAME                               :{WHITE}{STRING}
+STR_COMPANY_STATISTICS_CARGO_AMOUNT                             :{WHITE}{CARGO_SHORT}
+STR_COMPANY_STATISTICS_NOTHING                                  :{WHITE}Noch nichts transportiert
 
 # Industry directory
 STR_INDUSTRY_DIRECTORY_CAPTION                                  :{WHITE}Industrien ({COMMA} von {COMMA})
@@ -4064,6 +4665,7 @@ STR_INDUSTRY_VIEW_LOCATION_TOOLTIP                              :{BLACK}Hauptans
 STR_INDUSTRY_VIEW_CARGO_GRAPH                                   :{BLACK}Frachtdiagramm
 STR_INDUSTRY_VIEW_CARGO_GRAPH_TOOLTIP                           :{BLACK}Zeigt das Diagramm der Industriefrachthistorie
 STR_INDUSTRY_VIEW_PRODUCTION_LEVEL                              :{BLACK}Produktionsrate: {YELLOW}{COMMA}%
+STR_INDUSTRY_VIEW_HEALTH                                        :{BLACK}Zustand: {YELLOW}{NUM}%
 STR_INDUSTRY_VIEW_INDUSTRY_ANNOUNCED_CLOSURE                    :{YELLOW}Diese Industrie wird in Kürze schließen!
 
 STR_INDUSTRY_VIEW_REQUIRES_N_CARGO                              :{BLACK}Benötigt: {YELLOW}{STRING}
@@ -4162,6 +4764,8 @@ STR_BUY_VEHICLE_TRAIN_RAIL_CAPTION                              :Neue Schienenfa
 STR_BUY_VEHICLE_TRAIN_ELRAIL_CAPTION                            :Neue elektrische Schienenfahrzeuge
 STR_BUY_VEHICLE_TRAIN_MONORAIL_CAPTION                          :Neue Einschienenbahnfahrzeuge
 STR_BUY_VEHICLE_TRAIN_MAGLEV_CAPTION                            :Neue Magnetbahnfahrzeuge
+STR_BUY_VEHICLE_TRAIN_POWER_LINE_CAPTION                        :Neue Stromleitungsfahrzeuge
+STR_BUY_VEHICLE_TRAIN_PIPE_CAPTION                              :Neue Pipelinepumpen
 
 STR_BUY_VEHICLE_ROAD_VEHICLE_CAPTION                            :Neue Straßenfahrzeuge
 STR_BUY_VEHICLE_TRAM_VEHICLE_CAPTION                            :Neue Straßenbahnen
@@ -4194,6 +4798,7 @@ STR_PURCHASE_INFO_AIRCRAFT_CAPACITY                             :{BLACK}Kapazit�
 STR_PURCHASE_INFO_PWAGPOWER_PWAGWEIGHT                          :{BLACK}Angetriebene Waggons: {GOLD}+{POWER}{BLACK} Gewicht: {GOLD}+{WEIGHT_SHORT}
 STR_PURCHASE_INFO_REFITTABLE_TO                                 :{BLACK}Umrüstbar auf: {GOLD}{STRING}
 STR_PURCHASE_INFO_ALL_TYPES                                     :Alle Frachtarten
+STR_PURCHASE_INFO_CARRIES_EVERYTHING                            :Transportiert fast alles
 STR_PURCHASE_INFO_NONE                                          :Keine
 STR_PURCHASE_INFO_ENGINES_ONLY                                  :Nur Schienenfahrzeuge
 STR_PURCHASE_INFO_ALL_BUT                                       :Alles außer {CARGO_LIST}
@@ -4201,6 +4806,17 @@ STR_PURCHASE_INFO_MAX_TE                                        :{BLACK}Max. Zug
 STR_PURCHASE_INFO_AIRCRAFT_RANGE                                :{BLACK}Reichweite: {GOLD}{COMMA} Felder
 STR_PURCHASE_INFO_AIRCRAFT_TYPE                                 :{BLACK}Flugzeugtyp: {GOLD}{STRING}
 STR_PURCHASE_INFO_RAILTYPES                                     :{BLACK}Gleistypen: {GOLD}{STRING}
+STR_PURCHASE_SORT_DETAILS_COST                                  :{CURRENCY_LONG}
+STR_PURCHASE_SORT_DETAILS_SPEED                                 :{VELOCITY}
+STR_PURCHASE_SORT_DETAILS_POWER                                 :{POWER}
+STR_PURCHASE_SORT_DETAILS_MAX_TE                                :{FORCE}
+STR_PURCHASE_SORT_DETAILS_INTRO_DATE                            :{NUM}
+STR_PURCHASE_SORT_DETAILS_RUNNINGCOST_YEAR                      :{CURRENCY_LONG}/Jahr
+STR_PURCHASE_SORT_DETAILS_RUNNINGCOST_PERIOD                    :{CURRENCY_LONG}/Periode
+STR_PURCHASE_SORT_DETAILS_RELIABILITY                           :{COMMA}%
+STR_PURCHASE_SORT_DETAILS_POWER_VS_RUNNING_COST                 :{DECIMAL}
+STR_PURCHASE_SORT_DETAILS_AIRCRAFT_RANGE                        :{COMMA} Felder
+STR_PURCHASE_SORT_DETAILS_CAPACITY                              :{COMMA}
 
 # Vehicle sort details
 
@@ -4282,6 +4898,7 @@ STR_DEPOT_RENAME_TOOLTIP                                        :{BLACK}Namen de
 STR_DEPOT_RENAME_DEPOT_CAPTION                                  :Depot umbenennen
 
 STR_DEPOT_NO_ENGINE                                             :{BLACK}-
+STR_DEPOT_RESERVED_FOR_COUPLING                                 :{BLACK}reserviert {COMMA}
 STR_DEPOT_VEHICLE_TOOLTIP                                       :{BLACK}{ENGINE}{STRING}
 STR_DEPOT_VEHICLE_TOOLTIP_CHAIN                                 :{BLACK}{NUM} Fahrzeug{P "" e}{STRING}
 STR_DEPOT_VEHICLE_TOOLTIP_CARGO                                 :{}{CARGO_LONG} ({CARGO_SHORT})
@@ -4363,13 +4980,22 @@ STR_DEPOT_SELL_CONFIRMATION_TEXT                                :{YELLOW}Sollen 
 
 # Engine preview window
 STR_ENGINE_PREVIEW_CAPTION                                      :{WHITE}Nachricht vom Fahrzeughersteller
+STR_ENGINE_PREVIEW_CAPTION_COUNT                                :{WHITE}Nachricht vom Fahrzeughersteller ({COMMA} von {COMMA})
 STR_ENGINE_PREVIEW_MESSAGE                                      :{GOLD}Wir haben {G "einen" "eine" "ein" ""} neue{G n "" s ""} {0:STRING} entwickelt.{}Besteht Interesse, {G 0 den die das die} {0:STRING} ein Jahr lang exklusiv zu nutzen, so dass wir die Funktionen testen können, bevor {G 0 er sie es sie} allgemein zur Verfügung gestellt {G 0 wird wird wird werden}?
+STR_ENGINE_PREVIEW_PREVIOUS                                     :Vorheriges
+STR_ENGINE_PREVIEW_PREVIOUS_TOOLTIP                             :Klicken, um zum vorherigen neuen Fahrzeug zu gehen
+STR_ENGINE_PREVIEW_NEXT                                         :Nächstes
+STR_ENGINE_PREVIEW_NEXT_TOOLTIP                                 :Klicken, um zum nächsten neuen Fahrzeug zu gehen
+STR_ENGINE_PREVIEW_ENGINE_LIST                                  :{COMMA}: {ENGINE}
+STR_ENGINE_PREVIEW_ENGINE_LIST_TOOLTIP                          :Klicken, um zu einem neuen Fahrzeug zu springen
 
 
 STR_ENGINE_PREVIEW_RAILROAD_LOCOMOTIVE                          :{G=w}Lokomotive
 STR_ENGINE_PREVIEW_ELRAIL_LOCOMOTIVE                            :Elektrolokomotive
 STR_ENGINE_PREVIEW_MONORAIL_LOCOMOTIVE                          :{G=w}Einschienenbahn
 STR_ENGINE_PREVIEW_MAGLEV_LOCOMOTIVE                            :{G=w}Magnetschwebebahn
+STR_ENGINE_PREVIEW_POWER_LINE_LOCOMOTIVE                        :Stromleitungsfahrzeug
+STR_ENGINE_PREVIEW_PIPE_LOCOMOTIVE                              :Pipelinepumpe
 
 STR_ENGINE_PREVIEW_ROAD_VEHICLE                                 :{G=n}Straßenfahrzeug
 STR_ENGINE_PREVIEW_TRAM_VEHICLE                                 :Straßenbahn
@@ -4432,6 +5058,8 @@ STR_REPLACE_RAIL_VEHICLES                                       :Schienenfahrzeu
 STR_REPLACE_ELRAIL_VEHICLES                                     :Elektrische Schienenfahrzeuge
 STR_REPLACE_MONORAIL_VEHICLES                                   :Einschienenbahn
 STR_REPLACE_MAGLEV_VEHICLES                                     :Magnetschwebebahn
+STR_REPLACE_POWER_LINE_VEHICLES                                 :Stromleitungsfahrzeuge
+STR_REPLACE_PIPE_VEHICLES                                       :Pipelinepumpen
 
 STR_REPLACE_ROAD_VEHICLES                                       :Straßenfahrzeuge
 STR_REPLACE_TRAM_VEHICLES                                       :Straßenbahnfahrzeuge
@@ -4442,6 +5070,7 @@ STR_REPLACE_REMOVE_WAGON_GROUP_HELP                             :{STRING}. Strg+
 
 # Vehicle view
 STR_VEHICLE_VIEW_CAPTION                                        :{WHITE}{VEHICLE}
+STR_VEHICLE_VIEW_CAPTION_DRIVER                                 :{WHITE}{VEHICLE} „{RAW_STRING}“
 
 ###length VEHICLE_TYPES
 STR_VEHICLE_VIEW_TRAIN_CENTER_TOOLTIP                           :{BLACK}Die Hauptansicht auf die Position des Zuges zentrieren. Durch Doppelklick wird der Zug in der Hauptansicht verfolgt. Mit Strg+Klick wird ein neues Ansichtsfenster auf der Position des Zuges geöffnet
@@ -4462,6 +5091,42 @@ STR_VEHICLE_VIEW_CLONE_SHIP_INFO                                :{BLACK}Eine Kop
 STR_VEHICLE_VIEW_CLONE_AIRCRAFT_INFO                            :{BLACK}Eine Kopie des Flugzeuges kaufen. Strg+Klick erzeugt gemeinsamen Fahrplan. Außerdem Umschalt drücken, um nur einen Kostenvoranschlag anzuzeigen
 
 STR_VEHICLE_VIEW_TRAIN_IGNORE_SIGNAL_TOOLTIP                    :{BLACK}Zug zur Weiterfahrt zwingen, ohne das Signal zu beachten
+STR_VEHICLE_VIEW_TRAIN_COUPLE_TOOLTIP                           :{BLACK}Diesen Zug an den haltenden Zug direkt vor ihm kuppeln
+STR_VEHICLE_VIEW_TRAIN_SELL_TOOLTIP                             :{BLACK}Diesen Zug verkaufen. Eine Hilfslok holt ihn ab und verkauft ihn im Depot; das Geld kommt, wenn er dort tatsächlich verkauft ist
+STR_VEHICLE_VIEW_WAGONS_SELL_TOOLTIP                            :{BLACK}Diese Wagen verkaufen. Eine Hilfslok holt sie ab und verkauft sie im Depot; das Geld kommt, wenn sie dort tatsächlich verkauft sind
+STR_VEHICLE_VIEW_TRAIN_RESCUE_ENGINE_TOOLTIP                    :{BLACK}Diesen Zug in diesem Depot als Hilfslok stationieren. Er wartet hier, wird ausgeschickt, um Züge mit Panne oder nach einem Unfall abzuholen, und kehrt danach hierher zurück
+STR_TRAIN_DRIVER_CAPTION                                        :{WHITE}Lokführer: {VEHICLE}
+STR_TRAIN_DRIVER_NAME                                           :{BLACK}Name des Lokführers
+STR_TRAIN_DRIVER_NAME_OSKTITLE                                  :{BLACK}Name des Lokführers
+STR_TRAIN_DRIVER_NAME_TOOLTIP                                   :{BLACK}Wie der Lokführer dieses Zuges heißt. Er wird hinter dem Namen des Zuges in seinem Fenster angezeigt. Gespeichert mit „Änderungen übernehmen“
+STR_TRAIN_DRIVER_SIGHT                                          :{BLACK}Bremsen, nicht rechtzeitig bremsen und verunglücken
+STR_TRAIN_DRIVER_SIGHT_TOOLTIP                                  :{BLACK}Wie weit der Lokführer dieses Zuges ein Signal sieht. „Wie das Spiel sagt“ ist die gleichnamige Spieleinstellung
+STR_TRAIN_DRIVER_SIGNALS                                        :{BLACK}Liest die Strecke über Signale
+STR_TRAIN_DRIVER_SIGNALS_TOOLTIP                                :{BLACK}Über wie viele Signale voraus dieser Lokführer die Strecke liest. Wie viele Masten gelb leuchten, ist die Einstellung der Strecke, nicht seine
+STR_TRAIN_DRIVER_STOP_BRAKE                                     :{BLACK}Notbremse
+STR_TRAIN_DRIVER_STOP_BRAKE_TOOLTIP                             :{BLACK}Um wie viel schwächer dieser Zug bremst, wenn sein Stopp-Knopf gedrückt ist
+STR_TRAIN_DRIVER_MEMORY                                         :{BLACK}Vergisst ein Gelb
+STR_TRAIN_DRIVER_MEMORY_TOOLTIP                                 :{BLACK}Wie lange sich dieser Lokführer merkt, was ihm das letzte Signal gesagt hat
+STR_TRAIN_DRIVER_AS_GAME                                        :wie das Spiel sagt: {RAW_STRING}
+STR_TRAIN_DRIVER_BAND_GAME                                      :{BLACK}{NUM}
+STR_TRAIN_DRIVER_BAND_OWN                                       :{WHITE}{NUM}
+STR_TRAIN_DRIVER_BAND_TOOLTIP                                   :{BLACK}Wie viele km/h dieser Zug bei den oben stehenden Geschwindigkeiten auf einem Feld verliert. Eine weiße Zahl gehört diesem Zug, eine schwarze dem Spiel
+STR_TRAIN_DRIVER_HELP                                           :{BLACK}Die Bremstabelle: wie viele km/h der Zug auf einem Feld bei einer Geschwindigkeit zwischen den beiden über dem Kästchen stehenden verliert. Eine weiße Zahl gehört diesem Zug, eine schwarze dem Spiel. Nichts ändert sich vor „Änderungen übernehmen“
+STR_TRAIN_DRIVER_RESET                                          :{BLACK}Zurücksetzen
+STR_TRAIN_DRIVER_RESET_TOOLTIP                                  :{BLACK}Alles, wie das Spiel sagt. „Änderungen übernehmen“ schreibt es dann in den Zug
+STR_TRAIN_DRIVER_APPLY                                          :{BLACK}Änderungen übernehmen
+STR_TRAIN_DRIVER_APPLY_TOOLTIP                                  :{BLACK}Das, was das Fenster zeigt, in den Lokführer dieses Zuges schreiben
+STR_REFIT_DETAILS_BUTTON                                        :{BLACK}Konfigurator
+STR_REFIT_DETAILS_TOOLTIP                                       :{BLACK}Die Details wählen, die das Set dieses Fahrzeugs bietet: wer den Handwagen zieht, geschoben oder gezogen, Streifen, Farben. Die Fracht bleibt wie umgerüstet
+STR_VEHICLE_CONFIG_CAPTION                                      :{WHITE}{VEHICLE}: Konfigurator
+STR_VEHICLE_CONFIG_NONE                                         :{BLACK}Das Set dieses Fahrzeugs bietet keine Details zur Auswahl.
+STR_VEHICLE_CONFIG_CARGO                                        :{BLACK}Fracht (die Umrüstung ändert sie): {GOLD}{RAW_STRING}
+STR_VEHICLE_CONFIG_NO_CARGO                                     :keine
+STR_VEHICLE_CONFIG_OPTION_TOOLTIP                               :{BLACK}Eine der Optionen wählen, die das Set für dieses Detail bietet. Nur bei einem im Depot haltenden Fahrzeug
+STR_VEHICLE_CONFIG_OPTION_UNKNOWN                               :Option {NUM}
+STR_PURCHASE_INFO_CONFIG_ASPECTS                                :{BLACK}Konfigurator: {GOLD}{RAW_STRING}
+STR_ERROR_CAN_T_CONFIGURE_VEHICLE                               :{WHITE}Kann die Details des Fahrzeugs nicht ändern...
+STR_VEHICLE_VIEW_TOW_WAGONS_TOOLTIP                             :{BLACK}Eine Hilfslok rufen, die diese Wagen in ein Depot bringt. Erneut klicken, um den Ruf zurückzunehmen
 STR_VEHICLE_VIEW_TRAIN_REVERSE_TOOLTIP                          :{BLACK}Fahrtrichtung umkehren
 STR_VEHICLE_VIEW_ROAD_VEHICLE_REVERSE_TOOLTIP                   :{BLACK}Das Straßenfahrzeug zur Umkehr zwingen
 STR_VEHICLE_VIEW_ORDER_LOCATION_TOOLTIP                         :{BLACK}Hauptansicht auf Auftragsziel zentrieren. Mit Strg+Klick wird ein neues Ansichtsfenster auf dem Standort des Auftragsziels geöffnet
@@ -4492,17 +5157,46 @@ STR_VEHICLE_VIEW_AIRCRAFT_STATUS_START_STOP_TOOLTIP             :{BLACK}Momentan
 
 # Messages in the start stop button in the vehicle view
 STR_VEHICLE_STATUS_LOADING_UNLOADING                            :{LTBLUE}Laden / Entladen
+STR_VEHICLE_STATUS_RAKE_TIMETABLE_HOLD                          :{LTBLUE}Steht laut Fahrplan (noch {NUM} Tage)
+STR_VEHICLE_STATUS_WAITING_FOR_COUPLE                           :{LTBLUE}Wartet aufs Kuppeln
+STR_VEHICLE_STATUS_TOW_WAGONS_NONE                              :{LTBLUE}Wartet aufs Abschleppen – keine Hilfslok in Reichweite
+STR_VEHICLE_STATUS_TOW_WAGONS_COMING                            :{LTBLUE}Hilfslok {COMMA} ist für diese Wagen unterwegs
+STR_VEHICLE_STATUS_WAITING_FOR_COUPLE_FULL_LOAD                 :{LTBLUE}Wartet aufs Kuppeln (volle Ladung)
+STR_VEHICLE_STATUS_WAITING_FOR_COUPLE_NO_LOAD                   :{LTBLUE}Wartet aufs Kuppeln (kein Laden)
+STR_VEHICLE_VIEW_WAGONS_CAPTION                                 :{WHITE}Wagen, die auf Abholung warten
 STR_VEHICLE_STATUS_LEAVING                                      :{LTBLUE}Abfahrt
 STR_VEHICLE_STATUS_WAITING_UNBUNCHING                           :{LTBLUE}Warten auf Entpulkung
 STR_VEHICLE_STATUS_CRASHED                                      :{RED}Unfall!
 STR_VEHICLE_STATUS_BROKEN_DOWN                                  :{RED}Panne
 STR_VEHICLE_STATUS_STOPPED                                      :{RED}Angehalten
+STR_VEHICLE_STATUS_RESCUE_ON_CALL                               :{BLACK}In Bereitschaft für Pannen
+STR_VEHICLE_STATUS_RESCUE_HOLD_ORDERS                           :{BLACK}In Bereitschaft, hat aber Aufträge
+STR_VEHICLE_STATUS_RESCUE_HOLD_TAKEN                            :{BLACK}In Bereitschaft, eine andere Lok fährt hin
+STR_VEHICLE_STATUS_RESCUE_HOLD_CLOSER                           :{LTBLUE}In Bereitschaft – eine nähere Lok fährt hin
+STR_VEHICLE_STATUS_RESCUE_HOLD_NOT_ELIGIBLE                     :{BLACK}In Bereitschaft, sieht Probleme, kann aber nicht hin
+STR_VEHICLE_STATUS_RESCUE_ON_THE_WAY                            :{ORANGE}Unterwegs zu einem liegengebliebenen Zug
+STR_VEHICLE_STATUS_RESCUE_CANNOT_LEAVE                          :{LTBLUE}Gerufen, kann das Depot nicht verlassen
+STR_VEHICLE_STATUS_RESCUE_EXIT_BLOCKED                          :{LTBLUE}Gerufen, das Gleis vor dem Depot ist besetzt
+STR_VEHICLE_STATUS_RESCUE_NO_PATH                               :{LTBLUE}Gerufen, findet keinen Weg zur Unfallstelle
+STR_VEHICLE_STATUS_RESCUE_TOWING                                :{ORANGE}Schleppt einen Zug in ein Depot
+STR_VEHICLE_STATUS_ON_TRAIN                                     :{ORANGE}Fährt auf Zug {COMMA} mit
+STR_VEHICLE_STATUS_ON_SHIP                                      :{ORANGE}Fährt auf Schiff {COMMA} mit
+STR_VEHICLE_STATUS_ON_PLANE                                     :{ORANGE}Fliegt in Flugzeug {COMMA} mit
+STR_VEHICLE_STATUS_WAITING_FOR_RIDE                             :{ORANGE}Wartet auf eine Mitfahrgelegenheit
+STR_VEHICLE_STATUS_RESCUE_NO_DEPOT                              :{RED}Angekuppelt, aber kein Depot in Reichweite
+STR_VEHICLE_STATUS_RESCUE_CANNOT_COUPLE                         :{RED}Konnte nicht an den Zug kuppeln, für den es geschickt wurde
+STR_VEHICLE_STATUS_SOLD                                         :{ORANGE}Verkauft
+STR_VEHICLE_STATUS_SOLD_NO_TOW                                  :{RED}Verkauft, keine Hilfslok verfügbar
 STR_VEHICLE_STATUS_TRAIN_STOPPING_VEL                           :{RED}{VELOCITY} – Anhalten
 STR_VEHICLE_STATUS_TRAIN_NO_POWER                               :{RED}Keine Energie
 STR_VEHICLE_STATUS_TRAIN_STUCK                                  :{ORANGE}Warte auf freie Wege
+STR_VEHICLE_STATUS_RAID_TAKEOFF                                 :{LTBLUE}Startet zum Bombardieren
+STR_VEHICLE_STATUS_RAID_FLYING                                  :{LTBLUE}Fliegt zum Bombardieren
+STR_VEHICLE_STATUS_RAID_SAILING                                 :{LTBLUE}Fährt zum Bombardieren
 STR_VEHICLE_STATUS_AIRCRAFT_TOO_FAR                             :{ORANGE}Zu weit zum nächsten Ziel
 
 STR_VEHICLE_STATUS_HEADING_FOR_STATION_VEL                      :{LTBLUE}{1:VELOCITY} – Unterwegs nach {0:STATION}
+STR_VEHICLE_STATUS_HEADING_FOR_COUPLE_VEL                       :{LTBLUE}{1:VELOCITY} - Fährt zum Kuppeln nach {0:STATION}
 STR_VEHICLE_STATUS_NO_ORDERS_VEL                                :{LTBLUE}{VELOCITY} – Keine Aufträge
 STR_VEHICLE_STATUS_HEADING_FOR_WAYPOINT_VEL                     :{LTBLUE}{1:VELOCITY} – Unterwegs nach {0:WAYPOINT}
 STR_VEHICLE_STATUS_HEADING_FOR_DEPOT_VEL                        :{ORANGE}{1:VELOCITY} – Fährt zu {0:DEPOT}
@@ -4542,6 +5236,7 @@ STR_VEHICLE_INFO_PROFIT_THIS_YEAR_LAST_YEAR                     :{BLACK}Gewinn d
 STR_VEHICLE_INFO_PROFIT_THIS_YEAR_LAST_YEAR_MIN_PERFORMANCE     :{BLACK}Gewinn im laufenden Jahr: {LTBLUE}{CURRENCY_LONG} (vergangenes Jahr: {CURRENCY_LONG}) {BLACK}Min. Leistungsdichte: {LTBLUE}{POWER_TO_WEIGHT}
 STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD                 :{BLACK}Gewinn in diesem Zyklus: {LTBLUE}{CURRENCY_LONG} (im letzten Zyklus: {CURRENCY_LONG})
 STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD_MIN_PERFORMANCE :{BLACK}Gewinn in diesem Zyklus: {LTBLUE}{CURRENCY_LONG} (im letzten Zyklus: {CURRENCY_LONG}) {BLACK}Min. Leistungsdichte: {LTBLUE}{POWER_TO_WEIGHT}
+STR_VEHICLE_INFO_RELIABILITY_BREAKDOWNS                         :{BLACK}Zuverlässigkeit: {LTBLUE}{COMMA}% (max: {COMMA}%)  {BLACK}Pannen seit der letzten Wartung: {LTBLUE}{COMMA}
 
 STR_VEHICLE_INFO_BUILT_VALUE                                    :{LTBLUE}{ENGINE} {BLACK}Gebaut: {LTBLUE}{NUM}{BLACK} Wert: {LTBLUE}{CURRENCY_LONG}
 STR_VEHICLE_INFO_NO_CAPACITY                                    :{BLACK}Kapazität: {LTBLUE}Keine{STRING}
@@ -4585,6 +5280,8 @@ STR_VEHICLE_DETAILS_TRAIN_TOTAL_CAPACITY_MULT                   :{LTBLUE}{CARGO_
 
 STR_VEHICLE_DETAILS_CARGO_EMPTY                                 :{LTBLUE}Leer
 STR_VEHICLE_DETAILS_CARGO_FROM                                  :{LTBLUE}{CARGO_LONG} von {STATION}
+STR_VEHICLE_DETAILS_ROAD_VEHICLES_BESIDE                        :{LTBLUE}, {CARGO_LONG}
+STR_VEHICLE_DETAILS_ROAD_VEHICLES_ONLY                          :{LTBLUE}{CARGO_LONG}
 STR_VEHICLE_DETAILS_CARGO_FROM_MULT                             :{LTBLUE}{CARGO_LONG} von {STATION} (x{NUM})
 
 STR_VEHICLE_DETAIL_TAB_CARGO                                    :{BLACK}Fracht
@@ -4690,6 +5387,11 @@ STR_ORDER_CONDITIONAL_REQUIRES_SERVICE                          :Wartung erforde
 STR_ORDER_CONDITIONAL_UNCONDITIONALLY                           :Immer
 STR_ORDER_CONDITIONAL_REMAINING_LIFETIME                        :Verbleibende Laufzeit (Jahre)
 STR_ORDER_CONDITIONAL_MAX_RELIABILITY                           :Maximale Zuverlässigkeit
+STR_ORDER_CONDITIONAL_DRIVING_BACKWARDS                         :Fährt rückwärts
+STR_ORDER_CONDITIONAL_WAGON_COUNT                               :Anzahl der Wagen (Lok nicht gezählt)
+STR_ORDER_CONDITIONAL_TRAIN_LENGTH                              :Zuglänge (in Feldern)
+STR_ORDER_CONDITIONAL_NOTHING_TO_COUPLE                         :Nichts zum Kuppeln
+STR_ORDER_CONDITIONAL_ROAD_WAITING                              :Straßenfahrzeuge warten auf einen Zug
 ###next-name-looks-similar
 
 STR_ORDER_CONDITIONAL_COMPARATOR_TOOLTIP                        :{BLACK}Die Bedingung, die erfüllt werden muss
@@ -4704,11 +5406,146 @@ STR_ORDER_CONDITIONAL_COMPARATOR_IS_FALSE                       :falsch
 
 STR_ORDER_CONDITIONAL_VALUE_TOOLTIP                             :{BLACK}Wert, der mit Fahrzeuginformation verglichen wird
 STR_ORDER_CONDITIONAL_VALUE_CAPT                                :{WHITE}Wert für den Vergleich eingeben
+STR_ORDER_DECOUPLE_COUNT                                        :{BLACK}Abkuppeln: {NUM}
+STR_ORDER_DECOUPLE_COUNT_BUTTON                                 :{BLACK}So viele Wagen behalten
+STR_ORDER_DECOUPLE_COUNT_TOOLTIP                                :{BLACK}Wie viele Wagen an der Lok bleiben; der Rest bleibt hier stehen. Die Lok wird nie gezählt, 0 heißt also alle Wagen abstellen
+STR_ORDER_DECOUPLE_SUFFIX_ALL                                   :{SPACE}(und alle abstellen)
+STR_ORDER_DEPOT_DECOUPLE_SUFFIX_ALL                             :{SPACE}(alle abstellen)
+STR_ORDER_DECOUPLE_COUNT_CAPT                                   :{WHITE}Wie viele Wagen an der Lok bleiben (0 = alle abstellen)
+STR_ORDER_DECOUPLE_WHOLE_BUTTON                                 :{BLACK}Den ganzen angekuppelten Zug abkuppeln
+STR_ORDER_SELL_WAGONS                                           :{BLACK}Die abgestellten Wagen verkaufen
+STR_ORDER_SELL_WAGONS_TOOLTIP                                   :{BLACK}Die Wagen, die dieser Auftrag abstellt, werden verkauft, statt zum Abholen stehen zu bleiben. In einem Depot geschieht das sofort; an einem Bahnsteig wird eine Hilfslok für sie gerufen, und sie werden verkauft, wenn sie sie hereinbringt, denn verkauft wird ein Fahrzeug im Depot. Der Preis ist der übliche – was ein Verkauf von Hand bringen würde. Ein Teil, der mit einer Lok an der Spitze abgetrennt wird, ist ein Zug und wird so nie verkauft
+STR_ORDER_SELL_WAGONS_SUFFIX                                    :{SPACE}(und verkaufen)
+STR_ORDER_COUPLE_FIND                                           :{BLACK}Einen Wagenzug finden
+STR_ORDER_COUPLE_FIND_TOOLTIP                                   :{BLACK}Einen solchen Wagenzug kuppeln. Die Filter fragen den ganzen Wagenzug auf einmal: voll ist ein Wagenzug, in dem nirgends Platz ist, und fünf Fahrzeuge sind fünf Fahrzeuge im ganzen Wagenzug. Ein Wagenzug, der nein antwortet, bleibt ganz stehen. Es fragt, wie der Wagenzug ist
+STR_ORDER_COUPLE_SEARCH                                         :{BLACK}Den Wagenzug durchsuchen
+STR_ORDER_COUPLE_SEARCH_TOOLTIP                                 :{BLACK}Kuppelt einen gemischten Wagenzug, in dem das hier ist. Die Filter fragen Wagen für Wagen, und es reicht, dass es gefunden wird: fünf beladene Autotransporter werden gefunden und der Wagenzug fährt, auch mit einem leeren Flachwagen und einem Kesselwagen dahinter. Was gefunden wird, entscheidet; der Rest des Wagenzugs ist egal. Es fragt, was im Wagenzug ist
+STR_ORDER_DECOUPLE_CARGO_DEST_NONE                              :{BLACK}Die abgestellten Wagen beladen für: überallhin
+STR_ORDER_DECOUPLE_CARGO_DEST                                   :{BLACK}Die abgestellten Wagen beladen für: {STATION}
+STR_ORDER_DECOUPLE_CARGO_DEST_TOOLTIP                           :{BLACK}Sagt, für welchen Bahnhof dieser Wagenzug gedacht ist. Straßenfahrzeuge lesen das immer: eines, dessen Auftrag „Auf Wagen für meinen nächsten Halt“ sagt, steigt nur auf einen Wagenzug, der dorthin gedacht ist, wohin es fährt. Mit eingeschalteter Frachtverteilung zählt es auch für Fracht – ein Bahnhof sortiert das Wartende danach, wohin es als Nächstes geht, und gibt einem Fahrzeug nur, was zu seiner Route passt, und ohne Lok abgestellte Wagen haben keine Route, also bekommen sie ohne dies nichts. Es ist keine Fahrt und verspricht keine: die Wagen fahren dorthin, wohin die Lok fährt, die sie abholt, und falsch transportierte Fracht wird am nächsten Bahnhof neu geplant
+STR_ORDER_SELL_TRAIN                                            :{BLACK}Den Zug verkaufen
+STR_ORDER_SELL_TRAIN_TOOLTIP                                    :{BLACK}Zurückgestellt, tut vorerst nichts. Ein Zug wird über das Symbol in seinem eigenen Fenster verkauft, wo der Umrüst-Knopf draußen auf der Strecke dunkel steht
+STR_ORDER_SELL_TRAIN_CAPTION                                    :{WHITE}Den Zug verschrotten
+STR_ORDER_SELL_TRAIN_QUERY                                      :{YELLOW}Den Zug verkaufen?
+STR_ORDER_SELL_WAGONS_CAPTION                                   :{WHITE}Die Wagen verschrotten
+STR_ORDER_SELL_WAGONS_QUERY                                     :{YELLOW}Die Wagen verkaufen?
+STR_ORDER_DECOUPLE_SUFFIX_WHOLE                                 :{SPACE}(und den angekuppelten Zug abstellen)
+STR_ORDER_DEPOT_DECOUPLE_SUFFIX_WHOLE                           :{SPACE}(den angekuppelten Zug abstellen)
+STR_ORDER_WAIT_COUPLE                                           :{BLACK}Aufs Kuppeln warten
+STR_ORDER_WAIT_COUPLE_TOOLTIP                                   :{BLACK}An diesem Bahnhof warten, bis ein haltender Zug direkt neben uns ankommt, um mit ihm zu kuppeln, dann als ein Zugverband weiterfahren
+STR_ORDER_GOTO_COUPLE                                           :{BLACK}Kuppeln
+STR_ORDER_GOTO_COUPLE_TOOLTIP                                   :{BLACK}Zu diesem Bahnhof fahren (unterwegs bei Bedarf wenden), um mit einem dort wartenden Zug zu kuppeln, dann als ein Zugverband weiterfahren
+STR_ORDER_GOTO_COUPLE_DEPOT_TOOLTIP                             :{BLACK}Zu diesem Depot fahren, um mit einem dort abgestellten Wagenzug zu kuppeln. Die Wagen kuppeln an das Ende zur Tür hin und verlassen das Depot zuerst, geschoben
+STR_ORDER_BOARD_MODE_TRAIN_TO_NEXT                              :Mit dem Zug, zu meinem nächsten Halt
+STR_ORDER_BOARD_MODE_TRAIN_ANYWHERE                             :Mit Zug oder Rangierlok, wohin sie auch fährt
+STR_ORDER_BOARD_MODE_WAGONS_TO_NEXT                             :Auf Wagen für meinen nächsten Halt
+STR_ORDER_BOARD_MODE_WAGONS_ANYWHERE                            :Auf beliebigen Wagen, wohin sie auch fahren
+STR_ORDER_BOARD_MODE_PLANE_TO_NEXT                              :Zu meinem nächsten Halt per Flugzeug
+STR_ORDER_BOARD_MODE_SHIP_TO_NEXT                               :Zu meinem nächsten Halt per Schiff
+STR_ORDER_BOARD_MODE_NONE                                       :Huckepack auf der Schiene: nicht genutzt
+STR_ORDER_BOARD_MODE_TOOLTIP                                    :{BLACK}Wie sich dieses Fahrzeug von diesem Bahnhof weitertragen lässt: von einem Zug, der dorthin fährt, wohin es will, von einem beliebigen Zug oder einer Rangierlok, die hier steht, auf Wagen, die hier für sein Ziel abgestellt wurden (also beim Abkuppeln der Wagen angeben, wohin sie gehen – die Fahrzeuge steigen dann auf die Wagen zu ihrem nächsten Halt), auf beliebigen hier stehenden Wagen, oder von einem Flugzeug oder Schiff, das dorthin fährt, wohin es will. Eins nach dem anderen gewählt – eins wählen heißt eins wählen. Ein „wohin es auch geht“ per Luft oder See gibt es nicht, denn ein am falschen Hafen abgesetztes Fahrzeug hat keine Schienen zum Rangieren. Zuletzt in der Liste steht gar nicht, und dann fährt es auf der Straße weiter
+STR_ORDERS_DECOUPLE_DEPOT_TOOLTIP                               :{BLACK}Einen Teil des Zuges in diesem Depot abgestellt zurücklassen. Wie viel zurückbleibt, wird im erscheinenden Feld eingestellt
+STR_ORDER_COUPLE_LOAD_ANY                                       :Wagen: beliebig
+STR_ORDER_COUPLE_LOAD_EMPTY                                     :Wagen: leer
+STR_ORDER_COUPLE_LOAD_FULL                                      :Wagen: voll
+STR_ORDER_COUPLE_LOAD_ANY_FULL_FIRST                            :Wagen: volle zuerst
+STR_ORDER_COUPLE_LOAD_ANY_EMPTY_FIRST                           :Wagen: leere zuerst
+STR_ORDER_COUPLE_LOAD_SHORT_ANY                                 :beliebig
+STR_ORDER_COUPLE_LOAD_SHORT_EMPTY                               :leer
+STR_ORDER_COUPLE_LOAD_SHORT_FULL                                :voll
+STR_ORDER_COUPLE_LOAD_SHORT_ANY_FULL_FIRST                      :volle zuerst
+STR_ORDER_COUPLE_LOAD_SHORT_ANY_EMPTY_FIRST                     :leere zuerst
+STR_ORDER_COUPLE_LOAD_TOOLTIP                                   :{BLACK}Nur Wagen abholen, die so voll sind. Kombiniert mit den anderen beiden Einstellungen; jede schränkt die Auswahl weiter ein. Mit genannter Fracht fragt dies nur die Wagen, die sie tragen, sodass ein leerer Wagen mit etwas anderem im selben Wagenzug nicht verhindert, dass er als voll gilt
+STR_ORDER_COUPLE_CARGO_ANY                                      :Fracht: beliebig
+STR_ORDER_COUPLE_CARGO_EVERY                                    :Jede Fracht
+STR_ORDER_COUPLE_CARGO_TYPE                                     :Fracht: {STRING}
+STR_ORDER_COUPLE_CARGO_TOOLTIP                                  :{BLACK}Nur Wagen abholen, die diese Fracht tragen. Kombiniert mit den anderen beiden Einstellungen; jede schränkt die Auswahl weiter ein. Mit genanntem Wagen werden nur die Frachten angeboten, für die dieser Wagen umgerüstet werden kann; „jede Fracht“ lässt den Wagen in Ruhe, er gehört zur Typ-Taste
+STR_ORDER_COUPLE_COUNT_BUTTON                                   :{BLACK}Fahrzeuge: {NUM}
+STR_ORDER_COUPLE_COUNT_ANY                                      :{BLACK}Fahrzeuge: beliebig
+STR_ORDER_COUPLE_COUNT_TOOLTIP                                  :{BLACK}Eine Zahl und eine von drei Arten, sie zu lesen. Ohne gedrückten Schalter kuppelt es einen Wagenzug von genau so vielen Fahrzeugen, 0 für jeden Wagenzug. „Mindestens“ nimmt einen Wagenzug, sobald er auf so viele oder mehr angewachsen ist, ein noch entstehender darf also weiter wachsen. „Höchstens“ ist ein Wagenzug bis zu so vielen, 0 für so viele, wie auf den Bahnsteig passen. „Einen Wagenzug gründen“ – was zu tun ist, wenn hier nichts zum Kuppeln steht, warten oder trotzdem Wagen abstellen: nichts kuppeln und stattdessen die eigenen Wagen als Anfang eines Wagenzugs abstellen; mit „höchstens“ ist die Zahl die größte Länge, und dann wartet es, bis es kuppeln oder gründen kann. Der ganze Wagenzug wird immer genommen; einen Teil stehen zu lassen ist Sache eines Abkuppel-Auftrags am selben Bahnsteig. OK bestätigt die Zahl und die Schalter zusammen. Bahnsteig-Wegpunkte lohnen sich hier.
+STR_ORDER_COUPLE_BUY_OFF                                        :{BLACK}Typ: jeder
+STR_ORDER_COUPLE_TYPE_ALL                                       :Jeder Typ
+STR_ORDER_COUPLE_TYPE_ONLY_ITEM                                 :Typ: {ENGINE}
+STR_ORDER_COUPLE_TYPE_BUY_ITEM                                  :Kaufen: {ENGINE}
+STR_ORDER_COUPLE_TYPE_PICK                                      :Einen Typ wählen...
+STR_ORDER_COUPLE_BUY_ON                                         :{BLACK}Kaufen: {ENGINE}
+STR_ORDER_COUPLE_BUY_TOOLTIP                                    :{BLACK}Welcher Wagentyp gekuppelt wird. Jeder Typ: alles wird nach den anderen Filtern gekuppelt – Fracht, Anzahl, voll/leer. Typ: nur dieser Typ wird gekuppelt und nichts gekauft. Kaufen (nur Depot): wenn nicht genug Wagen im Umlauf sind, wird dieser Typ gekauft, gleich für die Fracht umgerüstet, die der Filter verlangt; bei jeder Fracht wird seine erste Fracht in den Filter geschrieben. Einen Typ wählen: öffnet die Liste der Typen. Ein Wagen trägt nicht jedes Straßenfahrzeug, ein Lkw ist länger, also ist wichtig, welcher es ist
+STR_ORDER_COUPLE_BUY_SUFFIX                                     :{SPACE}({ENGINE} kaufen)
+STR_ORDER_COUPLE_BUY_SUFFIX_CARGO                               :{SPACE}({ENGINE} {STRING} kaufen)
+STR_ORDER_COUPLE_BUY_ONLY                                       :{BLACK}Typ: {ENGINE}
+STR_ORDER_COUPLE_BUY_ONLY_SUFFIX                                :{SPACE}(Typ {ENGINE})
+STR_ORDER_COUPLE_BUY_ONLY_SUFFIX_CARGO                          :{SPACE}(Typ {ENGINE} {STRING})
+STR_ORDER_COUPLE_BUY_ONLY_SUFFIX_ANY                            :{SPACE}(Typ {ENGINE}, beliebige Fracht)
+STR_COUPLE_BUY_PICK_CAPTION                                     :{WHITE}Welcher Wagen gekuppelt wird
+STR_COUPLE_BUY_PICK_BUTTON                                      :{BLACK}Diesen kuppeln
+STR_COUPLE_BUY_PICK_TOOLTIP                                     :{BLACK}Diesen Wagen in den Auftrag schreiben. Der Auftrag kuppelt dann nur diesen Typ. Damit er einen kauft, wann immer dem Depot welche fehlen, den Auftrag auf „Kaufen“ umstellen
+STR_ORDER_COUPLE_COUNT_CAPT                                     :{WHITE}Wie viele Fahrzeuge der zu kuppelnde Wagenzug haben muss (0 – beliebig)
+STR_ORDER_COUPLE_FILTER_SUFFIX                                  :{STRING} ({STRING})
+STR_ORDER_COUPLE_FILTER_SUFFIX_PART                             :{SPACE}({STRING})
+STR_ORDER_COUPLE_FILTER_SUFFIX_CARGO                            :{SPACE}({STRING})
+STR_ORDER_COUPLE_FILTER_SUFFIX_COUNT                            :{SPACE}({NUM} Fahrzeuge)
+STR_ORDER_COUPLE_FILTER_SUFFIX_FOUND                            :{SPACE}(einen Wagenzug gründen)
+STR_ORDER_COUPLE_FILTER_SUFFIX_FOUND_COUNT                      :{SPACE}(einen Wagenzug bis {NUM} gründen)
+STR_ORDER_COUPLE_FOUND_BUTTON                                   :{BLACK}Hier einen Wagenzug gründen, wenn keiner da ist, und ihn bis zu (0 – beliebig) Fahrzeugen wachsen lassen
+STR_ORDER_COUPLE_MIN_BUTTON                                     :{BLACK}Mindestens: an einen Wagenzug kuppeln, sobald er (0 – beliebig) oder mehr Fahrzeuge hat
+STR_ORDER_COUPLE_COUNT_MIN                                      :{BLACK}Fahrzeuge: mindestens {NUM}
+STR_ORDER_COUPLE_FILTER_SUFFIX_MIN                              :{SPACE}(mindestens {NUM} Fahrzeuge)
+STR_ORDER_COUPLE_MAX_BUTTON                                     :{BLACK}Höchstens: an einen Wagenzug bis zu (0 – beliebig) Fahrzeugen kuppeln
+STR_ORDER_COUPLE_COUNT_MAX                                      :{BLACK}Fahrzeuge: höchstens {NUM}
+STR_ORDER_COUPLE_FILTER_SUFFIX_MAX                              :{SPACE}(höchstens {NUM} Fahrzeuge)
+STR_ORDER_COUPLE_COUNT_FOUND                                    :{BLACK}Wagenzug gründen: bis {NUM}
+STR_ORDER_COUPLE_COUNT_FOUND_ANY                                :{BLACK}Wagenzug gründen: Bahnsteiglänge
+STR_VEHICLE_STATUS_WAITING_FOR_WAGONS                           :{LTBLUE}Wartet auf abzuholende Wagen
+STR_VEHICLE_STATUS_DEPOT_FULL_NO_BUY                            :{RED}Kauft nicht, hier ist es voll
+STR_VEHICLE_STATUS_DEPOT_FULL_NO_DECOUPLE                       :{RED}Kuppelt nicht ab, hier ist es voll
+STR_VEHICLE_STATUS_BUY_NEVER_FULL                               :{RED}Kauft nicht, ein gekaufter Wagen ist nicht voll
+STR_VEHICLE_STATUS_FOUNDING_ENGINE_FIRST                        :{LTBLUE}Wagenzug gründen: muss mit den Wagen voran ankommen
+STR_VEHICLE_STATUS_COUPLE_NOSE_FIRST                            :{LTBLUE}Eine Lok aus ungleichen Gelenkteilen kann vorne keine Wagen kuppeln
+STR_ORDER_GOTO_COUPLE_SUFFIX                                    :{SPACE}(kuppeln)
+STR_ORDER_GOTO_COUPLE_SUFFIX_SEARCH                             :{SPACE}(kuppeln, im Wagenzug:)
+STR_ORDER_COUPLE_FILTER_SUFFIX_COUNT_SUCH                       :{SPACE}({NUM} solche)
+STR_ORDER_COUPLE_FILTER_SUFFIX_MIN_SUCH                         :{SPACE}(mindestens {NUM} solche)
+STR_ORDER_COUPLE_FILTER_SUFFIX_MAX_SUCH                         :{SPACE}(höchstens {NUM} solche)
+STR_ORDER_WAIT_COUPLE_SUFFIX                                    :{SPACE}(und aufs Kuppeln warten)
+STR_ORDER_BOARD_MODE_SUFFIX_TRAIN_TO_NEXT                       :{SPACE}(mit dem Zug, zum nächsten Halt)
+STR_ORDER_BOARD_MODE_SUFFIX_TRAIN_ANYWHERE                      :{SPACE}(mit dem Zug, überallhin)
+STR_ORDER_BOARD_MODE_SUFFIX_WAGONS_TO_NEXT                      :{SPACE}(auf Wagen, zum nächsten Halt)
+STR_ORDER_BOARD_MODE_SUFFIX_WAGONS_ANYWHERE                     :{SPACE}(auf Wagen, überallhin)
+STR_ORDER_BOARD_MODE_SUFFIX_PLANE_TO_NEXT                       :{SPACE}(per Flugzeug, zum nächsten Halt)
+STR_ORDER_BOARD_MODE_SUFFIX_SHIP_TO_NEXT                        :{SPACE}(per Schiff, zum nächsten Halt)
+STR_ORDER_DECOUPLE_SUFFIX                                       :{SPACE}(und {NUM} behalten)
+STR_ORDER_DECOUPLE_CARGO_DEST_SUFFIX                            :, und die abgestellten für {STATION} beladen
+STR_ORDER_DEPOT_DECOUPLE_SUFFIX                                 :{SPACE}({NUM} behalten)
+STR_ORDER_DEPOT_COUPLE_SUFFIX                                   :{SPACE}(kuppeln)
+STR_ORDER_DEPOT_COUPLE_SUFFIX_AND                               :{SPACE}(und kuppeln)
+STR_ORDER_TURN_AROUND_DEPOT                                     :{BLACK}Wenden
+STR_ORDER_TURN_AROUND_DEPOT_TOOLTIP                             :{BLACK}Den Zug im Depot wenden, sodass er in die Richtung ausfährt, aus der er kam. Ohne dies fährt er so aus, wie er hineinfuhr, damit ein zur Wartung geschickter Zug nicht unbemerkt gewendet wird
+STR_ORDER_TURN_AROUND_DEPOT_SUFFIX                              :{SPACE}(und wenden)
+STR_ORDER_HONK                                                  :{BLACK}Hupen
+STR_ORDER_HONK_TOOLTIP                                          :{BLACK}Das Signalhorn des Zuges ertönen lassen, wenn er diesen Bahnsteig-Wegpunkt passiert
+STR_ORDER_HONK_SUFFIX                                           :{SPACE}(hupen)
+STR_ORDER_NO_HONK_SUFFIX                                        :{SPACE}(nicht hupen)
+STR_MOUSE_DEBUG_SAVED                                           :{WHITE}Mausprotokoll gespeichert: {RAW_STRING}
+STR_MOUSE_DEBUG_SAVED_AUTO                                      :{WHITE}Mausprotokoll automatisch gespeichert: {RAW_STRING}
+STR_MOUSE_DEBUG_FAILED                                          :{WHITE}Mausprotokoll konnte nicht gespeichert werden
+STR_ORDER_REVERSE_OUT                                           :{BLACK}Rückwärts ausfahren
+STR_ORDER_REVERSE_OUT_TOOLTIP                                   :{BLACK}Auf demselben Weg zurückfahren. Beim Verlassen dieses Bahnhofs rückwärts ausfahren, statt in derselben Richtung weiterzufahren.
+STR_ORDER_REVERSE_OUT_SUFFIX                                    :{SPACE}(und rückwärts ausfahren)
+STR_ORDER_AUTO_DEPARTURE                                        :{BLACK}Automatisch
+STR_ORDER_AUTO_DEPARTURE_TOOLTIP                                :{BLACK}Lok voran, dann der kürzeste Weg. Ein Zug mit Führerstand oder Lok an beiden Enden fährt an dem Ende aus, das den kürzeren Weg zum nächsten Halt ergibt; ein Zug mit einer Lok fährt mit der Lok voran aus und sucht von dort seinen Weg. Nicht mit rückwärts Ausfahren kombinierbar
+STR_ORDER_AUTO_DEPARTURE_SUFFIX                                 :{SPACE}(automatisch)
+STR_CONFIG_SETTING_LOCKED_DECOUPLE_ORDERS                       :{WHITE}Gesperrt: du spielst mit Abkuppel-Aufträgen, und ein selbstständiges Wenden hier könnte direkt in Wagen fahren, die ein Zug gerade zurückgelassen hat
+STR_CONFIG_SETTING_DISTRIBUTION_DECOUPLE_HINT                   :{RED}Auf „Manuell“ gesperrt: du spielst mit Abkuppeln, Fracht wartet nicht auf den richtigen Zug, die Fracht ist in einem Wagen beim Rangieren. Symmetrische und asymmetrische Verteilung könnten künftig für Passagiere funktionieren
 
 STR_ORDERS_SKIP_BUTTON                                          :{BLACK}Überspringen
+STR_ORDERS_DECOUPLE_BUTTON                                      :{BLACK}Abkuppeln
+STR_ORDERS_DECOUPLE_TOOLTIP                                     :{BLACK}Einen Teil des Zuges an diesem Bahnhof zurücklassen. Wie viel zurückbleibt, wird in der erscheinenden Zeile eingestellt
 STR_ORDERS_SKIP_TOOLTIP                                         :{BLACK}Den aktuellen Auftrag überspringen und den nächsten ausführen. Mit Strg+Klick wird zum ausgewählten Auftrag gesprungen
+STR_ORDERS_BACK_BUTTON                                          :{BLACK}Zurück
+STR_ORDERS_BACK_TOOLTIP                                         :{BLACK}Zum vorherigen Auftrag zurückgehen und ihn beginnen -- das Gegenteil von Überspringen
 
 STR_ORDERS_DELETE_BUTTON                                        :{BLACK}Löschen
+STR_ORDERS_DELETE_ALL_BUTTON                                    :{BLACK}Alle löschen
 STR_ORDERS_DELETE_TOOLTIP                                       :{BLACK}Lösche den markierten Auftrag
 STR_ORDERS_DELETE_ALL_TOOLTIP                                   :{BLACK}Lösche alle Aufträge
 STR_ORDERS_STOP_SHARING_BUTTON                                  :{BLACK}Gemeinsame Aufträge aufheben
@@ -5070,6 +5907,7 @@ STR_ERROR_ALREADY_AT_SEA_LEVEL                                  :{WHITE}... ist 
 STR_ERROR_TOO_HIGH                                              :{WHITE}... zu hoch
 STR_ERROR_ALREADY_LEVELLED                                      :{WHITE}... ist schon flach
 STR_ERROR_BRIDGE_TOO_HIGH_AFTER_LOWER_LAND                      :{WHITE}Anschließend wäre die Brücke darüber zu hoch.
+STR_ERROR_MUST_DEMOLISH_RIVER_FIRST                             :zuerst muss der Fluss entfernt werden
 
 # Company related errors
 STR_ERROR_CAN_T_CHANGE_COMPANY_NAME                             :{WHITE}Firmenname kann nicht geändert werden ...
@@ -5088,6 +5926,8 @@ STR_ERROR_CAN_T_BUILD_COMPANY_HEADQUARTERS                      :{WHITE}Firmensi
 # Town related errors
 STR_ERROR_CAN_T_GENERATE_TOWN                                   :{WHITE}Bau von Städten unmöglich …
 STR_ERROR_CAN_T_RENAME_TOWN                                     :{WHITE}Die Stadt kann nicht umbenannt werden ...
+STR_ERROR_TOWN_CAN_T_CHANGE_HOUSE_SETS                          :{WHITE}Kann nicht ändern, welche Häuser diese Stadt baut...
+STR_ERROR_TOWN_HOUSE_SETS_FULL                                  :{WHITE}... eine Stadt baut aus höchstens acht Sets
 STR_ERROR_CAN_T_FOUND_TOWN_HERE                                 :{WHITE}Stadt kann hier nicht gegründet werden ...
 STR_ERROR_CAN_T_EXPAND_TOWN                                     :{WHITE}Stadt kann nicht vergrößert werden ...
 STR_ERROR_TOO_CLOSE_TO_ANOTHER_TOWN                             :{WHITE}... zu dicht an einer anderen Stadt
@@ -5112,6 +5952,12 @@ STR_ERROR_CAN_ONLY_BE_BUILT_IN_RAINFOREST                       :{WHITE}... kann
 STR_ERROR_CAN_ONLY_BE_BUILT_IN_DESERT                           :{WHITE}... kann nur in Wüstengebieten errichtet werden
 STR_ERROR_CAN_ONLY_BE_BUILT_IN_TOWNS                            :{WHITE}... kann nur in Städten gebaut werden (muss Häuser ersetzen)
 STR_ERROR_CAN_ONLY_BE_BUILT_NEAR_TOWN_CENTER                    :{WHITE}... kann nur in der Nähe des Stadtzentrums gebaut werden
+STR_ERROR_CAN_ONLY_BE_BUILT_NEAR_GYMNASIUM                      :kann nur höchstens zwei Felder von einem Mädchengymnasium entfernt gebaut werden
+STR_ERROR_TOO_CLOSE_TO_GYMNASIUM                                :muss mindestens zehn Felder von einem Mädchengymnasium entfernt stehen
+STR_ERROR_TOO_CLOSE_TO_COFFEESHOP                               :muss mindestens zehn Felder von einem Coffeeshop entfernt stehen
+STR_ERROR_TOO_CLOSE_TO_STATUE                                   :muss mindestens zehn Felder von der Statue von Karel Mácha entfernt stehen
+STR_ERROR_TOO_CLOSE_TO_WEED_MACHINE                             :muss mindestens zehn Felder von einem Gras-Automaten entfernt stehen
+STR_ERROR_TOO_CLOSE_TO_PLANTATION                               :muss mindestens zehn Felder von einer Marihuana-Plantage entfernt stehen
 STR_ERROR_CAN_ONLY_BE_BUILT_IN_LOW_AREAS                        :{WHITE}... kann nur im Tiefland gebaut werden
 STR_ERROR_CAN_ONLY_BE_POSITIONED                                :{WHITE}... kann nur in der Nähe des Spielfeldrandes errichtet werden
 STR_ERROR_FOREST_CAN_ONLY_BE_PLANTED                            :{WHITE}... Wald kann nur oberhalb der Schneegrenze gepflanzt werden
@@ -5166,6 +6012,14 @@ STR_ERROR_MUST_DEMOLISH_PASSENGER_TRAM_STATION_FIRST            :{WHITE}Straßen
 STR_ERROR_MUST_DEMOLISH_CARGO_TRAM_STATION_FIRST                :{WHITE}Güterverladestelle muss vorher abgerissen werden
 STR_ERROR_MUST_DEMOLISH_DOCK_FIRST                              :{WHITE}Hafen muss erst entfernt werden
 STR_ERROR_MUST_DEMOLISH_AIRPORT_FIRST                           :{WHITE}Flughafen muss erst abgerissen werden
+STR_ERROR_MODULAR_AIRPORT_RUNWAY_STRAIGHT                       :eine Startbahn verläuft gerade entlang einer Achse
+STR_ERROR_MODULAR_AIRPORT_RUNWAY_TOO_SHORT                      :eine Startbahn braucht mindestens 3 Felder
+STR_ERROR_ROCKET_PLANE_NEEDS_MODULAR_AIRPORT                    :ein Flugzeug mit Rakete startet nur von einem Feld für Feld gebauten Flughafen mit Startbahn, Abstellplatz, Hangar und Raumhafen oder Hubschrauberlandeplatz
+STR_ERROR_ROCKET_PLANE_NEEDS_RUNWAY                             :dieser Flughafen hat keine Startbahn mit mindestens 3 Feldern zum Landen
+STR_ERROR_ROCKET_PLANE_NEEDS_LONG_RUNWAY                        :dieser Flughafen hat keine Startbahn mit mindestens 5 Feldern zum Landen
+STR_ERROR_ROCKET_PLANE_NEEDS_STAND                              :dieser Flughafen hat keinen Abstellplatz zum Ent- und Beladen
+STR_ERROR_ROCKET_PLANE_NEEDS_HANGAR                             :dieser Flughafen hat keinen Hangar, um die Rakete aufzunehmen
+STR_ERROR_ROCKET_PLANE_NEEDS_PAD                                :dieser Flughafen hat weder Raumhafen noch Hubschrauberlandeplatz, von dem die Rakete aufsteigen kann
 
 # Waypoint related errors
 STR_ERROR_WAYPOINT_ADJOINS_MORE_THAN_ONE_EXISTING               :{WHITE}Grenzt an mehr als einen vorhandenen Wegpunkt
@@ -5204,9 +6058,31 @@ STR_ERROR_CAN_T_REVERSE_DIRECTION_RAIL_VEHICLE_MULTIPLE_UNITS   :{WHITE}Fahrzeug
 STR_ERROR_INCOMPATIBLE_RAIL_TYPES                               :inkompatible Gleistypen
 
 STR_ERROR_CAN_T_MOVE_VEHICLE                                    :{WHITE}Fahrzeug kann nicht bewegt werden ...
+STR_ERROR_WAGONS_ARE_RESERVED_FOR_COUPLING                      :{WHITE}Diese Wagen sind für eine Lok reserviert, die schon auf dem Weg zu ihnen ist
 STR_ERROR_REAR_ENGINE_FOLLOW_FRONT                              :{WHITE}Hintere Lok folgt immer der vorderen Lok
+STR_ERROR_CAN_T_COUPLE_TRAIN                                    :{WHITE}Kann Zug nicht kuppeln...
+STR_ERROR_CAN_T_COUPLE_TRAIN_NO_PARTNER                         :{WHITE}... kein haltender Zug direkt voraus zum Kuppeln
+STR_ERROR_CAN_T_COUPLE_TRAIN_WRONG_END                          :{WHITE}... die Lok käme hinter die Wagen, das wird noch nicht unterstützt
+STR_ERROR_CAN_T_COUPLE_TRAIN_GAP                                :{WHITE}... er ist zu weit entfernt zum Kuppeln
+STR_ERROR_CAN_T_COUPLE_TRAIN_FOUND_ENGINE_FIRST                 :{WHITE}... um einen Wagenzug zu gründen, muss er mit den Wagen voran ankommen, sonst käme die Lok in den Wagenzug
+STR_ERROR_CAN_T_COUPLE_TRAIN_NOSE_FIRST                         :{WHITE}... eine Lok aus ungleichen Gelenkteilen ist ein Fahrzeug, und Wagen können nur an ihrem letzten Teil hängen; sie kam mit der Nase voran an
+STR_ERROR_ROAD_VEHICLES_WAGONS_ONLY                             :{WHITE}... nur ein Wagen kann für Straßenfahrzeuge umgerüstet werden
+STR_ERROR_CAN_T_MAKE_RESCUE_ENGINE                              :{WHITE}Kann diesen Zug nicht als Hilfslok stationieren...
+STR_ERROR_CAN_T_REQUEST_TOW                                     :{WHITE}Kann für diese Wagen keinen Abschlepper rufen...
+STR_ERROR_TOW_ALREADY_COMING                                    :{WHITE}... eine Hilfslok ist schon auf dem Weg zu ihnen
+STR_ERROR_RESCUE_ENGINE_NOT_IN_DEPOT                            :{WHITE}... sie muss in einem Depot stehen
+STR_ERROR_RESCUE_ENGINE_HAS_ORDERS                              :{WHITE}... eine Hilfslok wartet auf einen Einsatz und kann keine eigenen Aufträge haben
+STR_ERROR_RESCUE_ENGINE_HAS_WAGONS                              :{WHITE}... eine Hilfslok holt einen Zug und muss allein fahren
+STR_ERROR_RESCUE_ENGINE_IS_TOWING                               :{WHITE}... sie schleppt einen Zug und muss den zuerst hereinbringen
+STR_ERROR_WAGON_CARRIES_ROAD_VEHICLE                            :{WHITE}... auf diesem Wagen fährt ein Straßenfahrzeug mit
+STR_ERROR_TRAIN_IS_SOLD                                         :{WHITE}... er wurde zum Verschrotten verkauft
+STR_ERROR_TRAIN_ALREADY_SOLD                                    :{WHITE}... er wurde bereits verkauft
+STR_ERROR_SCRAPYARD_REFUSES_WRECK                               :{WHITE}... niemand kauft ein Wrack
+STR_ERROR_SCRAPYARD_REFUSES_BREAKDOWN                           :{WHITE}... niemand kauft einen liegengebliebenen Zug
+STR_ERROR_SCRAPYARD_REFUSES_CLAIMED                             :{WHITE}... eine andere Lok ist schon auf dem Weg zu ihm
 STR_ERROR_UNABLE_TO_FIND_ROUTE_TO                               :{WHITE}Weg zum Depot kann nicht gefunden werden
 STR_ERROR_UNABLE_TO_FIND_LOCAL_DEPOT                            :{WHITE}Fahrzeugdepot unauffindbar
+STR_ERROR_UNABLE_TO_FIND_LOCAL_HANGAR                           :kann keinen Hangar in der Nähe finden
 
 STR_ERROR_DEPOT_WRONG_DEPOT_TYPE                                :Falscher Depottyp
 
@@ -5232,6 +6108,7 @@ STR_ERROR_MUST_REMOVE_RAILROAD_TRACK                            :{WHITE}Gleise m
 STR_ERROR_CROSSING_ON_ONEWAY_ROAD                               :{WHITE}Einbahnstraße oder blockierter Weg
 STR_ERROR_CROSSING_DISALLOWED_RAIL                              :{WHITE}Bahnübergänge sind für diesen Schienentyp nicht erlaubt
 STR_ERROR_CROSSING_DISALLOWED_ROAD                              :{WHITE}Bahnübergänge sind für diesen Straßentyp nicht erlaubt
+STR_ERROR_CROSSING_PRIVATE_LAND                                 :{WHITE}Privatgrund – den Besitzer um einen Übergang bitten oder darüber bauen
 STR_ERROR_CAN_T_BUILD_SIGNALS_HERE                              :{WHITE}Signal kann hier nicht aufgestellt werden ...
 STR_ERROR_CAN_T_BUILD_RAILROAD_TRACK                            :{WHITE}Gleise können hier nicht verlegt werden ...
 STR_ERROR_CAN_T_REMOVE_RAILROAD_TRACK                           :{WHITE}Gleise können nicht abgerissen werden ...
@@ -5291,6 +6168,10 @@ STR_ERROR_BRIDGE_TOO_LOW_FOR_BUOY                               :{WHITE}Brücke 
 STR_ERROR_BRIDGE_TOO_LOW_FOR_RAIL_WAYPOINT                      :{WHITE}Brücke ist {HEIGHT} zu niedrig für Schienenwegpunkt
 STR_ERROR_BRIDGE_TOO_LOW_FOR_ROAD_WAYPOINT                      :{WHITE}Brücke ist {HEIGHT} zu niedrig für Straßenwegpunkt
 STR_ERROR_BRIDGE_TOO_LOW_FOR_LOCK                               :{WHITE}Brücke ist {HEIGHT} zu niedrig für Schleuse
+STR_ERROR_BRIDGE_TOO_LOW_FOR_TRAIN_DEPOT                        :Brücke ist {HEIGHT} zu niedrig für Zugdepot
+STR_ERROR_BRIDGE_TOO_LOW_FOR_ROADVEH_DEPOT                      :Brücke ist {HEIGHT} zu niedrig für Straßenfahrzeugdepot
+STR_ERROR_BRIDGE_TOO_LOW_FOR_SHIP_DEPOT                         :Brücke ist {HEIGHT} zu niedrig für Schiffsdepot
+STR_ERROR_BRIDGE_TOO_LOW_FOR_OBJECT                             :Brücke ist {HEIGHT} zu niedrig für Objekt
 
 # Tunnel related errors
 STR_ERROR_CAN_T_BUILD_TUNNEL_HERE                               :{WHITE}Tunnel kann hier nicht gebaut werden ...
@@ -5300,6 +6181,8 @@ STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY                             :{WHITE}Ein ande
 STR_ERROR_TUNNEL_THROUGH_MAP_BORDER                             :{WHITE}Tunnel würde außerhalb des Spielfelds enden
 STR_ERROR_UNABLE_TO_EXCAVATE_LAND                               :{WHITE}Gebiet am anderen Ende des Tunnels kann nicht geebnet werden
 STR_ERROR_TUNNEL_TOO_LONG                                       :{WHITE}... Tunnel zu lang
+STR_ERROR_SHIP_CAN_T_ENTER_TUNNEL                               :Schiff kann nicht in den Tunnel fahren...
+STR_ERROR_SHIP_TOO_TALL_FOR_TUNNEL                              :Schiff zu hoch: nur ein Schiff bis {NUM} m über dem Wasser passt hindurch
 
 # Object related errors
 STR_ERROR_TOO_MANY_OBJECTS                                      :{WHITE}... zu viele Objekte
@@ -5392,6 +6275,7 @@ STR_ERROR_TOO_MANY_VEHICLES_IN_GAME                             :{WHITE}Zu viele
 STR_ERROR_CAN_T_CHANGE_SERVICING                                :{WHITE}Das Wartungsintervall kann nicht geändert werden ...
 
 STR_ERROR_VEHICLE_IS_DESTROYED                                  :{WHITE}... Fahrzeug ist zerstört
+STR_ERROR_TRAIN_HAS_CRASHED                                     :{WHITE}... der Zug ist verunglückt und wartet auf den Abschlepper
 
 STR_ERROR_CAN_T_CLONE_VEHICLE_LIST                              :{WHITE}... es sind nicht alle Fahrzeuge identisch
 
@@ -5413,6 +6297,13 @@ STR_ERROR_TRAIN_START_NO_POWER                                  :Der Zug hat kei
 STR_ERROR_CAN_T_MAKE_ROAD_VEHICLE_TURN                          :{WHITE}Das Fahrzeug kann nicht wenden ...
 
 STR_ERROR_AIRCRAFT_IS_IN_FLIGHT                                 :{WHITE}Das Flugzeug ist in der Luft
+STR_ERROR_AIRCRAFT_MUST_BE_ON_THE_GROUND                        :{WHITE}... Flugzeug muss am Boden sein
+STR_ERROR_AIRCRAFT_MUST_BE_EMPTY                                :{WHITE}... Flugzeug muss leer sein
+STR_ERROR_AIRCRAFT_MUST_BE_IN_THE_AIR                           :{WHITE}... Flugzeug muss in der Luft sein
+STR_ERROR_ANOTHER_AIRCRAFT_IS_ALREADY_OUT                       :{WHITE}... jemand anderes ist schon unterwegs
+STR_ERROR_RAID_OUT_OF_REACH                                     :{WHITE}... kein Wasser in Reichweite dieser Stelle
+STR_VEHICLE_VIEW_AIRCRAFT_RAID_TOOLTIP                          :{BLACK}Das Fadenkreuz auf eine Stelle der Karte richten
+STR_ERROR_CAN_T_RAID_HERE                                       :{WHITE}Kann hier nichts abwerfen...
 
 # Order related errors
 STR_ERROR_NO_MORE_SPACE_FOR_ORDERS                              :{WHITE}Kein Platz für weitere Aufträge
@@ -5462,6 +6353,9 @@ STR_ERROR_TOO_MANY_SIGNS                                        :{WHITE}... zu v
 STR_ERROR_CAN_T_PLACE_SIGN_HERE                                 :{WHITE}Schild kann hier nicht aufgestellt werden ...
 STR_ERROR_CAN_T_CHANGE_SIGN_NAME                                :{WHITE}Schildtext kann nicht geändert werden ...
 STR_ERROR_CAN_T_DELETE_SIGN                                     :{WHITE}Kann Schild nicht löschen...
+STR_ERROR_THREE_D_BOXES                                         :{WHITE}3D: {RAW_STRING}. Alles steht in 3d_domy.log im OpenTTD-Ordner
+STR_ERROR_THREE_D_GPU_DIED                                      :{WHITE}Die Grafikkarte hat das Spiel beim letzten Mal abstürzen lassen, bei: {RAW_STRING}. Die 3D-Bilder zeichnet der Prozessor; das Protokoll ist 3d_karta_minule.log im OpenTTD-Ordner. Unter Einstellungen, Grafik lässt sich die Karte wieder einschalten
+STR_ERROR_THREE_D_GPU_NOT_STARTED                               :{WHITE}Die Grafikkarte ist nicht gestartet: {RAW_STRING}. Die 3D-Bilder zeichnet der Prozessor, langsam, und die Fahrzeuge bleiben bei ihren Ersatzbildern. Starte das Spiel neu; das Protokoll ist 3d_karta.log im OpenTTD-Ordner
 
 # Translatable comment for OpenTTD's desktop shortcut
 ###external 1
@@ -5555,6 +6449,18 @@ STR_INDUSTRY_NAME_FIZZY_DRINK_FACTORY                           :{G=w}Limonadenf
 STR_INDUSTRY_NAME_BUBBLE_GENERATOR                              :{G=m}Luftblasengenerator
 STR_INDUSTRY_NAME_TOFFEE_QUARRY                                 :{G=w}Karamellgrube
 STR_INDUSTRY_NAME_SUGAR_MINE                                    :{G=w}Zuckermine
+STR_INDUSTRY_NAME_MARIJUANA_PLANTATION                          :{G=w}Marihuana-Plantage
+STR_INDUSTRY_NAME_COFFEESHOP                                    :{G=m}Coffeeshop
+STR_INDUSTRY_NAME_GYMNASIUM                                     :{G=n}Mädchengymnasium
+STR_INDUSTRY_NAME_WEED_MACHINE                                  :{G=m}Gras-Automat
+STR_INDUSTRY_NAME_STATUE                                        :{G=w}Statue von Karel Mácha
+STR_INDUSTRY_NAME_POTATO_FIELD                                  :{G=n}Kartoffelfeld
+STR_INDUSTRY_NAME_DISTILLERY                                    :{G=w}Brennerei
+STR_INDUSTRY_NAME_PUB                                           :{G=w}Kneipe
+STR_INDUSTRY_NAME_DRAGON_FARM                                   :{G=w}Drachenfarm
+STR_INDUSTRY_NAME_GAME_FOREST                                   :{G=m}Wald
+STR_INDUSTRY_NAME_PALM_PLANTATION                               :{G=w}Palmenplantage
+STR_INDUSTRY_NAME_SUBSTATION                                    :{G=n}Umspannwerk
 
 ############ WARNING, using range 0x6000 for strings that are stored in the savegame
 ############ These strings may never get a new id, or savegames will break!
@@ -5596,6 +6502,7 @@ STR_SV_STNAME_LOWER                                             :Unter-{STRING}
 STR_SV_STNAME_HELIPORT                                          :{STRING} Landeplatz
 STR_SV_STNAME_FOREST                                            :{STRING} Wald
 STR_SV_STNAME_FALLBACK                                          :{STRING} Station #{NUM}
+STR_SV_STNAME_STATION_WAYPOINT                                  :{STRING2}
 
 ############ end of savegame specific region!
 
@@ -5718,6 +6625,12 @@ STR_VEHICLE_NAME_TRAIN_WAGON_MAGLEV_TOY_VAN                     :Spielwarentrans
 STR_VEHICLE_NAME_TRAIN_WAGON_MAGLEV_BATTERY_TRUCK               :Batterielaster
 STR_VEHICLE_NAME_TRAIN_WAGON_MAGLEV_FIZZY_DRINK_TRUCK           :Limonadetransporter
 STR_VEHICLE_NAME_TRAIN_WAGON_MAGLEV_PLASTIC_TRUCK               :Plastikwaggon
+STR_VEHICLE_NAME_TRAIN_WAGON_RAIL_CAR_CARRIER                   :Autotransportwagen
+STR_VEHICLE_NAME_TRAIN_WAGON_MONORAIL_CAR_CARRIER               :Autotransportwagen
+STR_VEHICLE_NAME_TRAIN_WAGON_MAGLEV_CAR_CARRIER                 :Autotransportwagen
+STR_VEHICLE_NAME_TRAIN_WAGON_RAIL_MARIJUANA_TRUCK               :Marihuanawagen
+STR_VEHICLE_NAME_TRAIN_WAGON_MONORAIL_MARIJUANA_TRUCK           :Marihuanawagen
+STR_VEHICLE_NAME_TRAIN_WAGON_MAGLEV_MARIJUANA_TRUCK             :Marihuanawagen
 
 ###length 88
 STR_VEHICLE_NAME_ROAD_VEHICLE_MPS_REGAL_BUS                     :MPS-Regal-Bus
@@ -5808,6 +6721,9 @@ STR_VEHICLE_NAME_ROAD_VEHICLE_WIZZOWOW_PLASTIC_TRUCK            :Wizzowow-Plasti
 STR_VEHICLE_NAME_ROAD_VEHICLE_MIGHTYMOVER_BUBBLE_TRUCK          :MightyMover-Luftblasenlaster
 STR_VEHICLE_NAME_ROAD_VEHICLE_POWERNAUGHT_BUBBLE_TRUCK          :Powernaught-Luftblasenlaster
 STR_VEHICLE_NAME_ROAD_VEHICLE_WIZZOWOW_BUBBLE_TRUCK             :Wizzowow-Luftblasenlaster
+STR_VEHICLE_NAME_ROAD_VEHICLE_BALOGH_MARIJUANA_TRUCK            :Balogh-Marihuanatransporter
+STR_VEHICLE_NAME_ROAD_VEHICLE_UHL_MARIJUANA_TRUCK               :Uhl-Marihuanatransporter
+STR_VEHICLE_NAME_ROAD_VEHICLE_DW_MARIJUANA_TRUCK                :DW-Marihuanatransporter
 
 ###length 11
 STR_VEHICLE_NAME_SHIP_MPS_OIL_TANKER                            :MPS-Öltanker
@@ -5884,6 +6800,8 @@ STR_FORMAT_BUOY_NAME_SERIAL                                     :{TOWN} Boje #{C
 ###length 2
 STR_FORMAT_WAYPOINT_NAME                                        :Wegpunkt {TOWN}
 STR_FORMAT_WAYPOINT_NAME_SERIAL                                 :Wegpunkt {TOWN} #{COMMA}
+STR_FORMAT_STATION_WAYPOINT_NAME                                :{TOWN} Bahnsteig
+STR_FORMAT_STATION_WAYPOINT_NAME_SERIAL                         :{TOWN} Bahnsteig #{COMMA}
 
 ###length 6
 STR_FORMAT_DEPOT_NAME_TRAIN                                     :{TOWN} Zugdepot
@@ -5970,6 +6888,7 @@ STR_PLANE                                                       :{BLACK}{PLANE}
 STR_SHIP                                                        :{BLACK}{SHIP}
 
 STR_TOOLBAR_RAILTYPE_VELOCITY                                   :{STRING} ({VELOCITY})
+STR_TOOLBAR_ROADTYPE_VELOCITY                                   :{STRING} {YELLOW}({VELOCITY})
 
 STR_BADGE_NAME_LIST                                             :{STRING}: {GOLD}{STRING}
 STR_BADGE_CONFIG_MENU_TOOLTIP                                   :Kennzeichenkonfiguration öffnen
