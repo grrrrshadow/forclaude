@@ -230,7 +230,7 @@ const ThreeDVehicleObject *WalkerFigure()
 /** The walker's size: as the vehicles of 3D objects, the size of the original game or CZTR's. */
 float WalkerScale()
 {
-	return _settings_game.vehicle.object_original_size ? 1.2f : 1.0f;
+	return ThreeDObjectsOriginalSize() ? 1.2f : 1.0f;
 }
 
 /** How tall a thing of the game's own is drawn on the map, units of height: bigger than it is (WalkerScale()). */

@@ -8957,6 +8957,45 @@ const ThreeDVehicleSize *GetThreeDVehicleSize(uint32_t grfid)
 }
 
 /**
+ * Whether the 3D objects are at the original game's size: as the vehicles are, the first active set with a size
+ * parameter ("velikost") at its biggest scale -- what the NewGRF window shows and the vehicles draw at -- else the
+ * game's setting. The track, the walkers and the rest go with it (the player, 6. 12.: "I have the objects set big,
+ * so the rails are to be wide" -- the window set the sets' parameter, the rails read only the game's setting).
+ */
+bool ThreeDObjectsOriginalSize()
+{
+	/* The first set with a size, looked up again only when the list of sets changes (this is asked for every tile). */
+	static const void *list_data = nullptr;
+	static size_t list_size = SIZE_MAX;
+	static const GRFConfig *sized = nullptr;
+	static const ThreeDVehicleSize *size = nullptr;
+	if (list_data != static_cast<const void *>(_grfconfig.data()) || list_size != _grfconfig.size()) {
+		list_data = _grfconfig.data();
+		list_size = _grfconfig.size();
+		sized = nullptr;
+		size = nullptr;
+		for (const auto &c : _grfconfig) {
+			if (c->status == GRFStatus::Disabled || c->status == GRFStatus::NotFound) continue;
+			const ThreeDVehicleSize *s = GetThreeDVehicleSize(c->ident.grfid);
+			if (s == nullptr || s->param < 0 || s->values.empty()) continue;
+			sized = c.get();
+			size = s;
+			break;
+		}
+	}
+	if (sized != nullptr) {
+		const uint32_t value = static_cast<size_t>(size->param) < sized->param.size() ? sized->param[size->param] : 0;
+		const auto scale = size->ScaleOf(value);
+		if (scale.has_value()) {
+			float biggest = 0;
+			for (const auto &[v, s] : size->values) biggest = std::max(biggest, s);
+			return *scale >= biggest;
+		}
+	}
+	return _settings_game.vehicle.object_original_size;
+}
+
+/**
  * The 3D object an engine is drawn as, if there is one.
  * @param engine the engine (of a piece)
  * @param[out] piece which of the object's pieces it is
@@ -14644,8 +14683,9 @@ bool ThreeDGroupShown(ThreeDGroup group)
 	switch (group) {
 		case ThreeDGroup::Houses: return eye ? g.three_d_houses_eye : g.three_d_houses_map;
 		case ThreeDGroup::Bridges: return eye ? g.three_d_bridges_eye : g.three_d_bridges_map;
-		/* From above too since 14. 11. (the player: "from above in 3D, show the rails now"; gui.three_d_rails_map). */
-		case ThreeDGroup::Rails: return eye ? g.three_d_rails_eye : g.three_d_rails_map;
+		/* From above never: the game's own rails or a set's (the player, 6. 12.: "from above the original rails, no 3D
+		 * rails and we will not offer them"); gui.three_d_rails_map is no longer read nor shown. */
+		case ThreeDGroup::Rails: return eye && g.three_d_rails_eye;
 		case ThreeDGroup::Catenary: return eye ? g.three_d_catenary_eye : g.three_d_catenary_map;
 	}
 	return true;

@@ -1669,6 +1669,7 @@ const ThreeDVehicleObject *GetThreeDEffect(std::string_view name);
 const std::vector<ThreeDVehicleObject> &GetThreeDDrivingCars();
 void ResetThreeDVehicleObjects();
 const ThreeDVehicleSize *GetThreeDVehicleSize(uint32_t grfid);
+bool ThreeDObjectsOriginalSize();
 std::string DescribeThreeDVehicleObjects();
 
 /**

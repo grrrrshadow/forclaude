@@ -2663,7 +2663,7 @@ static constexpr double THREE_D_TRACK_HALF_M = 1.7;
  */
 bool ThreeDTrackWide()
 {
-	return _settings_game.vehicle.object_original_size && GetThreeDFigure("kolej_rovna_drevo_siroka") != nullptr;
+	return ThreeDObjectsOriginalSize() && GetThreeDFigure("kolej_rovna_drevo_siroka") != nullptr;
 }
 
 /** How many times as wide across our track is as the narrow one (ThreeDTrackWide(); koleje.py WIDE). */

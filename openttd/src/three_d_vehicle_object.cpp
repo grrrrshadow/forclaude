@@ -216,7 +216,7 @@ static float ObjectScale(const ThreeDVehicleObject *obj)
 			if (scale.has_value()) return *scale;
 		}
 	}
-	return _settings_game.vehicle.object_original_size ? 1.2f : 1.0f;
+	return ThreeDObjectsOriginalSize() ? 1.2f : 1.0f;
 }
 
 /** The rig: 'test3d stav <n> [<n> ...]' draws every vehicle object with states in its state n, several the states of its layers made one (empty: as its GRF picks). */
