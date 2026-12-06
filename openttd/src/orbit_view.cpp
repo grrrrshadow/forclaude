@@ -153,7 +153,7 @@ static double OrbitDistanceOfMap(const Viewport &vp)
 /** Whether the camera may go round a place now: in a game, the map of 3D shown. */
 static bool OrbitAllowed()
 {
-	const Window *main = GetMainWindow();
+	const Window *main = FindMainWindow();
 	return _game_mode == GameMode::Normal && ThreeDEnabled() && main != nullptr && main->viewport != nullptr && !FirstPersonFull();
 }
 
@@ -177,7 +177,7 @@ static void OrbitStop()
 	if (!_orbit.on) return;
 	_orbit.on = false;
 	_orbit.place_kept = false;
-	if (Window *main = GetMainWindow(); main != nullptr) VideoDriver::GetInstance()->HideThreeDPicture(main);
+	if (Window *main = FindMainWindow(); main != nullptr) VideoDriver::GetInstance()->HideThreeDPicture(main);
 	DropEyeFrame(&_orbit.camera);
 	_orbit.picture = {};
 	SetViewYaw(std::round(GetViewYawSigned()));

@@ -1190,6 +1190,17 @@ Window *FindWindowByClass(WindowClass cls)
 }
 
 /**
+ * The main window if there is one now, else nullptr: between the menu and a game (the game's thread switching the mode)
+ * there is none for a moment, while what draws and the diaries go on (the player's crash1 of 5. 12., #397: GetMainWindow()
+ * asserted on its way back to the menu).
+ * @return Pointer to the main window, or nullptr.
+ */
+Window *FindMainWindow()
+{
+	return FindWindowById(WindowClass::MainWindow, 0);
+}
+
+/**
  * Get the main window, i.e. FindWindowById(WindowClass::MainWindow, 0).
  * If the main window is not available, this function will trigger an assert.
  * @return Pointer to the main window.

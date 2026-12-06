@@ -4285,7 +4285,7 @@ static TurnedFoundationTexture *TurnedWallSheet(int mat, int e, ZoomLevel zoom)
 /** The rig (test3d zdi): the faces of the retaining walls of the map -- their boards, the level asked at the main view's zoom, what is there of it, the pictures made. */
 std::string DescribeTurnedWalls()
 {
-	const Window *w = GetMainWindow();
+	const Window *w = FindMainWindow();
 	const ZoomLevel zoom = w != nullptr && w->viewport != nullptr ? w->viewport->zoom : ZoomLevel::Normal;
 	std::string out = fmt::format("zoom {}", to_underlying(zoom));
 	for (int mat = 0; mat < 3; mat++) {
@@ -7872,7 +7872,7 @@ static bool TurnedCardGroundUsable(const DrawPixelInfo &frame)
 	/* Not into a screenshot; but the whole view drawn for the card (TurnedViewWholeOnCard()), drawn nowhere else. */
 	if ((_screen_disable_anim && !_turned_whole_view_pass) || frame.dst_ptr == nullptr) return false;
 	if (_tcg == &_turned_card_ground) {
-		const Window *main = GetMainWindow();
+		const Window *main = FindMainWindow();
 		if (main == nullptr || main->viewport == nullptr || static_cast<const Viewport *>(main->viewport.get()) != _turned_vp) return false;
 	}
 	/* The blitter that draws over a hole as over what shows through it (Blitter_40bppAnim::ComposeOver()). */
@@ -10313,7 +10313,7 @@ static void SmoothZoomEnd()
 {
 	const SmoothZoom z = _smooth_zoom;
 	_smooth_zoom = {};
-	Window *main = GetMainWindow();
+	Window *main = FindMainWindow();
 	if (main == nullptr || main->viewport == nullptr || main->viewport.get() != z.vp) return;
 	if (z.in) {
 		AutoRestoreBackup doing(_smooth_zoom_doing, true);
@@ -10396,7 +10396,7 @@ void SmoothZoomStep()
 {
 	SmoothZoom &z = _smooth_zoom;
 	if (!z.on) return;
-	const Window *main = GetMainWindow();
+	const Window *main = FindMainWindow();
 	TurnedCardGround &g = _turned_card_ground;
 	const double ms = _rig_smooth_zoom_ms >= 0 && !z.waits ? _rig_smooth_zoom_ms : std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - z.from).count();
 	/* Its picture shown no more (the card's off, another game): ended at once. So when its time is over; or the picture
@@ -10893,7 +10893,7 @@ static bool TurnedViewWholeOnCard(const Viewport &vp)
 	extern uint64_t _dirty_blocks_pass;
 	TurnedCardView &cv = _turned_card_view;
 	if (!_turned_card_standing_on || !_turned_card_view_on || _screen_disable_anim) return false;
-	const Window *main = GetMainWindow();
+	const Window *main = FindMainWindow();
 	if (main == nullptr || main->viewport == nullptr || static_cast<const Viewport *>(main->viewport.get()) != &vp) return false;
 	const int mask = ScaleByZoom(-1, vp.zoom);
 	const int left = vp.virtual_left & mask, top = vp.virtual_top & mask;
@@ -11025,7 +11025,7 @@ static int TurnedCardBandHas(const DrawPixelInfo &frame)
  */
 void TurnedCardLayDirty(int left, int top, int right, int bottom)
 {
-	const Window *main = GetMainWindow();
+	const Window *main = FindMainWindow();
 	if (main == nullptr || main->viewport == nullptr || !IsViewportTurned(*main->viewport)) return;
 	if (!_turned_card_dirty_on || !_turned_card_standing_on || !_turned_card_view_on || _screen_disable_anim) {
 		_turned_card_dirty_why[0]++;
@@ -11075,7 +11075,7 @@ static bool SmallViewsOnCardNow();
  */
 void TurnedMovingLayerUpdate()
 {
-	const Window *main = GetMainWindow();
+	const Window *main = FindMainWindow();
 	const Viewport *vp = main != nullptr && main->viewport != nullptr ? main->viewport.get() : nullptr;
 	TurnedCardGround &g = _turned_card_ground;
 	const bool card_lays = _turned_moving_layer_on && _turned_card_standing_on && _turned_card_view_on && _turned_card_dirty_on && _standing_vehicles_on_card && !_screen_disable_anim;
@@ -11119,7 +11119,7 @@ void TurnedCardLayMovers()
 	 * shapes (ThreeDCardVehiclesGiveWhole()) -- at once when one of them is wholly within the view, the frame not
 	 * shown without it; one only coming over the view's edge with the next frame's (TurnedCardLayMoversOnce()). */
 	extern bool FirstPersonCoversMap();
-	const Window *main = GetMainWindow();
+	const Window *main = FindMainWindow();
 	if (main != nullptr && main->viewport != nullptr && !FirstPersonCoversMap()) {
 		const Viewport &vp = *main->viewport;
 		if (TurnedCardLayMoversOnce(false, vp, nullptr) > 0) _turned_moving_lacked_twice += TurnedCardLayMoversOnce(true, vp, nullptr);
@@ -11505,7 +11505,7 @@ ViewportData::~ViewportData()
 void ViewportDoDraw(const Viewport &vp, int left, int top, int right, int bottom)
 {
 	/* A small view faces north whatever the main view's angle (ThreeDNorthCamera): drawn so, by the card or the old way. */
-	const Window *main_window = GetMainWindow();
+	const Window *main_window = FindMainWindow();
 	std::optional<ThreeDNorthCamera> north_camera;
 	if (main_window == nullptr || main_window->viewport == nullptr || static_cast<const Viewport *>(main_window->viewport.get()) != &vp) north_camera.emplace();
 	/* A small view facing north drawn by the card as the main view (SmallViewOnCard): its pictures and kept ground. */
@@ -11914,7 +11914,7 @@ static void FlushAmbientDirty()
 	{
 		std::lock_guard lock(_ambient_dirty_mutex);
 		if (_ambient_dirty.empty()) return;
-		const Window *main = GetMainWindow();
+		const Window *main = FindMainWindow();
 		const Viewport *now = main != nullptr && main->viewport != nullptr ? &*main->viewport : nullptr;
 		if (now != _ambient_dirty_vp) {
 			_ambient_dirty.clear();
@@ -12558,7 +12558,7 @@ static void PlaceObject()
 bool HandleViewportClicked(const Viewport &vp, int x, int y)
 {
 	/* The camera going round a place covers the map: it is only to look at (orbit_view.cpp). */
-	if (OrbitViewOn() && GetMainWindow() != nullptr && &vp == GetMainWindow()->viewport.get()) return true;
+	if (OrbitViewOn() && FindMainWindow() != nullptr && &vp == FindMainWindow()->viewport.get()) return true;
 	const Vehicle *v = CheckClickOnVehicle(vp, x, y);
 
 	if (_thd.place_mode & HT_VEHICLE) {

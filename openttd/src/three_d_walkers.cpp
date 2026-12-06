@@ -866,7 +866,7 @@ std::vector<TileIndex> VisitPlaces(TileIndex middle)
 TileIndex TurnedViewMiddle()
 {
 	if (_game_mode != GameMode::Normal) return INVALID_TILE;
-	Window *w = GetMainWindow();
+	Window *w = FindMainWindow();
 	if (w == nullptr || w->viewport == nullptr || !IsViewportTurned(*w->viewport)) return INVALID_TILE;
 	const Viewport &vp = *w->viewport;
 	Point p = TranslateXYToTileCoord(vp, vp.left + vp.width / 2, vp.top + vp.height / 2, true);

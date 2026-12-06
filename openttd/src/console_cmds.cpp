@@ -10349,7 +10349,7 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		double wx = 0, wy = 0;
 		const bool walker = FirstPersonWalkerAt(wx, wy);
 		if (!walker) {
-			const Window *mw = GetMainWindow();
+			const Window *mw = FindMainWindow();
 			if (mw != nullptr && mw->viewport != nullptr) {
 				Point p = TranslateXYToTileCoord(*mw->viewport, mw->viewport->left + mw->viewport->width / 2, mw->viewport->top + mw->viewport->height / 2, true);
 				wx = p.x;
@@ -12219,7 +12219,7 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		/* 'kolecko <1|-1> [x y]': a step of the mouse wheel over the main view, in (1) or out (-1), the pointer at x, y of
 		 * the screen (else where it is) -- as the player's (ZoomInOrOutToCursorWindow(); the smooth zoom, SmoothZoom of
 		 * viewport.cpp); 'kolecko stred <1|-1>': the toolbar's button, about the middle of the view. */
-		Window *mw = GetMainWindow();
+		Window *mw = FindMainWindow();
 		if (mw == nullptr || mw->viewport == nullptr) return true;
 		if (argv[2] == "stred" && argv.size() > 3) {
 			const bool in = number(3).value_or(1) > 0;
@@ -14589,7 +14589,7 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		/* 'posun mys|klavesy <dx> <dy>': the main view moved as a drag of the right button moves it (OnScroll(), at
 		 * once) or as the arrow keys do (the place it heads for, reached by the smooth scrolling), screen pixels. */
 		auto dx = number(3), dy = number(4);
-		Window *main = GetMainWindow();
+		Window *main = FindMainWindow();
 		if (!dx.has_value() || !dy.has_value() || main == nullptr || main->viewport == nullptr) {
 			IConsolePrint(CC_ERROR, "test3d: usage 'test3d posun mys|klavesy <dx> <dy>'.");
 			return true;

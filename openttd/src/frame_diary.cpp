@@ -224,7 +224,7 @@ std::string Looking()
 {
 	std::string out = FindWindowById(WindowClass::FirstPerson, 0) != nullptr ? "oci" : "mapa";
 	if (_settings_client.gui.night) out += " noc";
-	if (const Window *main = GetMainWindow(); main != nullptr && main->viewport != nullptr) out += fmt::format(" z{}", to_underlying(main->viewport->zoom));
+	if (const Window *main = FindMainWindow(); main != nullptr && main->viewport != nullptr) out += fmt::format(" z{}", to_underlying(main->viewport->zoom));
 	return out;
 }
 

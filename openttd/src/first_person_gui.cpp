@@ -1786,7 +1786,7 @@ struct FirstPersonWindow : Window {
 	/** The walker to where the middle of the main view is, on the ground; it steps aside to the nearest place it can stand. */
 	void PutWhereTheMainViewLooks()
 	{
-		const Window *main = GetMainWindow();
+		const Window *main = FindMainWindow();
 		if (main == nullptr || main->viewport == nullptr) return;
 		const Viewport &vp = *main->viewport;
 		const double vx = vp.virtual_left + vp.virtual_width / 2.0, vy = vp.virtual_top + vp.virtual_height / 2.0;
