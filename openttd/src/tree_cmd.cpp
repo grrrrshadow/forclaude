@@ -847,15 +847,15 @@ static constexpr int RIVER_BANK_TREE_IN = 1;
  * The trees on the banks of a river (the player, test3: "we narrow the river and then we can put trees on its banks,
  * now nothing is planted there at all"): on the bank a tile of a river has along the land (EyeOnRiverBank(), the
  * river narrowed by it), along about every other side a tree, now and then two, of the climate's kinds of trees as the
- * trees of the map (GetRandomTreeType(), GetThreeDMapTrees()), painted as they are, their crowns over the water; in the
- * turned view, from the eyes and facing north among the houses drawn as objects. No trunk in the walker's way, as the
- * map's trees.
+ * trees of the map (GetRandomTreeType(), GetThreeDMapTrees()), painted as they are, their crowns over the water; from
+ * the eyes alone. No trunk in the walker's way, as the map's trees.
  * @param ti the tile, of a river's water
  */
 void DrawRiverBankTreeFigures(const TileInfo *ti)
 {
-	const bool eye = ViewportDrawingEye();
-	if (!eye && !ViewportDrawingTurned() && !ViewportDrawingNorthObjects()) return;
+	/* From the eyes alone: on the map the river keeps its own round banks, with no band for them (the player, 6. 12.:
+	 * "from above we give up the trees on the bank and use the old pieces of the river"). */
+	if (!ViewportDrawingEye()) return;
 	if (IsInvisibilitySet(TransparencyOption::Trees)) return;
 	TreeUse use = TreeUse::None;
 	switch (_settings_game.game_creation.landscape) {
@@ -893,11 +893,7 @@ void DrawRiverBankTreeFigures(const TileInfo *ti)
 			const int z = GetSlopePixelZ(x, y);
 			const ThreeDVehicleObject *fig = use != TreeUse::None ? GetThreeDFigure(tree.name) : nullptr;
 			const int state = fig != nullptr ? fig->TreeState(use, GB(hash, 25, 7)) : 0;
-			if (eye) {
-				AddCabFigure(tree.name, size * tree.scale, x, y, z, facing, 0, state);
-			} else {
-				AddThreeDFigureToViewport(tree.name, size * tree.scale, x, y, z, facing, _cur_dpi->zoom, ti->tile, 0, -1, state);
-			}
+			AddCabFigure(tree.name, size * tree.scale, x, y, z, facing, 0, state);
 		}
 	}
 }

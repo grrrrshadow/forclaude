@@ -4092,9 +4092,11 @@ static void UpdateTurnedGround(TurnedGround &g, std::span<const TurnedTile> tile
 					if (rec->round != INVALID_TILE) round.push_back(rec->round);
 					continue;
 				}
-				/* A river's or a canal's bank our grass (EyeOnRiverBank()), whether the water is smoothed or not: from the eyes, and
-				 * on the map as the eyes have it (the player, test3: "our 3D grass to the canals and the rivers"). */
-				const bool bank = grass && EyeNarrowWaterTile(rec->tile_x, rec->tile_y);
+				/* A river's or a canal's bank our grass (EyeOnRiverBank()), whether the water is smoothed or not: from the eyes
+				 * alone. On the map the bank's straight band along every side of the tile made the river a staircase of squares
+				 * (the player, 6. 12.: "they do not suit the view from above, no round banks in the river's bend, it is
+				 * squared"): there the tile's own sprites, with their round banks. */
+				const bool bank = eyes && grass && EyeNarrowWaterTile(rec->tile_x, rec->tile_y);
 				/* And a coast's land (AddOurGrass() its tufts). */
 				const bool coast = eyes && grass && EyeCoastTile(rec->tile_x, rec->tile_y);
 				if ((roads && EyeWaterTile(rec->tile_x, rec->tile_y)) || bank || coast) {
