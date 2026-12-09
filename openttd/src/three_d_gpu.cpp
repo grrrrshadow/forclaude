@@ -401,6 +401,7 @@ constexpr GLenum GL_NEGATIVE_ONE_TO_ONE = 0x935E;
 constexpr GLenum GL_ZERO_TO_ONE = 0x935F;
 constexpr GLenum GL_CLIP_DISTANCE0 = 0x3000;
 constexpr GLenum GL_QUERY_RESULT = 0x8866;
+constexpr GLenum GL_SAMPLES_PASSED = 0x8914;
 constexpr GLenum GL_PACK_ALIGNMENT = 0x0D05;
 constexpr GLenum GL_MAX_TEXTURE_SIZE = 0x0D33;
 constexpr GLenum GL_TEXTURE_2D = 0x0DE1;
@@ -565,6 +566,8 @@ struct GlFunctions {
 	void (THREE_D_GL_API *glFlush)() = nullptr;
 	/* The card's own clock (3.3, ARB_timer_query): without, the diary has no time of the steps of a picture from the eyes. */
 	void (THREE_D_GL_API *glGenQueries)(GLsizei n, GLuint *ids) = nullptr;
+	void (THREE_D_GL_API *glBeginQuery)(GLenum target, GLuint id) = nullptr;
+	void (THREE_D_GL_API *glEndQuery)(GLenum target) = nullptr;
 	void (THREE_D_GL_API *glQueryCounter)(GLuint id, GLenum target) = nullptr;
 	void (THREE_D_GL_API *glGetQueryObjectui64v)(GLuint id, GLenum pname, uint64_t *params) = nullptr;
 	/* The depth 0-1 as given (4.5, ARB_clip_control): the depth of the view from the eyes by the card itself (_eye_card_depth). */
@@ -590,6 +593,8 @@ enum EyeStepTime : int { EYE_TIME_START, EYE_TIME_SKY, EYE_TIME_GROUND, EYE_TIME
 static const char *const EYE_TIME_NAMES[EYE_TIMES] = {"priprava", "obloha", "zem a plakaty", "domy a postavy", "sklo", "polozeny obraz", "mlha",
 		"stiny", "noc a zare", "lampy", "kour", "hvezdy a mesic", "kopie"};
 std::atomic<uint64_t> _gpu_eye_time_ns[EYE_TIMES] = {};
+std::atomic<uint64_t> _gpu_eye_samples[EYE_TIMES] = {}; ///< the pixels each kind of step drew (GL_SAMPLES_PASSED), so many pictures
+std::atomic<uint64_t> _gpu_eye_clock_pixels = 0; ///< the pixels of those pictures (all the eyes')
 std::atomic<uint64_t> _gpu_eye_timed = 0; ///< the pictures timed so
 /** The card's calls from now till it goes counted to a kind of _gpu_eye_calls_of. */
 struct EyeCallsOf {
@@ -844,7 +849,7 @@ uint64_t _gpu_eye_triangles = 0; ///< and the triangles in them, each instance's
 uint64_t _gpu_eye_calls = 0;     ///< and its draw calls for them
 uint64_t _gpu_eye_kinds = 0;     ///< the different objects of their batches, summed: fewer than the batches, an object split (its detail, paint, side)
 uint64_t _gpu_eye_steps = 0;     ///< the steps of objects of the pictures (ThreeDGpuEyeStep::Kind::Objects), each batched on its own
-uint64_t _gpu_eye_pixels = 0;    ///< and their pixels (whether the card is held up by the triangles or by the pixels)
+uint64_t _gpu_eye_timed_pixels = 0;    ///< and their pixels (whether the card is held up by the triangles or by the pixels)
 /** The triangles and instances of each object from the eyes since the last ThreeDGpuTimes(): what the card draws most. */
 static std::map<std::string, std::pair<uint64_t, uint64_t>, std::less<>> _gpu_eye_most;
 static std::mutex _gpu_eye_most_mutex;
@@ -3151,6 +3156,8 @@ bool LoadGlFunctions(std::string &why)
 	gl.glDeleteSync = reinterpret_cast<decltype(gl.glDeleteSync)>(GetGlProc("glDeleteSync"));
 	gl.glFlush = reinterpret_cast<decltype(gl.glFlush)>(GetGlProc("glFlush"));
 	gl.glGenQueries = reinterpret_cast<decltype(gl.glGenQueries)>(GetGlProc("glGenQueries"));
+	gl.glBeginQuery = reinterpret_cast<decltype(gl.glBeginQuery)>(GetGlProc("glBeginQuery"));
+	gl.glEndQuery = reinterpret_cast<decltype(gl.glEndQuery)>(GetGlProc("glEndQuery"));
 	gl.glQueryCounter = reinterpret_cast<decltype(gl.glQueryCounter)>(GetGlProc("glQueryCounter"));
 	gl.glGetQueryObjectui64v = reinterpret_cast<decltype(gl.glGetQueryObjectui64v)>(GetGlProc("glGetQueryObjectui64v"));
 	gl.glClipControl = reinterpret_cast<decltype(gl.glClipControl)>(GetGlProc("glClipControl"));
@@ -7835,7 +7842,7 @@ static void NoteEyeObjectsDrawn(const EyeObjectDraws &o, bool picture = true, in
 	std::lock_guard lock(_gpu_eye_most_mutex);
 	if (picture) {
 		_gpu_eye_frames++;
-		_gpu_eye_pixels += static_cast<uint64_t>(width) * height;
+		_gpu_eye_timed_pixels += static_cast<uint64_t>(width) * height;
 	}
 	_gpu_eye_steps++;
 	_gpu_eye_kinds += kinds;
@@ -8342,6 +8349,8 @@ static std::string EyeStepTimesOnCard()
 	const uint64_t n = _gpu_eye_timed.exchange(0);
 	if (n == 0) {
 		for (auto &t : _gpu_eye_time_ns) t = 0;
+		for (auto &t : _gpu_eye_samples) t = 0;
+		_gpu_eye_clock_pixels = 0;
 		return "the card's own clock -";
 	}
 	std::string s = "the card's own clock a picture ms:";
@@ -8351,7 +8360,17 @@ static std::string EyeStepTimesOnCard()
 		all += ms;
 		if (ms >= 0.05) s += fmt::format(" {} {:.1f},", EYE_TIME_NAMES[k], ms);
 	}
-	return s + fmt::format(" all {:.1f}", all);
+	s += fmt::format(" all {:.1f}", all);
+	/* How many times over the picture each step drew (its pixels that passed the depth test, over the picture's): the
+	 * ground and the objects drawn over each other where the card cannot throw away what is hidden before it. */
+	const double pixels = static_cast<double>(_gpu_eye_clock_pixels.exchange(0));
+	std::string over;
+	for (int k = 0; k < EYE_TIMES; k++) {
+		const uint64_t samples = _gpu_eye_samples[k].exchange(0);
+		if (pixels > 0 && samples > 0) over += fmt::format(" {} {:.2f},", EYE_TIME_NAMES[k], samples / pixels);
+	}
+	if (!over.empty()) s += "; pixels drawn over the picture:" + over.substr(0, over.size() - 1);
+	return s;
 }
 
 /**
@@ -8362,32 +8381,43 @@ static std::string EyeStepTimesOnCard()
 struct EyeStepClock {
 	static constexpr int MOST = 128;
 	inline static GLuint ids[MOST] = {};
+	inline static GLuint samples[MOST] = {}; ///< GL_SAMPLES_PASSED between a mark and the next
 	inline static bool made = false;
 	int kinds[MOST];
 	int used = 0;
 	bool on = false;
+	bool counting = false;
 
 	EyeStepClock()
 	{
 		if (gl.glGenQueries == nullptr || gl.glQueryCounter == nullptr || gl.glGetQueryObjectui64v == nullptr) return;
 		if (!made) {
 			gl.glGenQueries(MOST, ids);
+			gl.glGenQueries(MOST, samples);
 			made = true;
 		}
 		this->on = true;
+		this->counting = gl.glBeginQuery != nullptr && gl.glEndQuery != nullptr;
 	}
 
 	/** From here on what the card does is of this kind (EyeStepTime; EYE_TIMES: the end). */
 	void Mark(int kind)
 	{
-		if (!this->on || this->used >= MOST || (this->used > 0 && this->kinds[this->used - 1] == kind)) return;
+		if (!this->on || (this->used > 0 && this->kinds[this->used - 1] == kind)) return;
+		this->EndCount();
+		if (this->used >= MOST) return;
 		gl.glQueryCounter(ids[this->used], GL_TIMESTAMP);
+		if (this->counting && kind < EYE_TIMES) {
+			gl.glBeginQuery(GL_SAMPLES_PASSED, samples[this->used]);
+			this->active = true;
+		}
 		this->kinds[this->used++] = kind;
 	}
 
 	/** The picture done: the times between the marks added to their kinds. */
 	void Read()
 	{
+		this->EndCount();
 		if (!this->on || this->used < 2) return;
 		uint64_t before = 0;
 		for (int i = 0; i < this->used; i++) {
@@ -8395,8 +8425,29 @@ struct EyeStepClock {
 			gl.glGetQueryObjectui64v(ids[i], GL_QUERY_RESULT, &t);
 			if (i > 0 && t >= before && this->kinds[i - 1] < EYE_TIMES) _gpu_eye_time_ns[this->kinds[i - 1]] += t - before;
 			before = t;
+			if (this->counting && this->kinds[i] < EYE_TIMES && i + 1 < this->used) {
+				uint64_t n = 0;
+				gl.glGetQueryObjectui64v(samples[i], GL_QUERY_RESULT, &n);
+				_gpu_eye_samples[this->kinds[i]] += n;
+			}
 		}
+		_gpu_eye_clock_pixels += this->pixels;
 		_gpu_eye_timed++;
+	}
+
+	uint64_t pixels = 0; ///< the picture's pixels, all its eyes'
+	bool active = false; ///< a count of the pixels drawn begun
+
+	void EndCount()
+	{
+		if (!this->active) return;
+		gl.glEndQuery(GL_SAMPLES_PASSED);
+		this->active = false;
+	}
+
+	~EyeStepClock()
+	{
+		this->EndCount();
 	}
 };
 
@@ -8449,6 +8500,7 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 	const int eyes = static_cast<int>(views.size());
 	if (w * eyes > _max_texture) return false;
 	EyeStepClock clock;
+	clock.pixels = static_cast<uint64_t>(w) * h * eyes;
 	clock.Mark(EYE_TIME_START);
 	const EyeCardDepthOn card_depth;
 	/* The corners of all the triangles at once. */
@@ -9901,7 +9953,7 @@ std::string ThreeDGpuTimes()
 		if (_gpu_eye_frames > 0) {
 			const double f = static_cast<double>(_gpu_eye_frames);
 			s += fmt::format("; a picture from the eyes {:.0f} thousand pixels, {:.0f} thousand triangles in {:.0f} draw calls, {:.1f} steps of objects, batches of {:.0f} objects in {:.0f}",
-					_gpu_eye_pixels / f / 1000.0, _gpu_eye_triangles / f / 1000.0, _gpu_eye_calls / f, _gpu_eye_steps / f, _gpu_eye_kinds / f, _gpu_eye_batches / f);
+					_gpu_eye_timed_pixels / f / 1000.0, _gpu_eye_triangles / f / 1000.0, _gpu_eye_calls / f, _gpu_eye_steps / f, _gpu_eye_kinds / f, _gpu_eye_batches / f);
 			s += fmt::format(", the card's calls a picture: triangles' runs {:.0f}, buildings {:.0f}, vehicles and figures {:.0f}, their glass {:.0f}",
 					_gpu_eye_calls_of[0].exchange(0) / f, _gpu_eye_calls_of[1].exchange(0) / f, _gpu_eye_calls_of[2].exchange(0) / f, _gpu_eye_calls_of[3].exchange(0) / f);
 			s += ", " + EyeStepTimesOnCard();
@@ -9914,7 +9966,7 @@ std::string ThreeDGpuTimes()
 				s += fmt::format("{} {} ({:.0f}x, {:.0f} thousand triangles)", i == 0 ? ", most" : ",", *most[i].second, d.second / f, d.first / f / 1000.0);
 			}
 		}
-		_gpu_eye_frames = _gpu_eye_triangles = _gpu_eye_calls = _gpu_eye_kinds = _gpu_eye_steps = _gpu_eye_pixels = 0;
+		_gpu_eye_frames = _gpu_eye_triangles = _gpu_eye_calls = _gpu_eye_kinds = _gpu_eye_steps = _gpu_eye_timed_pixels = 0;
 		_gpu_eye_most.clear();
 	}
 	_gpu_eye_batches = _gpu_eye_instances = _gpu_eye_single = 0;
