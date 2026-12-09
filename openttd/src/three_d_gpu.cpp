@@ -395,6 +395,12 @@ constexpr GLenum GL_SCISSOR_TEST = 0x0C11;
 constexpr GLenum GL_UNPACK_ROW_LENGTH = 0x0CF2;
 constexpr GLenum GL_UNPACK_ALIGNMENT = 0x0CF5;
 constexpr GLenum GL_PACK_ROW_LENGTH = 0x0D02;
+constexpr GLenum GL_TIMESTAMP = 0x8E28;
+constexpr GLenum GL_LOWER_LEFT = 0x8CA1;
+constexpr GLenum GL_NEGATIVE_ONE_TO_ONE = 0x935E;
+constexpr GLenum GL_ZERO_TO_ONE = 0x935F;
+constexpr GLenum GL_CLIP_DISTANCE0 = 0x3000;
+constexpr GLenum GL_QUERY_RESULT = 0x8866;
 constexpr GLenum GL_PACK_ALIGNMENT = 0x0D05;
 constexpr GLenum GL_MAX_TEXTURE_SIZE = 0x0D33;
 constexpr GLenum GL_TEXTURE_2D = 0x0DE1;
@@ -557,6 +563,12 @@ struct GlFunctions {
 	void (THREE_D_GL_API *glMultiDrawArrays)(GLenum mode, const GLint *first, const GLsizei *count, GLsizei drawcount) = nullptr;
 	void (THREE_D_GL_API *glDeleteSync)(GLsync sync) = nullptr;
 	void (THREE_D_GL_API *glFlush)() = nullptr;
+	/* The card's own clock (3.3, ARB_timer_query): without, the diary has no time of the steps of a picture from the eyes. */
+	void (THREE_D_GL_API *glGenQueries)(GLsizei n, GLuint *ids) = nullptr;
+	void (THREE_D_GL_API *glQueryCounter)(GLuint id, GLenum target) = nullptr;
+	void (THREE_D_GL_API *glGetQueryObjectui64v)(GLuint id, GLenum pname, uint64_t *params) = nullptr;
+	/* The depth 0-1 as given (4.5, ARB_clip_control): the depth of the view from the eyes by the card itself (_eye_card_depth). */
+	void (THREE_D_GL_API *glClipControl)(GLenum origin, GLenum depth) = nullptr;
 };
 GlFunctions gl;
 
@@ -569,6 +581,16 @@ GlFunctions gl;
 static std::atomic<uint64_t> _gl_calls = 0;
 /** The card's calls of the pictures from the eyes by what they drew: 0 the triangles' runs (the ground, the billboards), 1 the buildings, 2 the vehicles and figures, 3 their glass, for the diary. */
 std::atomic<uint64_t> _gpu_eye_calls_of[4] = {};
+/**
+ * How long the card itself took for the steps of the pictures from the eyes, nanoseconds by its clock (EyeStepClock):
+ * the diary had the whole of a picture alone (the player's #391: 28-39 ms), not where in it the time goes.
+ */
+enum EyeStepTime : int { EYE_TIME_START, EYE_TIME_SKY, EYE_TIME_GROUND, EYE_TIME_OBJECTS, EYE_TIME_GLASS, EYE_TIME_LAY, EYE_TIME_HAZE, EYE_TIME_SHADOWS,
+		EYE_TIME_NIGHT, EYE_TIME_LAMPS, EYE_TIME_BLASTS, EYE_TIME_STARS, EYE_TIME_OUT, EYE_TIMES};
+static const char *const EYE_TIME_NAMES[EYE_TIMES] = {"priprava", "obloha", "zem a plakaty", "domy a postavy", "sklo", "polozeny obraz", "mlha",
+		"stiny", "noc a zare", "lampy", "kour", "hvezdy a mesic", "kopie"};
+std::atomic<uint64_t> _gpu_eye_time_ns[EYE_TIMES] = {};
+std::atomic<uint64_t> _gpu_eye_timed = 0; ///< the pictures timed so
 /** The card's calls from now till it goes counted to a kind of _gpu_eye_calls_of. */
 struct EyeCallsOf {
 	int kind;
@@ -2014,6 +2036,69 @@ void main()
  * perspective (the light and the texture's place across a triangle as it stands in the world, not straight across the
  * picture), its depth near / how far ahead as the buildings'.
  */
+/**
+ * The depth of the view from the eyes by the card itself (the player's #391, 9. 12.: the card 28-39 ms a picture): its
+ * programs wrote the depth of each pixel (gl_FragDepth, near / how far ahead), and a program that writes it cannot
+ * have what is hidden thrown away before it is computed (early depth test; on the Mali neither its hiding of what is
+ * covered) -- every pixel of every face over another ran the whole program, our grass, the roads' edges, the paint.
+ * With the depth 0-1 as given (glClipControl()), the corner's z the near (u_near) over its w is the same depth, the
+ * card's own; the near plane of the objects' matrices kept as a clip distance (their z was 2 near - w: w - z >= 0).
+ * Without glClipControl, as before.
+ */
+static bool _eye_card_depth = false;
+
+/** A program of the view from the eyes with its depth by the card (_eye_card_depth): what = 't' the triangles, 'b' the buildings, 'm' the figures. */
+static std::string EyeCardDepthSource(std::string s, bool fragment, char what)
+{
+	if (!_eye_card_depth) return s;
+	auto drop = [&s](std::string_view line) {
+		const size_t at = s.find(line);
+		if (at != std::string::npos) s.erase(at, line.size());
+	};
+	if (fragment) {
+		drop("gl_FragDepth = u_near * gl_FragCoord.w;");
+		return s;
+	}
+	if (what == 't') {
+		s.insert(s.find('\n') + 1, "uniform float u_near;\n");
+		const size_t at = s.find("gl_Position.z = 0.0;");
+		if (at != std::string::npos) s.replace(at, 20, "gl_Position.z = u_near;");
+		return s;
+	}
+	s.insert(s.find('\n') + 1, "uniform float u_near;\n");
+	const std::string reproject = what == 'm' ? "gl_Position = u_reproject * gl_Position;" : "gl_Position = u_reproject * (u_matrix * vec4(a_pos, 1.0));";
+	const size_t at = s.find(reproject);
+	if (at != std::string::npos) s.insert(at + reproject.size(), "\n\tgl_ClipDistance[0] = gl_Position.w - gl_Position.z;");
+	/* A decal (DECAL_NEARER) nearer at its corners by u_decal: between them nearer still, never behind what it lies on. */
+	s.insert(s.rfind('}'), what == 'm' ? "\tgl_Position.z = u_decal > 0.0 ? u_near * gl_Position.w / max(gl_Position.w - u_decal, 1e-3) : u_near;\n" : "\tgl_Position.z = u_near;\n");
+	return s;
+}
+
+/** The objects' clip distance on while they are drawn with the depth by the card (_eye_card_depth). */
+struct EyeCardClip {
+	inline static int depth = 0;
+	EyeCardClip()
+	{
+		if (_eye_card_depth && depth++ == 0) gl.glEnable(GL_CLIP_DISTANCE0);
+	}
+	~EyeCardClip()
+	{
+		if (_eye_card_depth && --depth == 0) gl.glDisable(GL_CLIP_DISTANCE0);
+	}
+};
+
+/** The depth 0-1 as given while a picture from the eyes is drawn (_eye_card_depth), as it was after. */
+struct EyeCardDepthOn {
+	EyeCardDepthOn()
+	{
+		if (_eye_card_depth) gl.glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE);
+	}
+	~EyeCardDepthOn()
+	{
+		if (_eye_card_depth) gl.glClipControl(GL_LOWER_LEFT, GL_NEGATIVE_ONE_TO_ONE);
+	}
+};
+
 std::string EyeMeshSource(const char *source, bool fragment)
 {
 	std::string s = source;
@@ -2024,8 +2109,9 @@ std::string EyeMeshSource(const char *source, bool fragment)
 	for (size_t at; (at = s.find("noperspective ")) != std::string::npos;) s.erase(at, 14);
 	if (fragment) {
 		s.insert(s.find('\n') + 1, "uniform float u_near;\nuniform float u_decal;\n");
-		/* A decal u_decal metres nearer (DECAL_NEARER): its distance (1 / w) less that. */
-		s.insert(s.rfind('}'), "\tgl_FragDepth = u_decal > 0.0 ? u_near / max(1.0 / gl_FragCoord.w - u_decal, 1e-3) : u_near * gl_FragCoord.w;\n");
+		/* A decal u_decal metres nearer (DECAL_NEARER): its distance (1 / w) less that. With the depth by the card, in
+		 * the corners (EyeCardDepthSource()). */
+		if (!_eye_card_depth) s.insert(s.rfind('}'), "\tgl_FragDepth = u_decal > 0.0 ? u_near / max(1.0 / gl_FragCoord.w - u_decal, 1e-3) : u_near * gl_FragCoord.w;\n");
 		/* Its own light alone in the second picture, as glow_after_night of viewport.cpp draws it over the dark: the
 		 * texel by its colour's strongest, or -- a material shining its colour alone (u_glow.a 2), as by day -- that
 		 * colour: the fire Tatra's blue beacon was the red of its body's paint by night (the player, 16. 11.: "the
@@ -3064,6 +3150,10 @@ bool LoadGlFunctions(std::string &why)
 	gl.glMultiDrawArrays = reinterpret_cast<decltype(gl.glMultiDrawArrays)>(GetGlProc("glMultiDrawArrays"));
 	gl.glDeleteSync = reinterpret_cast<decltype(gl.glDeleteSync)>(GetGlProc("glDeleteSync"));
 	gl.glFlush = reinterpret_cast<decltype(gl.glFlush)>(GetGlProc("glFlush"));
+	gl.glGenQueries = reinterpret_cast<decltype(gl.glGenQueries)>(GetGlProc("glGenQueries"));
+	gl.glQueryCounter = reinterpret_cast<decltype(gl.glQueryCounter)>(GetGlProc("glQueryCounter"));
+	gl.glGetQueryObjectui64v = reinterpret_cast<decltype(gl.glGetQueryObjectui64v)>(GetGlProc("glGetQueryObjectui64v"));
+	gl.glClipControl = reinterpret_cast<decltype(gl.glClipControl)>(GetGlProc("glClipControl"));
 	return true;
 }
 
@@ -3454,7 +3544,11 @@ bool StartCard(std::string &why, std::string &describe)
 	Step("preklad programu svetel (shader)");
 	if (!MakeProgram(_night_program, NIGHT_VERTEX, NIGHT_FRAGMENT, why)) return false;
 	Step("preklad programu budov z oci (shader)");
-	if (!MakeProgram(_eye_building_program, EYE_BUILDING_VERTEX, EYE_BUILDING_FRAGMENT, why)) return false;
+	/* The depth of the view from the eyes by the card (_eye_card_depth): with glClipControl, unless the rig asks for it
+	 * by the pixels (OTTD_EYE_FRAGDEPTH=1, to set the two side by side). */
+	_eye_card_depth = gl.glClipControl != nullptr && std::getenv("OTTD_EYE_FRAGDEPTH") == nullptr;
+	Diary(_eye_card_depth ? "hloubka z oci kartou (glClipControl)" : "hloubka z oci po pixelech (gl_FragDepth)", true);
+	if (!MakeProgram(_eye_building_program, EyeCardDepthSource(EYE_BUILDING_VERTEX, false, 'b').c_str(), EyeCardDepthSource(EYE_BUILDING_FRAGMENT, true, 'b').c_str(), why)) return false;
 	Step("preklad programu zeme plochy (shader)");
 	{
 		std::string ground_why;
@@ -3478,7 +3572,7 @@ bool StartCard(std::string &why, std::string &describe)
 		if (_standing_program_ok && !_standing_copy_ok) Diary("vrstva aut nejde, auta s tim, co stoji: " + copy_why, true);
 	}
 	Step("preklad programu postav z oci (shader)");
-	const std::string eye_vertex = EyeMeshSource(MESH_VERTEX, false), eye_fragment = EyeMeshSource(MESH_FRAGMENT, true);
+	const std::string eye_vertex = EyeCardDepthSource(EyeMeshSource(MESH_VERTEX, false), false, 'm'), eye_fragment = EyeMeshSource(MESH_FRAGMENT, true);
 	if (!MakeProgram(_eye_mesh_program, eye_vertex.c_str(), eye_fragment.c_str(), why)) return false;
 	Step("ramec a buffery (framebuffer, renderbuffer, vertex array)");
 	gl.glGetIntegerv(GL_MAX_TEXTURE_SIZE, &_max_texture);
@@ -7310,6 +7404,7 @@ static std::array<float, 16> _eye_reproject = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 
 void DrawEyeObjects(const EyeObjectDraws &o, float near_plane)
 {
 	std::optional<EyeCallsOf> calls_of(std::in_place, 1);
+	const EyeCardClip clip;
 	const GLuint bp = _eye_building_program.program;
 	gl.glUseProgram(bp);
 	gl.glUniformMatrix4fv(UniformOf(bp, "u_reproject"), 1, GL_TRUE, _eye_reproject.data());
@@ -7603,6 +7698,7 @@ static uint32_t MeshDrawKey(bool glass, bool instanced, const GpuShape &shape, b
 void DrawEyeMeshes(const EyeObjectDraws &o, float near_plane, bool glass)
 {
 	const EyeCallsOf calls_of(glass ? 3 : 2);
+	const EyeCardClip clip;
 	const GpuProgram &p = _eye_mesh_program;
 	gl.glUseProgram(p.program);
 	gl.glUniformMatrix4fv(UniformOf(p.program, "u_reproject"), 1, GL_TRUE, _eye_reproject.data());
@@ -7779,6 +7875,7 @@ bool DrawEyeOnCard(ThreeDGpuEyePicture &pic)
 	gl.glClearDepth(0.0);
 	gl.glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	Step(fmt::format("kresleni pohledu z oci {} (glDrawArrays)", _gpu_pictures + 1));
+	const EyeCardDepthOn card_depth;
 	DrawEyeObjects(objects, pic.near_plane);
 	/* The glass after all else, over what is behind it, its depth written (what is behind it of the eye's own picture
 	 * is laid under it there). */
@@ -7827,7 +7924,7 @@ void StartEyeFrame()
 		const std::string source = std::string(EYE_PIXEL_COMMON) + body;
 		return MakeProgram(p, EYE_PIXEL_VERTEX, source.c_str(), why);
 	};
-	_frame_programs = MakeProgram(_frame_tri_program, EYE_TRI_VERTEX, EYE_TRI_FRAGMENT, why) &&
+	_frame_programs = MakeProgram(_frame_tri_program, EyeCardDepthSource(EYE_TRI_VERTEX, false, 't').c_str(), EyeCardDepthSource(EYE_TRI_FRAGMENT, true, 't').c_str(), why) &&
 			pixel(_frame_background_program, EYE_BACKGROUND_FRAGMENT) && pixel(_frame_haze_program, EYE_HAZE_FRAGMENT) &&
 			pixel(_frame_far_haze_program, EYE_FAR_HAZE_FRAGMENT) && pixel(_frame_shadow_program, EYE_SHADOW_FRAGMENT) &&
 			pixel(_frame_night_program, EYE_NIGHT_FRAGMENT) && pixel(_frame_lamps_program, EYE_LAMPS_FRAGMENT) &&
@@ -8124,10 +8221,10 @@ static bool EyeUndone(EyeMatrix a, EyeMatrix &out)
 }
 
 /** An eye's frame (forward, right, up, 1) to its clip space, as EyeClip() of viewport.cpp: its depth w how far ahead, the near plane at z = -w. */
-static EyeMatrix EyeLensMatrix(const ThreeDGpuEyeView &v, int w, int h, double near)
+static EyeMatrix EyeLensMatrix(const ThreeDGpuEyeView &v, int w, int h, double near_plane)
 {
 	const double ax = 2.0 * v.cx / w - 1, bx = 2.0 * v.focal / w, ay = 2.0 * v.cy / h - 1, by = 2.0 * v.focal / h;
-	return {ax, bx, 0, 0, ay, 0, -by, 0, -1, 0, 0, 2 * near, 1, 0, 0, 0};
+	return {ax, bx, 0, 0, ay, 0, -by, 0, -1, 0, 0, 2 * near_plane, 1, 0, 0, 0};
 }
 
 /** The world about the eye the frame was collected for (x, y, up in the units of the eye's frame) to an eye's frame, as CabToEye() of viewport.cpp. */
@@ -8239,6 +8336,70 @@ static float EyeViewHorizon(const ThreeDGpuEyeView &v)
 	return v.cy - v.focal * v.sp / v.cp;
 }
 
+/** How long the card took for the steps of a picture from the eyes, by its own clock (EyeStepClock), since asked last: the line of the diary. */
+static std::string EyeStepTimesOnCard()
+{
+	const uint64_t n = _gpu_eye_timed.exchange(0);
+	if (n == 0) {
+		for (auto &t : _gpu_eye_time_ns) t = 0;
+		return "the card's own clock -";
+	}
+	std::string s = "the card's own clock a picture ms:";
+	double all = 0;
+	for (int k = 0; k < EYE_TIMES; k++) {
+		const double ms = _gpu_eye_time_ns[k].exchange(0) / 1e6 / n;
+		all += ms;
+		if (ms >= 0.05) s += fmt::format(" {} {:.1f},", EYE_TIME_NAMES[k], ms);
+	}
+	return s + fmt::format(" all {:.1f}", all);
+}
+
+/**
+ * The card's clock over the steps of a picture from the eyes (_gpu_eye_time_ns): a mark of its time where a step of
+ * another kind begins (glQueryCounter(), nothing waited for), the marks read when the picture is done (it is waited
+ * for then anyway), each time between two marks the first one's kind's.
+ */
+struct EyeStepClock {
+	static constexpr int MOST = 128;
+	inline static GLuint ids[MOST] = {};
+	inline static bool made = false;
+	int kinds[MOST];
+	int used = 0;
+	bool on = false;
+
+	EyeStepClock()
+	{
+		if (gl.glGenQueries == nullptr || gl.glQueryCounter == nullptr || gl.glGetQueryObjectui64v == nullptr) return;
+		if (!made) {
+			gl.glGenQueries(MOST, ids);
+			made = true;
+		}
+		this->on = true;
+	}
+
+	/** From here on what the card does is of this kind (EyeStepTime; EYE_TIMES: the end). */
+	void Mark(int kind)
+	{
+		if (!this->on || this->used >= MOST || (this->used > 0 && this->kinds[this->used - 1] == kind)) return;
+		gl.glQueryCounter(ids[this->used], GL_TIMESTAMP);
+		this->kinds[this->used++] = kind;
+	}
+
+	/** The picture done: the times between the marks added to their kinds. */
+	void Read()
+	{
+		if (!this->on || this->used < 2) return;
+		uint64_t before = 0;
+		for (int i = 0; i < this->used; i++) {
+			uint64_t t = 0;
+			gl.glGetQueryObjectui64v(ids[i], GL_QUERY_RESULT, &t);
+			if (i > 0 && t >= before && this->kinds[i - 1] < EYE_TIMES) _gpu_eye_time_ns[this->kinds[i - 1]] += t - before;
+			before = t;
+		}
+		_gpu_eye_timed++;
+	}
+};
+
 /**
  * Draw the whole view from the eyes on the card and read its colours back (ThreeDGpuRenderEyeFrame()): its steps in
  * their order -- what is drawn through the depth into the picture of the moment, the jobs over the whole picture from
@@ -8287,6 +8448,9 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 	if (views.empty()) views.push_back(EyeViewCollected(f));
 	const int eyes = static_cast<int>(views.size());
 	if (w * eyes > _max_texture) return false;
+	EyeStepClock clock;
+	clock.Mark(EYE_TIME_START);
+	const EyeCardDepthOn card_depth;
 	/* The corners of all the triangles at once. */
 	{
 		std::vector<float> corners;
@@ -8435,6 +8599,7 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 	std::vector<size_t> glass_waiting;
 	auto glass = [&]() {
 		if (glass_waiting.empty()) return;
+		clock.Mark(EYE_TIME_GLASS);
 		geometry();
 		gl.glDepthMask(GL_FALSE);
 		for (size_t i : glass_waiting) DrawEyeMeshes(objects[i], depth_scale, true);
@@ -8445,6 +8610,22 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 		const ThreeDGpuEyeStep &s = f.steps[i];
 		using Kind = ThreeDGpuEyeStep::Kind;
 		if (s.kind != Kind::Triangles && s.kind != Kind::Objects && s.kind != Kind::Lay) glass();
+		{
+			int t = EYE_TIME_NIGHT;
+			switch (s.kind) {
+				case Kind::Background: t = EYE_TIME_SKY; break;
+				case Kind::Triangles: t = EYE_TIME_GROUND; break;
+				case Kind::Objects: t = EYE_TIME_OBJECTS; break;
+				case Kind::Lay: t = EYE_TIME_LAY; break;
+				case Kind::Haze: case Kind::FarHaze: t = EYE_TIME_HAZE; break;
+				case Kind::Shadows: t = EYE_TIME_SHADOWS; break;
+				case Kind::Lamps: t = EYE_TIME_LAMPS; break;
+				case Kind::Blasts: t = EYE_TIME_BLASTS; break;
+				case Kind::Sky: t = EYE_TIME_STARS; break;
+				default: break;
+			}
+			clock.Mark(t);
+		}
 		switch (s.kind) {
 			case Kind::Background:
 				job(_frame_background_program, "obloha");
@@ -8773,6 +8954,7 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 	}
 	glass();
 	gl.glBindVertexArray(0);
+	clock.Mark(EYE_TIME_OUT);
 	if (shown_k >= 0) {
 		/* Shown straight from the card: into the picture of the three not shown now, done before it is handed on. */
 		gl.glViewport(eye * w, 0, w, h);
@@ -8806,12 +8988,14 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 	}
 	}
 	_eye_reproject = EyeMatrixFloats(EyeMatrix{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
+	clock.Mark(EYE_TIMES);
 	if (shown_k >= 0) {
 		Step(fmt::format("snimek z oci {} hotov na karte (glFinish)", _gpu_pictures + 1));
 		gl.glFinish();
 		f.shown = _frame_shown[shown_k];
 		f.pixels.clear();
 	}
+	clock.Read();
 	const GLenum error = gl.glGetError();
 	if (error != 0) {
 		Debug(misc, 1, "3D on the graphics card: OpenGL error {:#x} in the view from the eyes whole, the processor draws it", error);
@@ -9720,6 +9904,7 @@ std::string ThreeDGpuTimes()
 					_gpu_eye_pixels / f / 1000.0, _gpu_eye_triangles / f / 1000.0, _gpu_eye_calls / f, _gpu_eye_steps / f, _gpu_eye_kinds / f, _gpu_eye_batches / f);
 			s += fmt::format(", the card's calls a picture: triangles' runs {:.0f}, buildings {:.0f}, vehicles and figures {:.0f}, their glass {:.0f}",
 					_gpu_eye_calls_of[0].exchange(0) / f, _gpu_eye_calls_of[1].exchange(0) / f, _gpu_eye_calls_of[2].exchange(0) / f, _gpu_eye_calls_of[3].exchange(0) / f);
+			s += ", " + EyeStepTimesOnCard();
 			std::vector<std::pair<uint64_t, const std::string *>> most;
 			for (const auto &[name, d] : _gpu_eye_most) most.emplace_back(d.first, &name);
 			const size_t shown = std::min<size_t>(5, most.size());
@@ -9762,8 +9947,15 @@ std::string ThreeDGpuCallsByFunction(int on, bool eye)
 	return CallsByFunction(on, eye);
 }
 
+/** The rig ('test3d gpu casy'): the card's own clock over the steps of the pictures from the eyes since asked last. */
+std::string EyeStepTimesForDiary()
+{
+	return EyeStepTimesOnCard();
+}
+
 #else /* no card */
 
+std::string EyeStepTimesForDiary() { return "bez karty"; }
 std::string ThreeDGpuCallsByFunction(int, bool) { return "bez karty"; }
 bool ThreeDGpuAvailable(bool) { return false; }
 bool ThreeDGpuPosesBones() { return false; }

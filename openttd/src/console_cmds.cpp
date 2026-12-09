@@ -11795,6 +11795,10 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		extern std::string ThreeDGpuCallsByFunction(int on, bool eye);
 		const bool eye = argv.size() > 3 && argv[3] == "oci";
 		IConsolePrint(CC_DEFAULT, "test3d: gpu volani {}", ThreeDGpuCallsByFunction(number(eye ? 4 : 3).value_or(-1), eye));
+	} else if (what == "gpu" && argv.size() > 2 && argv[2] == "casy") {
+		/* 'gpu casy': how long the card took for the steps of the pictures from the eyes since asked last, by its own clock. */
+		extern std::string EyeStepTimesForDiary();
+		IConsolePrint(CC_DEFAULT, "test3d: gpu casy {}", EyeStepTimesForDiary());
 	} else if (what == "gpu" && argv.size() > 3 && argv[2] == "instance") {
 		/* 'gpu instance 0|1': the meshes alike of the view from the eyes drawn at once by instances (1), or each on its own (0). */
 		extern bool _eye_instances_on;
