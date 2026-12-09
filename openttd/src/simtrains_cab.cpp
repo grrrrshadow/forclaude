@@ -142,7 +142,8 @@ static void MakeDeskLookUp(SimtrainsCabDesk &desk, const SimtrainsCab &cab, cons
 	desk.pitch = camera.pitch;
 	desk.look_up.assign(static_cast<size_t>(width) * height, SimtrainsCabDesk::NONE);
 	const double focal = CabFocal(camera, width, height);
-	const double cx = width / 2.0, cy = height * 0.5 + std::tan(camera.pitch) * focal;
+	/* The head up or down tips the eye for real, as the world from the eyes is drawn (CollectEyeFrame(); the player, 9. 12.). */
+	const double cx = width / 2.0, cy = height * 0.5, sp = std::sin(-camera.pitch), cp = std::cos(-camera.pitch);
 	const double half_h = MSTS_CAB_TAN, half_w = std::atan(MSTS_CAB_TAN * 4.0 / 3.0);
 
 	/* The boards round the eye, left to right: their edges, radians from ahead, to the right positive. */
@@ -172,39 +173,35 @@ static void MakeDeskLookUp(SimtrainsCabDesk &desk, const SimtrainsCab &cab, cons
 	const double look = -camera.head;
 	for (int x = 0; x < width; x++) {
 		const double r = (x + 0.5 - cx) / focal;
-		const double phi = std::remainder(look + std::atan(r), 2 * M_PI);
-		/* Which board, and where across it: in the tangent of the angle from its middle, as a flat board is seen. */
-		int fill = -1;
-		const Board *on = nullptr;
-		if (phi < boards.front().left) {
-			fill = boards.front().picture * 4 + 2;
-		} else if (phi >= boards.back().right) {
-			fill = boards.back().picture * 4 + 3;
-		} else {
-			for (const Board &b : boards) {
-				if (phi >= b.left && phi < b.right) on = &b;
-			}
-		}
-		if (on == nullptr && fill < 0) continue;
-		const SimtrainsCabDesk::Picture *pic = on != nullptr ? &desk.pictures[on->picture] : nullptr;
-		int tx = 0;
-		double over = 1.0, lift = 0;
-		if (on != nullptr) {
-			const double mid = (on->left + on->right) / 2, half = (on->right - on->left) / 2;
-			const double fu = std::clamp(0.5 + std::tan(phi - mid) / (2 * std::tan(half)), 0.0, 1.0);
-			tx = std::min(pic->w - 1, static_cast<int>(fu * pic->w));
-			/* Up the board: the ray's height over its way along the floor, at the board a unit before the eye. */
-			over = 1.0 / (std::sqrt(1 + r * r) * std::cos(phi - mid));
-			lift = on->lift;
-		}
 		for (int y = 0; y < height; y++) {
 			uint32_t &out = desk.look_up[static_cast<size_t>(y) * width + x];
+			/* The ray of the pixel in the eye's frame (ahead 1, right r, up u), tipped back level: ahead and up of the world. */
+			const double u = (cy - (y + 0.5)) / focal;
+			const double level = cp + u * sp, up = u * cp - sp;
+			const double phi = std::remainder(look + std::atan2(r, level), 2 * M_PI);
+			/* Which board, and where across it: in the tangent of the angle from its middle, as a flat board is seen. */
+			int fill = -1;
+			const Board *on = nullptr;
+			if (phi < boards.front().left) {
+				fill = boards.front().picture * 4 + 2;
+			} else if (phi >= boards.back().right) {
+				fill = boards.back().picture * 4 + 3;
+			} else {
+				for (const Board &b : boards) {
+					if (phi >= b.left && phi < b.right) on = &b;
+				}
+			}
 			if (on == nullptr) {
-				out = SimtrainsCabDesk::FILL | static_cast<uint32_t>(fill);
+				if (fill >= 0) out = SimtrainsCabDesk::FILL | static_cast<uint32_t>(fill);
 				continue;
 			}
-			const double u = (cy - (y + 0.5)) / focal;
-			const double fv = 0.5 - (u * over + lift) / (2 * half_h);
+			const SimtrainsCabDesk::Picture *pic = &desk.pictures[on->picture];
+			const double mid = (on->left + on->right) / 2, half = (on->right - on->left) / 2;
+			const double fu = std::clamp(0.5 + std::tan(phi - mid) / (2 * std::tan(half)), 0.0, 1.0);
+			const int tx = std::min(pic->w - 1, static_cast<int>(fu * pic->w));
+			/* Up the board: the ray's height over its way along the floor, at the board a unit before the eye. */
+			const double along = std::hypot(level, r) * std::cos(phi - mid);
+			const double fv = along > 1e-6 ? 0.5 - (up / along + on->lift) / (2 * half_h) : (up > 0 ? -1.0 : 2.0);
 			if (fv < 0 || fv >= 1) {
 				out = SimtrainsCabDesk::FILL | static_cast<uint32_t>(on->picture * 4 + (fv < 0 ? 0 : 1));
 				continue;

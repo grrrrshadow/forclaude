@@ -601,7 +601,7 @@ void BlitEyePicture(const Window &w, const CabViewPicture &pic, int px, int py, 
 }
 
 static constexpr double CAB_LOOK_MOUSE = 0.005;   ///< radians a pixel the hand moves, as from the eyes
-static constexpr double CAB_LOOK_PITCH_MAX = 0.8; ///< up or down at most, radians
+static constexpr double CAB_LOOK_PITCH_MAX = 1.3; ///< up or down at most, radians (75 degrees: the eye tipped for real since 9. 12., CollectEyeFrame())
 
 /** The camera of the cab chosen (the setting gui.cab_camera). */
 CabCamera CabCameraChosen()

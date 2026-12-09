@@ -14014,11 +14014,11 @@ struct CabEye {
 	double cp = 1;   ///< and its cosine
 };
 
-/** The row of the picture the level is at (the horizon): cy, tipped down higher; above the picture (-1e9) looking straight down. */
+/** The row of the picture the level is at (the horizon): cy, tipped down higher; above the picture (-1e9) looking straight down, under it (1e9) straight up. */
 static inline double EyeHorizonY(const CabEye &eye)
 {
 	if (eye.sp == 0) return eye.cy;
-	if (eye.cp < 1e-3) return -1e9;
+	if (eye.cp < 1e-3) return eye.sp > 0 ? -1e9 : 1e9;
 	return eye.cy - eye.focal * eye.sp / eye.cp;
 }
 
@@ -20313,18 +20313,18 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		 * unstretched (EyeStandZ()). */
 		_cab_eye_at = {eye.x - first->x_pos, eye.y - first->y_pos, eye.z - (EYE_LEVEL_STRETCH - 1.0) * EyeBaseZ(eye.x, eye.y, first->z_pos) - first->z_pos};
 	}
-	/* The walker looking up or down: the horizon moves the other way (the picture is sheared, not tilted: upright
-	 * lines stay upright, as the players of the old shooters knew it). */
-	/* In a cab tipped up a slope, up with it as far as the head looks ahead (turned aside, the slope is across the view). */
-	eye.cy += std::tan(walker != nullptr ? walker->pitch : std::clamp(camera.pitch + (roof ? CAB_ROOF_LOOK + roof_tilt : 0.0), -1.25, 1.1) + cab_pitch * std::cos(camera.head)) * eye.focal;
-	/* The camera round a place tipped down for real (CabEye::sp): from over the roofs straight down. */
-	if (walker != nullptr && walker->tip != 0) {
-		eye.sp = std::sin(walker->tip);
-		eye.cp = std::cos(walker->tip);
-	} else if (walker == nullptr && roof_tip != 0) {
-		/* Over the roof, gone up round the vehicle (CabViewCamera::orbit_up). */
-		eye.sp = std::sin(roof_tip);
-		eye.cp = std::cos(roof_tip);
+	/* The head looking up or down tips the eye for real (CabEye::sp; the player, 9. 12., for the VR: "udělej bod 1"):
+	 * upright lines meet above and below as the eye sees them, as a headset turns the eye. Before, the horizon moved the
+	 * other way (the picture sheared, upright lines upright, as the old shooters had it). In a cab tipped up a slope, up
+	 * with it as far as the head looks ahead (turned aside, the slope is across the view); over the roof a little down
+	 * (CAB_ROOF_LOOK), up round the vehicle lower down (roof_tilt). Up is positive here, down the eye's tip (sp). */
+	const double look_up = walker != nullptr ? walker->pitch : std::clamp(camera.pitch + (roof ? CAB_ROOF_LOOK + roof_tilt : 0.0), -1.4, 1.4) + cab_pitch * std::cos(camera.head);
+	/* The camera round a place tipped down besides (walker->tip): from over the roofs straight down; over the roof gone
+	 * up round the vehicle (CabViewCamera::orbit_up, roof_tip). At most straight down or up. */
+	const double tip = std::clamp((walker != nullptr ? walker->tip : roof_tip) - look_up, -M_PI / 2, M_PI / 2);
+	if (tip != 0) {
+		eye.sp = std::sin(tip);
+		eye.cp = std::cos(tip);
 	}
 	out.eye = eye;
 	out.near_plane = _cab_near;
@@ -20378,7 +20378,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	if (v != nullptr && v->vehstatus.Test(VehState::Hidden) && !in_tunnel.has_value() && !CabTunnelAt(v->tile).has_value()) {
 		std::fill(out.pixels.begin(), out.pixels.end(), Colour(8, 8, 10).data);
 		int lw = std::max(4, width / 14), lh = std::max(3, height / 14);
-		int lx = width / 2 - lw / 2, ly = static_cast<int>(eye.cy) - lh / 2;
+		int lx = width / 2 - lw / 2, ly = static_cast<int>(std::clamp(EyeHorizonY(eye), 0.0, static_cast<double>(height))) - lh / 2;
 		for (int y = std::max(0, ly); y < std::min(height, ly + lh); y++) std::fill_n(dst + static_cast<size_t>(y) * width + std::max(0, lx), std::min(lw, width - lx), haze.data);
 		camera.ms = TurnedNow() - t0;
 		camera.tiles = 0;

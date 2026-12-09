@@ -104,8 +104,8 @@ static constexpr double FIRST_PERSON_TURN = 2.0;
 static constexpr double FIRST_PERSON_TURN_FIRST = 0.09;
 static constexpr double FIRST_PERSON_TURN_SLOW_S = 0.35;
 static constexpr double FIRST_PERSON_TURN_RAMP_S = 1.1;
-/** How far it looks up or down at most, radians. */
-static constexpr double FIRST_PERSON_PITCH_MAX = 1.0;
+/** How far it looks up or down at most, radians: 80 degrees, the eye tipped for real since 9. 12. (CollectEyeFrame()), 57 while the picture was sheared. */
+static constexpr double FIRST_PERSON_PITCH_MAX = 1.4;
 /** How much a pixel of the mouse turns it, radians. */
 static constexpr double FIRST_PERSON_MOUSE = 0.005;
 /** How far from a wall it stops, world units (THREE_D_WALKER_RADIUS_M). */
