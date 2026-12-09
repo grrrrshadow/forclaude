@@ -10114,6 +10114,21 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			IConsolePrint(CC_DEFAULT, "test3d: oci {}", _eye_stereo_m > 0 ? fmt::format("dve vedle sebe, {} cm od sebe", number(3).value_or(0)) : std::string("jedno"));
 			return true;
 		}
+		if (argv.size() > 3 && argv[2] == "pozde") {
+			/* 'chodec pozde 0|1': the frame drawn turned to the head's newest look (VR, TEMATA 503); 'chodec pozde <deg left> <deg up>':
+			 * drawn so much more turned than collected (the rig: what the card projects anew against what is collected so). */
+			extern bool _eye_late_look_on;
+			extern double _eye_late_turn, _eye_late_up;
+			if (argv.size() > 4) {
+				_eye_late_turn = number(3).value_or(0) * M_PI / 180.0;
+				_eye_late_up = number(4).value_or(0) * M_PI / 180.0;
+				IConsolePrint(CC_DEFAULT, "test3d: kresleno otocene o {} st. doleva a {} st. nahoru", number(3).value_or(0), number(4).value_or(0));
+			} else {
+				_eye_late_look_on = number(3).value_or(1) != 0;
+				IConsolePrint(CC_DEFAULT, "test3d: kresleno podle nejnovejsiho pohledu hlavy {}", _eye_late_look_on ? "ano" : "ne");
+			}
+			return true;
+		}
 		if (!thread_chosen) _eye_synchronous = true;
 		if (argv.size() > 3 && argv[2] == "stoj") {
 			/* 'chodec stoj <steps>': the view's timer so many steps, no key held (the nurse heals there, CmdHealWalkerByNurse()). */

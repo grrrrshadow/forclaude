@@ -14541,6 +14541,9 @@ struct EyeFrame {
 	/** Two eyes side by side (VR, _eye_stereo_m): how far apart, metres; 0 one. Collected at half the width for the
 	 * eye between them, drawn for each (ThreeDGpuEyeFrame::stereo): its picture twice width wide. */
 	double stereo = 0;
+	/** The head's turn and look up it was collected with (the walker's heading and pitch, a cab's CabViewCamera::head and
+	 * pitch): drawn turned to the newest of them (EyeLateLook()). */
+	double yaw_in = 0, pitch_in = 0;
 
 	/** A triangle, into the pass being collected (a new one after a job). */
 	void Add(const CabBatchTriangle &t)
@@ -22473,6 +22476,38 @@ bool _eye_synchronous = false;
  * their order -- the triangles as they are, each job by what it is on the card. False: not on the card (no card, a job
  * without its form there, or what the card cannot hold): the processor draws it.
  */
+/**
+ * The newest look of the head of the window collected for last (EyeView(), the main thread): the eye's thread draws
+ * a frame turned to it (EyeLateLook()) -- what a headset needs (VR, TEMATA 503: the camera of the glasses without
+ * collecting anew), the picture as late as the card draws it.
+ */
+static std::mutex _eye_look_mutex;
+static const void *_eye_look_client = nullptr; ///< whose
+static double _eye_look_yaw = 0, _eye_look_pitch = 0;
+bool _eye_late_look_on = false;               ///< drawn turned to the newest look ('test3d chodec pozde 1'); else as collected
+double _eye_late_turn = 0, _eye_late_up = 0;  ///< the rig: so much more turned left and up as drawn ('test3d chodec pozde <deg> <deg>')
+
+/** The head's look given for a window (EyeView(), the main thread). */
+static void EyeLookNow(const void *client, double yaw, double pitch)
+{
+	std::lock_guard lock(_eye_look_mutex);
+	_eye_look_client = client;
+	_eye_look_yaw = yaw;
+	_eye_look_pitch = pitch;
+}
+
+/** How much more the head is turned left (turn) and looks up (up) than the frame was collected with, radians (the eye's thread). */
+static void EyeLateLook(const EyeFrame &f, double &turn, double &up)
+{
+	turn = _eye_late_turn;
+	up = _eye_late_up;
+	if (!_eye_late_look_on) return;
+	std::lock_guard lock(_eye_look_mutex);
+	if (_eye_look_client != f.client) return;
+	turn += std::remainder(_eye_look_yaw - f.yaw_in, 2 * M_PI);
+	up += _eye_look_pitch - f.pitch_in;
+}
+
 static bool DrawEyeFrameOnCard(EyeFrame &f)
 {
 	if (!_eye_frame_on_card || !ThreeDGpuAvailable()) return false;
@@ -22500,22 +22535,31 @@ static bool DrawEyeFrameOnCard(EyeFrame &f)
 	}
 	/* Shown straight from the card where the video driver can: not read back (ThreeDGpuShows()). */
 	c.show = ThreeDGpuShows();
-	/* Two eyes (VR): the frame collected for the eye between them, the card projecting it anew for each, the left one
-	 * half the way to the left along the eye's right, the right one to the right (ThreeDGpuEyeView). */
-	if (f.stereo > 0) {
-		const double apart = f.stereo * OBJECT_UNITS_PER_METRE;
-		for (double side : {-0.5, 0.5}) {
-			ThreeDGpuEyeView view;
-			view.move = {static_cast<float>(side * apart * f.eye.rx), static_cast<float>(side * apart * f.eye.ry), 0.0f};
-			view.fx = c.eye[3];
-			view.fy = c.eye[4];
-			view.rx = c.eye[5];
-			view.ry = c.eye[6];
-			view.focal = c.eye[7];
-			view.cx = c.eye[8];
-			view.cy = c.eye[9];
-			view.sp = c.eye[10];
-			view.cp = c.eye[11];
+	/* The eye it is drawn for: turned to the head's newest look since it was collected (EyeLateLook()), and of two eyes
+	 * (VR) the left one half the way to the left along its right, the right one to the right: the card projects the
+	 * frame anew for each (ThreeDGpuEyeView). */
+	double turn = 0, up = 0;
+	EyeLateLook(f, turn, up);
+	if (f.stereo > 0 || turn != 0 || up != 0) {
+		ThreeDGpuEyeView view;
+		const double fx = f.eye.fx * std::cos(turn) - f.eye.fy * std::sin(turn), fy = f.eye.fx * std::sin(turn) + f.eye.fy * std::cos(turn);
+		view.fx = static_cast<float>(fx);
+		view.fy = static_cast<float>(fy);
+		view.rx = static_cast<float>(fy);
+		view.ry = static_cast<float>(-fx);
+		view.focal = c.eye[7];
+		view.cx = c.eye[8];
+		view.cy = c.eye[9];
+		const double tip = std::clamp(std::atan2(f.eye.sp, f.eye.cp) - up, -M_PI / 2, M_PI / 2);
+		view.sp = up != 0 ? static_cast<float>(std::sin(tip)) : c.eye[10];
+		view.cp = up != 0 ? static_cast<float>(std::cos(tip)) : c.eye[11];
+		if (f.stereo > 0) {
+			const double apart = f.stereo * OBJECT_UNITS_PER_METRE;
+			for (double side : {-0.5, 0.5}) {
+				view.move = {static_cast<float>(side * apart * fy), static_cast<float>(side * apart * -fx), 0.0f};
+				c.views.push_back(view);
+			}
+		} else {
 			c.views.push_back(view);
 		}
 	}
@@ -22699,6 +22743,7 @@ static std::unique_ptr<EyeFrame> NewEyeFrame(const void *client)
 	f->on_card = false;
 	f->ground_card = {};
 	f->stereo = 0;
+	f->yaw_in = f->pitch_in = 0;
 	return f;
 }
 
@@ -22801,11 +22846,16 @@ static bool EyeView(const Vehicle *v, const FirstPersonEye *walker, int width, i
 	/* Two eyes: each a half of the width, the frame collected once at it for the eye between them. */
 	const double stereo = _eye_stereo_m > 0 && width >= 2 ? _eye_stereo_m : 0;
 	if (stereo > 0) width /= 2;
+	/* The head's look now: a frame on the way drawn turned to it (EyeLateLook()). */
+	const double yaw_in = walker != nullptr ? walker->heading : camera.head, pitch_in = walker != nullptr ? walker->pitch : camera.pitch;
+	EyeLookNow(&camera, yaw_in, pitch_in);
 	if (_eye_synchronous || _eye_thread_failed) {
 		/* What is not read yet is read now (the rig: a picture is of the moment). */
 		AutoRestoreBackup at_once(_three_d_load_at_once, true);
 		std::unique_ptr<EyeFrame> f = NewEyeFrame(&camera);
 		f->stereo = stereo;
+		f->yaw_in = yaw_in;
+		f->pitch_in = pitch_in;
 		if (!CollectEyeFrame(v, walker, width, height, camera, *f)) {
 			FreeEyeFrame(std::move(f));
 			return false;
@@ -22863,6 +22913,8 @@ static bool EyeView(const Vehicle *v, const FirstPersonEye *walker, int width, i
 		}
 		std::unique_ptr<EyeFrame> f = NewEyeFrame(&camera);
 		f->stereo = stereo;
+		f->yaw_in = yaw_in;
+		f->pitch_in = pitch_in;
 		const auto collecting = std::chrono::steady_clock::now();
 		const double cpu_before = FrameDiaryThreadCpuMs();
 		std::fill(std::begin(camera.stage), std::end(camera.stage), 0.0);
