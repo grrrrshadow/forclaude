@@ -10107,6 +10107,13 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			IConsolePrint(CC_DEFAULT, "test3d: sber z oci {}", _eye_alongside_on ? "soubezne s kartou" : "az po nakresleni");
 			return true;
 		}
+		if (argv.size() > 3 && argv[2] == "stereo") {
+			/* 'chodec stereo <cm>': two eyes side by side so many centimetres apart (VR, TEMATA 503); 0 one eye. */
+			extern double _eye_stereo_m;
+			_eye_stereo_m = std::max(0, number(3).value_or(0)) / 100.0;
+			IConsolePrint(CC_DEFAULT, "test3d: oci {}", _eye_stereo_m > 0 ? fmt::format("dve vedle sebe, {} cm od sebe", number(3).value_or(0)) : std::string("jedno"));
+			return true;
+		}
 		if (!thread_chosen) _eye_synchronous = true;
 		if (argv.size() > 3 && argv[2] == "stoj") {
 			/* 'chodec stoj <steps>': the view's timer so many steps, no key held (the nurse heals there, CmdHealWalkerByNurse()). */

@@ -14538,6 +14538,9 @@ struct EyeFrame {
 	bool on_card = false;                     ///< drawn whole by the graphics card
 	uint32_t shown = 0;                       ///< and shown straight from it: its texture there, pixels not of it (CabViewPicture::shown)
 	std::chrono::steady_clock::time_point drawn_at{}; ///< when it was drawn: one its window does not take goes after a while
+	/** Two eyes side by side (VR, _eye_stereo_m): how far apart, metres; 0 one. Collected at half the width for the
+	 * eye between them, drawn for each (ThreeDGpuEyeFrame::stereo): its picture twice width wide. */
+	double stereo = 0;
 
 	/** A triangle, into the pass being collected (a new one after a job). */
 	void Add(const CabBatchTriangle &t)
@@ -22497,6 +22500,7 @@ static bool DrawEyeFrameOnCard(EyeFrame &f)
 	}
 	/* Shown straight from the card where the video driver can: not read back (ThreeDGpuShows()). */
 	c.show = ThreeDGpuShows();
+	c.stereo = static_cast<float>(f.stereo * OBJECT_UNITS_PER_METRE);
 	card.Step(ThreeDGpuEyeStep::Kind::Background).horizon = static_cast<float>(EyeHorizonY(f.eye));
 	for (const EyePass &p : f.passes) {
 		if (!p.work) {
@@ -22523,7 +22527,7 @@ static bool DrawEyeFrameOnCard(EyeFrame &f)
 		f.shown = c.shown;
 		return true;
 	}
-	if (c.pixels.size() != f.pixels.size()) return false;
+	if (c.pixels.size() != f.pixels.size() * (f.stereo > 0 ? 2 : 1)) return false;
 	f.pixels.swap(c.pixels);
 	return true;
 }
@@ -22582,7 +22586,7 @@ static void DrawEyeFrame(EyeFrame &f)
 		}
 		auto fp = FileHandle::Open(std::string("cab_picture.ppm"), "wb");
 		if (fp.has_value()) {
-			std::string head = fmt::format("P6\n{} {}\n255\n", f.width, f.height);
+			std::string head = fmt::format("P6\n{} {}\n255\n", f.pixels.size() / std::max(f.height, 1), f.height);
 			fwrite(head.data(), 1, head.size(), *fp);
 			for (uint32_t p : f.pixels) {
 				Colour c(p);
@@ -22676,6 +22680,7 @@ static std::unique_ptr<EyeFrame> NewEyeFrame(const void *client)
 	f->shown = 0;
 	f->on_card = false;
 	f->ground_card = {};
+	f->stereo = 0;
 	return f;
 }
 
@@ -22686,7 +22691,17 @@ static void TakeEyeFrame(EyeFrame &f, CabViewCamera &camera, CabViewPicture &out
 	 * nothing to draw is shown at once): not shown back. */
 	if (f.number < camera.taken || f.dropped) return;
 	camera.taken = f.number;
-	out.width = f.width;
+	if (f.stereo > 0 && f.shown == 0 && f.pixels.size() == static_cast<size_t>(f.width) * f.height) {
+		/* Two eyes, drawn by the processor (or filled in a depot): the one picture for both, as wide as asked. */
+		std::vector<uint32_t> both(f.pixels.size() * 2);
+		for (int y = 0; y < f.height; y++) {
+			const uint32_t *row = f.pixels.data() + static_cast<size_t>(y) * f.width;
+			std::copy(row, row + f.width, both.data() + static_cast<size_t>(y) * f.width * 2);
+			std::copy(row, row + f.width, both.data() + static_cast<size_t>(y) * f.width * 2 + f.width);
+		}
+		f.pixels.swap(both);
+	}
+	out.width = f.stereo > 0 ? f.width * 2 : f.width;
 	out.height = f.height;
 	out.pixels.swap(f.pixels);
 	out.shown = f.shown;
@@ -22759,13 +22774,20 @@ void DropEyeFrame(const void *client)
  * @param[out] out the window's picture: the last one drawn
  * @return whether out holds a picture
  */
+/** Two eyes side by side (VR, TEMATA 503; 'test3d stereo'): how far apart, metres; 0 one eye. */
+double _eye_stereo_m = 0;
+
 static bool EyeView(const Vehicle *v, const FirstPersonEye *walker, int width, int height, CabViewCamera &camera, CabViewPicture &out)
 {
 	camera.fresh = false;
+	/* Two eyes: each a half of the width, the frame collected once at it for the eye between them. */
+	const double stereo = _eye_stereo_m > 0 && width >= 2 ? _eye_stereo_m : 0;
+	if (stereo > 0) width /= 2;
 	if (_eye_synchronous || _eye_thread_failed) {
 		/* What is not read yet is read now (the rig: a picture is of the moment). */
 		AutoRestoreBackup at_once(_three_d_load_at_once, true);
 		std::unique_ptr<EyeFrame> f = NewEyeFrame(&camera);
+		f->stereo = stereo;
 		if (!CollectEyeFrame(v, walker, width, height, camera, *f)) {
 			FreeEyeFrame(std::move(f));
 			return false;
@@ -22822,6 +22844,7 @@ static bool EyeView(const Vehicle *v, const FirstPersonEye *walker, int width, i
 			_eye_ground_at = 1 - _eye_ground_at;
 		}
 		std::unique_ptr<EyeFrame> f = NewEyeFrame(&camera);
+		f->stereo = stereo;
 		const auto collecting = std::chrono::steady_clock::now();
 		const double cpu_before = FrameDiaryThreadCpuMs();
 		std::fill(std::begin(camera.stage), std::end(camera.stage), 0.0);

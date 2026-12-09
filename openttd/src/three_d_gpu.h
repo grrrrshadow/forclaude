@@ -436,6 +436,10 @@ struct ThreeDGpuEyeFrame {
 	std::array<float, 2> grass_eye{};
 	std::array<float, 3 * THREE_D_GPU_GRASS_KINDS> grass_tint{};
 	bool show = false;               ///< to be shown straight from the card (ThreeDGpuShows()): no pixels read back
+	/** Two eyes side by side (VR, TEMATA 503): how far apart, world units; 0 one. The frame collected once for the
+	 * eye between them, drawn for each moved half of it along its right, the left one on the left: what comes is
+	 * twice as wide. */
+	float stereo = 0;
 	std::vector<uint32_t> pixels;    ///< what comes: the colours (Colour::data), top row first; or
 	uint32_t shown = 0;              ///< the texture of the video driver's OpenGL it is in, top row first (shown)
 };
