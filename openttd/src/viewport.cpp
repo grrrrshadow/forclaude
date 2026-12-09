@@ -22500,7 +22500,25 @@ static bool DrawEyeFrameOnCard(EyeFrame &f)
 	}
 	/* Shown straight from the card where the video driver can: not read back (ThreeDGpuShows()). */
 	c.show = ThreeDGpuShows();
-	c.stereo = static_cast<float>(f.stereo * OBJECT_UNITS_PER_METRE);
+	/* Two eyes (VR): the frame collected for the eye between them, the card projecting it anew for each, the left one
+	 * half the way to the left along the eye's right, the right one to the right (ThreeDGpuEyeView). */
+	if (f.stereo > 0) {
+		const double apart = f.stereo * OBJECT_UNITS_PER_METRE;
+		for (double side : {-0.5, 0.5}) {
+			ThreeDGpuEyeView view;
+			view.move = {static_cast<float>(side * apart * f.eye.rx), static_cast<float>(side * apart * f.eye.ry), 0.0f};
+			view.fx = c.eye[3];
+			view.fy = c.eye[4];
+			view.rx = c.eye[5];
+			view.ry = c.eye[6];
+			view.focal = c.eye[7];
+			view.cx = c.eye[8];
+			view.cy = c.eye[9];
+			view.sp = c.eye[10];
+			view.cp = c.eye[11];
+			c.views.push_back(view);
+		}
+	}
 	card.Step(ThreeDGpuEyeStep::Kind::Background).horizon = static_cast<float>(EyeHorizonY(f.eye));
 	for (const EyePass &p : f.passes) {
 		if (!p.work) {

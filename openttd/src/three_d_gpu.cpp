@@ -1437,14 +1437,13 @@ layout(location = 1) in vec2 a_uv;
 layout(location = 2) in float a_light;
 uniform mat4 u_matrix;
 uniform vec3 u_metres;
-uniform float u_clip_shift; // the other eye of two (stereo): its clip x less this
+uniform mat4 u_reproject; // the clip space of the eye it was collected for to that of the eye drawn for (ThreeDGpuEyeView)
 out vec2 v_uv;
 out vec3 v_m;
 flat out float v_light;
 void main()
 {
-	gl_Position = u_matrix * vec4(a_pos, 1.0);
-	gl_Position.x -= u_clip_shift;
+	gl_Position = u_reproject * (u_matrix * vec4(a_pos, 1.0));
 	v_uv = a_uv;
 	v_m = a_pos * u_metres;
 	v_light = a_light;
@@ -2040,9 +2039,9 @@ std::string EyeMeshSource(const char *source, bool fragment)
 		/* Many of a shape at once (EyeObjectDraws::Batch): each instance's matrix (its rows) and light in attributes
 		 * 4-8 when u_instanced is set, else the uniforms as for one. */
 		s.insert(s.find('\n') + 1, "layout(location = 4) in vec4 a_m0;\nlayout(location = 5) in vec4 a_m1;\nlayout(location = 6) in vec4 a_m2;\nlayout(location = 7) in vec4 a_m3;\nlayout(location = 8) in vec4 a_light;\nuniform int u_instanced;\n");
-		replace("gl_Position = u_matrix * vec4(p, 1.0);", "vec4 p4 = vec4(p, 1.0);\n\tgl_Position = u_instanced != 0 ? vec4(dot(a_m0, p4), dot(a_m1, p4), dot(a_m2, p4), dot(a_m3, p4)) : u_matrix * p4;\n\tgl_Position.x -= u_clip_shift;");
-		/* The other eye of two (stereo, ThreeDGpuEyeFrame::stereo): the clip x less a constant -- the eye moved along its right. */
-		s.insert(s.find('\n') + 1, "uniform float u_clip_shift;\n");
+		replace("gl_Position = u_matrix * vec4(p, 1.0);", "vec4 p4 = vec4(p, 1.0);\n\tgl_Position = u_instanced != 0 ? vec4(dot(a_m0, p4), dot(a_m1, p4), dot(a_m2, p4), dot(a_m3, p4)) : u_matrix * p4;\n\tgl_Position = u_reproject * gl_Position;");
+		/* Drawn for another eye than it was collected for (ThreeDGpuEyeView): its clip space to that eye's. */
+		s.insert(s.find('\n') + 1, "uniform mat4 u_reproject;\n");
 		replace("v_light = u_lit > 0.5 ? 0.55 + 0.45 * max(0.0, dot(n, u_light)) : 1.0;", "vec3 light = u_instanced != 0 ? a_light.xyz : u_light;\n\tfloat lit = u_instanced != 0 ? a_light.w : u_lit;\n\tv_light = lit > 0.5 ? 0.55 + 0.45 * max(0.0, dot(n, light)) : 1.0;");
 	}
 	return s;
@@ -2085,7 +2084,10 @@ layout(location = 1) in vec2 a_uv;
 layout(location = 2) in vec4 a_rect;
 layout(location = 3) in vec3 a_how;
 uniform vec2 u_size;
-uniform float u_clip_shift; // the other eye of two (stereo): its clip x less this
+/* The corner placed for the eye it was collected for (its lens: focal, cx, cy), back in that eye's frame (forward, right,
+ * up) and through u_view to the clip space of the eye drawn for (ThreeDGpuEyeView): the card projects it. */
+uniform vec3 u_from_lens;
+uniform mat4 u_view;
 out vec2 v_uv;
 flat out vec4 v_rect;
 flat out float v_light;
@@ -2093,8 +2095,9 @@ noperspective out float v_corner_light;
 flat out vec2 v_how;
 void main()
 {
-	float w = 1.0 / a_pos.z;
-	gl_Position = vec4((2.0 * a_pos.x / u_size.x - 1.0) * w - u_clip_shift, (2.0 * a_pos.y / u_size.y - 1.0) * w, 0.0, w);
+	float f = 1.0 / a_pos.z;
+	gl_Position = u_view * vec4(f, (a_pos.x - u_from_lens.y) * f / u_from_lens.x, (u_from_lens.z - a_pos.y) * f / u_from_lens.x, 1.0);
+	gl_Position.z = 0.0;
 	v_uv = a_uv;
 	v_rect = a_rect;
 	v_light = a_how.x;
@@ -2319,7 +2322,7 @@ uniform float u_near;
 uniform vec4 u_eye_dir;   // fx, fy, rx, ry
 uniform vec3 u_eye_lens;  // focal, cx, cy
 uniform vec2 u_eye_tip;   // the sine and cosine of the eye's look tipped down (CabEye::sp, cp)
-uniform vec2 u_eye_shift; // the other eye of two (stereo): where it is from the eye the frame was collected for, x and y
+uniform vec3 u_eye_shift; // the eye drawn for (ThreeDGpuEyeView): where it is from the eye the frame was collected for, x, y, up
 layout(location = 0) out vec4 o_colour;
 ivec2 Pixel() { return ivec2(gl_FragCoord.xy); }
 vec3 ColourAt(ivec2 p) { return floor(texelFetch(u_colour, p, 0).rgb * 255.0 + 0.5); }
@@ -2330,7 +2333,7 @@ vec3 InWorld(vec2 s, float iw)
 	float f = 1.0 / iw;
 	float r = (s.x - u_eye_lens.y) * f / u_eye_lens.x, u = (u_eye_lens.z - s.y) * f / u_eye_lens.x;
 	float level = f * u_eye_tip.y + u * u_eye_tip.x, up = u * u_eye_tip.y - f * u_eye_tip.x;
-	return vec3(level * u_eye_dir.x + r * u_eye_dir.z + u_eye_shift.x, level * u_eye_dir.y + r * u_eye_dir.w + u_eye_shift.y, up);
+	return vec3(level * u_eye_dir.x + r * u_eye_dir.z, level * u_eye_dir.y + r * u_eye_dir.w, up) + u_eye_shift;
 }
 void Put(vec3 c) { o_colour = vec4(c / 255.0, 1.0); }
 )";
@@ -7301,15 +7304,15 @@ static std::string MeshDrawKind(bool glass, bool instanced, const GpuShape &shap
 			shape.has_nrm ? 1 : 0, shape.has_wheel ? 1 : 0, bones && shape.has_bones ? 1 : 0, sides);
 }
 
-/** The other eye of two (stereo, ThreeDGpuEyeFrame::stereo) the objects are drawn for: their clip x less this; 0 one eye. */
-static float _eye_clip_shift = 0;
+/** The eye the objects are drawn for (ThreeDGpuEyeView): the clip space of the eye they were collected for to its (rows first); else as they are. */
+static std::array<float, 16> _eye_reproject = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
 
 void DrawEyeObjects(const EyeObjectDraws &o, float near_plane)
 {
 	std::optional<EyeCallsOf> calls_of(std::in_place, 1);
 	const GLuint bp = _eye_building_program.program;
 	gl.glUseProgram(bp);
-	gl.glUniform1f(UniformOf(bp, "u_clip_shift"), _eye_clip_shift);
+	gl.glUniformMatrix4fv(UniformOf(bp, "u_reproject"), 1, GL_TRUE, _eye_reproject.data());
 	gl.glUniform1i(_eye_building_program.tex, 0);
 	gl.glUniform1f(_eye_building_program.near_plane, near_plane);
 	/* The parts the card paints (EYE_BUILDING_FRAGMENT): their masks on the units 1 to 4, their patterns on 5 to 8. */
@@ -7602,7 +7605,7 @@ void DrawEyeMeshes(const EyeObjectDraws &o, float near_plane, bool glass)
 	const EyeCallsOf calls_of(glass ? 3 : 2);
 	const GpuProgram &p = _eye_mesh_program;
 	gl.glUseProgram(p.program);
-	gl.glUniform1f(UniformOf(p.program, "u_clip_shift"), _eye_clip_shift);
+	gl.glUniformMatrix4fv(UniformOf(p.program, "u_reproject"), 1, GL_TRUE, _eye_reproject.data());
 	PaintUnits(p);
 	ClearPaintUnits();
 	gl.glUniform1f(p.near_plane, near_plane);
@@ -8072,6 +8075,170 @@ void EyeFrameList(const std::vector<float> &values)
 	gl.glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, n, 1, 0, GL_RGBA, GL_FLOAT, values.empty() ? nullptr : values.data());
 }
 
+/** A 4x4 matrix of the eye's projection, rows first, in doubles (the reprojection is made of a few of them). */
+using EyeMatrix = std::array<double, 16>;
+
+static EyeMatrix EyeTimes(const EyeMatrix &a, const EyeMatrix &b)
+{
+	EyeMatrix m{};
+	for (int r = 0; r < 4; r++) {
+		for (int c = 0; c < 4; c++) {
+			double v = 0;
+			for (int k = 0; k < 4; k++) v += a[r * 4 + k] * b[k * 4 + c];
+			m[r * 4 + c] = v;
+		}
+	}
+	return m;
+}
+
+/** A matrix undone (Gauss-Jordan, the largest pivot): false where it cannot be. */
+static bool EyeUndone(EyeMatrix a, EyeMatrix &out)
+{
+	out = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+	for (int c = 0; c < 4; c++) {
+		int best = c;
+		for (int r = c + 1; r < 4; r++) {
+			if (std::abs(a[r * 4 + c]) > std::abs(a[best * 4 + c])) best = r;
+		}
+		if (std::abs(a[best * 4 + c]) < 1e-12) return false;
+		for (int k = 0; k < 4; k++) {
+			std::swap(a[c * 4 + k], a[best * 4 + k]);
+			std::swap(out[c * 4 + k], out[best * 4 + k]);
+		}
+		const double d = a[c * 4 + c];
+		for (int k = 0; k < 4; k++) {
+			a[c * 4 + k] /= d;
+			out[c * 4 + k] /= d;
+		}
+		for (int r = 0; r < 4; r++) {
+			if (r == c) continue;
+			const double m = a[r * 4 + c];
+			if (m == 0) continue;
+			for (int k = 0; k < 4; k++) {
+				a[r * 4 + k] -= m * a[c * 4 + k];
+				out[r * 4 + k] -= m * out[c * 4 + k];
+			}
+		}
+	}
+	return true;
+}
+
+/** An eye's frame (forward, right, up, 1) to its clip space, as EyeClip() of viewport.cpp: its depth w how far ahead, the near plane at z = -w. */
+static EyeMatrix EyeLensMatrix(const ThreeDGpuEyeView &v, int w, int h, double near)
+{
+	const double ax = 2.0 * v.cx / w - 1, bx = 2.0 * v.focal / w, ay = 2.0 * v.cy / h - 1, by = 2.0 * v.focal / h;
+	return {ax, bx, 0, 0, ay, 0, -by, 0, -1, 0, 0, 2 * near, 1, 0, 0, 0};
+}
+
+/** The world about the eye the frame was collected for (x, y, up in the units of the eye's frame) to an eye's frame, as CabToEye() of viewport.cpp. */
+static EyeMatrix EyeLookMatrix(const ThreeDGpuEyeView &v)
+{
+	const double mx = v.move[0], my = v.move[1], mu = v.move[2];
+	const EyeMatrix turn = {v.fx * v.cp, v.fy * v.cp, -v.sp, 0, v.rx, v.ry, 0, 0, v.fx * v.sp, v.fy * v.sp, v.cp, 0, 0, 0, 0, 1};
+	const EyeMatrix moved = {1, 0, 0, -mx, 0, 1, 0, -my, 0, 0, 1, -mu, 0, 0, 0, 1};
+	return EyeTimes(turn, moved);
+}
+
+/** The eye the frame was collected for as a view of it (ThreeDGpuEyeView), not moved. */
+static ThreeDGpuEyeView EyeViewCollected(const ThreeDGpuEyeFrame &f)
+{
+	ThreeDGpuEyeView v;
+	v.fx = f.eye[3];
+	v.fy = f.eye[4];
+	v.rx = f.eye[5];
+	v.ry = f.eye[6];
+	v.focal = f.eye[7];
+	v.cx = f.eye[8];
+	v.cy = f.eye[9];
+	v.sp = f.eye[10];
+	v.cp = f.eye[11];
+	return v;
+}
+
+/**
+ * How the frame collected for one eye is drawn for another (ThreeDGpuEyeView; VR, TEMATA 503): the card projects what
+ * was placed for the first anew -- a triangle's corner from that eye's frame (u_view), an object from its clip space
+ * (u_reproject) --, and what is laid by its place on the picture (a glow, smoke, a star) is placed anew here.
+ */
+struct EyeReprojection {
+	bool same = true;            ///< the eye it was collected for: nothing placed anew
+	EyeMatrix view{};            ///< the collected eye's frame (forward, right, up, 1) to the clip space of this one
+	EyeMatrix reproject{};       ///< the collected eye's clip space to this one's
+	int w = 0, h = 0;
+
+	/** A point of the picture as collected (its 1 / how far ahead; 0 at no distance, a direction) where it is for this eye: false behind it. */
+	bool Place(const ThreeDGpuEyeView &from, float &sx, float &sy, float &iw) const
+	{
+		if (this->same) return true;
+		double e[4];
+		if (iw > 0) {
+			const double f = 1.0 / iw;
+			e[0] = f;
+			e[1] = (sx - from.cx) * f / from.focal;
+			e[2] = (from.cy - sy) * f / from.focal;
+			e[3] = 1;
+		} else {
+			e[0] = 1;
+			e[1] = (sx - from.cx) / from.focal;
+			e[2] = (from.cy - sy) / from.focal;
+			e[3] = 0;
+		}
+		double c[4];
+		for (int r = 0; r < 4; r++) c[r] = this->view[r * 4] * e[0] + this->view[r * 4 + 1] * e[1] + this->view[r * 4 + 2] * e[2] + this->view[r * 4 + 3] * e[3];
+		if (c[3] <= 1e-9) return false;
+		sx = static_cast<float>((c[0] / c[3] + 1) * 0.5 * this->w);
+		sy = static_cast<float>((c[1] / c[3] + 1) * 0.5 * this->h);
+		if (iw > 0) iw = static_cast<float>(1.0 / c[3]);
+		return true;
+	}
+};
+
+static EyeReprojection EyeReprojectionOf(const ThreeDGpuEyeFrame &f, const ThreeDGpuEyeView &to, int w, int h)
+{
+	EyeReprojection out;
+	out.w = w;
+	out.h = h;
+	const ThreeDGpuEyeView from = EyeViewCollected(f);
+	const EyeMatrix lens_from = EyeLensMatrix(from, w, h, f.near_plane);
+	EyeMatrix look_from_undone, lens_from_undone;
+	const bool same = to.move == std::array<float, 3>{} && to.fx == from.fx && to.fy == from.fy && to.rx == from.rx && to.ry == from.ry &&
+			to.focal == from.focal && to.cx == from.cx && to.cy == from.cy && to.sp == from.sp && to.cp == from.cp;
+	if (same || !EyeUndone(EyeLookMatrix(from), look_from_undone) || !EyeUndone(lens_from, lens_from_undone)) {
+		out.view = lens_from;
+		out.reproject = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+		return out;
+	}
+	out.same = false;
+	out.view = EyeTimes(EyeTimes(EyeLensMatrix(to, w, h, f.near_plane), EyeLookMatrix(to)), look_from_undone);
+	out.reproject = EyeTimes(out.view, lens_from_undone);
+	return out;
+}
+
+/** Rows first, as the card takes it (glUniformMatrix4fv() transposed). */
+static std::array<float, 16> EyeMatrixFloats(const EyeMatrix &m)
+{
+	std::array<float, 16> out;
+	for (int i = 0; i < 16; i++) out[i] = static_cast<float>(m[i]);
+	return out;
+}
+
+/** An eye's uniforms of the jobs and the triangles (EYE_PIXEL_COMMON): how it looks, where it is from the collected one. */
+static void EyeViewUniforms(GLuint program, const ThreeDGpuEyeView &v)
+{
+	gl.glUniform4f(UniformOf(program, "u_eye_dir"), v.fx, v.fy, v.rx, v.ry);
+	gl.glUniform3f(UniformOf(program, "u_eye_lens"), v.focal, v.cx, v.cy);
+	gl.glUniform2f(UniformOf(program, "u_eye_tip"), v.sp, v.cp);
+	gl.glUniform3f(UniformOf(program, "u_eye_shift"), v.move[0], v.move[1], v.move[2]);
+}
+
+/** The row of the picture the level is at for an eye (EyeHorizonY() of viewport.cpp). */
+static float EyeViewHorizon(const ThreeDGpuEyeView &v)
+{
+	if (v.sp == 0) return v.cy;
+	if (v.cp < 1e-3f) return v.sp > 0 ? -1e9f : 1e9f;
+	return v.cy - v.focal * v.sp / v.cp;
+}
+
 /**
  * Draw the whole view from the eyes on the card and read its colours back (ThreeDGpuRenderEyeFrame()): its steps in
  * their order -- what is drawn through the depth into the picture of the moment, the jobs over the whole picture from
@@ -8115,8 +8282,10 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 		if (f.steps[i].kind == ThreeDGpuEyeStep::Kind::Objects && f.steps[i].objects != nullptr && !PrepareEyeObjects(*f.steps[i].objects, objects[i])) return false;
 	}
 	if (!EyeFrameTargetOfSize(w, h)) return false;
-	/* Two eyes side by side (stereo): the picture shown twice as wide, each eye's drawn into its half. */
-	const int eyes = f.stereo > 0 ? 2 : 1;
+	/* The eyes it is drawn for (ThreeDGpuEyeFrame::views), side by side: the picture shown so many times as wide. */
+	std::vector<ThreeDGpuEyeView> views = f.views;
+	if (views.empty()) views.push_back(EyeViewCollected(f));
+	const int eyes = static_cast<int>(views.size());
 	if (w * eyes > _max_texture) return false;
 	/* The corners of all the triangles at once. */
 	{
@@ -8167,13 +8336,13 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 	}
 	bool noted = false; // the picture counted for the diary (NoteEyeObjectsDrawn())
 	for (int eye = 0; eye < eyes; eye++) {
-	/* The eye drawn for: the one the frame was collected for, or of two the left (-) or the right (+) moved half the
-	 * way along its right -- each corner on the picture to the left by the move times the lens over how far ahead it
-	 * is: on the card the clip x less a constant (u_clip_shift), the jobs' world points from the eye moved back. */
-	const float shift = eyes == 1 ? 0.0f : (eye == 0 ? -0.5f : 0.5f) * f.stereo;
-	const float clip_shift = 2.0f * shift * f.eye[7] / w;
-	const float shift_x = shift * f.eye[5], shift_y = shift * f.eye[6];
-	_eye_clip_shift = clip_shift;
+	/* The eye drawn for (ThreeDGpuEyeView): what was collected projected anew for it -- the triangles and the objects
+	 * on the card, what is laid by its place on the picture here; the jobs' world points from it moved back. */
+	const ThreeDGpuEyeView &view = views[eye];
+	const ThreeDGpuEyeView from = EyeViewCollected(f);
+	const EyeReprojection reprojection = EyeReprojectionOf(f, view, w, h);
+	const std::array<float, 16> view_matrix = EyeMatrixFloats(reprojection.view);
+	_eye_reproject = EyeMatrixFloats(reprojection.reproject);
 	int now = 0; // the picture of the moment
 	gl.glViewport(0, 0, w, h);
 	gl.glDisable(GL_SCISSOR_TEST);
@@ -8209,10 +8378,7 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 		gl.glUniform1i(UniformOf(p.program, "u_colour"), 0);
 		gl.glUniform1i(UniformOf(p.program, "u_depth"), 1);
 		gl.glUniform1f(UniformOf(p.program, "u_near"), depth_scale);
-		gl.glUniform4f(UniformOf(p.program, "u_eye_dir"), f.eye[3], f.eye[4], f.eye[5], f.eye[6]);
-		gl.glUniform3f(UniformOf(p.program, "u_eye_lens"), f.eye[7], f.eye[8], f.eye[9]);
-		gl.glUniform2f(UniformOf(p.program, "u_eye_tip"), f.eye[10], f.eye[11]);
-		gl.glUniform2f(UniformOf(p.program, "u_eye_shift"), shift_x, shift_y);
+		EyeViewUniforms(p.program, view);
 		gl.glUniform2f(UniformOf(p.program, "u_size"), static_cast<float>(w), static_cast<float>(h));
 	};
 	auto done = [&]() {
@@ -8239,13 +8405,8 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 		gl.glUniform1i(UniformOf(p.program, "u_depth"), 1);
 		gl.glUniform1f(UniformOf(p.program, "u_near"), depth_scale);
 		gl.glUniform2f(UniformOf(p.program, "u_size"), static_cast<float>(w), static_cast<float>(h));
-		gl.glUniform4f(UniformOf(p.program, "u_eye_dir"), f.eye[3], f.eye[4], f.eye[5], f.eye[6]);
-		gl.glUniform3f(UniformOf(p.program, "u_eye_lens"), f.eye[7], f.eye[8], f.eye[9]);
-		gl.glUniform2f(UniformOf(p.program, "u_eye_tip"), f.eye[10], f.eye[11]);
-		gl.glUniform2f(UniformOf(p.program, "u_eye_shift"), shift_x, shift_y);
+		EyeViewUniforms(p.program, view);
 	};
-	/* Where a point of the picture as collected is for the eye drawn for: to the left by the move over how far ahead. */
-	auto moved = [&](float sx, float iw) { return sx - shift * f.eye[7] * iw; };
 	auto glows = [&](const std::vector<ThreeDGpuEyeGlow> &list) {
 		if (list.empty()) return;
 		std::vector<float> v;
@@ -8253,7 +8414,9 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 		static const float quad[6][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, -1}, {1, 1}, {-1, 1}};
 		for (const ThreeDGpuEyeGlow &g : list) {
 			if (g.rx < 0.5f || g.ry < 0.5f) continue;
-			for (const auto &q : quad) v.insert(v.end(), {q[0], q[1], moved(g.sx, g.iw), g.sy, g.rx, g.ry, g.r, g.g, g.b, g.strength, g.iw, g.hidden_by, g.lamp});
+			float sx = g.sx, sy = g.sy, iw = g.iw;
+			if (!reprojection.Place(from, sx, sy, iw)) continue;
+			for (const auto &q : quad) v.insert(v.end(), {q[0], q[1], sx, sy, g.rx, g.ry, g.r, g.g, g.b, g.strength, iw, g.hidden_by, g.lamp});
 		}
 		if (v.empty()) return;
 		over(_frame_glow_program);
@@ -8285,7 +8448,7 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 		switch (s.kind) {
 			case Kind::Background:
 				job(_frame_background_program, "obloha");
-				gl.glUniform1f(UniformOf(_frame_background_program.program, "u_horizon"), s.horizon);
+				gl.glUniform1f(UniformOf(_frame_background_program.program, "u_horizon"), reprojection.same ? s.horizon : EyeViewHorizon(view));
 				done();
 				break;
 			case Kind::Triangles: {
@@ -8299,15 +8462,14 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 				const bool grass = f.grass_texture >= 0 && static_cast<size_t>(f.grass_texture) < names.size() && f.grass_units > 0;
 				gl.glUniform1i(UniformOf(_frame_tri_program.program, "u_grass"), 1);
 				gl.glUniform1f(UniformOf(_frame_tri_program.program, "u_grass_units"), grass ? f.grass_units : 0.0f);
-				gl.glUniform2f(UniformOf(_frame_tri_program.program, "u_grass_eye"), f.grass_eye[0] + shift_x, f.grass_eye[1] + shift_y);
-				gl.glUniform1f(UniformOf(_frame_tri_program.program, "u_clip_shift"), clip_shift);
+				gl.glUniform2f(UniformOf(_frame_tri_program.program, "u_grass_eye"), f.grass_eye[0] + view.move[0], f.grass_eye[1] + view.move[1]);
+				gl.glUniform3f(UniformOf(_frame_tri_program.program, "u_from_lens"), from.focal, from.cx, from.cy);
+				gl.glUniformMatrix4fv(UniformOf(_frame_tri_program.program, "u_view"), 1, GL_TRUE, view_matrix.data());
 				for (int k = 0; k < THREE_D_GPU_GRASS_KINDS; k++) {
 					const std::string name = fmt::format("u_grass_tint[{}]", k);
 					gl.glUniform3f(UniformOf(_frame_tri_program.program, name.c_str()), f.grass_tint[k * 3], f.grass_tint[k * 3 + 1], f.grass_tint[k * 3 + 2]);
 				}
-				gl.glUniform4f(UniformOf(_frame_tri_program.program, "u_eye_dir"), f.eye[3], f.eye[4], f.eye[5], f.eye[6]);
-				gl.glUniform3f(UniformOf(_frame_tri_program.program, "u_eye_lens"), f.eye[7], f.eye[8], f.eye[9]);
-				gl.glUniform2f(UniformOf(_frame_tri_program.program, "u_eye_tip"), f.eye[10], f.eye[11]);
+				EyeViewUniforms(_frame_tri_program.program, view);
 				gl.glActiveTexture(GL_TEXTURE1);
 				gl.glBindTexture(GL_TEXTURE_2D, grass ? names[f.grass_texture] : 0);
 				gl.glActiveTexture(GL_TEXTURE0);
@@ -8452,7 +8614,7 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 				gl.glUniform1f(UniformOf(_frame_far_haze_program.program, "u_from"), s.from);
 				gl.glUniform1f(UniformOf(_frame_far_haze_program.program, "u_to"), s.to);
 				gl.glUniform3f(UniformOf(_frame_far_haze_program.program, "u_absorb"), s.absorb[0], s.absorb[1], s.absorb[2]);
-				gl.glUniform1f(UniformOf(_frame_far_haze_program.program, "u_horizon"), s.horizon);
+				gl.glUniform1f(UniformOf(_frame_far_haze_program.program, "u_horizon"), reprojection.same ? s.horizon : EyeViewHorizon(view));
 				done();
 				break;
 			case Kind::Shadows: {
@@ -8503,8 +8665,8 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 				if (s.lights.empty()) break;
 				std::vector<float> list;
 				for (const ThreeDGpuEyeLight &l : s.lights) {
-					/* Of two eyes its pixels across all the picture: those it reaches moved by how near each is. */
-					const bool across = eyes > 1 && l.x0 <= l.x1;
+					/* For another eye its pixels across all the picture: those it reaches moved by how near each is. */
+					const bool across = !reprojection.same && l.x0 <= l.x1;
 					list.insert(list.end(), {l.x, l.y, l.zu, l.reach, l.r, l.g, l.b, static_cast<float>(l.kind), l.dx, l.dy, l.dz, l.cos_edge,
 							static_cast<float>(across ? 0 : l.x0), static_cast<float>(l.y0), static_cast<float>(across ? w - 1 : l.x1), static_cast<float>(l.y1)});
 				}
@@ -8528,7 +8690,10 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 			case Kind::Blasts: {
 				if (s.blasts.empty()) break;
 				std::vector<float> list;
-				for (const ThreeDGpuEyeBlast &b : s.blasts) list.insert(list.end(), {moved(b.sx, b.iw), b.sy, b.radius, b.iw, b.r, b.g, b.b, b.alpha});
+				for (const ThreeDGpuEyeBlast &b : s.blasts) {
+					float sx = b.sx, sy = b.sy, iw = b.iw;
+					if (reprojection.Place(from, sx, sy, iw)) list.insert(list.end(), {sx, sy, b.radius, iw, b.r, b.g, b.b, b.alpha});
+				}
 				gl.glActiveTexture(GL_TEXTURE2);
 				EyeFrameList(list);
 				job(_frame_blasts_program, "kour a vybuchy");
@@ -8541,23 +8706,28 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 				break;
 			}
 			case Kind::Sky: {
+				const float horizon = reprojection.same ? s.horizon : EyeViewHorizon(view);
 				std::vector<float> stars;
 				for (const ThreeDGpuEyeStar &st : s.stars) {
 					auto add = [&](int x, int y, int a) {
 						if (x < 0 || y < 0 || x >= w || y >= h) return;
 						stars.insert(stars.end(), {static_cast<float>(x), static_cast<float>(y), std::floor(st.r * a / 255.0f), std::floor(st.g * a / 255.0f), std::floor(st.b * a / 255.0f)});
 					};
-					add(st.x, st.y, st.a);
+					/* For another eye placed anew as a direction (at no distance). */
+					float sx = static_cast<float>(st.x), sy = static_cast<float>(st.y), iw = 0;
+					if (!reprojection.Place(from, sx, sy, iw)) continue;
+					const int x = static_cast<int>(std::floor(sx + (reprojection.same ? 0.0f : 0.5f))), y = static_cast<int>(std::floor(sy + (reprojection.same ? 0.0f : 0.5f)));
+					add(x, y, st.a);
 					if (st.cross) {
-						add(st.x - 1, st.y, st.a / 3);
-						add(st.x + 1, st.y, st.a / 3);
-						add(st.x, st.y - 1, st.a / 3);
-						add(st.x, st.y + 1, st.a / 3);
+						add(x - 1, y, st.a / 3);
+						add(x + 1, y, st.a / 3);
+						add(x, y - 1, st.a / 3);
+						add(x, y + 1, st.a / 3);
 					}
 				}
 				if (!stars.empty()) {
 					over(_frame_star_program);
-					gl.glUniform1f(UniformOf(_frame_star_program.program, "u_horizon"), s.horizon);
+					gl.glUniform1f(UniformOf(_frame_star_program.program, "u_horizon"), horizon);
 					gl.glEnable(GL_BLEND);
 					gl.glBlendFunc(GL_ONE, GL_ONE);
 					gl.glBindVertexArray(_frame_star_vao);
@@ -8568,16 +8738,19 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 					FirstDrawDone(first);
 					gl.glDisable(GL_BLEND);
 				}
-				if (s.moon[2] > 0) {
-					const float rad = s.moon[2];
-					const float box[4] = {std::max(0.0f, static_cast<float>(static_cast<int>(s.moon[0] - rad * 4))), std::max(0.0f, static_cast<float>(static_cast<int>(s.moon[1] - rad * 4))),
-							std::min(w - 1.0f, static_cast<float>(static_cast<int>(s.moon[0] + rad * 4))), std::min(h - 1.0f, static_cast<float>(static_cast<int>(s.moon[1] + rad * 4)))};
+				float moon[3] = {s.moon[0], s.moon[1], s.moon[2]};
+				float moon_iw = 0;
+				if (moon[2] > 0 && !reprojection.Place(from, moon[0], moon[1], moon_iw)) moon[2] = 0;
+				if (moon[2] > 0) {
+					const float rad = moon[2];
+					const float box[4] = {std::max(0.0f, static_cast<float>(static_cast<int>(moon[0] - rad * 4))), std::max(0.0f, static_cast<float>(static_cast<int>(moon[1] - rad * 4))),
+							std::min(w - 1.0f, static_cast<float>(static_cast<int>(moon[0] + rad * 4))), std::min(h - 1.0f, static_cast<float>(static_cast<int>(moon[1] + rad * 4)))};
 					for (int glow = 0; glow < 2; glow++) {
 						over(_frame_moon_program);
 						const GLuint p = _frame_moon_program.program;
-						gl.glUniform3f(UniformOf(p, "u_moon"), s.moon[0], s.moon[1], s.moon[2]);
+						gl.glUniform3f(UniformOf(p, "u_moon"), moon[0], moon[1], moon[2]);
 						gl.glUniform4f(UniformOf(p, "u_box"), box[0], box[1], box[2], box[3]);
-						gl.glUniform1f(UniformOf(p, "u_horizon"), s.horizon);
+						gl.glUniform1f(UniformOf(p, "u_horizon"), horizon);
 						gl.glUniform1i(UniformOf(p, "u_glow"), glow);
 						if (glow == 1) {
 							gl.glEnable(GL_BLEND);
@@ -8632,7 +8805,7 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 		gl.glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
 	}
-	_eye_clip_shift = 0;
+	_eye_reproject = EyeMatrixFloats(EyeMatrix{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
 	if (shown_k >= 0) {
 		Step(fmt::format("snimek z oci {} hotov na karte (glFinish)", _gpu_pictures + 1));
 		gl.glFinish();

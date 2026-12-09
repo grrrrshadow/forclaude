@@ -421,6 +421,18 @@ static constexpr int THREE_D_GPU_GRASS_KINDS = 14;
  * The whole view from the eyes drawn on the card (the player, 20. 10.: "draw as it is to be drawn, so that it does not
  * jerk"): its steps in their order, the triangles' corners and textures they point to, and what comes of it.
  */
+/**
+ * An eye the view from the eyes is drawn for (ThreeDGpuEyeFrame::views): where it is from the eye the frame was
+ * collected for -- x, y world units, up as the eye's frame has it (CAB_Z_SCALE) -- and how it looks, as CabEye of
+ * viewport.cpp. The card projects what was collected anew for it (VR: the other eye, the head turned since).
+ */
+struct ThreeDGpuEyeView {
+	std::array<float, 3> move{};
+	float fx = 1, fy = 0, rx = 0, ry = 1;
+	float focal = 1, cx = 0, cy = 0;
+	float sp = 0, cp = 1;
+};
+
 struct ThreeDGpuEyeFrame {
 	int width = 0, height = 0;
 	float near_plane = 1;            ///< the nearest drawn, world units ahead
@@ -436,10 +448,9 @@ struct ThreeDGpuEyeFrame {
 	std::array<float, 2> grass_eye{};
 	std::array<float, 3 * THREE_D_GPU_GRASS_KINDS> grass_tint{};
 	bool show = false;               ///< to be shown straight from the card (ThreeDGpuShows()): no pixels read back
-	/** Two eyes side by side (VR, TEMATA 503): how far apart, world units; 0 one. The frame collected once for the
-	 * eye between them, drawn for each moved half of it along its right, the left one on the left: what comes is
-	 * twice as wide. */
-	float stereo = 0;
+	/** The eyes it is drawn for side by side, each into a picture width wide, the first on the left (VR, TEMATA 503:
+	 * two eyes from one collecting); none: the eye it was collected for alone. */
+	std::vector<ThreeDGpuEyeView> views;
 	std::vector<uint32_t> pixels;    ///< what comes: the colours (Colour::data), top row first; or
 	uint32_t shown = 0;              ///< the texture of the video driver's OpenGL it is in, top row first (shown)
 };
