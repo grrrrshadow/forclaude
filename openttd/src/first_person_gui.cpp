@@ -541,6 +541,8 @@ static bool FirstPersonWalkable(double x, double y, double stand = -std::numeric
 			 * wall and the tower (the player, 26. 11.: "hradby neprojdu bránou"; every object a wall before). */
 			const ThreeDObject *lighthouse = GetThreeDLighthouse(tile);
 			if (lighthouse == nullptr) lighthouse = GetThreeDGrfObject(tile);
+			/* A company's headquarters of ours: round its trailer, its tent and its car (ReadCompanyHQ()). */
+			if (lighthouse == nullptr) lighthouse = GetThreeDCompanyHQ(tile);
 			if (lighthouse == nullptr) return false;
 			const double lx = x - TileX(tile) * TILE_SIZE, ly = y - TileY(tile) * TILE_SIZE;
 			double up = feet(tile);

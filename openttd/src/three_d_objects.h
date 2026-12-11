@@ -1247,6 +1247,7 @@ struct ThreeDVehicleObject {
 	/** Which of the vehicle's sixteen choices (Vehicle::config_options) the record's detail k is. */
 	static constexpr size_t ConfigSlot(size_t k) { return 15 - k; }
 	mutable std::map<std::array<int, 3>, int> config_steps; ///< the step of a state with an option of a detail chosen (ConfiguredStateOf()): by the state, the detail, the option
+	mutable std::map<std::array<int, 3>, int> painted_steps; ///< the step of a state painted and rusted so (PaintedStateOf()): by the state, the colour, the rust in thousandths
 	mutable std::map<int, int> loaded_steps; ///< the step of each state carrying its load (LoadedStateOf()), made the first time
 	/**
 	 * Its add-ons' nodes drawn by its load (the player, 16. 11.: "the trailer has its wheels lifted as if empty, put them
@@ -1375,6 +1376,7 @@ struct ThreeDVehicleObject {
 	int EmptyStateOf(int step) const;
 	int LoadedStateOf(int step) const;
 	int ConfiguredStateOf(int step, const std::array<uint8_t, 16> &chosen) const;
+	int PaintedStateOf(int step, uint32_t colour, float rust) const;
 	int WornStateOf(int step, uint32_t wear) const;
 	int RustStateOf(int step, uint32_t variant) const;
 	const ThreeDWear *Wear(const ThreeDParts &parts) const;
@@ -1769,6 +1771,7 @@ const ThreeDObject *GetThreeDDepot(TileIndex tile, TileIndex &origin);
  * @return nullptr: another tile, or the sets have no lighthouse
  */
 const ThreeDObject *GetThreeDLighthouse(TileIndex tile);
+const ThreeDObject *GetThreeDCompanyHQ(TileIndex tile);
 const ThreeDObject *GetThreeDGrfObject(TileIndex tile);
 bool ThreeDGrfObjectTurns(TileIndex tile);
 struct ObjectSpec;

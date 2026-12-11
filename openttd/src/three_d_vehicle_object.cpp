@@ -6073,6 +6073,9 @@ bool GetThreeDStandingVehicle(std::string_view name, ThreeDEyeVehicle &ev)
 	std::vector<int> steps;
 	ThreeDParts wanted, addon_parts;
 	bool by_addons = false;
+	bool worn = false;
+	uint32_t worn_colour = 0;
+	float worn_rust = 0;
 	ev.pitch = 0;
 	while (bar != std::string_view::npos) {
 		const size_t next = name.find('|', bar + 1);
@@ -6088,6 +6091,12 @@ bool GetThreeDStandingVehicle(std::string_view name, ThreeDEyeVehicle &ev)
 			}
 		} else if (token.starts_with('^')) {
 			ev.pitch = static_cast<float>(std::atof(std::string(token.substr(1)).c_str()));
+		} else if (token.starts_with('~')) {
+			/* "~<RRGGBB>@<rust>": painted and rusted so ("vozidla" "barva", "rez"; PaintedStateOf()). */
+			const size_t at = token.find('@');
+			worn_colour = ParseInteger<uint32_t>(token.substr(1, at == std::string_view::npos ? std::string_view::npos : at - 1), 16).value_or(0);
+			if (at != std::string_view::npos) worn_rust = static_cast<float>(std::atof(std::string(token.substr(at + 1)).c_str()));
+			worn = true;
 		} else {
 			const int step = obj->StateNamed(token);
 			if (step > 0) steps.push_back(step);
@@ -6110,6 +6119,7 @@ bool GetThreeDStandingVehicle(std::string_view name, ThreeDEyeVehicle &ev)
 	}
 	ev.obj = obj;
 	ev.state = obj->EmptyStateOf(state);
+	if (worn) ev.state = obj->PaintedStateOf(ev.state, worn_colour != 0 ? Colour(static_cast<uint8_t>(worn_colour >> 16), static_cast<uint8_t>(worn_colour >> 8), static_cast<uint8_t>(worn_colour)).data : 0, worn_rust);
 	/* An animal that is the vehicle stands in its frames (BodyCode()). */
 	ev.walk = obj->body.empty() ? 0 : BodyCode(*obj, 0, 1.0f, nullptr);
 	if (_debug_misc_level >= 2) {

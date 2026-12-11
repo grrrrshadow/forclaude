@@ -16442,6 +16442,22 @@ bool ThreeDLighthouseStandsOn(const TileInfo *ti)
 }
 
 /**
+ * A company's headquarters of ours in the 3D views (GetThreeDCompanyHQ(): the first one the trailer with its camp) on a
+ * tile its draw proc draws: what stands on that tile of its four, its sprites not drawn.
+ * @return whether it stands there
+ */
+bool ThreeDCompanyHQStandsOn(const TileInfo *ti)
+{
+	if (!ViewportDrawing3D() || ti->tile == INVALID_TILE || IsTransparencySet(TransparencyOption::Structures) || !ObjectsIndexReadOrOwed()) return false;
+	const ThreeDObject *hq = GetThreeDCompanyHQ(ti->tile);
+	if (hq == nullptr) return false;
+	if (_cab_collecting) return true;
+	if (!ObjectReadyOrOwed(hq, ti->tile, ti->tile)) return false;
+	_turned_objects.emplace_back(hq, ti->tile, GetTileMaxPixelZ(ti->tile));
+	return true;
+}
+
+/**
  * A GRF's object drawn by a root node of a file of ours in the 3D views (GetThreeDGrfObject(): the decorative castle
  * walls of Okrasne_hradby), turned as its view; its sprites (the grass) stay under it.
  * @return whether it stands there
@@ -20751,6 +20767,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		/* A lighthouse of the game's own: its object, its reflector turning among its figures (ThreeDLighthouseStandsOn()). */
 		if (tile_type == TileType::Object && !IsTransparencySet(TransparencyOption::Structures)) {
 			if (const ThreeDObject *lighthouse = GetThreeDLighthouse(_cur_ti.tile); lighthouse != nullptr) objects.push_back({lighthouse, _cur_ti.tile, GetTileMaxPixelZ(_cur_ti.tile)});
+			/* A company's headquarters of ours (ThreeDCompanyHQStandsOn()). */
+			if (const ThreeDObject *hq = GetThreeDCompanyHQ(_cur_ti.tile); hq != nullptr) objects.push_back({hq, _cur_ti.tile, GetTileMaxPixelZ(_cur_ti.tile)});
 			/* A GRF's object of ours (the decorative castle walls, ThreeDGrfObjectStandsOn()). */
 			if (const ThreeDObject *grf_obj = GetThreeDGrfObject(_cur_ti.tile); grf_obj != nullptr) objects.push_back({grf_obj, _cur_ti.tile, GetTileMaxPixelZ(_cur_ti.tile)});
 		}

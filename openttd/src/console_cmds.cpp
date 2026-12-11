@@ -9750,6 +9750,17 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			}
 			break;
 		}
+	} else if (what == "sidlo" && argv.size() > 3) {
+		/* 'sidlo <x> <y>': build the player's company headquarters there (its north tile; the 3D seat of the company). */
+		auto x = number(2), y = number(3);
+		if (!x.has_value() || !y.has_value()) return true;
+		const TileIndex tile = TileXY(Clamp(*x, 0, Map::MaxX()), Clamp(*y, 0, Map::MaxY()));
+		if (_local_company == COMPANY_SPECTATOR && Company::IsValidID(CompanyID::Begin())) SetLocalCompany(CompanyID::Begin());
+		Backup<CompanyID> cur_company(_current_company, _local_company);
+		const CommandCost ret = Command<Commands::BuildObject>::Do(DoCommandFlag::Execute, tile, OBJECT_HQ, 0);
+		cur_company.Restore();
+		IConsolePrint(ret.Succeeded() ? CC_DEFAULT : CC_ERROR, "test3d: sidlo na {},{}: {}", *x, *y,
+				ret.Succeeded() ? std::string("postaveno") : GetString(ret.GetErrorMessage()));
 	} else if (what == "objektgrf" && argv.size() > 5) {
 		/* 'objektgrf <x> <y> <grf> <objekt> [pohled]': build the object of a GRF there as the player's company (the
 		 * decorative castle walls of Okrasne_hradby: "objektgrf 40 40 MAXZ 1"). */

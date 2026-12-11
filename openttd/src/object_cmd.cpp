@@ -467,6 +467,12 @@ static void DrawTile_Object(TileInfo *ti)
 		if (type == OBJECT_HQ) {
 			TileIndex diff = ti->tile - Object::GetByTile(ti->tile)->location.tile;
 			dts = &_object_hq[GetCompanyHQSize(ti->tile) << 2 | TileY(diff) << 1 | TileX(diff)];
+			/* A headquarters of ours in the 3D views (the first: the trailer, the tent, the marijuana; TEMATA 505): its
+			 * scene on the grass, not the game's paving and building (ThreeDCompanyHQStandsOn()). */
+			if (!IsInvisibilitySet(TransparencyOption::Structures) && ThreeDCompanyHQStandsOn(ti)) {
+				DrawClearLandTile(ti, 3);
+				return;
+			}
 		} else {
 			dts = &_objects[type];
 		}

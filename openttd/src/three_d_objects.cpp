@@ -279,6 +279,17 @@ static std::map<std::pair<int, int>, size_t> _three_d_depots;
 /** The lighthouses' objects (ReadLighthouse()), objects in _three_d_objects: one of them on each lighthouse's tile (GetThreeDLighthouse()). */
 static std::vector<size_t> _three_d_lighthouses;
 /**
+ * The company headquarters' objects (ReadCompanyHQ(); the player, 11. 12.: the first headquarters, the trailer with the
+ * marijuana, the tent and the rusty Moskvich): by the headquarters' size (GetCompanyHQSize(), 0 the first) its four
+ * tiles' objects in _three_d_objects, by the tile's place in it (TileY << 1 | TileX of its offset from the north
+ * tile, as _object_hq); SIZE_MAX none, the game's sprites.
+ */
+static std::array<std::array<size_t, 4>, 5> _three_d_company_hqs = [] {
+	std::array<std::array<size_t, 4>, 5> none;
+	for (auto &a : none) a.fill(SIZE_MAX);
+	return none;
+}();
+/**
  * The objects of GRFs drawn by a root node of a file of ours (records "druh" "objekt_grf": the decorative castle walls of
  * the GRF Okrasne_hradby, roots of the dragon castle's file -- the player 23. 11.: "nemůžem mít dvakrát stejný objekty"):
  * its set, its object and the first of its four objects in _three_d_objects, one a view (a quarter turn each).
@@ -4172,6 +4183,12 @@ static void ReadStandingVehicles(const nlohmann::json &e, std::vector<ThreeDObje
 				if (node.is_string()) figure += "|+" + file + "=" + node.get<std::string>();
 			}
 		}
+		/* Painted and rusted so ("barva" RRGGBB, "rez" 0 to 1; the rusty white Moskvich by the first headquarters). */
+		if ((v.contains("barva") && v.at("barva").is_string()) || v.contains("rez")) {
+			std::string c = v.contains("barva") && v.at("barva").is_string() ? v.at("barva").get<std::string>() : std::string("000000");
+			if (c.starts_with("#")) c = c.substr(1);
+			figure += fmt::format("|~{}@{:.3f}", c, std::clamp(v.value("rez", 0.0f), 0.0f, 1.0f));
+		}
 		ThreeDObjectFigure f;
 		for (int k = 0; k < 3; k++) f.at[k] = v.at("poloha").at(k).get<float>();
 		f.facing = v.value("otoceni", 0.0f);
@@ -6481,6 +6498,96 @@ static void ReadLighthouse(const nlohmann::json &e, const std::string &folder)
 	_three_d_objects.push_back(std::move(obj));
 }
 
+/**
+ * A company's headquarters (OBJECT_HQ, 2 x 2 tiles; TEMATA 505, the player 11. 12.: "udělame hq, uplně to první sídlo
+ * firmy pro začátek hry"): a scene of add-ons ("doplnky", "jen_konce_m" only their ends as the grill's trestles),
+ * figures ("postavy", "snimek" a frame of their own: the piglet on the spit), plants ("rostliny"), vehicles of the sets
+ * ("vozidla", painted and rusted: the rusty white Moskvich) and its doors ("dvere": Mat and the aliens come out of them),
+ * all in metres from the middle of its four tiles, for the sizes "velikost" (0 the first, as GetCompanyHQSize()).
+ * Each tile an object of what stands on it, as a lighthouse is one (GetThreeDCompanyHQ()).
+ */
+static void ReadCompanyHQ(const nlohmann::json &e)
+{
+	const std::string name = e.value("jmeno", std::string("sidlo"));
+	const float tile_m = static_cast<float>(TILE_SIZE / OBJECT_UNITS_PER_METRE);
+	std::array<ThreeDObject, 4> parts;
+	for (int k = 0; k < 4; k++) {
+		parts[k].name = fmt::format("sidlo/{}/{}", name, k);
+		parts[k].variants = 0;
+		parts[k].flat_floors = true;
+	}
+	/* Which tile a place is on, and the place in that tile's frame (from its north corner). */
+	auto tile_of = [tile_m](float *at) {
+		float x = at[0] + tile_m, y = at[1] + tile_m;
+		const int tx = std::clamp(static_cast<int>(std::floor(x / tile_m)), 0, 1), ty = std::clamp(static_cast<int>(std::floor(y / tile_m)), 0, 1);
+		at[0] = x - tx * tile_m;
+		at[1] = y - ty * tile_m;
+		return ty << 1 | tx;
+	};
+	if (e.contains("doplnky") && e.at("doplnky").is_array()) for (const auto &a : e.at("doplnky")) {
+		if (!a.is_object() || !a.contains("jmeno") || !a.at("jmeno").is_string() || !a.contains("poloha") || !a.at("poloha").is_array() || a.at("poloha").size() != 3) continue;
+		ThreeDObjectFigure place;
+		place.figure = a.at("jmeno").get<std::string>();
+		for (int k = 0; k < 3; k++) place.at[k] = a.at("poloha").at(k).get<float>();
+		place.facing = a.value("otoceni", 0.0f);
+		place.scale = std::clamp(a.value("meritko", 1.0f), 0.05f, 20.0f);
+		place.beyond = std::max(0.0f, a.value("jen_konce_m", 0.0f));
+		const int t = tile_of(place.at);
+		parts[t].addon_places.push_back(std::move(place));
+	}
+	if (e.contains("postavy") && e.at("postavy").is_array()) for (const auto &f : e.at("postavy")) {
+		ThreeDObjectFigure fig;
+		if (!ReadFigure(f, fig)) continue;
+		if (f.contains("snimek") && f.at("snimek").is_number_integer()) fig.frame = f.at("snimek").get<int>();
+		const int t = tile_of(fig.at);
+		parts[t].figures.push_back(std::move(fig));
+	}
+	std::vector<ThreeDObjectFigure> vehicles;
+	ReadStandingVehicles(e, vehicles);
+	for (ThreeDObjectFigure &v : vehicles) {
+		const int t = tile_of(v.at);
+		parts[t].figures.push_back(std::move(v));
+	}
+	{
+		ThreeDObject plants;
+		ReadPlants(e, plants);
+		for (ThreeDObjectFigure &p : plants.plants) {
+			const int t = tile_of(p.at);
+			parts[t].plants.push_back(std::move(p));
+		}
+	}
+	if (e.contains("dvere") && e.at("dvere").is_array()) {
+		for (const auto &d : e.at("dvere")) {
+			if (!d.is_object() || !d.contains("poloha") || !d.contains("smer")) continue;
+			const auto &at = d.at("poloha"), &out = d.at("smer");
+			if (!at.is_array() || at.size() < 2 || !out.is_array() || out.size() < 2) continue;
+			ThreeDObjectDoor door;
+			float p[3] = {at.at(0).get<float>(), at.at(1).get<float>(), 0.0f};
+			const int t = tile_of(p);
+			for (int k = 0; k < 2; k++) {
+				door.at[k] = p[k];
+				door.out[k] = out.at(k).get<float>();
+			}
+			door.width = d.value("sirka", 1.0f);
+			parts[t].doors.push_back(door);
+		}
+	}
+	std::vector<int> sizes;
+	if (e.contains("velikost") && e.at("velikost").is_array()) {
+		for (const auto &v : e.at("velikost")) if (v.is_number_integer()) sizes.push_back(v.get<int>());
+	} else {
+		sizes.push_back(e.value("velikost", 0));
+	}
+	std::array<size_t, 4> at;
+	for (int k = 0; k < 4; k++) {
+		at[k] = _three_d_objects.size();
+		_three_d_objects.push_back(std::move(parts[k]));
+	}
+	for (int size : sizes) {
+		if (size >= 0 && size < static_cast<int>(_three_d_company_hqs.size())) _three_d_company_hqs[size] = at;
+	}
+}
+
 /** How far a station's piece is turned standing a way (MakeStationObjects()): along y -90 degrees, a bay by its entrance. */
 static float StationWayTurn(ThreeDStationKind kind, int way)
 {
@@ -6765,6 +6872,10 @@ static void ReadThreeDObjectsNow()
 				}
 				if (kind == "majak") {
 					if (e.contains("soubor") && e.at("soubor").is_string()) ReadLighthouse(e, folder);
+					continue;
+				}
+				if (kind == "sidlo") {
+					ReadCompanyHQ(e);
 					continue;
 				}
 				/* A piece of the modular airports (objekty/letiste): an add-on the airport's tiles are made of (MakeAirportObjects()). */
@@ -12534,6 +12645,38 @@ int ThreeDVehicleObject::ConfiguredStateOf(int step, const std::array<uint8_t, 1
 }
 
 /**
+ * A state as another painted a colour and rusted so far (a vehicle standing as a thing, "vozidla" "barva" and "rez":
+ * the rusty white Moskvich by the first company headquarters, the player 11. 12.: "pěkně rezatej bílej moskvič z našeho
+ * grf"), as the GRF's callback paints a driving one. Made the first time, a step after its states, as ConfiguredStateOf().
+ * @param colour the paint's colour (Colour::data), 0 its own
+ * @param rust how far rusted, 0 to 1
+ */
+int ThreeDVehicleObject::PaintedStateOf(int step, uint32_t colour, float rust) const
+{
+	const std::array<int, 3> key{step, static_cast<int>(colour), static_cast<int>(std::lround(std::clamp(rust, 0.0f, 1.0f) * 1000))};
+	ThreeDVehicleState made;
+	{
+		std::lock_guard lock(_lazy_mutex);
+		if (auto it = this->painted_steps.find(key); it != this->painted_steps.end()) return it->second;
+	}
+	if (const ThreeDVehicleState *s = this->State(step); s != nullptr) made = *s;
+	if (colour != 0) {
+		made.colour = colour;
+		made.given |= ThreeDVehicleState::GIVEN_COLOUR;
+	}
+	made.rust = std::clamp(rust, 0.0f, 1.0f);
+	made.given |= ThreeDVehicleState::GIVEN_RUST;
+	if (made.rust_variant == 0) made.rust_variant = 1;
+	std::lock_guard lock(_lazy_mutex);
+	auto [it, added] = this->painted_steps.emplace(key, 0);
+	if (added) {
+		this->composed.push_back(std::move(made));
+		it->second = static_cast<int>(this->states.size() + this->composed.size());
+	}
+	return it->second;
+}
+
+/**
  * A state as another but carrying its load (ThreeDVehicleState::loaded): made the first time, a step after its states
  * as EmptyStateOf() makes its own. An object with no nodes drawn by the load (load_parts), or no state: the step itself.
  */
@@ -13459,6 +13602,11 @@ const ThreeDObject *GetThreeDObjectToStandOnAt(TileIndex tile, TileIndex &origin
 		origin = tile;
 		return lighthouse;
 	}
+	/* A company's headquarters of ours: on its trailer's steps (each tile its own object, ReadCompanyHQ()). */
+	if (const ThreeDObject *hq = GetThreeDCompanyHQ(tile); hq != nullptr) {
+		origin = tile;
+		return hq;
+	}
 	if (IsTileType(tile, TileType::House)) {
 		if (!IsHouseCompleted(tile)) return nullptr;
 		HouseID north = GetHouseType(tile);
@@ -13614,7 +13762,10 @@ std::vector<ThreeDPeopleDoor> ThreeDPeopleDoorsAt(TileIndex tile)
 {
 	std::vector<ThreeDPeopleDoor> doors;
 	const double cx = TileX(tile) * TILE_SIZE, cy = TileY(tile) * TILE_SIZE;
-	if (const ThreeDObject *l = GetThreeDLighthouse(tile); l != nullptr) {
+	const ThreeDObject *l = GetThreeDLighthouse(tile);
+	/* A company's headquarters of ours: Mat and the aliens at its trailer's door (ReadCompanyHQ()). */
+	if (l == nullptr) l = GetThreeDCompanyHQ(tile);
+	if (l != nullptr) {
 		for (const ThreeDObjectDoor &d : l->doors) {
 			const double len = std::hypot(d.out[0], d.out[1]);
 			if (len <= 0) continue;
@@ -14130,6 +14281,22 @@ static constexpr uint STATION_CARGO_PIECE_UNITS = 10;
 /** And a heap of a bulk cargo at its biggest; less, smaller, down to STATION_CARGO_HEAP_LEAST of its size. */
 static constexpr uint STATION_CARGO_HEAP_UNITS = 100;
 static constexpr float STATION_CARGO_HEAP_LEAST = 0.4f;
+
+/**
+ * The part of a company's headquarters of ours standing on a tile (ReadCompanyHQ()): the object of what stands on that
+ * tile of its four, by the headquarters' size; nullptr the game's sprites.
+ */
+const ThreeDObject *GetThreeDCompanyHQ(TileIndex tile)
+{
+	if (!_three_d_objects_read || !IsValidTile(tile) || !IsTileType(tile, TileType::Object) || GetObjectType(tile) != OBJECT_HQ) return nullptr;
+	const TileIndex north = Object::GetByTile(tile)->location.tile;
+	/* Its size in the animation frame of its tiles, as GetCompanyHQSize() of object_cmd.cpp reads it. */
+	const uint size = GetAnimationFrame(north);
+	if (size >= _three_d_company_hqs.size()) return nullptr;
+	const TileIndex diff = tile - north;
+	const size_t k = _three_d_company_hqs[size][TileY(diff) << 1 | TileX(diff)];
+	return k == SIZE_MAX ? nullptr : &_three_d_objects[k];
+}
 
 const ThreeDObject *GetThreeDLighthouse(TileIndex tile)
 {
