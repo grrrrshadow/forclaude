@@ -401,6 +401,7 @@ constexpr GLenum GL_NEGATIVE_ONE_TO_ONE = 0x935E;
 constexpr GLenum GL_ZERO_TO_ONE = 0x935F;
 constexpr GLenum GL_CLIP_DISTANCE0 = 0x3000;
 constexpr GLenum GL_QUERY_RESULT = 0x8866;
+constexpr GLenum GL_QUERY_RESULT_AVAILABLE = 0x8867;
 constexpr GLenum GL_SAMPLES_PASSED = 0x8914;
 constexpr GLenum GL_PACK_ALIGNMENT = 0x0D05;
 constexpr GLenum GL_MAX_TEXTURE_SIZE = 0x0D33;
@@ -705,7 +706,7 @@ static GLsync _view_fence = nullptr;
 static bool MainJobQueued();
 static bool _view_fence_owed = false; ///< the card's thread: laid view pictures not fenced yet (ViewPicturesLaid())
 
-static void ViewPicturesLaid()
+static void ViewPicturesLaid(bool now = false)
 {
 	if (!_three_d_gpu_driver_waits || gl.glFenceSync == nullptr || gl.glDeleteSync == nullptr || gl.glFlush == nullptr) {
 		gl.glFinish();
@@ -714,7 +715,7 @@ static void ViewPicturesLaid()
 	/* Another of the main thread's jobs comes next (the blocks of a frame one after another): it fences them all,
 	 * the screen is not shown before it -- not a fence and a flush to the card for every block (the player's phone
 	 * gives them through a layer to Vulkan; 1100 grounds in five seconds of the drag of the zoomed out map). */
-	if (_gpu_fence_last_only && MainJobQueued()) {
+	if (!now && _gpu_fence_last_only && MainJobQueued()) {
 		_view_fence_owed = true;
 		return;
 	}
@@ -8373,65 +8374,105 @@ static std::string EyeStepTimesOnCard()
 	return s;
 }
 
+/** A picture's clocks of the card (EyeStepClock). */
+constexpr int EYE_CLOCK_MOST = 128;
+struct EyeClockSet {
+	GLuint ids[EYE_CLOCK_MOST] = {};
+	GLuint samples[EYE_CLOCK_MOST] = {}; ///< GL_SAMPLES_PASSED between a mark and the next
+	int kinds[EYE_CLOCK_MOST] = {};
+	int used = 0;
+	bool counting = false;
+	bool waiting = false; ///< marked, its results not read yet
+	uint64_t pixels = 0;
+};
+
 /**
  * The card's clock over the steps of a picture from the eyes (_gpu_eye_time_ns): a mark of its time where a step of
- * another kind begins (glQueryCounter(), nothing waited for), the marks read when the picture is done (it is waited
- * for then anyway), each time between two marks the first one's kind's.
+ * another kind begins (glQueryCounter(), nothing waited for), the marks read once the card has them (ReadSet()),
+ * each time between two marks the first one's kind's.
  */
 struct EyeStepClock {
-	static constexpr int MOST = 128;
-	inline static GLuint ids[MOST] = {};
-	inline static GLuint samples[MOST] = {}; ///< GL_SAMPLES_PASSED between a mark and the next
+	static constexpr int MOST = EYE_CLOCK_MOST;
+	using Set = EyeClockSet;
+	/* Four sets of the card's clocks, one a picture in turn: a picture's read only when the card has them (its last
+	 * one available), at the start of a later picture, not at its own end -- that waited for the card to draw it all
+	 * (GL_QUERY_RESULT), the card's thread standing as with glFinish() (the player's #401). */
+	static constexpr int SETS = 4;
+	inline static Set sets[SETS] = {};
+	inline static int next_set = 0;
 	inline static bool made = false;
-	int kinds[MOST];
-	int used = 0;
+	Set *set = nullptr;
 	bool on = false;
-	bool counting = false;
 
 	EyeStepClock()
 	{
 		if (gl.glGenQueries == nullptr || gl.glQueryCounter == nullptr || gl.glGetQueryObjectui64v == nullptr) return;
 		if (!made) {
-			gl.glGenQueries(MOST, ids);
-			gl.glGenQueries(MOST, samples);
+			for (Set &s : sets) {
+				gl.glGenQueries(MOST, s.ids);
+				gl.glGenQueries(MOST, s.samples);
+			}
 			made = true;
 		}
+		/* The earlier pictures' the card has done; the one about to be used again read even if it has to wait. */
+		for (int k = 1; k < SETS; k++) ReadSet(sets[(next_set + k) % SETS], false);
+		this->set = &sets[next_set];
+		ReadSet(*this->set, true);
+		next_set = (next_set + 1) % SETS;
+		this->set->used = 0;
+		this->set->pixels = 0;
+		this->set->counting = gl.glBeginQuery != nullptr && gl.glEndQuery != nullptr;
 		this->on = true;
-		this->counting = gl.glBeginQuery != nullptr && gl.glEndQuery != nullptr;
 	}
 
 	/** From here on what the card does is of this kind (EyeStepTime; EYE_TIMES: the end). */
 	void Mark(int kind)
 	{
-		if (!this->on || (this->used > 0 && this->kinds[this->used - 1] == kind)) return;
+		if (!this->on) return;
+		Set &s = *this->set;
+		if (s.used > 0 && s.kinds[s.used - 1] == kind) return;
 		this->EndCount();
-		if (this->used >= MOST) return;
-		gl.glQueryCounter(ids[this->used], GL_TIMESTAMP);
-		if (this->counting && kind < EYE_TIMES) {
-			gl.glBeginQuery(GL_SAMPLES_PASSED, samples[this->used]);
+		if (s.used >= MOST) return;
+		gl.glQueryCounter(s.ids[s.used], GL_TIMESTAMP);
+		if (s.counting && kind < EYE_TIMES) {
+			gl.glBeginQuery(GL_SAMPLES_PASSED, s.samples[s.used]);
 			this->active = true;
 		}
-		this->kinds[this->used++] = kind;
+		s.kinds[s.used++] = kind;
 	}
 
-	/** The picture done: the times between the marks added to their kinds. */
+	/** The picture done: its times read later, when the card has them (ReadSet()). */
 	void Read()
 	{
 		this->EndCount();
-		if (!this->on || this->used < 2) return;
+		if (!this->on) return;
+		this->set->pixels = this->pixels;
+		this->set->waiting = this->set->used >= 2;
+	}
+
+	/** A picture's times added to their kinds, when the card has them all (or wait: it waits for them). */
+	static void ReadSet(Set &s, bool wait)
+	{
+		if (!s.waiting) return;
+		if (!wait) {
+			uint64_t done = 0;
+			gl.glGetQueryObjectui64v(s.ids[s.used - 1], GL_QUERY_RESULT_AVAILABLE, &done);
+			if (done == 0) return;
+		}
+		s.waiting = false;
 		uint64_t before = 0;
-		for (int i = 0; i < this->used; i++) {
+		for (int i = 0; i < s.used; i++) {
 			uint64_t t = 0;
-			gl.glGetQueryObjectui64v(ids[i], GL_QUERY_RESULT, &t);
-			if (i > 0 && t >= before && this->kinds[i - 1] < EYE_TIMES) _gpu_eye_time_ns[this->kinds[i - 1]] += t - before;
+			gl.glGetQueryObjectui64v(s.ids[i], GL_QUERY_RESULT, &t);
+			if (i > 0 && t >= before && s.kinds[i - 1] < EYE_TIMES) _gpu_eye_time_ns[s.kinds[i - 1]] += t - before;
 			before = t;
-			if (this->counting && this->kinds[i] < EYE_TIMES && i + 1 < this->used) {
+			if (s.counting && s.kinds[i] < EYE_TIMES && i + 1 < s.used) {
 				uint64_t n = 0;
-				gl.glGetQueryObjectui64v(samples[i], GL_QUERY_RESULT, &n);
-				_gpu_eye_samples[this->kinds[i]] += n;
+				gl.glGetQueryObjectui64v(s.samples[i], GL_QUERY_RESULT, &n);
+				_gpu_eye_samples[s.kinds[i]] += n;
 			}
 		}
-		_gpu_eye_clock_pixels += this->pixels;
+		_gpu_eye_clock_pixels += s.pixels;
 		_gpu_eye_timed++;
 	}
 
@@ -9042,8 +9083,12 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 	_eye_reproject = EyeMatrixFloats(EyeMatrix{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
 	clock.Mark(EYE_TIMES);
 	if (shown_k >= 0) {
-		Step(fmt::format("snimek z oci {} hotov na karte (glFinish)", _gpu_pictures + 1));
-		gl.glFinish();
+		/* Not glFinish(): fenced for the video driver, which waits for the fence on the card before it shows the
+		 * picture (ThreeDGpuViewPicturesWait()), and the card's thread goes on while the card draws it (the player's
+		 * #401: the card 14 ms a picture by its own clock, the picture 28-30 ms -- the processor and the card one
+		 * after the other). */
+		Step(fmt::format("snimek z oci {} dan karte (plot)", _gpu_pictures + 1));
+		ViewPicturesLaid(true);
 		f.shown = _frame_shown[shown_k];
 		f.pixels.clear();
 	}
