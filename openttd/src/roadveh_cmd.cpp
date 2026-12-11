@@ -2542,7 +2542,8 @@ uint16_t RoadVehicle::GetMaxWeight() const
 	/* Vehicle weight is not added for articulated parts. */
 	if (!this->IsArticulatedPart()) {
 		/* Road vehicle weight is in units of 1/4 t. */
-		weight += GetVehicleProperty(this, PROP_ROADVEH_WEIGHT, RoadVehInfo(this->engine_type)->weight) / 4;
+		/* At least 1 t: a vehicle under 1 t (0.75 t = 3) would weigh 0 t, have no tractive effort and never start. */
+		weight += std::max<uint>(1, GetVehicleProperty(this, PROP_ROADVEH_WEIGHT, RoadVehInfo(this->engine_type)->weight) / 4);
 	}
 
 	return weight;
