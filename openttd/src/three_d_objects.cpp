@@ -7037,6 +7037,7 @@ static void ReadLoadBed(const nlohmann::json &e, ThreeDLoadBed &bed)
 	}
 	bed.sides = std::max(0.0f, e.value("bocnice", 0.0f));
 	bed.top = e.value("max_vyska", 0.0f);
+	bed.scale = std::clamp(e.value("meritko", 1.0f), 0.05f, 10.0f);
 }
 
 /**
@@ -8884,18 +8885,20 @@ static LoadGrid LoadGridOf(const ThreeDLoadPiece &p, const ThreeDLoadBed &bed)
 	if (!p.animal.empty() && bed.sides <= 0) return g;
 	const float length = bed.x[1] - bed.x[0], width = bed.y[1] - bed.y[0];
 	auto fit = [](float room, float piece) { return static_cast<int>(std::floor(room / piece + 1e-4f)); };
+	/* The pieces as big as the bed has them ("meritko"). */
+	const float size[3] = {p.size[0] * bed.scale, p.size[1] * bed.scale, p.size[2] * bed.scale};
 	/* Whichever way more lie side by side: along the bed, or across it where the piece may be turned. */
-	const int straight = fit(length, p.size[0]) * fit(width, p.size[1]);
-	const int turned = p.quarter_turn ? fit(length, p.size[1]) * fit(width, p.size[0]) : 0;
+	const int straight = fit(length, size[0]) * fit(width, size[1]);
+	const int turned = p.quarter_turn ? fit(length, size[1]) * fit(width, size[0]) : 0;
 	g.across = turned > straight;
-	g.la = g.across ? p.size[1] : p.size[0];
-	g.lb = g.across ? p.size[0] : p.size[1];
+	g.la = g.across ? size[1] : size[0];
+	g.lb = g.across ? size[0] : size[1];
 	g.along = fit(length, g.la);
 	g.side = fit(width, g.lb);
 	/* The first layer always (a pallet of crates is a hair higher than the slats of the flatbed), the others only as
 	 * far as they go under its top. */
 	g.layers = p.layers;
-	if (bed.top > bed.floor) g.layers = std::min(g.layers, std::max(1, fit(bed.top - bed.floor, p.size[2])));
+	if (bed.top > bed.floor) g.layers = std::min(g.layers, std::max(1, fit(bed.top - bed.floor, size[2])));
 	g.layers = std::max(1, g.layers);
 	return g;
 }
@@ -8922,7 +8925,7 @@ void ThreeDLoadPlaces(const ThreeDLoadPiece &piece, const ThreeDLoadBed &bed, in
 	const float right = bed.y[0] + (bed.y[1] - bed.y[0] - g.side * g.lb) / 2 + g.lb / 2;
 	for (int k = 0; k < count; k++) {
 		const int layer = k / per_layer, in = k % per_layer;
-		out.push_back({{front - (in / g.side) * g.la, right + (in % g.side) * g.lb, bed.floor + layer * piece.size[2]}, g.across ? 90.0f : 0.0f});
+		out.push_back({{front - (in / g.side) * g.la, right + (in % g.side) * g.lb, bed.floor + layer * piece.size[2] * bed.scale}, g.across ? 90.0f : 0.0f, bed.scale});
 	}
 }
 

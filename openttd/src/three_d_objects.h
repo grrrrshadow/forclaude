@@ -903,6 +903,7 @@ struct ThreeDLoadBed {
 	float y[2] = {};            ///< "y": from side to side
 	float sides = 0;            ///< "bocnice": how high its solid sides are over the floor, 0 a platform
 	float top = 0;              ///< "max_vyska": no piece higher; 0 as many layers as the piece has
+	float scale = 1;            ///< "meritko": the pieces on it that many times their size (the half-sized airship's cows and girls)
 	/** Whether a state gives one. */
 	bool Given() const { return this->x[1] > this->x[0] && this->y[1] > this->y[0]; }
 };
