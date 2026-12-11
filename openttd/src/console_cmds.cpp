@@ -9301,6 +9301,38 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		}
 		IConsolePrint(CC_DEFAULT, "test3d: obal {}", _draw_road_consists_whole ? "zapnuty" : "vypnuty");
 		return true;
+	} else if (what == "domy" && argv.size() > 2 && argv[2] == "meshopt") {
+		/* 'domy meshopt 0|1': the buildings' simpler shapes by meshoptimizer where they leave fewer triangles, or by
+		 * the cells alone (before any is made: the rig's first command). */
+		extern bool _house_meshopt;
+		if (auto on = number(3); on.has_value()) _house_meshopt = *on != 0;
+		IConsolePrint(CC_DEFAULT, "test3d: domy meshopt {}", _house_meshopt ? 1 : 0);
+		return true;
+	} else if (what == "model" && argv.size() > 3 && argv[2] == "zjednoduseni" && argv[3] == "domy") {
+		/* 'model zjednoduseni domy [n]': the buildings with the most triangles, theirs at each level of ThreeDShapeLevel()
+		 * (cells of 5 cm ... 3.2 m), and of all the buildings together: how much the view from the eyes saves far away. */
+		const size_t n = argv.size() > 4 ? std::max<size_t>(1, ParseInteger(argv[4]).value_or(20)) : 20;
+		std::vector<std::pair<size_t, std::string>> rows;
+		std::array<size_t, THREE_D_SHAPE_LEVELS> all{};
+		for (size_t i = 0; i < GetThreeDObjectCount(); i++) {
+			const ThreeDObject *o = GetThreeDObjectNumbered(i);
+			if (o == nullptr || o->is_interior) continue;
+			std::string line;
+			size_t whole = 0;
+			for (int level = 0; level < THREE_D_SHAPE_LEVELS; level++) {
+				const size_t tris = o->GetShape(level).tri.size() / 3;
+				if (level == 0) whole = tris;
+				all[level] += tris;
+				line += fmt::format(" {}", tris);
+			}
+			rows.emplace_back(whole, fmt::format("test3d: zjednoduseni domu {}:{}", o->name, line));
+		}
+		std::ranges::sort(rows, std::greater<>{});
+		for (size_t k = 0; k < rows.size() && k < n; k++) IConsolePrint(CC_DEFAULT, "{}", rows[k].second);
+		std::string line = fmt::format("test3d: zjednoduseni domu vsech {}:", rows.size());
+		for (size_t t : all) line += fmt::format(" {}", t);
+		IConsolePrint(CC_DEFAULT, "{}", line);
+		return true;
 	} else if (what == "model" && argv.size() > 3 && argv[2] == "zjednoduseni") {
 		/* 'model zjednoduseni <name> [rostlina]': its triangles whole and simpler at each level (ThreeDVehicleShape::Simpler(),
 		 * cells of 1, 2, 4 ... 64 cm), as the view from the eyes draws it farther and farther, and how long each took; as a

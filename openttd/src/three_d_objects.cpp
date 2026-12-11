@@ -13573,6 +13573,13 @@ const ThreeDObject *GetThreeDObjectByName(std::string_view name)
 	return nullptr;
 }
 
+/** How many objects the index has (the rig: 'test3d model zjednoduseni domy'). */
+size_t GetThreeDObjectCount()
+{
+	if (!_three_d_objects_read) ReadThreeDObjects();
+	return _three_d_objects.size();
+}
+
 /** An object by its place in the list (the heaps of hay of the dragon farm, ThreeDObject::hay). */
 const ThreeDObject *GetThreeDObjectNumbered(size_t index)
 {
@@ -15705,6 +15712,8 @@ uint32_t ThreeDObject::AddonPaintAt(TileIndex origin, uint8_t texture) const
 	return paint;
 }
 
+bool _house_meshopt = true; ///< Rig: the buildings' simpler shapes by meshoptimizer where they leave fewer triangles (test3d model zjednoduseni domy meshopt 0|1); else the cells alone
+
 /** The size of a cell of a level of the shapes (ThreeDObject::GetShape()): metres. */
 static double ShapeCellMetres(int level)
 {
@@ -15725,8 +15734,144 @@ int ThreeDShapeLevel(double pixels_per_metre, double shift)
 	return level;
 }
 
+/**
+ * The paint lying on the ground of a building (a triangle flat and at most so high over the object's foot: the yellow
+ * lines of a modular airport's taxiways, 0.4 m wide): its corners kept whole by the simpler shapes (MakeHouseShape()).
+ */
+static std::vector<bool> HouseGroundPaint(const ThreeDObject &o)
+{
+	static constexpr double PAINT_HIGH = 0.15 * OBJECT_HEIGHT_PER_METRE, PAINT_FLAT = 0.01 * OBJECT_HEIGHT_PER_METRE;
+	std::vector<bool> paint(o.pos.size() / 3, false);
+	for (size_t t = 0; t + 2 < o.tri.size(); t += 3) {
+		const float z0 = o.pos[o.tri[t] * 3 + 2], z1 = o.pos[o.tri[t + 1] * 3 + 2], z2 = o.pos[o.tri[t + 2] * 3 + 2];
+		if (std::max({z0, z1, z2}) > PAINT_HIGH || std::max({z0, z1, z2}) - std::min({z0, z1, z2}) > PAINT_FLAT) continue;
+		paint[o.tri[t]] = paint[o.tri[t + 1]] = paint[o.tri[t + 2]] = true;
+	}
+	return paint;
+}
+
+/**
+ * A building's shape simplified by meshoptimizer's simplifier, its surface moved by at most so far (as the vehicles',
+ * MeshoptSimplerShape()): the corners of the cells (below) joined only those at about the same place in the texture,
+ * never more than a 48th of it apart, so a wall's corners at the seams of its texture stayed -- a town's houses at
+ * cells of 3.2 m still a third of their triangles, a tall house 5.5 thousand of 17 (the player's #401: the view from
+ * the eyes at night 95 buildings of 461 thousand triangles, the card 33 ms a picture on them). The simplifier
+ * moves corners along the seams too, a seam staying a seam. The corners one for each place, place in the texture,
+ * texture and kind of triangle (texture, side out): a triangle keeps its texture and side; the paint on the ground
+ * (HouseGroundPaint()) kept as it is.
+ * @param error how far its surface may move, metres
+ * @return nullptr: nothing to simplify
+ */
+static std::shared_ptr<ThreeDObjectShape> MeshoptHouseShape(const ThreeDObject &o, double error)
+{
+	const size_t corners = o.pos.size() / 3, triangles = o.tri.size() / 3;
+	if (corners == 0 || triangles == 0 || o.uv.size() != corners * 2) return nullptr;
+	const bool lit = o.light.size() == corners;
+	const bool textures = !o.tri_tex.empty();
+	const std::vector<bool> paint = HouseGroundPaint(o);
+	auto kind_of = [&o](size_t t) {
+		return static_cast<uint32_t>(t < o.tri_tex.size() ? o.tri_tex[t] : 0) | static_cast<uint32_t>(static_cast<uint8_t>(t < o.facing.size() ? o.facing[t] : 0)) << 8;
+	};
+	using Key = std::array<uint32_t, 7>;
+	struct KeyHash {
+		size_t operator()(const Key &k) const
+		{
+			uint64_t h = 0;
+			for (uint32_t v : k) h = (h ^ v) * 0x9E3779B97F4A7C15ull;
+			return static_cast<size_t>(h ^ (h >> 29));
+		}
+	};
+	std::unordered_map<Key, uint32_t, KeyHash> welded;
+	welded.reserve(corners);
+	std::vector<float> wpos;           ///< the welded corners' places, metres (the error the same up and across)
+	std::vector<uint32_t> wcorner;     ///< a corner of the building each welded one stands for
+	std::vector<uint32_t> wkind;       ///< its triangles' kind
+	std::vector<uint32_t> windex;      ///< the triangles simplified
+	std::vector<uint32_t> painted;     ///< the triangles kept as they are (their first corner index)
+	for (size_t t = 0; t < triangles; t++) {
+		const uint32_t a = o.tri[t * 3], b = o.tri[t * 3 + 1], c = o.tri[t * 3 + 2];
+		if (paint[a] && paint[b] && paint[c]) {
+			painted.push_back(static_cast<uint32_t>(t * 3));
+			continue;
+		}
+		const uint32_t k = kind_of(t);
+		for (int n = 0; n < 3; n++) {
+			const uint32_t i = o.tri[t * 3 + n];
+			const uint32_t tex = i < o.corner_tex.size() ? o.corner_tex[i] : 0;
+			Key key{std::bit_cast<uint32_t>(o.pos[i * 3]), std::bit_cast<uint32_t>(o.pos[i * 3 + 1]), std::bit_cast<uint32_t>(o.pos[i * 3 + 2]),
+					std::bit_cast<uint32_t>(o.uv[i * 2]), std::bit_cast<uint32_t>(o.uv[i * 2 + 1]), tex, k};
+			auto [it, added] = welded.try_emplace(key, static_cast<uint32_t>(wcorner.size()));
+			if (added) {
+				wpos.insert(wpos.end(), {static_cast<float>(o.pos[i * 3] / OBJECT_UNITS_PER_METRE), static_cast<float>(o.pos[i * 3 + 1] / OBJECT_UNITS_PER_METRE),
+						static_cast<float>(o.pos[i * 3 + 2] / OBJECT_HEIGHT_PER_METRE)});
+				wcorner.push_back(i);
+				wkind.push_back(k);
+			}
+			windex.push_back(it->second);
+		}
+	}
+	/* Across the seams of the texture too (meshopt_SimplifyPermissive), its place in the texture moving no farther than
+	 * a corner may (a texture about a tile across: so many metres to the whole of it); but never where triangles of
+	 * another texture or side meet (a corner at the same place of another kind protected). */
+	std::vector<float> wattr(wcorner.size() * 2);
+	for (size_t w = 0; w < wcorner.size(); w++) {
+		wattr[w * 2] = o.uv[wcorner[w] * 2];
+		wattr[w * 2 + 1] = o.uv[wcorner[w] * 2 + 1];
+	}
+	const float uv_metres = static_cast<float>(TILE_SIZE / OBJECT_UNITS_PER_METRE);
+	const float weights[2] = {uv_metres, uv_metres};
+	std::vector<unsigned char> lock(wcorner.size(), 0);
+	{
+		std::unordered_map<Key, std::pair<uint32_t, uint32_t>, KeyHash> at; // a place: the first welded corner's kind and texture
+		for (size_t w = 0; w < wcorner.size(); w++) {
+			const uint32_t i = wcorner[w];
+			const Key place{std::bit_cast<uint32_t>(o.pos[i * 3]), std::bit_cast<uint32_t>(o.pos[i * 3 + 1]), std::bit_cast<uint32_t>(o.pos[i * 3 + 2]), 0, 0, 0, 0};
+			const std::pair<uint32_t, uint32_t> kind{wkind[w], i < o.corner_tex.size() ? o.corner_tex[i] : 0u};
+			auto [it, added] = at.try_emplace(place, kind);
+			if (!added && it->second != kind) it->second = {UINT32_MAX, UINT32_MAX};
+		}
+		for (size_t w = 0; w < wcorner.size(); w++) {
+			const uint32_t i = wcorner[w];
+			const Key place{std::bit_cast<uint32_t>(o.pos[i * 3]), std::bit_cast<uint32_t>(o.pos[i * 3 + 1]), std::bit_cast<uint32_t>(o.pos[i * 3 + 2]), 0, 0, 0, 0};
+			if (at[place].first == UINT32_MAX) lock[w] = meshopt_SimplifyVertex_Protect;
+		}
+	}
+	std::vector<uint32_t> kept(windex.size());
+	float result_error = 0;
+	const size_t count = windex.empty() ? 0 : meshopt_simplifyWithAttributes(kept.data(), windex.data(), windex.size(), wpos.data(), wcorner.size(), 3 * sizeof(float),
+			wattr.data(), 2 * sizeof(float), weights, 2, lock.data(), 0, static_cast<float>(error),
+			meshopt_SimplifyErrorAbsolute | meshopt_SimplifyPermissive | meshopt_SimplifyPrune, &result_error);
+	kept.resize(count);
+	auto shape = std::make_shared<ThreeDObjectShape>();
+	std::vector<uint32_t> to(std::max(wcorner.size(), corners), UINT32_MAX);
+	auto corner_of = [&](uint32_t i, uint32_t &slot) {
+		if (slot == UINT32_MAX) {
+			slot = static_cast<uint32_t>(shape->pos.size() / 3);
+			shape->pos.insert(shape->pos.end(), {o.pos[i * 3], o.pos[i * 3 + 1], o.pos[i * 3 + 2]});
+			shape->uv.insert(shape->uv.end(), {o.uv[i * 2], o.uv[i * 2 + 1]});
+			if (lit) shape->light.push_back(o.light[i]);
+			if (textures) shape->corner_tex.push_back(i < o.corner_tex.size() ? o.corner_tex[i] : 0);
+		}
+		return slot;
+	};
+	for (size_t t = 0; t + 2 < kept.size(); t += 3) {
+		for (int n = 0; n < 3; n++) shape->tri.push_back(corner_of(wcorner[kept[t + n]], to[kept[t + n]]));
+		const uint32_t k = wkind[kept[t]];
+		shape->facing.push_back(static_cast<int8_t>(static_cast<uint8_t>(k >> 8)));
+		if (textures) shape->tri_tex.push_back(static_cast<uint8_t>(k & 0xFF));
+	}
+	/* The paint on the ground, its corners its own (not shared with the welded ones). */
+	std::vector<uint32_t> paint_to(corners, UINT32_MAX);
+	for (uint32_t first : painted) {
+		for (int n = 0; n < 3; n++) shape->tri.push_back(corner_of(o.tri[first + n], paint_to[o.tri[first + n]]));
+		shape->facing.push_back(first / 3 < o.facing.size() ? o.facing[first / 3] : 0);
+		if (textures) shape->tri_tex.push_back(first / 3 < o.tri_tex.size() ? o.tri_tex[first / 3] : 0);
+	}
+	return shape;
+}
+
 /** A building's shape simplified for a level (ThreeDObject::GetShape()): its corners merged in the cells of the level. */
-static std::shared_ptr<const ThreeDObjectShape> MakeHouseShape(const ThreeDObject &o, int level)
+static std::shared_ptr<const ThreeDObjectShape> MakeCellHouseShape(const ThreeDObject &o, int level)
 {
 	const size_t corners = o.pos.size() / 3;
 	const bool lit = o.light.size() == corners;
@@ -15748,17 +15893,11 @@ static std::shared_ptr<const ThreeDObjectShape> MakeHouseShape(const ThreeDObjec
 	std::vector<std::unordered_map<uint64_t, uint32_t>> cells(o.Textures());
 	std::vector<Sum> sums;
 	std::vector<uint32_t> to(corners);
-	/* The paint lying on the ground (a triangle flat and at most PAINT_HIGH over the object's foot: the yellow lines
+	/* The paint lying on the ground (a triangle flat and at most 15 cm over the object's foot, HouseGroundPaint(): the yellow lines
 	 * of a modular airport's taxiways, 0.4 m wide) keeps its corners: in cells wider than it its two edges became one
 	 * and it went -- a curve of a taxiway was gone from the map zoomed out (the player 23. 11.: "při oddálení se to
 	 * zjednoduší, že vypadá, že tam chybí zatáčka"). It is a few flat triangles; the cells are for what stands. */
-	static constexpr double PAINT_HIGH = 0.15 * OBJECT_HEIGHT_PER_METRE, PAINT_FLAT = 0.01 * OBJECT_HEIGHT_PER_METRE;
-	std::vector<bool> paint(corners, false);
-	for (size_t t = 0; t + 2 < o.tri.size(); t += 3) {
-		const float z0 = o.pos[o.tri[t] * 3 + 2], z1 = o.pos[o.tri[t + 1] * 3 + 2], z2 = o.pos[o.tri[t + 2] * 3 + 2];
-		if (std::max({z0, z1, z2}) > PAINT_HIGH || std::max({z0, z1, z2}) - std::min({z0, z1, z2}) > PAINT_FLAT) continue;
-		paint[o.tri[t]] = paint[o.tri[t + 1]] = paint[o.tri[t + 2]] = true;
-	}
+	const std::vector<bool> paint = HouseGroundPaint(o);
 	/* (fine enough, and within the 13 and 12 bits of a key: +-88 world units, the texture 0 to 2) */
 	const double fine_xy = 0.02 * OBJECT_UNITS_PER_METRE, fine_z = 0.01 * OBJECT_HEIGHT_PER_METRE, fine_uv = 1.0 / 1024;
 	for (size_t i = 0; i < corners; i++) {
@@ -15800,6 +15939,20 @@ static std::shared_ptr<const ThreeDObjectShape> MakeHouseShape(const ThreeDObjec
 		if (textures) shape->tri_tex.push_back(t / 3 < o.tri_tex.size() ? o.tri_tex[t / 3] : 0);
 	}
 	return shape;
+}
+
+/**
+ * A building's shape simplified for a level (ThreeDObject::GetShape()): by meshoptimizer's simplifier, its surface
+ * moved by at most the level's cell, as far as the cells move a corner (MeshoptHouseShape()), or its corners merged in the cells (MakeCellHouseShape())
+ * where that leaves fewer triangles.
+ */
+static std::shared_ptr<const ThreeDObjectShape> MakeHouseShape(const ThreeDObject &o, int level)
+{
+	std::shared_ptr<const ThreeDObjectShape> cells = MakeCellHouseShape(o, level);
+	if (!_house_meshopt) return cells;
+	std::shared_ptr<const ThreeDObjectShape> simpler = MeshoptHouseShape(o, ShapeCellMetres(level));
+	if (simpler == nullptr || simpler->tri.empty() || simpler->tri.size() >= cells->tri.size()) return cells;
+	return simpler;
 }
 
 /**

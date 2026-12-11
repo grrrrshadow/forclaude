@@ -1711,6 +1711,7 @@ const ThreeDObject *GetThreeDEdgeLamp(TileIndex tile, int &dx, int &dy);
 const ThreeDObject *GetThreeDBusStop(TileIndex tile, SpriteID image);
 const ThreeDObject *GetThreeDObjectByName(std::string_view name);
 const ThreeDObject *GetThreeDObjectNumbered(size_t index);
+size_t GetThreeDObjectCount();
 const ThreeDObject *GetThreeDInterior(const ThreeDObject *house);
 const ThreeDObject *GetThreeDObjectToStandOnAt(TileIndex tile, TileIndex &origin);
 const ThreeDObject *GetThreeDObjectWithRoomsAt(TileIndex tile, TileIndex &origin);
