@@ -8765,9 +8765,13 @@ static void ReadThreeDVehicleObjects()
 		}
 		/* An animal posed by its bones: the node the piece names ("pase_00") is its mesh at rest, not a frame of a pose
 		 * (the colleague's cow on the bones of the four-legged, hra/3d/ZVER-NA-KOSTRE-PRO-HRU.md: "without animation it
-		 * stands with its head up, as the frame pase_00 did") -- a figure of that node alone. */
+		 * stands with its head up, as the frame pase_00 did") -- a figure of that node alone. Only on the bones of a kind
+		 * ("kostra": "ctyrnozec"), whose shared "pase" grazes head down: an animal with its bones and motions in its own
+		 * file is posed by them (the piglet, 14. 11.: its frame 0 of "pase" head up), its node of the pose sits under the
+		 * file's own turned and scaled armature, so drawn without the bones it lay on its side, a fifth of its size
+		 * (the airship, 11. 12.). */
 		auto posed = std::ranges::find(_figure_objects, piece.figure, &ThreeDVehicleObject::name);
-		if (posed == _figure_objects.end() || posed->skeleton_file.empty()) continue;
+		if (posed == _figure_objects.end() || posed->skeleton_file.empty() || posed->bone_kind.empty()) continue;
 		const std::string node = fmt::format("{}_{:02}", piece.figure.substr(piece.animal.size() + 1), piece.frame);
 		ThreeDVehicleObject still = *posed;
 		still.name = piece.animal + "/" + node;
