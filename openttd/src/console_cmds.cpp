@@ -12903,17 +12903,18 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		TurnedTimingsPrint();
 		return true;
 	} else if (what == "smycka" && argv.size() > 2) {
-		/* 'smycka <frames> [okno] [mys] [posun <dx> <dy>]': the game as the player has it, frame by frame: a tick of the
+		/* 'smycka <frames> [okno] [mys] [denik] [posun <dx> <dy>]': the game as the player has it, frame by frame: a tick of the
 		 * game, the input, the windows drawn (only what is dirty), a frame every 27 ms; with the sandbox window open
 		 * ("okno"), the pointer going over the map ("mys"), the main view moved so many pixels each frame ("posun": a
 		 * vehicle followed, the map dragged). How long the drawing of each frame took. */
 		auto frames = number(2);
 		if (!frames.has_value()) return true;
-		bool window = false, mouse = false;
+		bool window = false, mouse = false, diary = false;
 		Point scroll{0, 0};
 		for (size_t i = 3; i < argv.size(); i++) {
 			if (argv[i] == "okno") window = true;
 			if (argv[i] == "mys") mouse = true;
+			if (argv[i] == "denik") diary = true;
 			if (argv[i] == "posun" && i + 2 < argv.size()) scroll = {number(i + 1).value_or(0), number(i + 2).value_or(0)};
 		}
 		CloseWindowByClass(WindowClass::ModalProgress);
@@ -12997,6 +12998,12 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		IConsolePrint(CC_DEFAULT, "test3d: smycka oznaceno otocene na snimek: nevim kde {:.1f}x {:.0f} px, krabice {:.1f}x {:.0f} px, kolem bodu {:.1f}x {:.0f} px",
 				_turned_dirty_count[0] / static_cast<double>(times.size()), _turned_dirty_area[0] / times.size(), _turned_dirty_count[1] / static_cast<double>(times.size()),
 				_turned_dirty_area[1] / times.size(), _turned_dirty_count[2] / static_cast<double>(times.size()), _turned_dirty_area[2] / times.size());
+		if (diary) {
+			/* 'denik': the diary's line of the turned map for these frames, as snimky.log has it. */
+			extern std::string TakeTurnedTimesForDiary(int frames);
+			IConsolePrint(CC_DEFAULT, "test3d: smycka denik {}", TakeTurnedTimesForDiary(static_cast<int>(times.size())));
+			IConsolePrint(CC_DEFAULT, "test3d: smycka denik karta {}", ThreeDGpuTimes());
+		}
 		TurnedTimingsPrint();
 		/* Which windows painted the longest (frame_diary.cpp): the player's purchase with twenty windows of vehicles open. */
 		IConsolePrint(CC_DEFAULT, "test3d: smycka druhy oken: {}", FrameDiaryTakeWindowPaints());

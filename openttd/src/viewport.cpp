@@ -2681,6 +2681,8 @@ std::string TakeTurnedTimesForDiary(int frames)
 	extern uint64_t _turned_card_dirty_parts;
 	extern double _turned_card_dirty_area[2];
 	const uint64_t *why = _turned_card_dirty_why;
+	extern uint64_t _turned_card_view_whole_why[6];
+	const uint64_t *wv = _turned_card_view_whole_why;
 	/* Of "plakaty" the processor's part by the kind of thing (StandingKind), ms and things a frame. */
 	std::string kinds;
 	{
@@ -2690,8 +2692,8 @@ std::string TakeTurnedTimesForDiary(int frames)
 			kinds += fmt::format("{}{} {:.1f} ms ({:.0f}x)", kinds.empty() ? "; " : ", ", names[k], t.standing_kind_ms[k] / n, t.standing_kind_n[k] / n);
 		}
 	}
-	std::string s = blocks == 0 && t.tiles == 0 && t.models_drawn == 0 && t.small_old == 0 ? std::string("-") : fmt::format("sprity {:.0f}, stopy {:.0f}, polozeni {:.0f}, sber {:.0f}, plakaty {:.0f} (karta {:.0f}{}), modely {:.0f} ms na snimek (z toho v malych oknech postaru {:.0f}); zem z pohledu {} z {} bloku; celych pohledu {}, posunu {}, kusu okraje {}, odkrytych bloku z okraje {} z {}, zmen naraz {} (ne: vypnuto {}, kamera {}, zem {}, mimo {}, beze zmen {}, karta {}, pod oci {}), po kouscich {} ({:.0f} % plochy kusu), v malych oknech {}; stojici procesorem {} bloku (bez zeme karty {}, karta vratila {})",
-			t.texture / n, t.widen / n, t.warp / n, t.collect / n, t.standing / n, t.standing_card_ms / n, kinds, t.models / n, t.models_small / n, _turned_ground_times.view_blocks, blocks, _turned_card_view_passes, _turned_card_view_moves, _turned_card_band_passes, _turned_card_band_blocks[1], _turned_card_band_blocks[0], _turned_card_dirty_passes,
+	std::string s = blocks == 0 && t.tiles == 0 && t.models_drawn == 0 && t.small_old == 0 ? std::string("-") : fmt::format("sprity {:.0f}, stopy {:.0f}, polozeni {:.0f}, sber {:.0f}, plakaty {:.0f} (karta {:.0f}{}), modely {:.0f} ms na snimek (z toho v malych oknech postaru {:.0f}); zem z pohledu {} z {} bloku; celych pohledu {} (proc: prvni {}, natoceni {}, stred {}, zoom {}, velikost {}, velky posun {}), posunu {}, kusu okraje {}, odkrytych bloku z okraje {} z {}, zmen naraz {} (ne: vypnuto {}, kamera {}, zem {}, mimo {}, beze zmen {}, karta {}, pod oci {}), po kouscich {} ({:.0f} % plochy kusu), v malych oknech {}; stojici procesorem {} bloku (bez zeme karty {}, karta vratila {})",
+			t.texture / n, t.widen / n, t.warp / n, t.collect / n, t.standing / n, t.standing_card_ms / n, kinds, t.models / n, t.models_small / n, _turned_ground_times.view_blocks, blocks, _turned_card_view_passes, wv[0], wv[1], wv[2], wv[3], wv[4], wv[5], _turned_card_view_moves, _turned_card_band_passes, _turned_card_band_blocks[1], _turned_card_band_blocks[0], _turned_card_dirty_passes,
 			why[0], why[1], why[2], why[3], why[4], why[5], why[6], _turned_card_dirty_parts,
 			_turned_card_dirty_area[1] > 0 ? 100.0 * _turned_card_dirty_area[0] / _turned_card_dirty_area[1] : 0.0, _small_card_dirty_passes,
 			t.standing_processor[0] + t.standing_processor[1], t.standing_processor[0], t.standing_processor[1]);
@@ -2712,6 +2714,7 @@ std::string TakeTurnedTimesForDiary(int frames)
 	if (s != "-" && (SmallViewsOnCardCount() > 0 || _small_views_given_up > 0)) s += fmt::format("; malych oken na karte {}, dano jinemu {}x", SmallViewsOnCardCount(), _small_views_given_up);
 	_small_views_given_up = 0;
 	std::fill(std::begin(_turned_card_dirty_why), std::end(_turned_card_dirty_why), 0);
+	std::fill(std::begin(_turned_card_view_whole_why), std::end(_turned_card_view_whole_why), 0);
 	/* The moving layer (TurnedCardLayMovers()): how many times, the main thread's time, the card's part. */
 	extern uint64_t _turned_moving_passes;
 	extern double _turned_moving_ms;
@@ -10808,6 +10811,9 @@ struct TurnedCardView {
 static TurnedCardView _turned_card_view;
 uint64_t _turned_card_view_passes = 0; ///< the rig: how many times the card laid all of the view (test3d cas)
 uint64_t _turned_card_view_moves = 0; ///< the rig: how many times the view only moved and the card moved what it laid (test3d cas)
+/** The diary: why the card laid all of the view (TurnedViewWholeOnCard()): another view or the first, the turn or tilt, the
+ * pivot, the zoom, the size, a move of half the view or more. */
+uint64_t _turned_card_view_whole_why[6] = {};
 bool _turned_card_view_on = true; ///< the rig: the whole view laid at once when the camera changed (test3d stojici cely); else each block
 
 /**
@@ -10920,6 +10926,22 @@ static bool TurnedViewWholeOnCard(const Viewport &vp)
 		cv.ok = false;
 		_turned_card_view_moves++;
 		return false;
+	}
+	{
+		/* Why all of it again (the diary). */
+		int why = 5;
+		if (cv.vp != &vp) {
+			why = 0;
+		} else if (cv.yaw != GetViewCameraKey()) {
+			why = 1;
+		} else if (cv.pivot_x != px || cv.pivot_y != py) {
+			why = 2;
+		} else if (cv.zoom != vp.zoom) {
+			why = 3;
+		} else if (cv.width != width || cv.height != height) {
+			why = 4;
+		}
+		_turned_card_view_whole_why[why]++;
 	}
 	cv.vp = &vp;
 	cv.yaw = GetViewCameraKey();
