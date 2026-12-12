@@ -12354,6 +12354,14 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			_eye_ground_frames[0] = _eye_ground_frames[1] = 0;
 			return true;
 		}
+		if (argv.size() > 3 && argv[2] == "misto") {
+			/* 'zem misto 0|1': a tile of the kept ground drawn again forgets only its place in what the views laid of
+			 * it (1), or all their ground as before (0). */
+			extern bool _turned_ground_spot_on;
+			_turned_ground_spot_on = number(3).value_or(1) != 0;
+			IConsolePrint(CC_DEFAULT, "test3d: zem misto {}", _turned_ground_spot_on ? "jen misto dlazdice" : "cely pohled");
+			return true;
+		}
 		if (argv.size() > 2 && argv[2] == "znovu") {
 			ResetTurnedGround();
 		} else if (argv.size() > 3 && argv[2] == "pohled") {

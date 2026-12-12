@@ -2576,6 +2576,10 @@ static uint64_t _turned_ground_version = 0;
 static TurnedGround *_tg = &_turned_ground; ///< the kept ground of the view being drawn: the main view's, or a small view's (SmallViewOnCard)
 static uint64_t *_tg_version = &_turned_ground_version; ///< and the count of its changes
 static uint64_t *TurnedGroundVersionOf(const TurnedGround *g);
+static void ForgetTurnedGroundSpot(const TurnedGround &g, const GroundRect &r);
+/** Counts the tiles of the kept grounds drawn again (TurnedGround::ChangedForCard()): what is kept by the tile (EyeSeaLandDistance()) is asked again. */
+static uint64_t _turned_ground_tile_changes = 0;
+bool _turned_ground_spot_on = true; ///< Rig: a tile drawn again forgets only its place in the views' ground (test3d zem misto); else all of it as before
 static void TurnedGroundChangedForAllViews();
 static void ForgetSmallViewGrounds();
 
@@ -2587,8 +2591,19 @@ void TurnedGround::ChangedForCard(const GroundRect &r)
 	 * map): what it had stays as it was -- every pixel of it drawn again the same --, so what the views laid of it
 	 * (TurnedCardGround::have, TurnedGroundOfView) stays good: told changed, the card's picture of the view lost all
 	 * its ground at every step of the drag, each block laying its own again, 300 a few seconds. */
+	/* A tile it had drawn again: only its place in what the views laid of it is laid again (ForgetTurnedGroundSpot()),
+	 * not all of it -- in a busy town on the phone (the player's log of 12. 12., zoomed in) 40 and more tiles changed
+	 * every 5 s, each forgetting the ground of all the view: of 160 to 420 blocks drawn 10 to 96 took theirs from it,
+	 * the map 10 to 16 frames a second. */
 	if (uint64_t *version = TurnedGroundVersionOf(this); version != nullptr && !r.Within(this->at).Empty()) {
-		if (!this->only_new) (*version)++;
+		if (!this->only_new) {
+			_turned_ground_tile_changes++;
+			if (_turned_ground_spot_on) {
+				ForgetTurnedGroundSpot(*this, r.Within(this->at));
+			} else {
+				(*version)++;
+			}
+		}
 		if (this == &_turned_ground) _turned_ground_version_why[this->only_new ? 1 : 0]++;
 	}
 	if (this->card_whole || r.Within(this->at).Empty()) return;
@@ -8508,6 +8523,62 @@ static void KeepTurnedGroundOfView(const DrawPixelInfo &frame)
 	for (int y = std::max(bt, g.t); y < std::min(bt + fh, g.t + g.h); y++) {
 		std::copy_n(src + static_cast<size_t>(y - bt) * frame.pitch + (x0 - bl), x1 - x0, &g.px[static_cast<size_t>(y - g.t) * g.w + (x0 - g.l)]);
 		std::fill_n(&g.have[static_cast<size_t>(y - g.t) * g.w + (x0 - g.l)], x1 - x0, 1);
+	}
+}
+
+/**
+ * The pixels \a r of a kept ground drawn again (TurnedGround::ChangedForCard()): the views forget their ground where
+ * the tiles reading them are drawn -- the picture of the view on the card (TurnedCardGround::have) and the ground the
+ * view kept (TurnedGroundOfView::have) --, the rest of what they laid stays. The tiles whose ground reaches into the
+ * pixels (their north-up diamonds, the steepest slope over the lowest corner) are found by the cells about them, and
+ * each one's place in the view is where the turned view draws its corners (ProjectTurned()), a pixel more every way.
+ */
+static void ForgetTurnedGroundSpot(const TurnedGround &g, const GroundRect &r)
+{
+	const bool card = &g == _tg && _tcg != nullptr && !_tcg->have.empty();
+	const bool view = &g == &_turned_ground && !_turned_view_ground.have.empty();
+	if (!card && !view) return;
+	const int s = ScaleByZoom(1, g.zoom);
+	/* A diamond reaches a tile's width either side of its north corner, and down from it two heights of steep slope. */
+	const int reach = PixelCeil(2 * TILE_SIZE * ZOOM_BASE, s) + 2, down = PixelCeil((TILE_SIZE + 2 * TILE_HEIGHT) * ZOOM_BASE, s) + 2;
+	const GroundRect about{r.l - reach, r.t - down - reach, r.r + reach, r.b + down + reach};
+	std::vector<uint32_t> keys;
+	ForTurnedGroundCells(g, about, [&](int c) { keys.insert(keys.end(), g.cells[c].begin(), g.cells[c].end()); });
+	std::sort(keys.begin(), keys.end());
+	keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
+	/* Each view's pixels: unscaled virtual coordinates, as the view's own (vp.virtual_left / vs). */
+	struct Spot { int l, t, r, b; };
+	std::vector<Spot> spots;
+	for (uint32_t k : keys) {
+		const auto it = g.tiles.find(k);
+		if (it == g.tiles.end()) continue;
+		const TurnedGroundTile &rec = it->second;
+		const int wx = rec.tile_x * TILE_SIZE, wy = rec.tile_y * TILE_SIZE;
+		const int z0 = rec.base_z - static_cast<int>(TILE_HEIGHT), z1 = rec.base_z + 2 * static_cast<int>(TILE_HEIGHT);
+		/* Its diamond facing north, in the kept ground's pixels. */
+		const Point n = RemapCoords(wx, wy, z1), w = RemapCoords(wx, wy + TILE_SIZE, z1), e = RemapCoords(wx + TILE_SIZE, wy, z1), so = RemapCoords(wx + TILE_SIZE, wy + TILE_SIZE, z0);
+		const GroundRect diamond{PixelFloor(w.x, s) - 1, PixelFloor(n.y, s) - 1, PixelCeil(e.x, s) + 1, PixelCeil(so.y, s) + 1};
+		if (!diamond.Meets(r)) continue;
+		/* Its place in the turned view: the corners at the lowest and the highest. */
+		int l = INT_MAX, t = INT_MAX, rr = INT_MIN, b = INT_MIN;
+		for (int c = 0; c < 8; c++) {
+			const Point p = ProjectTurned(wx + (c & 1 ? TILE_SIZE : 0), wy + (c & 2 ? TILE_SIZE : 0), c & 4 ? z1 : z0);
+			l = std::min(l, p.x);
+			t = std::min(t, p.y);
+			rr = std::max(rr, p.x);
+			b = std::max(b, p.y);
+		}
+		spots.push_back({PixelFloor(l, s) - 2, PixelFloor(t, s) - 2, PixelCeil(rr, s) + 2, PixelCeil(b, s) + 2});
+	}
+	for (const Spot &sp : spots) {
+		if (card) TurnedCardMapSet(_tcg->have, sp.l - _tcg->l, sp.t - _tcg->t, sp.r - sp.l, sp.b - sp.t, false);
+		if (view) {
+			TurnedGroundOfView &v = _turned_view_ground;
+			const int x0 = std::max(sp.l, v.l), x1 = std::min(sp.r, v.l + v.w);
+			for (int y = std::max(sp.t, v.t); y < std::min(sp.b, v.t + v.h) && x0 < x1; y++) {
+				std::fill_n(&v.have[static_cast<size_t>(y - v.t) * v.w + (x0 - v.l)], x1 - x0, 0);
+			}
+		}
 	}
 }
 
@@ -18370,9 +18441,9 @@ static double EyeSeaLandDistance(int tx, int ty)
 	static std::unordered_map<uint32_t, float> kept;
 	static uint64_t kept_version = UINT64_MAX;
 	std::lock_guard guard(lock);
-	if (kept_version != _turned_ground_version) {
+	if (kept_version != _turned_ground_version + _turned_ground_tile_changes) {
 		kept.clear();
-		kept_version = _turned_ground_version;
+		kept_version = _turned_ground_version + _turned_ground_tile_changes;
 	}
 	const uint32_t key = static_cast<uint32_t>(tx) | static_cast<uint32_t>(ty) << 16;
 	if (auto it = kept.find(key); it != kept.end()) return it->second;
@@ -18404,7 +18475,7 @@ static double EyeSeaHarbourDistance(int tx, int ty)
 	static uint64_t kept_version = UINT64_MAX;
 	std::lock_guard guard(lock);
 	/* (And anew every 256 ticks: a dock or a depot built or pulled down does not change the ground's version.) */
-	const uint64_t version = _turned_ground_version << 24 ^ (TimerGameTick::counter >> 8);
+	const uint64_t version = (_turned_ground_version + _turned_ground_tile_changes) << 24 ^ (TimerGameTick::counter >> 8);
 	if (kept_version != version) {
 		kept.clear();
 		kept_version = version;
