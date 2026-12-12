@@ -1137,6 +1137,11 @@ struct ThreeDModelWheel {
 	float radius = 0.5f;        ///< "polomer_m"
 	bool steers = false;        ///< "rizeni"
 	float max_angle = 35;       ///< "max_uhel": how far it steers at most, degrees
+	/* A part that turns by itself as time goes, not as the vehicle goes ("toceni" "zdroj": "cas"; grrrrf TEMATA 513: the
+	 * airship's spit with its piglet and its sails, "toči se rychle jako rožeň"), about its own axis through "stred",
+	 * whatever gui.three_d_wheels says (as the pub's spit, TEMATA 49). */
+	int ticks_per_turn = 0;     ///< "toceni" "tiku_na_otacku": game ticks a turn; 0 it rolls as the vehicle goes
+	float axis[3] = {0, 1, 0};  ///< "toceni" "osa": the axis it turns about by itself, in the vehicle's frame
 };
 
 /**

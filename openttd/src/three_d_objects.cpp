@@ -8463,6 +8463,21 @@ static void ReadThreeDVehicleObjects()
 						w.radius = std::clamp(k.value("polomer_m", 0.5f), 0.05f, 5.0f);
 						w.steers = k.value("rizeni", false);
 						w.max_angle = std::clamp(k.value("max_uhel", 35.0f), 0.0f, 80.0f);
+						/* One turning by itself as time goes (the airship's spit): about its axis, so many ticks a turn. */
+						if (k.contains("toceni") && k.at("toceni").is_object() && k.at("toceni").value("zdroj", std::string()) == "cas") {
+							const auto &t = k.at("toceni");
+							w.ticks_per_turn = std::clamp(t.value("tiku_na_otacku", 0), 0, 100000);
+							if (t.contains("osa") && t.at("osa").is_array() && t.at("osa").size() == 3) {
+								for (int a = 0; a < 3; a++) w.axis[a] = t.at("osa").at(a).get<float>();
+							}
+							const float len = std::sqrt(w.axis[0] * w.axis[0] + w.axis[1] * w.axis[1] + w.axis[2] * w.axis[2]);
+							if (len < 1e-6f) {
+								w.ticks_per_turn = 0;
+							} else {
+								for (float &c : w.axis) c /= len;
+							}
+							w.steers = false;
+						}
 						obj.model_wheels.push_back(std::move(w));
 						if (obj.model_wheels.size() >= 254) break;
 					}

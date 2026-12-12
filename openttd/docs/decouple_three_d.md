@@ -634,6 +634,10 @@ grrrrf `hra/3d/PROSBA-VOZIDLA-3D.md`, the answer `hra/3d/ODPOVED-VOZIDLA-3D.md`.
   in the view from the eyes each turns about its middle by the way gone over its radius (`ThreeDEyeVehicle::rolled`),
   the steering ones steer by how the way bends (the angle whose tangent is the wheelbase times the curvature, at most
   `max_uhel`); on the map they stand as they are.
+- **Pieces turning by time** (`"kola_v_modelu": [{"uzel", "soubor", "stred", "toceni": {"zdroj": "cas", "osa",
+  "tiku_na_otacku"}}]`): the node (its children too, in the add-on `soubor` too) turns about `osa` through `stred`
+  one turn in `tiku_na_otacku` game ticks, always, standing or moving, as the pub's spit; it never steers and is not
+  in the wheelbase. The airship's spit with its piglet and sails (TEMATA 513). Only in the view from the eyes.
 - **The cab of the model** (`"kabina"`): the view from the cab has its eye there, in the driver's head, the model
   drawn round it -- the windows' holes or glass, the passenger -- without the driver (the figure of the crew sitting
   under the eye, `PART_DRIVER`), the near plane a few centimetres off; the eye turns as the model faces.

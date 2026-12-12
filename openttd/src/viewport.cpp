@@ -17510,10 +17510,61 @@ struct CabFigureModel {
 /** The vehicles and figures of the view from the eyes by their triangles on the card however far (no pictures of them); the rig turns it off to compare (test3d gpu plakaty 1). */
 bool _eye_figures_by_card = true;
 
+/** Whether a part of it turns by itself as time goes (ThreeDModelWheel::ticks_per_turn: the airship's spit), whatever gui.three_d_wheels says. */
+static bool TurnsByTime(const ThreeDVehicleObject &fig)
+{
+	return std::ranges::any_of(fig.model_wheels, [](const ThreeDModelWheel &w) { return w.ticks_per_turn > 0; });
+}
+
+/**
+ * How each wheel of its own model is turned now (CabDrawFigureModel() on the processor, EyeFigureOnCard() on the
+ * card alike): a matrix about the wheel's middle, row by row. One that rolls as the vehicle goes: about its axle (y)
+ * by the way gone, the front ones then steered about z as the way turns (Ackermann's: the angle whose tangent is the
+ * wheelbase times the curvature) -- only as the player has them turning (gui.three_d_wheels), else as the model has
+ * it. One that turns by itself (the airship's spit): about its own axis, a turn in its ticks (Rodrigues').
+ * @return none when nothing of it turns
+ */
+static std::vector<std::array<double, 9>> WheelTurns(const ThreeDVehicleObject &fig, const CabFigure &fg, double model_turn, bool wheels_turn)
+{
+	std::vector<std::array<double, 9>> out;
+	if (!wheels_turn && !TurnsByTime(fig)) return out;
+	const double across = fg.size * OBJECT_UNITS_PER_METRE, tc = std::cos(model_turn * M_PI / 180.0);
+	double front = -1e9, back_sum = 0;
+	int backs = 0;
+	for (const ThreeDModelWheel &w : fig.model_wheels) {
+		if (w.ticks_per_turn > 0) continue;
+		if (w.steers) front = std::max(front, static_cast<double>(w.centre[0]));
+		else { back_sum += w.centre[0]; backs++; }
+	}
+	const double wheelbase_m = backs > 0 && front > -1e8 ? front - back_sum / backs : 0;
+	for (const ThreeDModelWheel &w : fig.model_wheels) {
+		if (w.ticks_per_turn > 0) {
+			const double a = (TimerGameTick::counter % w.ticks_per_turn) * 2 * M_PI / w.ticks_per_turn, c = std::cos(a), s = std::sin(a);
+			const double x = w.axis[0], y = w.axis[1], z = w.axis[2];
+			out.push_back({c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s,
+					y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s,
+					z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)});
+			continue;
+		}
+		if (!wheels_turn) {
+			out.push_back({1, 0, 0, 0, 1, 0, 0, 0, 1});
+			continue;
+		}
+		/* Turned round by its state (a cart pushed), it goes back in its own frame: its wheels the other way. */
+		const double roll = fg.rolled * tc / (w.radius * across);
+		double steer = 0;
+		if (w.steers && wheelbase_m > 0) steer = std::clamp(std::atan(fg.curvature * wheelbase_m * across), -w.max_angle * M_PI / 180.0, w.max_angle * M_PI / 180.0);
+		const double sc = std::cos(roll), ss = std::sin(roll), st = std::cos(steer), sn = std::sin(steer);
+		/* Rolling forward turns the wheel's top ahead: about +y, x to -z; then steered about z. */
+		out.push_back({st * sc, -sn, st * ss, sn * sc, st, sn * ss, -ss, 0, sc});
+	}
+	return out;
+}
+
 /** Whether the graphics card draws a figure by its triangles (EyeFigureOnCard()): no more wheels that turn than it turns. */
 static bool EyeFigureFitsCard(const ThreeDVehicleObject &fig, const ThreeDVehicleShape &shape, bool wheels_turn)
 {
-	return !wheels_turn || shape.corner_wheel.empty() || fig.model_wheels.size() <= THREE_D_GPU_EYE_WHEELS;
+	return !(wheels_turn || TurnsByTime(fig)) || shape.corner_wheel.empty() || fig.model_wheels.size() <= THREE_D_GPU_EYE_WHEELS;
 }
 
 /**
@@ -17686,32 +17737,8 @@ static void CabDrawFigureModel(uint32_t *dst, float *zb, int width, int height, 
 		x = tx;
 		y = ty;
 	};
-	/* Its wheels that turn as it goes, the front ones steering as its way turns (Ackermann's: the angle whose tangent
-	 * is the wheelbase times the curvature), each about its middle. */
-	struct WheelTurn {
-		double c[3];
-		double sc, ss, tc, ts; // its turn about its axle (y) and its steer about z
-	};
-	std::vector<WheelTurn> wheel_turn;
-	/* Only as the player has them turning (gui.three_d_wheels, off by default): else they stand in the model. */
-	if (wheels_turn && !shape->corner_wheel.empty() && !fig->model_wheels.empty()) {
-		double front = -1e9, back_sum = 0;
-		int backs = 0;
-		for (const ThreeDModelWheel &w : fig->model_wheels) {
-			if (w.steers) front = std::max(front, static_cast<double>(w.centre[0]));
-			else { back_sum += w.centre[0]; backs++; }
-		}
-		const double wheelbase_m = backs > 0 && front > -1e8 ? front - back_sum / backs : 0;
-		for (const ThreeDModelWheel &w : fig->model_wheels) {
-			/* Turned round by its state (a cart pushed), it goes back in its own frame: its wheels the other way. */
-			const double turn = fg.rolled * tc / (w.radius * across);
-			double steer = 0;
-			if (w.steers && wheelbase_m > 0) {
-				steer = std::clamp(std::atan(fg.curvature * wheelbase_m * across), -w.max_angle * M_PI / 180.0, w.max_angle * M_PI / 180.0);
-			}
-			wheel_turn.push_back({{w.centre[0], w.centre[1], w.centre[2]}, std::cos(turn), std::sin(turn), std::cos(steer), std::sin(steer)});
-		}
-	}
+	/* Its wheels that turn (WheelTurns()), each about its middle. */
+	const std::vector<std::array<double, 9>> wheel_turn = !shape->corner_wheel.empty() ? WheelTurns(*fig, fg, model.turn, wheels_turn) : std::vector<std::array<double, 9>>{};
 	/* A corner of the model where it is drawn: its wheel turned. */
 	auto place = [&](size_t i, double &px, double &py, double &pz, double &nx, double &ny, double &nz) {
 		px = shape->pos[i * 3]; py = shape->pos[i * 3 + 1]; pz = shape->pos[i * 3 + 2];
@@ -17733,19 +17760,17 @@ static void CabDrawFigureModel(uint32_t *dst, float *zb, int width, int height, 
 		}
 		const uint8_t wk = i < shape->corner_wheel.size() ? shape->corner_wheel[i] : 0;
 		if (wk != 0 && wk <= wheel_turn.size()) {
-			const WheelTurn &w = wheel_turn[wk - 1];
-			/* Rolling forward turns the wheel's top ahead: about +y, x to -z. */
-			double dx = px - w.c[0], dz = pz - w.c[2];
-			double rx = dx * w.sc + dz * w.ss, rz = -dx * w.ss + dz * w.sc;
-			double ry = py - w.c[1];
-			px = w.c[0] + rx * w.tc - ry * w.ts;
-			py = w.c[1] + rx * w.ts + ry * w.tc;
-			pz = w.c[2] + rz;
+			const std::array<double, 9> &r = wheel_turn[wk - 1];
+			const float *c = fig->model_wheels[wk - 1].centre;
+			const double dx = px - c[0], dy = py - c[1], dz = pz - c[2];
+			px = c[0] + r[0] * dx + r[1] * dy + r[2] * dz;
+			py = c[1] + r[3] * dx + r[4] * dy + r[5] * dz;
+			pz = c[2] + r[6] * dx + r[7] * dy + r[8] * dz;
 			if (lit) {
-				double mx = nx * w.sc + nz * w.ss, mz = -nx * w.ss + nz * w.sc;
-				nx = mx * w.tc - ny * w.ts;
-				ny = mx * w.ts + ny * w.tc;
-				nz = mz;
+				const double mx = nx, my = ny, mz = nz;
+				nx = r[0] * mx + r[1] * my + r[2] * mz;
+				ny = r[3] * mx + r[4] * my + r[5] * mz;
+				nz = r[6] * mx + r[7] * my + r[8] * mz;
 			}
 		}
 	};
@@ -17928,30 +17953,20 @@ static bool EyeFigureOnCard(const CabEye &eye, int width, int height, double nea
 {
 	const ThreeDVehicleShape *shape = model.shape;
 	if (shape == nullptr || shape->tri.empty() || model.whole == nullptr) return false;
-	/* Its wheels that turn, the front ones steering, as CabDrawFigureModel() turns them: each a matrix in the model's
-	 * frame about its middle -- rolled about its axle (y), then steered about z. */
+	/* Its wheels that turn, as CabDrawFigureModel() turns them (WheelTurns()): each a matrix in the model's frame about
+	 * its middle. */
 	std::vector<ThreeDGpuMatrix> wheels;
 	const std::vector<ThreeDModelWheel> &model_wheels = model.fig->model_wheels;
-	if (wheels_turn && !shape->corner_wheel.empty() && !model_wheels.empty()) {
+	if (!shape->corner_wheel.empty() && !model_wheels.empty() && (wheels_turn || TurnsByTime(*model.fig))) {
 		if (!EyeFigureFitsCard(*model.fig, *shape, wheels_turn)) return false;
-		const double across = fg.size * OBJECT_UNITS_PER_METRE, tc = std::cos(model.turn * M_PI / 180.0);
-		double front = -1e9, back_sum = 0;
-		int backs = 0;
-		for (const ThreeDModelWheel &w : model_wheels) {
-			if (w.steers) front = std::max(front, static_cast<double>(w.centre[0]));
-			else { back_sum += w.centre[0]; backs++; }
-		}
-		const double wheelbase_m = backs > 0 && front > -1e8 ? front - back_sum / backs : 0;
-		for (const ThreeDModelWheel &w : model_wheels) {
-			const double roll = fg.rolled * tc / (w.radius * across);
-			double steer = 0;
-			if (w.steers && wheelbase_m > 0) steer = std::clamp(std::atan(fg.curvature * wheelbase_m * across), -w.max_angle * M_PI / 180.0, w.max_angle * M_PI / 180.0);
-			const double sc = std::cos(roll), ss = std::sin(roll), st = std::cos(steer), sn = std::sin(steer);
-			const double a[9] = {st * sc, -sn, st * ss, sn * sc, st, sn * ss, -ss, 0, sc};
+		const std::vector<std::array<double, 9>> turns = WheelTurns(*model.fig, fg, model.turn, wheels_turn);
+		for (size_t k = 0; k < turns.size(); k++) {
+			const std::array<double, 9> &a = turns[k];
+			const float *c = model_wheels[k].centre;
 			ThreeDGpuMatrix m{};
 			for (int r = 0; r < 3; r++) {
-				for (int c = 0; c < 3; c++) m[r * 4 + c] = static_cast<float>(a[r * 3 + c]);
-				m[r * 4 + 3] = static_cast<float>(w.centre[r] - (a[r * 3] * w.centre[0] + a[r * 3 + 1] * w.centre[1] + a[r * 3 + 2] * w.centre[2]));
+				for (int q = 0; q < 3; q++) m[r * 4 + q] = static_cast<float>(a[r * 3 + q]);
+				m[r * 4 + 3] = static_cast<float>(c[r] - (a[r * 3] * c[0] + a[r * 3 + 1] * c[1] + a[r * 3 + 2] * c[2]));
 			}
 			m[15] = 1;
 			wheels.push_back(m);
