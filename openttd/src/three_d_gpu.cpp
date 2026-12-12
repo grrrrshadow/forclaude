@@ -845,6 +845,8 @@ uint64_t _gpu_standing_triangles[2] = {}; ///< the triangles of the buildings am
 uint64_t _gpu_eye_batches = 0;   ///< the batches of meshes alike of the view from the eyes it drew at once since the last ThreeDGpuTimes() (EyeObjectDraws::Batch)
 uint64_t _gpu_eye_instances = 0; ///< and the meshes in them
 uint64_t _gpu_eye_single = 0;    ///< and the meshes it drew each on its own (a wheel that turns)
+uint64_t _gpu_eye_single_wheels = 0; ///< of them for their wheels that turn
+uint64_t _gpu_eye_single_bones = 0;  ///< of them for their bones (a figure posed)
 uint64_t _gpu_eye_frames = 0;    ///< the pictures from the eyes it drew since the last ThreeDGpuTimes()
 uint64_t _gpu_eye_triangles = 0; ///< and the triangles in them, each instance's (buildings, figures, glass)
 uint64_t _gpu_eye_calls = 0;     ///< and its draw calls for them
@@ -7730,7 +7732,11 @@ void DrawEyeMeshes(const EyeObjectDraws &o, float near_plane, bool glass)
 	for (const EyeObjectDraws::MeshDraw &d : o.mesh_draws) {
 		const std::vector<ThreeDGpuTriangles::Run> &runs = glass ? d.mesh->triangles->glass : d.mesh->triangles->opaque;
 		if (runs.empty()) continue;
-		if (!glass) _gpu_eye_single++;
+		if (!glass) {
+			_gpu_eye_single++;
+			if (d.mesh->bones != nullptr) _gpu_eye_single_bones++;
+			else if (!d.mesh->wheels.empty() && d.shape->has_wheel) _gpu_eye_single_wheels++;
+		}
 		gl.glUniformMatrix4fv(p.matrix, 1, GL_TRUE, d.mesh->matrix.data());
 		const double determinant = Determinant(d.mesh->matrix);
 		st.Light(p, *d.mesh, *d.shape);
@@ -9989,7 +9995,7 @@ std::string ThreeDGpuTimes()
 	if (_gpu_grounds > 0) s += fmt::format("; the ground and what stands of {} blocks in {:.1f} ms (the ground alone {} in {:.1f} ms){}", _gpu_grounds, _gpu_ground_ms, _gpu_grounds_only, _gpu_ground_only_ms,
 			_gpu_grounds_failed > 0 ? fmt::format(", {} left to the processor", _gpu_grounds_failed) : std::string());
 	if (_gpu_standing_vehicles + _gpu_standing_vehicles_kept > 0) s += fmt::format("; vehicles of the turned map {} drawn, {} as kept", _gpu_standing_vehicles, _gpu_standing_vehicles_kept);
-	if (_gpu_eye_batches + _gpu_eye_single > 0) s += fmt::format("; from the eyes {} meshes in {} batches, {} each on its own, the calls by the function {}", _gpu_eye_instances, _gpu_eye_batches, _gpu_eye_single,
+	if (_gpu_eye_batches + _gpu_eye_single > 0) s += fmt::format("; from the eyes {} meshes in {} batches, {} each on its own ({} for wheels, {} for bones), the calls by the function {}", _gpu_eye_instances, _gpu_eye_batches, _gpu_eye_single, _gpu_eye_single_wheels, _gpu_eye_single_bones,
 			_gl_count_by_function ? VehicleCallsForDiary(true) : std::string("-"));
 	if (const uint64_t later = _gpu_eye_later.exchange(0); later > 0) s += fmt::format(", {} new left for a later picture", later);
 	{
@@ -10014,7 +10020,7 @@ std::string ThreeDGpuTimes()
 		_gpu_eye_frames = _gpu_eye_triangles = _gpu_eye_calls = _gpu_eye_kinds = _gpu_eye_steps = _gpu_eye_timed_pixels = 0;
 		_gpu_eye_most.clear();
 	}
-	_gpu_eye_batches = _gpu_eye_instances = _gpu_eye_single = 0;
+	_gpu_eye_batches = _gpu_eye_instances = _gpu_eye_single = _gpu_eye_single_wheels = _gpu_eye_single_bones = 0;
 	if (_gpu_standing_triangles[1] > 0) s += fmt::format("; of the buildings' {} triangles in the blocks {} drawn, in the cells there", _gpu_standing_triangles[1], _gpu_standing_triangles[0]);
 	const uint64_t standing_failed = _gpu_standing_failed[0] + _gpu_standing_failed[1] + _gpu_standing_failed[2] + _gpu_standing_failed[3];
 	if (standing_failed > 0) {
