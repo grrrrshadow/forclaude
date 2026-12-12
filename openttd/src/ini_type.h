@@ -54,6 +54,12 @@ struct IniLoadFile {
 	std::string comment;                  ///< last comment in file
 	const IniGroupNameList list_group_names; ///< list of group names that are lists
 	const IniGroupNameList seq_group_names;  ///< list of group names that are sequences.
+	/**
+	 * A group of a name read before is not read (LoadFromDisk()): only for the game's config (ConfigIniFile), whose
+	 * names are each once -- the tables of the settings (settingsgen) have a group of the same name for every
+	 * setting, all of them wanted.
+	 */
+	bool skip_repeated_groups = false;
 
 	IniLoadFile(const IniGroupNameList &list_group_names = {}, const IniGroupNameList &seq_group_names = {});
 	/** Ensure the destructor of the sub classes are called as well. */

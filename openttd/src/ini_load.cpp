@@ -189,7 +189,9 @@ void IniLoadFile::LoadFromDisk(std::string_view filename, Subdirectory subdir)
 	IniGroup *group = nullptr;
 	/* A group of a name read before: what is in it is not read (the first one is what GetGroup() gives anyway).
 	 * A config of ours got the defaults appended at every start on Windows (SeedOurConfigFile()); saved, it is
-	 * written without them. */
+	 * written without them. Only where asked (skip_repeated_groups): the tables of the settings read by
+	 * settingsgen are groups of one name each, and were left with the first of each kind -- 17 settings, the
+	 * game down at its first frame (the rig, 12. 12.). */
 	bool skipping = false;
 
 	std::string comment;
@@ -219,7 +221,7 @@ void IniLoadFile::LoadFromDisk(std::string_view filename, Subdirectory subdir)
 			if (!consumer.ReadCharIf(']') || consumer.AnyBytesLeft()) {
 				this->ReportFileError(fmt::format("ini [{}]: invalid group name '{}'", line, consumer.GetOrigData()));
 			}
-			skipping = this->GetGroup(group_name) != nullptr;
+			skipping = this->skip_repeated_groups && this->GetGroup(group_name) != nullptr;
 			if (skipping) {
 				group = nullptr;
 				comment.clear();

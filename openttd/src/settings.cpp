@@ -161,6 +161,7 @@ private:
 public:
 	ConfigIniFile(const std::string &filename) : IniFile(list_group_names)
 	{
+		this->skip_repeated_groups = true;
 		this->LoadFromDisk(filename, Subdirectory::None);
 	}
 };
