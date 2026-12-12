@@ -187,6 +187,10 @@ void IniLoadFile::LoadFromDisk(std::string_view filename, Subdirectory subdir)
 
 	char buffer[1024];
 	IniGroup *group = nullptr;
+	/* A group of a name read before: what is in it is not read (the first one is what GetGroup() gives anyway).
+	 * A config of ours got the defaults appended at every start on Windows (SeedOurConfigFile()); saved, it is
+	 * written without them. */
+	bool skipping = false;
 
 	std::string comment;
 
@@ -215,9 +219,17 @@ void IniLoadFile::LoadFromDisk(std::string_view filename, Subdirectory subdir)
 			if (!consumer.ReadCharIf(']') || consumer.AnyBytesLeft()) {
 				this->ReportFileError(fmt::format("ini [{}]: invalid group name '{}'", line, consumer.GetOrigData()));
 			}
+			skipping = this->GetGroup(group_name) != nullptr;
+			if (skipping) {
+				group = nullptr;
+				comment.clear();
+				continue;
+			}
 			group = &this->CreateGroup(group_name);
 			group->comment = std::move(comment);
 			comment.clear(); // std::move leaves comment in a "valid but unspecified state" according to the specification.
+		} else if (skipping) {
+			comment.clear();
 		} else if (group != nullptr) {
 			if (group->type == IniGroupType::Sequence) {
 				/* A sequence group, use the line as item name without further interpretation. */

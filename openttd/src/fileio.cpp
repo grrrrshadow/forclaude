@@ -65,6 +65,12 @@ static bool SeedOurConfigFile(const std::string &file, bool *created = nullptr)
 {
 	auto f = FileHandle::Open(file, "ab");
 	if (!f.has_value()) return false;
+	/* Opened for appending, the position is where the last I/O left it: with
+	 * the Windows C library that is the start of the file right after the
+	 * open, its ftell() 0 however full the file is (the player, 12. 12.: the
+	 * config taken for a first run at every start -- the defaults appended to
+	 * it and the vanilla config's language taken over). Measured at its end. */
+	fseek(*f, 0, SEEK_END);
 	if (ftell(*f) == 0) {
 		fwrite(OUR_DEFAULT_CONFIG.data(), 1, OUR_DEFAULT_CONFIG.size(), *f);
 		if (created != nullptr) *created = true;
