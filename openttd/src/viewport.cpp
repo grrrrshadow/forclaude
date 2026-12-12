@@ -8556,8 +8556,15 @@ static void ForgetTurnedGroundSpot(const TurnedGround &g, const GroundRect &r)
 		const int wx = rec.tile_x * TILE_SIZE, wy = rec.tile_y * TILE_SIZE;
 		const int z0 = rec.base_z - static_cast<int>(TILE_HEIGHT), z1 = rec.base_z + 2 * static_cast<int>(TILE_HEIGHT);
 		/* Its diamond facing north, in the kept ground's pixels. */
-		const Point n = RemapCoords(wx, wy, z1), w = RemapCoords(wx, wy + TILE_SIZE, z1), e = RemapCoords(wx + TILE_SIZE, wy, z1), so = RemapCoords(wx + TILE_SIZE, wy + TILE_SIZE, z0);
-		const GroundRect diamond{PixelFloor(w.x, s) - 1, PixelFloor(n.y, s) - 1, PixelCeil(e.x, s) + 1, PixelCeil(so.y, s) + 1};
+		int dl = INT_MAX, dt = INT_MAX, dr = INT_MIN, db = INT_MIN;
+		for (int c = 0; c < 8; c++) {
+			const Point p = RemapCoords(wx + (c & 1 ? TILE_SIZE : 0), wy + (c & 2 ? TILE_SIZE : 0), c & 4 ? z1 : z0);
+			dl = std::min(dl, p.x);
+			dt = std::min(dt, p.y);
+			dr = std::max(dr, p.x);
+			db = std::max(db, p.y);
+		}
+		const GroundRect diamond{PixelFloor(dl, s) - 1, PixelFloor(dt, s) - 1, PixelCeil(dr, s) + 1, PixelCeil(db, s) + 1};
 		if (!diamond.Meets(r)) continue;
 		/* Its place in the turned view: the corners at the lowest and the highest. */
 		int l = INT_MAX, t = INT_MAX, rr = INT_MIN, b = INT_MIN;
