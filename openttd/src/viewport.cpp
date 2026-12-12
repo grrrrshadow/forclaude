@@ -2541,6 +2541,7 @@ struct TurnedGround {
 	int card_x = 0, card_y = 0;    ///< where the first pixel of that one is in this one
 	bool card_whole = false;       ///< too much drawn again since: the card gets it whole
 	std::vector<GroundRect> card_changed; ///< the rects drawn again since
+	bool only_new = false;         ///< what is drawn into it now are only tiles it had not: nothing it had before changed (UpdateTurnedGround())
 	int Width() const { return this->at.r - this->at.l; }
 	int Height() const { return this->at.b - this->at.t; }
 	/** A rect of its pixels drawn again: the card gets it the next time it lays the ground; too many, the card gets it whole. */
@@ -2578,9 +2579,18 @@ static uint64_t *TurnedGroundVersionOf(const TurnedGround *g);
 static void TurnedGroundChangedForAllViews();
 static void ForgetSmallViewGrounds();
 
+uint64_t _turned_ground_version_why[5] = {}; ///< the diary: the kept ground of the main view told changed: a tile changed, only new tiles (not told), placed anew, a foundation changed, a foundation new (not told)
+
 void TurnedGround::ChangedForCard(const GroundRect &r)
 {
-	if (uint64_t *version = TurnedGroundVersionOf(this); version != nullptr && !r.Within(this->at).Empty()) (*version)++;
+	/* Only tiles it had not drawn into it (the view moved on, the player's #402: 4 to 10 frames a second dragging the
+	 * map): what it had stays as it was -- every pixel of it drawn again the same --, so what the views laid of it
+	 * (TurnedCardGround::have, TurnedGroundOfView) stays good: told changed, the card's picture of the view lost all
+	 * its ground at every step of the drag, each block laying its own again, 300 a few seconds. */
+	if (uint64_t *version = TurnedGroundVersionOf(this); version != nullptr && !r.Within(this->at).Empty()) {
+		if (!this->only_new) (*version)++;
+		if (this == &_turned_ground) _turned_ground_version_why[this->only_new ? 1 : 0]++;
+	}
 	if (this->card_whole || r.Within(this->at).Empty()) return;
 	if (this->card_changed.size() >= 1024) {
 		this->generation = ++_turned_ground_generations;
@@ -2738,6 +2748,21 @@ std::string TakeTurnedTimesForDiary(int frames)
 	/* The vehicles the card drew past what their moves draw again (NoteCardReach()): left behind as they drive on. */
 	extern std::string TakeCardReachForRig();
 	if (s != "-") s += "; " + TakeCardReachForRig();
+	/* The main view's blocks drawn by what the card had of them (TurnedCardBandHas()). */
+	{
+		extern uint64_t _turned_ground_version_why[5];
+		uint64_t *v = _turned_ground_version_why;
+		if (std::any_of(v, v + 5, [](uint64_t n) { return n > 0; })) {
+			s = (s == "-" ? std::string() : s + "; ") + fmt::format("zem mapy zmenena: dlazdice {}, jen nove dlazdice {} (bez zmeny), polozena znovu {}, zaklad {}, novy zaklad {} (bez zmeny)", v[0], v[1], v[2], v[3], v[4]);
+			std::fill(v, v + 5, 0);
+		}
+		extern uint64_t _turned_block_why[7];
+		uint64_t *b = _turned_block_why;
+		if (std::any_of(b, b + 7, [](uint64_t v) { return v > 0; })) {
+			s = (s == "-" ? std::string() : s + "; ") + fmt::format("bloky mapy podle karty: ne odkryte ani zmena naraz {}, karta nejde {}, bez okraje {}, stojici ne a zem ano {}, stojici ne a zem ne {}, stojici ano a zem ne {}, dira {}", b[0], b[1], b[2], b[3], b[4], b[5], b[6]);
+			std::fill(b, b + 7, 0);
+		}
+	}
 	/* The main thread standing on the card, by what it waited for (GpuMainWait of three_d_gpu.cpp). */
 	if (const std::string w = ThreeDGpuMainWaits(); w != "-") s = (s == "-" ? std::string() : s + "; ") + "hlavni vlakno cekalo na kartu: " + w;
 	_turned_card_view_passes = 0;
@@ -2848,6 +2873,7 @@ static bool PlaceTurnedGround(TurnedGround &g, ZoomLevel zoom, const GroundRect 
 	n.generation = ++_turned_ground_generations;
 	const bool map = &g == &_turned_ground;
 	if (uint64_t *version = TurnedGroundVersionOf(&g); version != nullptr) (*version)++;
+	if (map) _turned_ground_version_why[2]++;
 	n.px.assign(at.Pixels(), 0);
 	n.cw = (at.r - at.l + TURNED_GROUND_CELL - 1) / TURNED_GROUND_CELL;
 	n.ch = (at.b - at.t + TURNED_GROUND_CELL - 1) / TURNED_GROUND_CELL;
@@ -3927,6 +3953,8 @@ static void UpdateTurnedGround(TurnedGround &g, std::span<const TurnedTile> tile
 	const bool roads = eyes && _settings_client.gui.eye_roads;
 	const bool card_roads = roads && EyeRoadsOnCard();
 	const int s = ScaleByZoom(1, g.zoom);
+	/* Whether a tile it had changed; else only tiles new to it are drawn (TurnedGround::only_new). */
+	bool replaced = false;
 	for (size_t n = 0; n < tiles.size(); n++) {
 		const TurnedTile &t = tiles[n];
 		const bool founded = t.foundation[0] != -1 || t.foundation[1] != -1;
@@ -3956,6 +3984,7 @@ static void UpdateTurnedGround(TurnedGround &g, std::span<const TurnedTile> tile
 		if (map) _turned_ground_times.tiles_changed++;
 		TurnedGroundTile &rec = (it != g.tiles.end()) ? it->second : g.tiles[k];
 		if (it != g.tiles.end()) {
+			replaced = true;
 			if (map) _turned_ground_times.tiles_replaced++;
 			if (_turned_debug_tile != INVALID_TILE) IConsolePrint(CC_DEFAULT, "ladeni: zem dlazdice {},{} jinak: spritu {} -> {}", t.x, t.y, rec.sprites.size(), founded ? 0 : t.end_sprite - t.first_sprite);
 			ForTurnedGroundCells(g, rec.Reach(), [&](int c) {
@@ -4058,6 +4087,7 @@ static void UpdateTurnedGround(TurnedGround &g, std::span<const TurnedTile> tile
 
 	/* Each rect cleared and drawn as the whole picture is: the tiles' sprites, then the strips of round track. */
 	const int w = g.Width();
+	AutoRestoreBackup only_new(g.only_new, !replaced);
 	for (const GroundRect &r : rects) {
 		if (map) {
 			_turned_ground_times.rects++;
@@ -4477,11 +4507,19 @@ static void AddTurnedTileGround(std::vector<TurnedGroundPiece> &pieces, std::vec
 	 * At each zoom its own: a vehicle window at another zoom than the map drawing the same tile told it changed at
 	 * every draw of either, all the ground of every view laid again (the rig, test2: a window moved over a slope). */
 	static std::unordered_map<uint64_t, uint64_t> foundation_of_tile;
-	if (foundation_of_tile.size() > 100000) foundation_of_tile.clear();
+	if (foundation_of_tile.size() > 100000) {
+		/* Forgotten what each had: a change of one would not be seen, all told changed once. */
+		foundation_of_tile.clear();
+		TurnedGroundChangedForAllViews();
+	}
 	const uint64_t tile_at_zoom = static_cast<uint64_t>(static_cast<uint32_t>(x0 / TILE_SIZE) | static_cast<uint32_t>(y0 / TILE_SIZE) << 16) | static_cast<uint64_t>(to_underlying(zoom)) << 32;
 	auto [had, first_time] = foundation_of_tile.try_emplace(tile_at_zoom, key.key);
-	if (first_time || had->second != key.key) {
+	if (first_time) {
+		/* A tile it had not: nothing drawn of it before is old (TurnedGround::only_new). */
+		_turned_ground_version_why[4]++;
+	} else if (had->second != key.key) {
 		had->second = key.key;
+		_turned_ground_version_why[3]++;
 		TurnedGroundChangedForAllViews();
 	}
 	auto [kept, made] = _turned_foundations.try_emplace(key.key);
@@ -11019,21 +11057,39 @@ static void TurnedCardBandUncover(const Viewport &vp, int xo, int yo)
  * (TurnedCardGround).
  * @return 2 that and its ground: the block only a hole; 1 only what stands on it: its ground laid; 0 neither
  */
+uint64_t _turned_block_why[7] = {}; ///< the diary: the main view's blocks drawn, by what the card had of them (TurnedCardBandHas())
+
 static int TurnedCardBandHas(const DrawPixelInfo &frame)
 {
 	extern uint64_t _dirty_blocks_pass;
 	const bool main = _tcg == &_turned_card_ground;
+	auto why = [main](int k) { if (main) _turned_block_why[k]++; };
 	const bool laid_now = _tcg->laid_pass == _dirty_blocks_pass;
-	if ((!(main && _turned_scroll_uncovering) && !laid_now) || !_turned_card_standing_on || !TurnedCardGroundUsable(frame)) return 0;
+	if (!(main && _turned_scroll_uncovering) && !laid_now) {
+		why(0);
+		return 0;
+	}
+	if (!_turned_card_standing_on || !TurnedCardGroundUsable(frame)) {
+		why(1);
+		return 0;
+	}
 	TurnedCardGroundFollow(*_turned_vp, frame.zoom);
 	const TurnedCardGround &g = *_tcg;
 	/* The main view's picture reaches past it (band); a small view's is the view. */
-	if (main && g.band == 0) return 0;
+	if (main && g.band == 0) {
+		why(2);
+		return 0;
+	}
 	const int vs = ScaleByZoom(1, frame.zoom);
 	const int bx = frame.left / vs - g.l, by = frame.top / vs - g.t;
 	const int fw = UnScaleByZoom(frame.width, frame.zoom), fh = UnScaleByZoom(frame.height, frame.zoom);
-	if (!TurnedCardMapHas(g.stood, bx, by, fw, fh)) return 0;
-	return TurnedCardMapHas(g.have, bx, by, fw, fh) ? 2 : 1;
+	const bool have = TurnedCardMapHas(g.have, bx, by, fw, fh);
+	if (!TurnedCardMapHas(g.stood, bx, by, fw, fh)) {
+		why(have ? 3 : 4);
+		return 0;
+	}
+	why(have ? 6 : 5);
+	return have ? 2 : 1;
 }
 
 /**
