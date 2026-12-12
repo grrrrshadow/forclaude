@@ -1373,6 +1373,26 @@ static bool ReadGlbMesh(const std::string &path, GlbMesh &mesh, bool all_nodes =
 }
 
 /** @copydoc ReadGlbMesh() */
+/**
+ * The radius of a wheel of a file of its own ("kola"; its centre at the origin, its axle along y): the farthest of its
+ * corners from the axle, kept by the file (many vehicles share one).
+ */
+static float FileWheelRadius(const std::string &file)
+{
+	static std::mutex lock;
+	static std::map<std::string, float> kept;
+	std::lock_guard guard(lock);
+	if (auto it = kept.find(file); it != kept.end()) return it->second;
+	GlbMesh wheel;
+	float r = 0;
+	if (ReadGlbMesh(file, wheel, true)) {
+		for (size_t i = 0; i + 2 < wheel.pos.size(); i += 3) r = std::max(r, std::hypot(wheel.pos[i], wheel.pos[i + 2]));
+	}
+	r = r > 0.05f ? std::min(r, 5.0f) : 0.5f;
+	kept[file] = r;
+	return r;
+}
+
 static bool ReadGlbMesh(const std::string &path, GlbMesh &mesh, const GlbReadOptions &o)
 {
 	const bool all_nodes = o.all_nodes;
@@ -8700,7 +8720,62 @@ static void ReadThreeDVehicleObjects()
 							if (!p.is_array() || p.size() != 3) continue;
 							w.at.push_back({p.at(0).get<float>(), p.at(1).get<float>(), p.at(2).get<float>()});
 						}
-						if (!w.at.empty()) obj.wheels.push_back(std::move(w));
+						if (w.at.empty()) continue;
+						/* Each copy a wheel of the model that turns: its middle the place (mirrored the other side),
+						 * its radius "toceni" "polomer_m", else the wheel's (its centre at the origin: the farthest
+						 * corner from the axle). The steering ones as the colleague's records give them ("rizeni":
+						 * {"polohy": [indices], "max_uhel": degrees}; "rizeni": false none, true the front ones), else
+						 * a road vehicle's front places (the greatest x). */
+						float radius = 0;
+						if (k.contains("toceni") && k.at("toceni").is_object() && k.at("toceni").contains("polomer_m") && k.at("toceni").at("polomer_m").is_number()) {
+							radius = std::clamp(k.at("toceni").at("polomer_m").get<float>(), 0.05f, 5.0f);
+						}
+						if (radius == 0) radius = FileWheelRadius(w.file);
+						std::vector<bool> steers(w.at.size(), false);
+						float max_angle = 35.0f;
+						bool front_steers = obj.type == VehicleType::Road;
+						if (k.contains("rizeni")) {
+							const auto &r = k.at("rizeni");
+							if (r.is_boolean()) {
+								front_steers = r.get<bool>();
+							} else if (r.is_object()) {
+								front_steers = false;
+								if (r.contains("max_uhel") && r.at("max_uhel").is_number()) max_angle = std::clamp(r.at("max_uhel").get<float>(), 0.0f, 80.0f);
+								if (r.contains("polohy") && r.at("polohy").is_array()) {
+									for (const auto &i : r.at("polohy")) {
+										if (i.is_number_integer() && i.get<int>() >= 0 && static_cast<size_t>(i.get<int>()) < w.at.size()) steers[i.get<int>()] = true;
+									}
+								}
+							}
+						}
+						if (front_steers) {
+							float front = -1e9f;
+							for (const auto &a : w.at) front = std::max(front, a[0]);
+							for (size_t i = 0; i < w.at.size(); i++) steers[i] = w.at[i][0] > front - 0.05f;
+						}
+						/* Not when all would steer (one axle only): no wheelbase to steer by. */
+						if (std::ranges::all_of(steers, [](bool b) { return b; })) steers.assign(steers.size(), false);
+						w.first_model_wheel = obj.model_wheels.size();
+						for (size_t i = 0; i < w.at.size(); i++) {
+							const auto &a = w.at[i];
+							for (int side = 0; side < (w.both_sides && std::abs(a[1]) > 0.001f ? 2 : 1); side++) {
+								ThreeDModelWheel m;
+								m.addon = "\x02"; // no add-on's: the copies are in the shape, marked there (MakeShape())
+								m.centre[0] = a[0];
+								m.centre[1] = side == 0 ? a[1] : -a[1];
+								m.centre[2] = a[2];
+								m.radius = radius;
+								m.steers = steers[i];
+								m.max_angle = max_angle;
+								obj.model_wheels.push_back(std::move(m));
+							}
+						}
+						if (obj.model_wheels.size() > 254) {
+							/* Too many to mark (a corner's wheel is a byte): baked still, turning not. */
+							obj.model_wheels.resize(w.first_model_wheel);
+							w.first_model_wheel = SIZE_MAX;
+						}
+						obj.wheels.push_back(std::move(w));
 					}
 				}
 				if (driving) {
@@ -10338,7 +10413,6 @@ static std::shared_ptr<const ThreeDVehicleShape> MakeSimplerShape(const ThreeDVe
 		out->tex_addon = shape.tex_addon;
 		out->tex_glow = shape.tex_glow;
 		out->tex_alpha = shape.tex_alpha;
-	out->tex_decal = shape.tex_decal;
 		out->tex_decal = shape.tex_decal;
 		out->glass_alpha = shape.glass_alpha;
 		out->x0 = shape.x0; out->x1 = shape.x1; out->y0 = shape.y0; out->y1 = shape.y1; out->z0 = shape.z0; out->z1 = shape.z1;
@@ -10934,7 +11008,6 @@ static std::shared_ptr<const ThreeDVehicleShape> RestShapeOf(const ThreeDVehicle
 			made->tex_glow.push_back(t.glow);
 			made->tex_alpha.push_back(t.alpha);
 			made->tex_decal.push_back(t.decal ? 1 : 0);
-		made->tex_decal.push_back(t.decal ? 1 : 0);
 		}
 		for (size_t i = 0; i < n; i++) {
 			made->corner_joints.insert(made->corner_joints.end(), {static_cast<uint8_t>(joints), 0, 0, 0});
@@ -11854,12 +11927,17 @@ std::shared_ptr<const ThreeDVehicleShape> ThreeDVehicleObject::MakeShape(int fra
 			made->tex_glow.push_back(t.glow);
 			made->tex_alpha.push_back(t.alpha);
 			made->tex_decal.push_back(t.decal ? 1 : 0);
-		made->tex_decal.push_back(t.decal ? 1 : 0);
 		}
+		size_t copy = 0;
 		for (const auto &at : w.at) {
-			for (int side = 0; side < (w.both_sides && std::abs(at[1]) > 0.001f ? 2 : 1); side++) {
+			for (int side = 0; side < (w.both_sides && std::abs(at[1]) > 0.001f ? 2 : 1); side++, copy++) {
 				const float sy = side == 0 ? 1.0f : -1.0f;
 				uint32_t base = static_cast<uint32_t>(made->pos.size() / 3);
+				/* Its corners marked as the wheel of the model it is (ThreeDVehicleWheels::first_model_wheel). */
+				if (w.first_model_wheel != SIZE_MAX) {
+					made->corner_wheel.resize(base, 0);
+					made->corner_wheel.resize(base + wheel.pos.size() / 3, static_cast<uint8_t>(w.first_model_wheel + copy + 1));
+				}
 				for (size_t i = 0; i < wheel.pos.size(); i += 3) {
 					made->pos.push_back(at[0] + wheel.pos[i]);
 					made->pos.push_back(sy * (at[1] + wheel.pos[i + 1]));

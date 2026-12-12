@@ -1163,6 +1163,10 @@ struct ThreeDVehicleWheels {
 	std::string file;           ///< "soubor": the wheel, its centre at the origin, its axle along y, its outer face to +y (the left)
 	std::vector<std::array<float, 3>> at; ///< "polohy": the centres, metres in the vehicle's frame
 	bool both_sides = true;     ///< "oba_boky": each also mirrored to the other side
+	/* Each copy also a wheel of the model that turns (ThreeDVehicleObject::model_wheels): rolls as the vehicle goes, the
+	 * steering ones steer (grrrrf TEMATA 514/516: the Skoda 105 on the shared wheel steered no more). The copies in
+	 * order, each place and then its mirror; their wheels from this one on. */
+	size_t first_model_wheel = SIZE_MAX;
 };
 
 /**
