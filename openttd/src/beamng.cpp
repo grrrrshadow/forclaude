@@ -29,6 +29,7 @@
 #include "debug.h"
 #include "string_func.h"
 #include "core/math_func.hpp"
+#include "settings_type.h"
 
 #include <array>
 #include <charconv>
@@ -2641,9 +2642,20 @@ const std::vector<BeamngVehicle> &FindBeamngVehicles()
 		_beamng_vehicles.push_back(std::move(*car));
 	};
 	/* A car, and each of its other configurations as cars of their own when it is one; all of them in one GRF. */
+	/* At most "beamng_max" cars of the mods, each with all its configurations (the player, 14. 12.: "a cap of max 3
+	 * models, in the settings each adds more if he wants to wait"): the folders in their order, newgrf/beamng/ first
+	 * (ModFolders()). */
+	uint32_t cars_taken = 0;
+	bool told = false;
 	auto take_all = [&](const std::string &zip, const std::string &car_folder, const std::string &id) {
+		if (cars_taken >= _settings_client.gui.beamng_max) {
+			if (!told) Debug(grf, 0, "BeamNG: {} {} and the others after it left out, at most {} (setting gui.beamng_max)", zip, id, _settings_client.gui.beamng_max);
+			told = true;
+			return;
+		}
 		std::optional<BeamngVehicle> car = ReadCar(zip, car_folder, id);
 		if (!car.has_value()) return;
+		cars_taken++;
 		uint16_t next_id = BEAMNG_ENGINE_ID;
 		take(std::move(car), next_id);
 		const std::vector<std::string> configs = OtherConfigs(zip, car_folder, id);
@@ -2655,6 +2667,7 @@ const std::vector<BeamngVehicle> &FindBeamngVehicles()
 		}
 	};
 	for (const std::string &folder : ModFolders()) {
+		if (cars_taken >= _settings_client.gui.beamng_max) break;
 		Debug(grf, 1, "BeamNG: mods looked for in {}", folder);
 		std::error_code ec;
 		std::vector<std::filesystem::directory_entry> entries;

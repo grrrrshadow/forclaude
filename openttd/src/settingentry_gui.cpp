@@ -834,6 +834,8 @@ SettingsContainer &GetSettingsTree()
 			graphics->Add(new SettingEntry("gui.map_grass"));
 			graphics->Add(new SettingEntry("gui.eye_roads"));
 			graphics->Add(new SettingEntry("gui.cab_camera"));
+			graphics->Add(new SettingEntry("gui.simtrains_max"));
+			graphics->Add(new SettingEntry("gui.beamng_max"));
 			graphics->Add(new SettingEntry("gui.round_track_curves"));
 			graphics->Add(new SettingEntry("gui.smallmap_land_colour"));
 			graphics->Add(new SettingEntry("gui.linkgraph_colours"));

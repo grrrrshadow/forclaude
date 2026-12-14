@@ -26,6 +26,7 @@
 #include "debug.h"
 #include "string_func.h"
 #include "core/math_func.hpp"
+#include "settings_type.h"
 
 #include <bit>
 #include <charconv>
@@ -1291,15 +1292,25 @@ const std::vector<SimtrainsEngine> &FindSimtrainsEngines()
 	if (_simtrains_scanned) return _simtrains_engines;
 	_simtrains_scanned = true;
 	_simtrains_engines.clear();
-	EngScanner scanner;
+	/* At most "simtrains_max" of them (the player, 14. 12.: "there may be 100 locomotives, it would load long ... a
+	 * cap of max 3 models, in the settings each adds more if he wants to wait, first the folder newgrf/simtrains"):
+	 * the folders in their order, newgrf/simtrains/ first (TrainsetFolders()), the vehicles of each by their names. */
+	std::vector<std::string> files;
 	for (const std::string &folder : TrainsetFolders()) {
+		if (files.size() >= _settings_client.gui.simtrains_max) break;
 		Debug(grf, 1, "Simtrains: trains looked for in {}", folder);
+		EngScanner scanner;
 		scanner.Scan(".eng", folder, true);
 		scanner.Scan(".wag", folder, true);
+		std::sort(scanner.files.begin(), scanner.files.end());
+		files.insert(files.end(), scanner.files.begin(), scanner.files.end());
 	}
-	std::sort(scanner.files.begin(), scanner.files.end());
 	const std::string grf_folder = GrfFolder();
-	for (const std::string &file : scanner.files) {
+	for (const std::string &file : files) {
+		if (_simtrains_engines.size() >= _settings_client.gui.simtrains_max) {
+			Debug(grf, 0, "Simtrains: {} and the others after it left out, at most {} (setting gui.simtrains_max)", file, _settings_client.gui.simtrains_max);
+			break;
+		}
 		std::optional<SimtrainsEngine> e = ReadEng(file);
 		if (!e.has_value() || grf_folder.empty()) continue;
 		e->grf_path = grf_folder + e->eng + ".grf";

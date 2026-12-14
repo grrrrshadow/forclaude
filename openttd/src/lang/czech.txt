@@ -2412,6 +2412,10 @@ STR_CONFIG_SETTING_EYE_ROADS                                    :Hladké silnice
 STR_CONFIG_SETTING_EYE_ROADS_HELPTEXT                           :V pohledu z očí se asfalt silnic a voda vyhladí a bílé pruhy silnic dostanou ostré hrany, u silnic hry i sad (třeba CZTR). Mapa zůstane, jak je
 STR_CONFIG_SETTING_CAB_CAMERA                                   :Kamera kabiny: {STRING}
 STR_CONFIG_SETTING_CAB_CAMERA_HELPTEXT                          :Co ukazuje pohled z kabiny vozidla i z vozidla, do kterého nastoupíš klávesou E: oko v hlavě řidiče s interiérem 3D modelu vozidla okolo, totéž oko bez modelu, nebo oko nad střechou, které se dívá na vozidlo shora a zezadu. Čudlík Kamera v okně je střídá a srovná hlavu dopředu
+STR_CONFIG_SETTING_SIMTRAINS_MAX                                :Nejvýš načíst vozidel MSTS (simtrains): {STRING2}
+STR_CONFIG_SETTING_SIMTRAINS_MAX_HELPTEXT                       :Kolik vlaků z Microsoft Train Simulatoru hra při startu převede na NewGRF; každý se čte nějakou dobu, 100 lokomotiv by se načítalo dlouho. Přednostně se čte složka hry newgrf/simtrains, potom složky MSTS: dej tam modely, které chceš načíst. Platí od dalšího spuštění hry (nebo tlačítkem Načíst soubory v NewGRF)
+STR_CONFIG_SETTING_BEAMNG_MAX                                   :Nejvýš načíst aut z modů BeamNG: {STRING2}
+STR_CONFIG_SETTING_BEAMNG_MAX_HELPTEXT                          :Kolik aut z modů BeamNG.drive (každé se všemi svými konfiguracemi) hra při startu převede na NewGRF; každé se čte nějakou dobu. Přednostně se čte složka hry newgrf/beamng, potom složky modů BeamNG: dej tam auta, která chceš načíst. Platí od dalšího spuštění hry (nebo tlačítkem Načíst soubory v NewGRF)
 STR_CONFIG_SETTING_CAB_MSTS_KEYS                                :Vlaky MSTS řídit klávesami MSTS: {STRING}
 STR_CONFIG_SETTING_CAB_MSTS_KEYS_HELPTEXT                       :Jak se vlak MSTS řídí z kabiny: vypnuto šipkami (nahoru víc výkonu, dolů elektrodynamická brzda a brzda, dole podržet rychlobrzda; I houkačka), zapnuto klávesami MSTS (D a A kontrolér, ' a ; brzda, ] a [ přímočinná brzda, . a , elektrodynamická brzda, W a S směr, Backspace rychlobrzda, mezerník houkačka). Přepíná se i tlačítkem dole v okně kabiny
 STR_CONFIG_SETTING_CAB_CAMERA_INSIDE                            :interiér
@@ -4030,8 +4034,8 @@ STR_SAVELOAD_LOAD_TOOLTIP                                       :{BLACK}Rozehrá
 STR_SAVELOAD_LOAD_HEIGHTMAP_TOOLTIP                             :{BLACK}Načíst označenou výškovou mapu
 STR_SAVELOAD_LOAD_TOWN_DATA_TOOLTIP                             :{BLACK}Načíst data vybraného města
 STR_SAVELOAD_LEGACY_IMPORT_OFF                                  :{BLACK}přenést hru ze starého save decouple 0.10.4: mapa, firmy, vozidla i jejich rozkazy. Vlaky, auta, lodě a letadla jedou dál, jak jely
-STR_SAVELOAD_LEGACY_IMPORT_ON                                   :{ORANGE}přenést hru ze starého save decouple 0.10.4: mapa, firmy, vozidla i jejich rozkazy. Vlaky, auta, lodě a letadla jedou dál, jak jely
-STR_SAVELOAD_LEGACY_IMPORT_TOOLTIP                              :{BLACK}Pro starou hru, kterou tahle verze jinak neotevře: rozkazy staré hry se přeloží na naše (co kde odpojit, kam jet spojit), vlaky zůstanou na trase a jedou dál jako auta, lodě a letadla, odstavené vozy čekají dál. Co nešlo přeložit přesně, je vypsané v konzoli. Zapni tohle a zkus Načíst znovu.
+STR_SAVELOAD_LEGACY_IMPORT_ON                                   :{ORANGE}přenést hru ze starého save decouple 0.10.4: mapa, firmy, vozidla i jejich rozkazy. Vlaky, auta, lodě a letadla jedou dál, jak jely. Načítání může trvat až 5 minut.
+STR_SAVELOAD_LEGACY_IMPORT_TOOLTIP                              :{BLACK}Pro starou hru, kterou tahle verze jinak neotevře: rozkazy staré hry se přeloží na naše (co kde odpojit, kam jet spojit), vlaky zůstanou na trase a jedou dál jako auta, lodě a letadla, odstavené vozy čekají dál. Co nešlo přeložit přesně, je vypsané v konzoli. Zapni tohle a zkus Načíst znovu. Načítání může trvat až 5 minut.
 STR_SAVELOAD_DETAIL_CAPTION                                     :{BLACK}Vlastnosti hry
 STR_SAVELOAD_DETAIL_SAVED_AT                                    :{BLACK}Uloženo: {STRING}
 STR_SAVELOAD_DETAIL_NOT_AVAILABLE                               :{BLACK}Není dostupná žádná informace
