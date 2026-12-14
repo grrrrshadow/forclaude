@@ -1764,10 +1764,7 @@ static void FinaliseEngineArray()
 		}
 
 		if (e->info.variant_id != EngineID::Invalid()) {
-			/* Unfolded at the start: the variants in the purchase list at once (the player, 14. 12., of the semitrailers of
-			 * the tractors, variants of the tarpaulin one: "missing semitrailers, dump, flatbed, tanker. there is just one
-			 * tarpaulin and that's it" -- folded, behind the small circle, they were not seen). The circle folds them. */
-			Engine::Get(e->info.variant_id)->display_flags.Set(EngineDisplayFlag::HasVariants);
+			Engine::Get(e->info.variant_id)->display_flags.Set({EngineDisplayFlag::HasVariants, EngineDisplayFlag::IsFolded});
 		}
 	}
 }
