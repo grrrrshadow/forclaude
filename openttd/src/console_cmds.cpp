@@ -10925,6 +10925,13 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			const Vehicle *bought_v = Vehicle::Get(veh);
 			const CargoLabel label = CargoSpec::Get(bought_v->cargo_type)->label;
 			IConsolePrint(CC_DEFAULT, "test3d: auta: vozidlo {} naklad {}{}{}{} {}/{} podtyp {}{}", bought_v->unitnumber, static_cast<char>(label.base() >> 24), static_cast<char>(label.base() >> 16), static_cast<char>(label.base() >> 8), static_cast<char>(label.base()), bought_v->cargo.StoredCount(), bought_v->cargo_cap, bought_v->cargo_subtype, GetString(GetCargoSubtypeText(bought_v)));
+			/* Each further part that carries, an articulated trailer's cargo being its own. */
+			int part = 1;
+			for (const Vehicle *u = bought_v->Next(); u != nullptr; u = u->Next(), part++) {
+				if (u->cargo_cap == 0) continue;
+				const CargoLabel l = CargoSpec::Get(u->cargo_type)->label;
+				IConsolePrint(CC_DEFAULT, "test3d: auta:   dil {} (motor {}) naklad {}{}{}{} {}/{} podtyp {}", part, u->engine_type.base(), static_cast<char>(l.base() >> 24), static_cast<char>(l.base() >> 16), static_cast<char>(l.base() >> 8), static_cast<char>(l.base()), u->cargo.StoredCount(), u->cargo_cap, u->cargo_subtype);
+			}
 			Order there{};
 			there.MakeGoToDepot(DestinationID(Depot::GetByTile(k % 2 == 0 ? depot_b : depot_a)->index), OrderDepotTypeFlag::PartOfOrders, OrderNonStopFlags{}, OrderDepotActionFlags{});
 			Command<Commands::InsertOrder>::Do(DoCommandFlag::Execute, veh, 0, there);
