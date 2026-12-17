@@ -1,0 +1,1025 @@
+[
+ {
+  "druh": "doplnek",
+  "jmeno": "privez",
+  "soubor": "privez.glb",
+  "autor": "Camper, balti390 (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/camper-4df80d6f07a44e45a10471de3e1e8308), převod sidlo/sidlo.py",
+  "licence": "CC BY 4.0 (uvést balti390; změny: jen difuzní textura 256 px, zmenšený na 0,85)",
+  "poznamka": "přívěs prvního sídla firmy (4,4 m, dveře se schůdky na boku -y u x 0,87)"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "kvetinac",
+  "soubor": "kvetinac.glb",
+  "autor": "grrrrf: sidlo/sidlo.py",
+  "licence": "GPL-2.0 (vlastní geometrie)",
+  "poznamka": "terakotový květináč 0,28 m, kytka do něj z rostlin záznamu"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "odpadky",
+  "soubor": "odpadky.glb",
+  "autor": "grrrrf: sidlo/sidlo.py",
+  "licence": "GPL-2.0 (vlastní geometrie)",
+  "poznamka": "hromádka odpadků 1,4 m: plechovky, lahve, pytle, krabice"
+ },
+ {
+  "druh": "sidlo",
+  "jmeno": "sidlo_privez",
+  "velikost": [
+   0
+  ],
+  "nazev": {
+   "cs": "první sídlo firmy: přívěs",
+   "en": "first company headquarters: a trailer"
+  },
+  "doplnky": [
+   {
+    "jmeno": "privez",
+    "poloha": [
+     -6.5,
+     -5.0,
+     0
+    ],
+    "otoceni": 0.0
+   },
+   {
+    "jmeno": "kvetinac",
+    "poloha": [
+     -6.93,
+     -6.79,
+     0
+    ],
+    "otoceni": 0
+   },
+   {
+    "jmeno": "kvetinac",
+    "poloha": [
+     -6.43,
+     -6.79,
+     0
+    ],
+    "otoceni": 0
+   },
+   {
+    "jmeno": "kvetinac",
+    "poloha": [
+     -4.03,
+     -6.79,
+     0
+    ],
+    "otoceni": 0
+   },
+   {
+    "jmeno": "kvetinac",
+    "poloha": [
+     -3.53,
+     -6.79,
+     0
+    ],
+    "otoceni": 0
+   },
+   {
+    "jmeno": "popelnice_53d21dfb",
+    "poloha": [
+     -9.1,
+     -4.4,
+     0
+    ],
+    "otoceni": 90
+   },
+   {
+    "jmeno": "odpadky",
+    "poloha": [
+     -9.5,
+     -6.2,
+     0
+    ],
+    "otoceni": 30
+   },
+   {
+    "jmeno": "odpadky",
+    "poloha": [
+     4.0,
+     4.5,
+     0
+    ],
+    "otoceni": 200,
+    "meritko": 0.8
+   },
+   {
+    "jmeno": "stan_kempink",
+    "poloha": [
+     7.0,
+     -7.0,
+     0
+    ],
+    "otoceni": 225
+   },
+   {
+    "jmeno": "gril_090fce5f",
+    "poloha": [
+     3.0,
+     -3.5,
+     0
+    ],
+    "otoceni": 45,
+    "jen_konce_m": 0.9,
+    "meritko": 0.9
+   },
+   {
+    "jmeno": "lavicka_99914b93",
+    "poloha": [
+     0.8,
+     -1.3,
+     0
+    ],
+    "otoceni": 225
+   },
+   {
+    "jmeno": "odpadky",
+    "poloha": [
+     4.5,
+     -1.5,
+     0
+    ],
+    "otoceni": 110,
+    "meritko": 0.6
+   }
+  ],
+  "postavy": [
+   {
+    "postava": "rozen",
+    "poloha": [
+     3.0,
+     -3.5,
+     1.01
+    ],
+    "otoceni": 45,
+    "meritko": 1.08,
+    "snimek": 0
+   },
+   {
+    "postava": "ohen_ohniste",
+    "poloha": [
+     3.0,
+     -3.5,
+     0
+    ],
+    "otoceni": 0,
+    "meritko": 4.0
+   }
+  ],
+  "rostliny": [
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     -6.93,
+     -6.79,
+     0.25
+    ],
+    "otoceni": 163,
+    "meritko": 0.45
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     -6.43,
+     -6.79,
+     0.25
+    ],
+    "otoceni": 193,
+    "meritko": 0.45
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     -4.03,
+     -6.79,
+     0.25
+    ],
+    "otoceni": 14,
+    "meritko": 0.45
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     -3.53,
+     -6.79,
+     0.25
+    ],
+    "otoceni": 79,
+    "meritko": 0.45
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.01,
+     4.91,
+     0
+    ],
+    "otoceni": 181,
+    "meritko": 1.52
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     2.93,
+     7.19,
+     0
+    ],
+    "otoceni": 159,
+    "meritko": 1.68
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     2.94,
+     9.88,
+     0
+    ],
+    "otoceni": 98,
+    "meritko": 1.88
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     2.97,
+     11.87,
+     0
+    ],
+    "otoceni": 108,
+    "meritko": 1.86
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     5.46,
+     2.89,
+     0
+    ],
+    "otoceni": 179,
+    "meritko": 1.9
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     5.21,
+     5.38,
+     0
+    ],
+    "otoceni": 203,
+    "meritko": 1.66
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     5.5,
+     7.63,
+     0
+    ],
+    "otoceni": 199,
+    "meritko": 1.82
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     4.98,
+     9.41,
+     0
+    ],
+    "otoceni": 269,
+    "meritko": 1.8
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     5.31,
+     11.98,
+     0
+    ],
+    "otoceni": 338,
+    "meritko": 1.73
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.38,
+     2.86,
+     0
+    ],
+    "otoceni": 341,
+    "meritko": 1.63
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.33,
+     5.42,
+     0
+    ],
+    "otoceni": 16,
+    "meritko": 1.82
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.23,
+     7.38,
+     0
+    ],
+    "otoceni": 107,
+    "meritko": 1.83
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.69,
+     9.68,
+     0
+    ],
+    "otoceni": 190,
+    "meritko": 1.54
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.3,
+     11.56,
+     0
+    ],
+    "otoceni": 7,
+    "meritko": 1.84
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.41,
+     2.75,
+     0
+    ],
+    "otoceni": 281,
+    "meritko": 1.51
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.65,
+     5.48,
+     0
+    ],
+    "otoceni": 84,
+    "meritko": 1.61
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.81,
+     7.62,
+     0
+    ],
+    "otoceni": 301,
+    "meritko": 1.57
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.57,
+     9.78,
+     0
+    ],
+    "otoceni": 245,
+    "meritko": 1.71
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.74,
+     11.7,
+     0
+    ],
+    "otoceni": 294,
+    "meritko": 1.87
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     11.67,
+     2.86,
+     0
+    ],
+    "otoceni": 3,
+    "meritko": 1.54
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     12.03,
+     5.34,
+     0
+    ],
+    "otoceni": 71,
+    "meritko": 1.59
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     11.6,
+     7.16,
+     0
+    ],
+    "otoceni": 198,
+    "meritko": 1.72
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     11.57,
+     9.68,
+     0
+    ],
+    "otoceni": 103,
+    "meritko": 1.52
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     11.51,
+     11.58,
+     0
+    ],
+    "otoceni": 88,
+    "meritko": 1.68
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -13.6,
+     -13.6,
+     0
+    ],
+    "otoceni": 178,
+    "meritko": 1.34
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     -12.2,
+     -13.6,
+     0
+    ],
+    "otoceni": 169,
+    "meritko": 1.44
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -8.0,
+     -13.6,
+     0
+    ],
+    "otoceni": 19,
+    "meritko": 1.36
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     -6.6,
+     -13.6,
+     0
+    ],
+    "otoceni": 266,
+    "meritko": 1.38
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -5.2,
+     -13.6,
+     0
+    ],
+    "otoceni": 154,
+    "meritko": 1.23
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -2.4,
+     -13.6,
+     0
+    ],
+    "otoceni": 339,
+    "meritko": 1.55
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -1.0,
+     -13.6,
+     0
+    ],
+    "otoceni": 86,
+    "meritko": 1.62
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.2,
+     -13.6,
+     0
+    ],
+    "otoceni": 250,
+    "meritko": 1.38
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     4.6,
+     -13.6,
+     0
+    ],
+    "otoceni": 80,
+    "meritko": 1.3
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     6.0,
+     -13.6,
+     0
+    ],
+    "otoceni": 5,
+    "meritko": 1.47
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.4,
+     -13.6,
+     0
+    ],
+    "otoceni": 169,
+    "meritko": 1.44
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     8.8,
+     -13.6,
+     0
+    ],
+    "otoceni": 8,
+    "meritko": 1.65
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     11.6,
+     -13.6,
+     0
+    ],
+    "otoceni": 310,
+    "meritko": 1.69
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     -12.2,
+     0
+    ],
+    "otoceni": 94,
+    "meritko": 1.41
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     -10.8,
+     0
+    ],
+    "otoceni": 50,
+    "meritko": 1.58
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     13.6,
+     -9.4,
+     0
+    ],
+    "otoceni": 135,
+    "meritko": 1.48
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     13.6,
+     -8.0,
+     0
+    ],
+    "otoceni": 175,
+    "meritko": 1.65
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     -6.6,
+     0
+    ],
+    "otoceni": 210,
+    "meritko": 1.22
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     -5.2,
+     0
+    ],
+    "otoceni": 301,
+    "meritko": 1.42
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     -3.8,
+     0
+    ],
+    "otoceni": 345,
+    "meritko": 1.38
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     0.4,
+     0
+    ],
+    "otoceni": 337,
+    "meritko": 1.51
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     1.8,
+     0
+    ],
+    "otoceni": 196,
+    "meritko": 1.29
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     4.6,
+     0
+    ],
+    "otoceni": 249,
+    "meritko": 1.24
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     6.0,
+     0
+    ],
+    "otoceni": 130,
+    "meritko": 1.47
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     7.4,
+     0
+    ],
+    "otoceni": 87,
+    "meritko": 1.47
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     8.8,
+     0
+    ],
+    "otoceni": 223,
+    "meritko": 1.68
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     13.6,
+     10.2,
+     0
+    ],
+    "otoceni": 141,
+    "meritko": 1.35
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     13.6,
+     11.6,
+     0
+    ],
+    "otoceni": 79,
+    "meritko": 1.24
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     13.6,
+     13.6,
+     0
+    ],
+    "otoceni": 343,
+    "meritko": 1.22
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     12.2,
+     13.6,
+     0
+    ],
+    "otoceni": 351,
+    "meritko": 1.2
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     10.8,
+     13.6,
+     0
+    ],
+    "otoceni": 221,
+    "meritko": 1.59
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.4,
+     13.6,
+     0
+    ],
+    "otoceni": 175,
+    "meritko": 1.23
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     6.6,
+     13.6,
+     0
+    ],
+    "otoceni": 204,
+    "meritko": 1.37
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     5.2,
+     13.6,
+     0
+    ],
+    "otoceni": 72,
+    "meritko": 1.68
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.8,
+     13.6,
+     0
+    ],
+    "otoceni": 155,
+    "meritko": 1.39
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     1.0,
+     13.6,
+     0
+    ],
+    "otoceni": 184,
+    "meritko": 1.51
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -0.4,
+     13.6,
+     0
+    ],
+    "otoceni": 75,
+    "meritko": 1.28
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -3.2,
+     13.6,
+     0
+    ],
+    "otoceni": 228,
+    "meritko": 1.2
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -6.0,
+     13.6,
+     0
+    ],
+    "otoceni": 17,
+    "meritko": 1.25
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -7.4,
+     13.6,
+     0
+    ],
+    "otoceni": 71,
+    "meritko": 1.38
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -10.2,
+     13.6,
+     0
+    ],
+    "otoceni": 0,
+    "meritko": 1.51
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -11.6,
+     13.6,
+     0
+    ],
+    "otoceni": 86,
+    "meritko": 1.42
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     -13.6,
+     13.6,
+     0
+    ],
+    "otoceni": 20,
+    "meritko": 1.49
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -13.6,
+     12.2,
+     0
+    ],
+    "otoceni": 130,
+    "meritko": 1.65
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -13.6,
+     9.4,
+     0
+    ],
+    "otoceni": 325,
+    "meritko": 1.45
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -13.6,
+     3.8,
+     0
+    ],
+    "otoceni": 300,
+    "meritko": 1.46
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -13.6,
+     -0.4,
+     0
+    ],
+    "otoceni": 170,
+    "meritko": 1.59
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -13.6,
+     -1.8,
+     0
+    ],
+    "otoceni": 74,
+    "meritko": 1.3
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     -13.6,
+     -3.2,
+     0
+    ],
+    "otoceni": 13,
+    "meritko": 1.23
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -13.6,
+     -4.6,
+     0
+    ],
+    "otoceni": 238,
+    "meritko": 1.26
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     -13.6,
+     -7.4,
+     0
+    ],
+    "otoceni": 350,
+    "meritko": 1.48
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -13.6,
+     -8.8,
+     0
+    ],
+    "otoceni": 145,
+    "meritko": 1.49
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     -13.6,
+     -10.2,
+     0
+    ],
+    "otoceni": 291,
+    "meritko": 1.2
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     -13.6,
+     -11.6,
+     0
+    ],
+    "otoceni": 239,
+    "meritko": 1.31
+   }
+  ],
+  "vozidla": [
+   {
+    "zaznam": "moskvic407",
+    "poloha": [
+     -6.0,
+     6.5,
+     0
+    ],
+    "otoceni": 35,
+    "barva": "F2F0EA",
+    "rez": 0.85
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     -5.63,
+     -6.34
+    ],
+    "smer": [
+     0,
+     -1
+    ],
+    "sirka": 0.8
+   }
+  ],
+  "poznamka": "TEMATA 505 (hráč 11. 12.): první sídlo firmy na 2 x 2 políčkách, poloha v metrech od středu čtyř políček (+-14,8 m); hra kreslí každé políčko jako objekt toho, co na něm stojí (ReadCompanyHQ())",
+  "autor": "grrrrf: sidlo/sidlo.py",
+  "licence": "GPL-2.0 (rozvržení); přívěs CC BY 4.0 balti390"
+ }
+]

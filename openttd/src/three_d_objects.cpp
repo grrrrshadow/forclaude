@@ -6532,10 +6532,17 @@ static void ReadCompanyHQ(const nlohmann::json &e)
 	const std::string name = e.value("jmeno", std::string("sidlo"));
 	const float tile_m = static_cast<float>(TILE_SIZE / OBJECT_UNITS_PER_METRE);
 	std::array<ThreeDObject, 4> parts;
+	/* Its own picture (none of its triangles are its own, all are its add-ons'): a texel of white, so it is ready to be
+	 * drawn when its add-ons are -- without a picture of its own a building never was (ThreeDObjectReadyToDraw(): no
+	 * levels), the game's sprites stayed (TEMATA 528, the player 17. 12.: "je tam furt vanila domeček"). */
+	std::vector<uint8_t> white(RAW_TEXTURE_MARK.begin(), RAW_TEXTURE_MARK.end());
+	for (uint32_t v : {64u, 64u}) for (int b = 0; b < 4; b++) white.push_back(static_cast<uint8_t>(v >> (8 * b)));
+	white.resize(white.size() + 64 * 64 * 4, 0xFF);
 	for (int k = 0; k < 4; k++) {
 		parts[k].name = fmt::format("sidlo/{}/{}", name, k);
 		parts[k].variants = 0;
 		parts[k].flat_floors = true;
+		parts[k].png = white;
 	}
 	/* Which tile a place is on, and the place in that tile's frame (from its north corner). */
 	auto tile_of = [tile_m](float *at) {
@@ -14397,11 +14404,16 @@ const ThreeDObject *GetThreeDCompanyHQ(TileIndex tile)
 	if (!_three_d_objects_read || !IsValidTile(tile) || !IsTileType(tile, TileType::Object) || GetObjectType(tile) != OBJECT_HQ) return nullptr;
 	const TileIndex north = Object::GetByTile(tile)->location.tile;
 	/* Its size in the animation frame of its tiles, as GetCompanyHQSize() of object_cmd.cpp reads it. */
-	const uint size = GetAnimationFrame(north);
-	if (size >= _three_d_company_hqs.size()) return nullptr;
+	/* A size without a scene of its own the biggest smaller one that has one (TEMATA 528, the player 17. 12.: "je tam
+	 * furt vanila domeček"; the game grows the headquarters by the company's performance, and only the first has one). */
 	const TileIndex diff = tile - north;
-	const size_t k = _three_d_company_hqs[size][TileY(diff) << 1 | TileX(diff)];
-	return k == SIZE_MAX ? nullptr : &_three_d_objects[k];
+	const auto has = [](const std::array<size_t, 4> &a) { return std::ranges::any_of(a, [](size_t i) { return i != SIZE_MAX; }); };
+	for (int size = std::min<int>(GetAnimationFrame(north), static_cast<int>(_three_d_company_hqs.size()) - 1); size >= 0; size--) {
+		if (!has(_three_d_company_hqs[size])) continue;
+		const size_t k = _three_d_company_hqs[size][TileY(diff) << 1 | TileX(diff)];
+		return k == SIZE_MAX ? nullptr : &_three_d_objects[k];
+	}
+	return nullptr;
 }
 
 const ThreeDObject *GetThreeDLighthouse(TileIndex tile)
@@ -16256,6 +16268,8 @@ bool ThreeDObject::Read() const
 			ok = ReadGlbScene(this->glb_path, read, this->scene_turns);
 		} else {
 			ok = this->glb_path.empty() ? !this->addon_places.empty() : ReadGlb(this->glb_path, read);
+			/* Without a file, its own picture as it was given (a headquarters' part: ReadCompanyHQ()). */
+			if (this->glb_path.empty()) read.png = this->png;
 		}
 		if (ok && !this->snow_path.empty()) {
 			std::vector<uint8_t> snow = ReadWholeFile(this->snow_path);

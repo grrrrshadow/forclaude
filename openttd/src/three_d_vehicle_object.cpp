@@ -3298,6 +3298,12 @@ static bool StartPictureThread()
 bool _three_d_load_at_once = false;
 /** How many jobs were asked of the thread in the background, for the rig (test3d casy). */
 uint64_t _three_d_loads_asked = 0;
+/** The rig: the loads waiting for the thread and whether it holds one now (test3d sidlostav). */
+std::pair<size_t, bool> ThreeDLoadsWaiting()
+{
+	std::lock_guard lock(_pictures_mutex);
+	return {_loads_to_do.size(), _picture_in_hand};
+}
 
 /** A job for the thread in the background (three_d_objects.h): what the view from the eyes has not got yet is made; without the thread (or for the rig), here. */
 void ThreeDLoadInBackground(std::function<void()> job)

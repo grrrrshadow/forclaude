@@ -9793,6 +9793,35 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		cur_company.Restore();
 		IConsolePrint(ret.Succeeded() ? CC_DEFAULT : CC_ERROR, "test3d: sidlo na {},{}: {}", *x, *y,
 				ret.Succeeded() ? std::string("postaveno") : GetString(ret.GetErrorMessage()));
+		/* 'sidlo <x> <y> <velikost>': grown as the game grows it (its tiles' animation frame, GetCompanyHQSize()). */
+		if (ret.Succeeded() && argv.size() > 4) {
+			if (auto v = number(4); v.has_value()) {
+				for (TileIndex t : TileArea(tile, 2, 2)) SetAnimationFrame(t, static_cast<uint8_t>(Clamp(*v, 0, 4)));
+				IConsolePrint(CC_DEFAULT, "test3d: sidlo velikost {}", Clamp(*v, 0, 4));
+			}
+		}
+	} else if (what == "sidlostav" && argv.size() > 3) {
+		/* 'sidlostav <x> <y>': the 3D headquarters' objects of its four tiles, how far they are read (TEMATA 528). */
+		auto x = number(2), y = number(3);
+		if (!x.has_value() || !y.has_value()) return true;
+		extern std::pair<size_t, bool> ThreeDLoadsWaiting();
+		extern uint64_t _three_d_loads_asked;
+		const auto w = ThreeDLoadsWaiting();
+		IConsolePrint(CC_DEFAULT, "test3d: sidlostav fronta {} v ruce {} pozadano {} hotovo {}", w.first, w.second, _three_d_loads_asked, ThreeDObjectsReadied());
+		for (int k = 0; k < 4; k++) {
+			const TileIndex t = TileXY(*x + (k & 1), *y + (k >> 1));
+			const ThreeDObject *o = GetThreeDCompanyHQ(t);
+			if (o == nullptr) { IConsolePrint(CC_DEFAULT, "test3d: sidlostav {},{}: zadny objekt", TileX(t), TileY(t)); continue; }
+			if (argv.size() > 4 && argv[4] == "cti") {
+				const bool r = o->Read();
+				IConsolePrint(CC_DEFAULT, "test3d: sidlostav cteni {}: {}", o->name, r);
+			}
+			bool exact = true;
+			const bool ready = ThreeDObjectReadyToDraw(o, 0, o->PaintAt(t), &exact, false);
+			IConsolePrint(CC_DEFAULT, "test3d: sidlostav {},{}: {} precteno {} stav {} trojuhelniku {} png {} urovni {} doplnku {} postav {} rostlin {} pripraven {} presne {}",
+					TileX(t), TileY(t), o->name, o->IsRead(), o->glb_state.value.load(), o->tri.size() / 3, o->png.size(), o->levels.size(),
+					o->addon_places.size(), o->figures.size(), o->plants.size(), ready, exact);
+		}
 	} else if (what == "objektgrf" && argv.size() > 5) {
 		/* 'objektgrf <x> <y> <grf> <objekt> [pohled]': build the object of a GRF there as the player's company (the
 		 * decorative castle walls of Okrasne_hradby: "objektgrf 40 40 MAXZ 1"). */
