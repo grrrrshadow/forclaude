@@ -36,6 +36,9 @@ uint GetSpriteCountForFile(const std::string &filename, SpriteID begin, SpriteID
 SpriteID GetMaxSpriteID();
 
 
+const Sprite *GetSpriteAtZoom(SpriteID sprite, ZoomLevel zoom);
+ZoomLevel SpriteEncodeZoomMin();
+
 inline const Sprite *GetSprite(SpriteID sprite, SpriteType type)
 {
 	assert(type != SpriteType::Recolour);

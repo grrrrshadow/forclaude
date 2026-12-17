@@ -13,6 +13,7 @@
 #include "../palette_func.h"
 #include "32bpp_optimized.hpp"
 
+#include "../spritecache.h"
 #include "../safeguards.h"
 
 /** Instantiation of the optimized 32bpp blitter factory. */
@@ -314,6 +315,8 @@ Sprite *Blitter_32bppOptimized::EncodeInternal(SpriteType sprite_type, const Spr
 		zoom_min = _settings_client.gui.zoom_min;
 		zoom_max = _settings_client.gui.zoom_max;
 		if (zoom_max == zoom_min) zoom_max = ZoomLevel::Max;
+		/* A sprite read for a coarser zoom has nothing finer (ResizeSprites()). */
+		zoom_min = SpriteEncodeZoomMin();
 	}
 
 	for (ZoomLevel z = zoom_min; z <= zoom_max; z++) {

@@ -17,6 +17,7 @@
 #include "settings_type.h"
 #include "blitter/factory.hpp"
 #include "core/math_func.hpp"
+#include "core/backup_type.hpp"
 #include "video/video_driver.hpp"
 #include "spritecache.h"
 #include "spritecache_internal.h"
@@ -87,6 +88,44 @@ static struct {
 	double reload_ms = 0;       ///< and how long that took
 	std::array<std::tuple<double, SpriteID, uint32_t>, 3> slowest{}; ///< the slowest of those reloads: ms, the sprite, its bytes
 } _sprite_churn;
+
+/**
+ * The levels of a sprite read from a file as far as it is drawn (the player's test16, 14. 12.: a set with nothing finer
+ * than 1x, the vagons of CZTR, doubled up to 8x at every read -- 64 times the pixels of 1x, half a megabyte a sprite --
+ * while the map was looked at at 1x and 2x; the sprite memory full at 2 GB and the map standing seconds as new vagons
+ * came into view). The zoom asked for by the drawing of it (GetSpriteAtZoom()), else the one the map was last drawn
+ * at; the levels finer than it are made only when the set has them, or when the sprite is drawn finer, read once
+ * again then. Zooming out lets nothing go.
+ */
+static ZoomLevel _sprite_view_zoom = ZoomLevel::Normal;
+static thread_local ZoomLevel _sprite_load_zoom = ZoomLevel::End; ///< the zoom the sprite being read is for (GetSpriteAtZoom()); End: _sprite_view_zoom
+static thread_local ZoomLevel _sprite_levels_wanted = ZoomLevel::Min; ///< of the sprite this thread reads (GetRawSprite()): no level finer than this needed; Min: every level as before
+static thread_local ZoomLevel _sprite_levels_root = ZoomLevel::Min;   ///< and the finest it got (ResizeSprites()), for the encoder (SpriteEncodeZoomMin())
+
+/** Since the diary last asked: the sprites read from their files for the first time, and those read again for a finer level. */
+static struct {
+	uint64_t first = 0;
+	double first_ms = 0;
+	uint64_t finer = 0;
+	double finer_ms = 0;
+} _sprite_reads;
+
+/**
+ * The finest level the encoder makes of the sprite this thread encodes: gui.zoom_min, or coarser when the sprite was
+ * read for a coarser zoom (ResizeSprites()).
+ */
+ZoomLevel SpriteEncodeZoomMin()
+{
+	return std::max(_settings_client.gui.zoom_min, _sprite_levels_root);
+}
+
+/** For the diary of the frames: the sprites read the first time and again for a finer level (_sprite_reads), counted anew. */
+std::string TakeSpriteFirstReads()
+{
+	const auto r = _sprite_reads;
+	_sprite_reads = {};
+	return fmt::format("poprve nacteno {} ({:.0f} ms), znovu pro jemnejsi zoom {} ({:.0f} ms)", r.first, r.first_ms, r.finer, r.finer_ms);
+}
 
 /**
  * The sprites of vehicles drawn from their 3D objects the main thread made since the diary last asked (GetRawSprite():
@@ -724,6 +763,16 @@ static bool ResizeSprites(SpriteLoader::SpriteCollection &sprite, ZoomLevels spr
 		break;
 	}
 	if (first_avail == ZoomLevel::End) return false;
+	/* A set without the finer levels (first_avail coarser than the root): doubled up only as far as the zoom the
+	 * sprite is read for (_sprite_levels_wanted, GetSpriteAtZoom()), not to the root. A set that has them keeps them. */
+	_sprite_levels_root = ZoomLevel::Min;
+	if (_sprite_levels_wanted != ZoomLevel::Min && first_avail > root && !encoder->NeedsRootPixels() && _settings_client.gui.zoom_max > _settings_client.gui.zoom_min) {
+		const ZoomLevel coarser = std::max(root, std::min({_sprite_levels_wanted, first_avail, _settings_client.gui.zoom_max}));
+		if (coarser > root) {
+			root = coarser;
+			_sprite_levels_root = root;
+		}
+	}
 	/* Mitchell (the player's setting, gui.sprite_mitchell): the 8x and the
 	 * 4x a set with true colours has not got, each made straight from its
 	 * finest level -- the 4x of a zin16 from the zin16 itself. */
@@ -2024,6 +2073,15 @@ void *GetRawSprite(SpriteID sprite, SpriteType type, SpriteAllocator *allocator,
 		/* Update LRU */
 		sc->lru = ++_sprite_lru_counter;
 
+		/* Held made for a coarser zoom than it is drawn at (GetSpriteAtZoom()): read again with the finer levels. Here
+		 * and not by the caller, so a sprite drawn in another's place (a 3D vehicle's stand-in, the query sprite) is
+		 * read so too. */
+		bool finer = false;
+		if (sc->ptr != nullptr && _sprite_load_zoom < sc->levels_from) {
+			sc->ClearSpriteData();
+			finer = true;
+		}
+
 		/* Load the sprite, if it is not loaded, yet */
 		if (sc->ptr == nullptr) {
 			/* A vehicle's 3D object not made yet: made in the background, another drawn till then and not kept so
@@ -2035,13 +2093,21 @@ void *GetRawSprite(SpriteID sprite, SpriteType type, SpriteAllocator *allocator,
 			UniquePtrSpriteAllocator cache_allocator;
 			const auto started = std::chrono::steady_clock::now();
 			bool made_off_main = false;
+			bool read_from_file = false;
+			sc->levels_from = ZoomLevel::Min;
 			if (sc->type == SpriteType::Recolour) {
 				ReadRecolourSprite(*sc->file, sc->file_pos, sc->length, cache_allocator);
 			} else if (sc->object_sprite != 0 && TakeThreeDVehicleObjectSpriteEncoded(sc->object_sprite, BlitterFactory::GetCurrentBlitter(), cache_allocator.data, cache_allocator.size)) {
 				/* A vehicle's 3D object made ready by the thread of the pictures (EncodeThreeDObjectSpriteOffMainThread()). */
 				made_off_main = true;
 			} else {
+				/* Read from its file: its levels as far as the zoom it is read for (ResizeSprites()). */
+				const bool levelled = type == SpriteType::Normal && sc->object_sprite == 0;
+				_sprite_levels_wanted = levelled ? (_sprite_load_zoom != ZoomLevel::End ? _sprite_load_zoom : _sprite_view_zoom) : ZoomLevel::Min;
 				ReadSprite(sc, sprite, type, cache_allocator, nullptr);
+				sc->levels_from = _sprite_levels_root != ZoomLevel::Min ? _sprite_levels_root : ZoomLevel::Min;
+				_sprite_levels_wanted = _sprite_levels_root = ZoomLevel::Min;
+				read_from_file = true;
 			}
 			sc->ptr = std::move(cache_allocator.data);
 			sc->length = static_cast<uint32_t>(cache_allocator.size);
@@ -2055,6 +2121,13 @@ void *GetRawSprite(SpriteID sprite, SpriteType type, SpriteAllocator *allocator,
 					_object_sprites_made.longest_ms = ms;
 					_object_sprites_made.longest_bytes = sc->length;
 				}
+			}
+			if (finer) {
+				_sprite_reads.finer++;
+				_sprite_reads.finer_ms += ms;
+			} else if (read_from_file && !sc->dropped) {
+				_sprite_reads.first++;
+				_sprite_reads.first_ms += ms;
 			}
 			if (sc->dropped) {
 				sc->dropped = false;
@@ -2071,6 +2144,29 @@ void *GetRawSprite(SpriteID sprite, SpriteType type, SpriteAllocator *allocator,
 		/* Do not use the spritecache, but a different allocator. */
 		return ReadSprite(sc, sprite, type, *allocator, encoder);
 	}
+}
+
+/**
+ * A sprite to be drawn at a zoom (DrawSprite(), DrawSpriteViewport()): read with its levels as far as that zoom when it
+ * is not held (ResizeSprites()), and read again when it is held made for a coarser zoom only. The map's zoom is kept
+ * for the sprites read without a zoom (the sizes of what is drawn, GetSprite()).
+ * @param sprite the sprite
+ * @param zoom the zoom it is drawn at
+ * @return the sprite
+ */
+const Sprite *GetSpriteAtZoom(SpriteID sprite, ZoomLevel zoom)
+{
+	AutoRestoreBackup load_zoom(_sprite_load_zoom, zoom);
+	return GetSprite(sprite, SpriteType::Normal);
+}
+
+/**
+ * The zoom the map was last drawn at, for the sprites read without a zoom (GetSpriteAtZoom()).
+ * @param zoom the zoom of a view of the map being drawn
+ */
+void NoteSpriteViewZoom(ZoomLevel zoom)
+{
+	_sprite_view_zoom = zoom;
 }
 
 void GfxInitSpriteMem()

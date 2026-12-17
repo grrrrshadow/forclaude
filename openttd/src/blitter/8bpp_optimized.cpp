@@ -12,6 +12,7 @@
 #include "../settings_type.h"
 #include "8bpp_optimized.hpp"
 
+#include "../spritecache.h"
 #include "../safeguards.h"
 
 /** Instantiation of the 8bpp optimised blitter factory. */
@@ -133,6 +134,8 @@ Sprite *Blitter_8bppOptimized::Encode(SpriteType sprite_type, const SpriteLoader
 		zoom_min = _settings_client.gui.zoom_min;
 		zoom_max = _settings_client.gui.zoom_max;
 		if (zoom_max == zoom_min) zoom_max = ZoomLevel::Max;
+		/* A sprite read for a coarser zoom has nothing finer (ResizeSprites()). */
+		zoom_min = SpriteEncodeZoomMin();
 	}
 
 	for (ZoomLevel i = zoom_min; i <= zoom_max; i++) {

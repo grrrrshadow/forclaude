@@ -15,6 +15,7 @@
 #include "32bpp_sse2.hpp"
 #include "32bpp_sse_func.hpp"
 
+#include "../spritecache.h"
 #include "../safeguards.h"
 
 /** Instantiation of the SSE2 32bpp blitter factory. */
@@ -32,6 +33,8 @@ Sprite *Blitter_32bppSSE_Base::Encode(SpriteType sprite_type, const SpriteLoader
 		zoom_min = _settings_client.gui.zoom_min;
 		zoom_max = _settings_client.gui.zoom_max;
 		if (zoom_max == zoom_min) zoom_max = ZoomLevel::Max;
+		/* A sprite read for a coarser zoom has nothing finer (ResizeSprites()). */
+		zoom_min = SpriteEncodeZoomMin();
 	}
 
 	/* Calculate sizes and allocate. */
