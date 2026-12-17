@@ -1161,8 +1161,10 @@ struct ThreeDVehicleDoor {
 /** Wheels of a vehicle object from a file of their own ("kola"): one wheel, at every place it is. */
 struct ThreeDVehicleWheels {
 	std::string file;           ///< "soubor": the wheel, its centre at the origin, its axle along y, its outer face to +y (the left)
+	std::string node;           ///< "uzel": only this node of the file (and its children) is the wheel; empty the whole file (grrrrf TEMATA 526: the KAMAZes on the semi-trailers' wheel file)
 	std::vector<std::array<float, 3>> at; ///< "polohy": the centres, metres in the vehicle's frame
 	bool both_sides = true;     ///< "oba_boky": each also mirrored to the other side
+	float scale = 1.0f;         ///< "meritko": the wheel this much bigger than its file (its radius too)
 	/* Each copy also a wheel of the model that turns (ThreeDVehicleObject::model_wheels): rolls as the vehicle goes, the
 	 * steering ones steer (grrrrf TEMATA 514/516: the Skoda 105 on the shared wheel steered no more). The copies in
 	 * order, each place and then its mirror; their wheels from this one on. */

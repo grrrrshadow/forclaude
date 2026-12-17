@@ -1377,19 +1377,20 @@ static bool ReadGlbMesh(const std::string &path, GlbMesh &mesh, bool all_nodes =
  * The radius of a wheel of a file of its own ("kola"; its centre at the origin, its axle along y): the farthest of its
  * corners from the axle, kept by the file (many vehicles share one).
  */
-static float FileWheelRadius(const std::string &file)
+static float FileWheelRadius(const std::string &file, const std::string &node)
 {
 	static std::mutex lock;
 	static std::map<std::string, float> kept;
 	std::lock_guard guard(lock);
-	if (auto it = kept.find(file); it != kept.end()) return it->second;
+	const std::string key = file + "#" + node;
+	if (auto it = kept.find(key); it != kept.end()) return it->second;
 	GlbMesh wheel;
 	float r = 0;
-	if (ReadGlbMesh(file, wheel, true)) {
+	if (ReadGlbMesh(file, wheel, true, {}, 0, node)) {
 		for (size_t i = 0; i + 2 < wheel.pos.size(); i += 3) r = std::max(r, std::hypot(wheel.pos[i], wheel.pos[i + 2]));
 	}
 	r = r > 0.05f ? std::min(r, 5.0f) : 0.5f;
-	kept[file] = r;
+	kept[key] = r;
 	return r;
 }
 
@@ -8714,6 +8715,7 @@ static void ReadThreeDVehicleObjects()
 						if (!k.is_object() || !k.contains("soubor") || !k.contains("polohy")) continue;
 						ThreeDVehicleWheels w;
 						w.file = folder + k.at("soubor").get<std::string>();
+						if (k.contains("uzel") && k.at("uzel").is_string()) w.node = k.at("uzel").get<std::string>();
 						NoteMarginsFilled(e, w.file, MarginsOf::Vehicles);
 						w.both_sides = k.value("oba_boky", true);
 						for (const auto &p : k.at("polohy")) {
@@ -8730,16 +8732,20 @@ static void ReadThreeDVehicleObjects()
 						if (k.contains("toceni") && k.at("toceni").is_object() && k.at("toceni").contains("polomer_m") && k.at("toceni").at("polomer_m").is_number()) {
 							radius = std::clamp(k.at("toceni").at("polomer_m").get<float>(), 0.05f, 5.0f);
 						}
-						if (radius == 0) radius = FileWheelRadius(w.file);
+						/* Bigger or smaller than its file ("meritko"; the KAMAZ 5320 on the 5410's wheel, TEMATA 526). */
+						if (k.contains("meritko") && k.at("meritko").is_number()) w.scale = std::clamp(k.at("meritko").get<float>(), 0.25f, 4.0f);
+						if (radius == 0) radius = FileWheelRadius(w.file, w.node) * w.scale;
 						std::vector<bool> steers(w.at.size(), false);
 						float max_angle = 35.0f;
 						bool front_steers = obj.type == VehicleType::Road;
+						bool steers_given = false;              // the places that steer named: so even when they are all of it (its front axle a wheel entry of its own)
 						if (k.contains("rizeni")) {
 							const auto &r = k.at("rizeni");
 							if (r.is_boolean()) {
 								front_steers = r.get<bool>();
 							} else if (r.is_object()) {
 								front_steers = false;
+								steers_given = true;
 								if (r.contains("max_uhel") && r.at("max_uhel").is_number()) max_angle = std::clamp(r.at("max_uhel").get<float>(), 0.0f, 80.0f);
 								if (r.contains("polohy") && r.at("polohy").is_array()) {
 									for (const auto &i : r.at("polohy")) {
@@ -8754,7 +8760,7 @@ static void ReadThreeDVehicleObjects()
 							for (size_t i = 0; i < w.at.size(); i++) steers[i] = w.at[i][0] > front - 0.05f;
 						}
 						/* Not when all would steer (one axle only): no wheelbase to steer by. */
-						if (std::ranges::all_of(steers, [](bool b) { return b; })) steers.assign(steers.size(), false);
+						if (!steers_given && std::ranges::all_of(steers, [](bool b) { return b; })) steers.assign(steers.size(), false);
 						w.first_model_wheel = obj.model_wheels.size();
 						for (size_t i = 0; i < w.at.size(); i++) {
 							const auto &a = w.at[i];
@@ -11483,7 +11489,7 @@ std::shared_ptr<const ThreeDVehicleShape> ThreeDVehicleObject::MakeShape(int fra
 	std::string key = ShapeKeyOfFile(this->file);
 	if (!this->frame_prefix.empty()) key += fmt::format("#{}{}", this->frame_prefix, frame);
 	for (const ThreeDVehicleWheels &w : this->wheels) {
-		key += fmt::format("|{}{}", w.file, w.both_sides ? "*2" : "");
+		key += fmt::format("|{}#{}x{}{}", w.file, w.node, w.scale, w.both_sides ? "*2" : "");
 		for (const auto &at : w.at) key += fmt::format(",{},{},{}", at[0], at[1], at[2]);
 	}
 	/* (The crew only while it is of the shape: drawn on its own, vehicles that differ by their crew alone share a shape.) */
@@ -11912,8 +11918,8 @@ std::shared_ptr<const ThreeDVehicleShape> ThreeDVehicleObject::MakeShape(int fra
 	size_t wheel_triangles = 0;
 	for (const ThreeDVehicleWheels &w : this->wheels) {
 		GlbMesh wheel;
-		if (!ReadGlbMesh(w.file, wheel, true)) {
-			Debug(misc, 0, "3D vehicle {}: the wheel {} cannot be read", this->name, w.file);
+		if (!ReadGlbMesh(w.file, wheel, true, {}, 0, w.node)) {
+			Debug(misc, 0, "3D vehicle {}: the wheel {}{}{} cannot be read", this->name, w.file, w.node.empty() ? "" : " node ", w.node);
 			continue;
 		}
 		const bool lit = !made->nrm.empty() && !wheel.nrm.empty();
@@ -11939,9 +11945,9 @@ std::shared_ptr<const ThreeDVehicleShape> ThreeDVehicleObject::MakeShape(int fra
 					made->corner_wheel.resize(base + wheel.pos.size() / 3, static_cast<uint8_t>(w.first_model_wheel + copy + 1));
 				}
 				for (size_t i = 0; i < wheel.pos.size(); i += 3) {
-					made->pos.push_back(at[0] + wheel.pos[i]);
-					made->pos.push_back(sy * (at[1] + wheel.pos[i + 1]));
-					made->pos.push_back(at[2] + wheel.pos[i + 2]);
+					made->pos.push_back(at[0] + w.scale * wheel.pos[i]);
+					made->pos.push_back(sy * (at[1] + w.scale * wheel.pos[i + 1]));
+					made->pos.push_back(at[2] + w.scale * wheel.pos[i + 2]);
 					if (lit) {
 						made->nrm.push_back(wheel.nrm[i]);
 						made->nrm.push_back(sy * wheel.nrm[i + 1]);
