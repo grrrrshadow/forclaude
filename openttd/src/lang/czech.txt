@@ -678,6 +678,7 @@ STR_ABOUT_MENU_LAND_BLOCK_INFO                                  :Informace o zem
 STR_ABOUT_MENU_HELP                                             :Nápověda a příručky
 STR_ABOUT_MENU_TOGGLE_CONSOLE                                   :Zobrazit nebo skrýt konzoli
 STR_ABOUT_MENU_NIGHT                                            :Noc
+STR_ABOUT_MENU_VR                                               :Virtuální realita
 STR_ABOUT_MENU_AI_DEBUG                                         :Ladění AI / herních skriptů
 STR_ABOUT_MENU_SCREENSHOT                                       :Screenshot
 STR_ABOUT_MENU_SHOW_FRAMERATE                                   :Zobrazit počet snímků za sekundu
@@ -2396,6 +2397,8 @@ STR_CONFIG_SETTING_THREE_D_WHEELS_HELPTEXT                      :Kola vozidel kr
 STR_CONFIG_SETTING_THREE_D_GPU                                  :3D obrázky kreslí grafická karta: {STRING}
 STR_CONFIG_SETTING_THREE_D_GPU_HELPTEXT                         :Obrázky 3D vozidel, postav a efektů kreslí grafická karta (OpenGL 3.3, ve vlastním vlákně) místo procesoru. Každý krok s kartou se zapíše do 3d_karta.log ve složce OpenTTD; když karta shodí hru, další start ji vypne a řekne, u čeho umřela (deník zůstane jako 3d_karta_minule.log)
 STR_CONFIG_SETTING_NIGHT                                        :Noc: {STRING}
+STR_CONFIG_SETTING_VR                                           :Virtuální realita: {STRING}
+STR_CONFIG_SETTING_VR_HELPTEXT                                  :Pohled z očí a z kabiny jako dvě oči vedle sebe (levá a pravá půlka obrazovky), pro telefon v držáku na hlavu. Taky v nabídce nápovědy pod nocí
 STR_CONFIG_SETTING_NIGHT_HELPTEXT                               :Herní plocha jako v noci: ztmavlá, vozidla svítí. Mění se jen obraz, nic ve hře. Taky v nabídce nápovědy u konzole. Potřebuje 32bpp blitter
 STR_CONFIG_SETTING_NIGHT_LIGHT                                  :Světlo v noci: {STRING}
 STR_CONFIG_SETTING_NIGHT_LIGHT_HELPTEXT                         :Jak tmavá je noc (zapíná se v nabídce nápovědy u konzole): od tmavé noci po skoro svítání, víc světla na koukání. Na herní ploše i v pohledu z očí a z kabiny

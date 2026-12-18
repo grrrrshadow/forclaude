@@ -273,6 +273,7 @@ struct GUISettings {
 	bool three_d_wheels;          ///< The wheels of the 3D vehicles turn as they go and the front ones steer; off, they stand still in the model.
 	bool three_d_gpu;             ///< The 3D pictures drawn by the graphics card (three_d_gpu.h); off, by the processor.
 	bool night;                   ///< The night (the player's dark mode, in the help menu by the console): the map darkened, the vehicles' lights on.
+	bool vr;                      ///< Virtual reality (TEMATA 533, in the help menu under the night): the views from the eyes and the cab as two eyes side by side, for a phone in a headset holder.
 	uint8_t night_light;          ///< How light the night is: 0 a dark night, then the moon, the full moon, a bright full moon, 4 nearly the dawn.
 	bool eye_shadows;             ///< The sun's shadows of the buildings in the views from the eyes and the cab, by day. Off (the default), only the lights of the night remain.
 	bool map_grass;               ///< The grass of the temperate climate drawn as our grassy surface on the map too (the default), not as the game's chequered tiles; in the view from the eyes always.

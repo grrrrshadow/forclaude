@@ -582,6 +582,7 @@ STR_ABOUT_MENU_LAND_BLOCK_INFO                                  :Land area infor
 STR_ABOUT_MENU_HELP                                             :Help & manuals
 STR_ABOUT_MENU_TOGGLE_CONSOLE                                   :Toggle console
 STR_ABOUT_MENU_NIGHT                                            :Night
+STR_ABOUT_MENU_VR                                               :Virtual reality
 STR_ABOUT_MENU_AI_DEBUG                                         :AI/Game script debug
 STR_ABOUT_MENU_SCREENSHOT                                       :Screenshot
 STR_ABOUT_MENU_SHOW_FRAMERATE                                   :Show frame rate
@@ -2288,6 +2289,8 @@ STR_CONFIG_SETTING_THREE_D_WHEELS_HELPTEXT                      :The wheels of v
 STR_CONFIG_SETTING_THREE_D_GPU                                  :3D pictures drawn by the graphics card: {STRING2}
 STR_CONFIG_SETTING_THREE_D_GPU_HELPTEXT                         :The pictures of the 3D vehicles, figures and effects are drawn by the graphics card (OpenGL 3.3, on a thread of its own) instead of the processor. Each step with the card is written to 3d_karta.log in the OpenTTD folder; when the card brings the game down, the next start switches it off and tells at what it died (the diary kept as 3d_karta_minule.log)
 STR_CONFIG_SETTING_NIGHT                                        :Night: {STRING2}
+STR_CONFIG_SETTING_VR                                           :Virtual reality: {STRING2}
+STR_CONFIG_SETTING_VR_HELPTEXT                                  :The views from the eyes and from the cab as two eyes side by side (left and right half of the screen), for a phone in a headset holder. Also in the help menu, under the night
 STR_CONFIG_SETTING_NIGHT_HELPTEXT                               :The map as at night: darkened, the lights of the vehicles on. Only the picture changes, nothing of the game. Also in the help menu, by the console. Needs the 32bpp blitter
 STR_CONFIG_SETTING_NIGHT_LIGHT                                  :Light at night: {STRING2}
 STR_CONFIG_SETTING_NIGHT_LIGHT_HELPTEXT                         :How dark the night is (switched on in the help menu, by the console): from a dark night to nearly the dawn, more light to look by. On the map and in the views from the eyes and the cab

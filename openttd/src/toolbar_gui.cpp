@@ -1149,6 +1149,8 @@ static CallBackFunction PlaceLandBlockInfo()
 /** The help menu's item of the night (gui.night), after the console's: its value, past the others. The view from the
  * first person beside it went to the god's eye under the help button (GodEyeWindow; the player, 24. 10.). */
 static constexpr int HELP_MENU_NIGHT = 11;
+/** The help menu's item of virtual reality (gui.vr), under the night (the player, 18. 12.). */
+static constexpr int HELP_MENU_VR = 12;
 
 static CallBackFunction ToolbarHelpClick(Window *w)
 {
@@ -1163,6 +1165,7 @@ static CallBackFunction ToolbarHelpClick(Window *w)
 		}
 		if (string == STR_ABOUT_MENU_TOGGLE_CONSOLE) {
 			list.push_back(MakeDropDownListCheckedItem(_settings_client.gui.night, STR_ABOUT_MENU_NIGHT, HELP_MENU_NIGHT));
+			list.push_back(MakeDropDownListCheckedItem(_settings_client.gui.vr, STR_ABOUT_MENU_VR, HELP_MENU_VR));
 		}
 	};
 	for (StringID string : {STR_ABOUT_MENU_LAND_BLOCK_INFO, STR_ABOUT_MENU_HELP, STR_NULL, STR_ABOUT_MENU_TOGGLE_CONSOLE, STR_ABOUT_MENU_AI_DEBUG,
@@ -1273,6 +1276,7 @@ static CallBackFunction MenuClickHelp(int index)
 		case  9: ToggleDirtyBlocks();              break;
 		case 10: ToggleWidgetOutlines();           break;
 		case HELP_MENU_NIGHT: ToggleNight();       break;
+		case HELP_MENU_VR: SetSettingValue(GetSettingFromName("gui.vr")->AsIntSetting(), _settings_client.gui.vr ? 0 : 1); break;
 	}
 	return CallBackFunction::None;
 }

@@ -23033,7 +23033,9 @@ static bool EyeView(const Vehicle *v, const FirstPersonEye *walker, int width, i
 {
 	camera.fresh = false;
 	/* Two eyes: each a half of the width, the frame collected once at it for the eye between them. */
-	const double stereo = _eye_stereo_m > 0 && width >= 2 ? _eye_stereo_m : 0;
+	/* The console's distance ('test3d chodec stereo'), else the player's virtual reality (gui.vr): 6.3 cm, an adult's. */
+	const double eyes_m = _eye_stereo_m > 0 ? _eye_stereo_m : _settings_client.gui.vr ? 0.063 : 0;
+	const double stereo = eyes_m > 0 && width >= 2 ? eyes_m : 0;
 	if (stereo > 0) width /= 2;
 	/* The head's look now: a frame on the way drawn turned to it (EyeLateLook()). */
 	const double yaw_in = walker != nullptr ? walker->heading : camera.head, pitch_in = walker != nullptr ? walker->pitch : camera.pitch;
