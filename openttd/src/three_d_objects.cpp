@@ -10201,6 +10201,26 @@ const ThreeDVehicleShape *ThreeDVehicleObject::TryGetShape(int frame, const Thre
 }
 
 /**
+ * The frame read already nearest to a frame (one of a tree swaying in the wind not read yet, TryGetShape()): drawn
+ * meanwhile, so that the tree stands there as it was -- with none drawn the tree was left out, its place owed and drawn
+ * again in every window at every load that came (the player's diary #404: eight windows of lorries standing in the
+ * depot drawn again 50 times a second, 4-7 fps; the rig: 1300 places a frame owed of one tree "listnac_k0").
+ * @return the frame, -1 none read
+ */
+int ThreeDVehicleObject::NearestReadFrame(int frame) const
+{
+	std::lock_guard lock(_lazy_mutex);
+	const int n = static_cast<int>(this->frame_shapes.size());
+	if (n == 0) return -1;
+	frame = ((frame % n) + n) % n;
+	for (int d = 0; d <= n / 2; d++) {
+		if (this->frame_shapes[(frame + n - d) % n] != nullptr) return (frame + n - d) % n;
+		if (this->frame_shapes[(frame + d) % n] != nullptr) return (frame + d) % n;
+	}
+	return -1;
+}
+
+/**
  * The simpler shape of a shape not on bones (MakeSimplerShape()) by meshoptimizer's simplifier (MIT, 3rdparty/meshoptimizer;
  * the player's point 1 of what is good in Godot, TEMATA 183): its edges collapsed as long as its surface moves no farther
  * than the error, its pieces smaller than that left out (a bolt, a tuft's blade). Its corners stay where they are, each a

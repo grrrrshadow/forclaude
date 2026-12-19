@@ -262,6 +262,7 @@ struct ViewportDrawer {
 static bool MarkViewportDirty(const Viewport &vp, int left, int top, int right, int bottom);
 static void TurnedCardBandUncover(const Viewport &vp, int xo, int yo);
 static bool SmallViewMovesOnCard(const Viewport &vp);
+extern uint64_t _turned_foundation_back_and_forth;
 static void TurnedCardLaySmallViewsDirty(int left, int top, int right, int bottom);
 static int TurnedCardLayChanged(const Viewport &vp, int left, int top, int right, int bottom);
 /** The blocks being drawn are what a move of the view uncovered (SetViewportPosition()): what the card has about the view there stays (TurnedCardGround). */
@@ -2733,6 +2734,12 @@ std::string TakeTurnedTimesForDiary(int frames)
 	extern uint64_t _ambient_dirty_marks, _ambient_dirty_flushes;
 	if (_ambient_dirty_marks > 0) s = (s == "-" ? std::string() : s + "; ") + fmt::format("animace z dalky pockaly {}x, polozeny naraz {}x", _ambient_dirty_marks, _ambient_dirty_flushes);
 	_ambient_dirty_marks = _ambient_dirty_flushes = 0;
+	/* The small views' changes of the land that waited (DeferSmallViewAmbientDirty()). */
+	extern uint64_t _small_view_ambient_marks, _small_view_ambient_flushes;
+	if (_small_view_ambient_marks > 0) s = (s == "-" ? std::string() : s + "; ") + fmt::format("v malych oknech pockalo {}x, polozeno naraz {}x", _small_view_ambient_marks, _small_view_ambient_flushes);
+	_small_view_ambient_marks = _small_view_ambient_flushes = 0;
+	/* The foundations drawn back and forth as the blocks about them (TurnedFoundationTexture): no change. */
+	if (_turned_foundation_back_and_forth > 0) s = (s == "-" ? std::string() : s + "; ") + fmt::format("podklady tam a zpet {}x", std::exchange(_turned_foundation_back_and_forth, 0));
 	/* The small views with their pictures on the card, and how many gave theirs up to another (SmallViewOnCardOf()). */
 	extern size_t SmallViewsOnCardCount();
 	extern uint64_t _small_views_given_up;
@@ -4521,21 +4528,39 @@ static void AddTurnedTileGround(std::vector<TurnedGroundPiece> &pieces, std::vec
 	/* Another picture of the tile's ground than it had: what the view kept of the ground is old (TurnedGroundOfView).
 	 * At each zoom its own: a vehicle window at another zoom than the map drawing the same tile told it changed at
 	 * every draw of either, all the ground of every view laid again (the rig, test2: a window moved over a slope). */
-	static std::unordered_map<uint64_t, uint64_t> foundation_of_tile;
+	/* The two pictures it had last: a tile at the edge of a block is drawn with what of its neighbours that block
+	 * collected (about), another block drawing it with others -- its picture changing back and forth as the blocks
+	 * about it were drawn told all the ground of every view old each time (the rig, 19. 12.: the road tiles on a slope
+	 * by a depot 640-830 times in 150 frames, eight lorries' windows open over the map, every one's blocks laid again
+	 * by the card as the map under it changed; the player's diary #404: 4-7 fps with the windows, 45-50 without). Back
+	 * to one of the last few is no change (a tile among four blocks has up to four); another one is. */
+	static constexpr size_t FOUNDATION_PICTURES_KEPT = 4;
+	static std::unordered_map<uint64_t, std::array<uint64_t, FOUNDATION_PICTURES_KEPT>> foundation_of_tile;
 	if (foundation_of_tile.size() > 100000) {
 		/* Forgotten what each had: a change of one would not be seen, all told changed once. */
 		foundation_of_tile.clear();
 		TurnedGroundChangedForAllViews();
 	}
 	const uint64_t tile_at_zoom = static_cast<uint64_t>(static_cast<uint32_t>(x0 / TILE_SIZE) | static_cast<uint32_t>(y0 / TILE_SIZE) << 16) | static_cast<uint64_t>(to_underlying(zoom)) << 32;
-	auto [had, first_time] = foundation_of_tile.try_emplace(tile_at_zoom, key.key);
+	auto [had, first_time] = foundation_of_tile.try_emplace(tile_at_zoom);
+	std::array<uint64_t, FOUNDATION_PICTURES_KEPT> &last = had->second;
 	if (first_time) {
 		/* A tile it had not: nothing drawn of it before is old (TurnedGround::only_new). */
+		last.fill(key.key);
 		_turned_ground_version_why[4]++;
-	} else if (had->second != key.key) {
-		had->second = key.key;
-		_turned_ground_version_why[3]++;
-		TurnedGroundChangedForAllViews();
+	} else if (last[0] != key.key) {
+		/* The newest first: the one drawn now to the front, the oldest out. */
+		auto at = std::find(last.begin(), last.end(), key.key);
+		const bool back = at != last.end();
+		if (!back) at = last.end() - 1;
+		std::rotate(last.begin(), at, at + 1);
+		last[0] = key.key;
+		if (back) {
+			_turned_foundation_back_and_forth++;
+		} else {
+			_turned_ground_version_why[3]++;
+			TurnedGroundChangedForAllViews();
+		}
 	}
 	auto [kept, made] = _turned_foundations.try_emplace(key.key);
 	TurnedFoundationTexture &ft = kept->second;
@@ -7685,6 +7710,8 @@ static void ForWalkerPlantParts(F f)
 		}
 	}
 }
+
+uint64_t _turned_foundation_back_and_forth = 0; ///< the diary: a tile's foundation drawn as one of the pictures it had last, no change (TurnedFoundationTexture)
 
 /** Forget the kept pictures of the tiles with a foundation (ResetTurnedGround()). */
 void ForgetTurnedFoundations()
@@ -12027,6 +12054,7 @@ static std::chrono::milliseconds AmbientWait(ZoomLevel zoom)
 	return zoom >= ZoomLevel::Out2x ? std::chrono::milliseconds(1000) : std::chrono::milliseconds(500);
 }
 
+bool _small_view_ambient_on = true; ///< Rig: the small views' changes of the land wait (test3d male cekani); else at once
 /** A part of the turned main view changed by the animations, waiting (DeferAmbientDirty()): virtual pixels, turned already. */
 struct AmbientDirty {
 	int left, top, right, bottom;
@@ -12047,8 +12075,61 @@ static bool MarkViewportDirtyTurned(const Viewport &vp, int left, int top, int r
  * player builds is not of them: at once as before. Nearer (z3 and in) at once too.
  * @return whether it waits
  */
+/** A small view's parts changed by the life of the land, waiting (DeferSmallViewAmbientDirty()). */
+struct SmallViewAmbient {
+	std::chrono::steady_clock::time_point since;
+	std::vector<AmbientDirty> parts;
+};
+static std::map<const Viewport *, SmallViewAmbient> _small_view_ambient; ///< under _ambient_dirty_mutex
+static std::set<const Viewport *> _small_views_standing; ///< the small views following a vehicle standing, under _ambient_dirty_mutex (FlushSmallViewAmbientDirty())
+uint64_t _small_view_ambient_marks = 0;   ///< the diary: marks of the small views that waited
+uint64_t _small_view_ambient_flushes = 0; ///< and how many times a small view's were laid at once
+
+/**
+ * In a small view (a vehicle's window, an extra view) what goes on of itself -- the grass, the tiles' animations, the
+ * figures' frames, the pictures and buildings that came -- waits and is laid at most every second, with its vehicle
+ * standing every two (the player, 19. 12.: "the car is stopped, give such a window an exception"; his diary #404: eight
+ * windows of lorries bought into the depot drawn again 50 times a second of the grass and the trees about, 19 ms each,
+ * the game at 4-7 fps). What moves (the vehicles) and what the player builds: at once as before.
+ * @return whether it waits
+ */
+static bool DeferSmallViewAmbientDirty(const Viewport &vp, int left, int top, int right, int bottom)
+{
+	if (!_small_view_ambient_on) return false;
+	const bool background = !DirtyPlaceIsMover() && (DirtyIsAmbient() || _dirty_why == DirtyWhy::Pictures || _dirty_why == DirtyWhy::Objects);
+	const Window *main = FindMainWindow();
+	if (main == nullptr || main->viewport == nullptr || &*main->viewport == &vp) return false;
+	std::lock_guard lock(_ambient_dirty_mutex);
+	if (!background) {
+		/* What moves about a vehicle standing (the walkers, the animals, the cars passing by): waits too, but the vehicle
+		 * itself in the middle of its window at once (it starts, it is loaded). */
+		if (!_small_views_standing.contains(&vp) || DirtyPlaceIsScreenOnly()) return false;
+		const int cx = vp.virtual_left + vp.virtual_width / 2, cy = vp.virtual_top + vp.virtual_height / 2;
+		const int reach = ScaleByZoom(2 * TILE_PIXELS, ZoomLevel::Normal); // two tiles about it
+		if (left <= cx + reach && right >= cx - reach && top <= cy + reach && bottom >= cy - reach) return false;
+	}
+	SmallViewAmbient &w = _small_view_ambient[&vp];
+	if (w.parts.empty()) w.since = std::chrono::steady_clock::now();
+	w.parts.push_back({left, top, right, bottom});
+	_small_view_ambient_marks++;
+	return true;
+}
+
+/** How long a small view's changes of the land wait (DeferSmallViewAmbientDirty()): two seconds with the vehicle it follows standing, else one. */
+static bool SmallViewVehicleStands(const ViewportData &vp)
+{
+	const Vehicle *v = vp.follow_vehicle != VehicleID::Invalid() ? Vehicle::GetIfValid(vp.follow_vehicle) : nullptr;
+	return v != nullptr && (v->vehstatus.Test(VehState::Stopped) || v->IsStoppedInDepot() || v->cur_speed == 0);
+}
+
+static std::chrono::milliseconds SmallViewAmbientWait(const ViewportData &vp)
+{
+	return SmallViewVehicleStands(vp) ? std::chrono::milliseconds(2000) : std::chrono::milliseconds(1000);
+}
+
 static bool DeferAmbientDirty(const Viewport &vp, int left, int top, int right, int bottom)
 {
+	if (DeferSmallViewAmbientDirty(vp, left, top, right, bottom)) return true;
 	if (vp.zoom < AMBIENT_FAR_ZOOM || &vp != _turned_card_ground.vp || !IsViewportTurned(vp) || DirtyPlaceIsMover() || !DirtyIsAmbient()) return false;
 	std::lock_guard lock(_ambient_dirty_mutex);
 	if (_ambient_dirty.empty() || _ambient_dirty_vp != &vp) {
@@ -12065,8 +12146,45 @@ static bool DeferAmbientDirty(const Viewport &vp, int left, int top, int right, 
  * The animations' changes that waited laid now when their time came (DeferAmbientDirty()), or at once when the view
  * came nearer or is another; dropped when the main view is gone.
  */
+static void FlushSmallViewAmbientDirty()
+{
+	std::vector<std::pair<const Viewport *, std::vector<AmbientDirty>>> due;
+	{
+		std::lock_guard lock(_ambient_dirty_mutex);
+		/* The small views whose vehicles stand, told on the main thread here (DeferSmallViewAmbientDirty() may be asked elsewhere). */
+		_small_views_standing.clear();
+		const Window *main = FindMainWindow();
+		for (const Window *w : Window::Iterate()) {
+			if (w != main && w->viewport != nullptr && SmallViewVehicleStands(*w->viewport)) _small_views_standing.insert(&*w->viewport);
+		}
+		if (_small_view_ambient.empty()) return;
+		const auto now = std::chrono::steady_clock::now();
+		for (auto it = _small_view_ambient.begin(); it != _small_view_ambient.end();) {
+			/* Its window closed: dropped. */
+			const ViewportData *vp = nullptr;
+			for (const Window *w : Window::Iterate()) {
+				if (w->viewport != nullptr && &*w->viewport == it->first) vp = &*w->viewport;
+			}
+			if (vp == nullptr) {
+				it = _small_view_ambient.erase(it);
+				continue;
+			}
+			if (!it->second.parts.empty() && (!_small_view_ambient_on || now - it->second.since >= SmallViewAmbientWait(*vp))) {
+				due.emplace_back(vp, std::move(it->second.parts));
+				it->second.parts.clear();
+				_small_view_ambient_flushes++;
+			}
+			++it;
+		}
+	}
+	for (const auto &[vp, parts] : due) {
+		for (const AmbientDirty &p : parts) MarkViewportDirtyTurned(*vp, p.left, p.top, p.right, p.bottom);
+	}
+}
+
 static void FlushAmbientDirty()
 {
+	FlushSmallViewAmbientDirty();
 	std::vector<AmbientDirty> parts;
 	const Viewport *vp = nullptr;
 	{

@@ -12345,6 +12345,11 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		extern double _rig_smooth_zoom_ms;
 		_rig_smooth_zoom_ms = number(3).value_or(-1);
 		IConsolePrint(CC_DEFAULT, "test3d: plynuly zoom cas {}", _rig_smooth_zoom_ms);
+	} else if (what == "male" && argv.size() > 3 && argv[2] == "cekani") {
+		/* 'male cekani 0|1': what goes on of itself in the small views waits a second or two (1; DeferSmallViewAmbientDirty()), or is laid at once (0). */
+		extern bool _small_view_ambient_on;
+		_small_view_ambient_on = number(3).value_or(1) != 0;
+		IConsolePrint(CC_DEFAULT, "test3d: male cekani {}", _small_view_ambient_on ? "ano" : "ne");
 	} else if (what == "male" && argv.size() > 3 && argv[2] == "vrstva") {
 		/* 'male vrstva 0|1': the things that move in the small views the card draws laid by it over what stands each
 		 * frame (1; their moving layers, TurnedCardLayMovers()), or with what stands (0). */

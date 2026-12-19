@@ -6262,6 +6262,14 @@ static std::optional<PictureToMake> FigureRequest(std::string_view name, float s
 		if (ThreeDCardFrame(*fig, frame, true, bones, shape) == nullptr) return missing();
 	} else {
 		shape = later || for_card || no_wait ? fig->TryGetShape(frame) : fig->GetShape(frame);
+		/* A frame of its swaying by the tick not read yet (asked above): the nearest read stands in meanwhile, no place owed (NearestReadFrame()). */
+		if (shape == nullptr && by_tick) {
+			const int near = fig->NearestReadFrame(frame);
+			if (near >= 0) {
+				frame = near;
+				shape = fig->TryGetShape(frame);
+			}
+		}
 	}
 	if (shape == nullptr) return missing();
 	if (up != nullptr) zoom = FigurePictureZoom(*shape, scale, zoom, *up, side);

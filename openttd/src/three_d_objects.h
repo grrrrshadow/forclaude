@@ -1349,6 +1349,7 @@ struct ThreeDVehicleObject {
 	const ThreeDVehicleShape *TryGetShape(int frame = 0) const;
 	bool ShapeTried() const;
 	const ThreeDVehicleShape *TryGetShape(int frame, const ThreeDParts &parts) const;
+	int NearestReadFrame(int frame) const;
 	bool OnBones() const;
 	std::shared_ptr<const ThreeDBonesFrame> GetBones(int frame) const;
 	std::shared_ptr<const ThreeDBonesFrame> TryGetBones(int frame) const;
