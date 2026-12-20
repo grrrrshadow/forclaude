@@ -208,7 +208,10 @@ void GetRotorImage(const Aircraft *v, EngineImageType image_type, VehicleSpriteS
 	assert(v->subtype == AIR_HELICOPTER);
 
 	const Aircraft *w = v->Next()->Next();
-	if (IsCustomVehicleSpriteNum(v->spritenum)) {
+	/* A save whose helicopter came from a NewGRF that is missing now: its
+	 * engine is taken by whatever has that number, maybe an aeroplane, which
+	 * has no rotor to ask its NewGRF for. The standard rotor then. */
+	if (IsCustomVehicleSpriteNum(v->spritenum) && !(AircraftVehInfo(v->engine_type)->subtype & AIR_CTOL)) {
 		GetCustomRotorSprite(v, image_type, result);
 		if (result->IsValid()) return;
 	}

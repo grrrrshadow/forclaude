@@ -9917,6 +9917,38 @@ void SettleLegacyImportedTrains()
 	uint rakes = 0;
 	uint rakes_in_depot = 0;
 	uint crashed = 0;
+	uint pushed = 0;
+
+	/* A train of the old game that ran wagons first, its engine at the back
+	 * pushing: the fork marked its head wagon as the head of a rake
+	 * (LEGACY_GVSF_FRONT_WAGON, afterload.cpp), so it came in as a headless
+	 * rake with its engine at the end of the list -- ours has a rake wait to be
+	 * collected, and the player sat in the cab of a "wagon" that could not be
+	 * driven (červenej jihlava.sav: seven of them, the engine always last). Ours
+	 * writes such a train engine first, driving backwards; turned round so here,
+	 * nothing moving on the ground, and it is a train again, with the orders and
+	 * the place in them it had. An engine standing in the middle of a chain is
+	 * not a train either way round and stays a rake. */
+	std::vector<Train *> pushed_rakes;
+	for (Train *t : Train::Iterate()) {
+		if (t->First() != t || !t->IsFreeWagon() || t->vehstatus.Test(VehState::Crashed)) continue;
+		const Train *last = t;
+		for (const Train *u = t; u != nullptr; u = u->GetNextVehicle()) last = u;
+		if (last != t && last->IsEngine() && !last->IsRearDualheaded()) pushed_rakes.push_back(t);
+	}
+	for (Train *t : pushed_rakes) {
+		SettleLoadingBeforeSplice(t);
+		if (t->current_order.IsType(OT_LOADING)) t->current_order.Free();
+		Train *head = MakeEngineLeadTheList(t);
+		if (head == t || !head->IsFrontEngine()) continue;
+		const bool backwards = head->vehicle_flags.Test(VehicleFlag::DrivingBackwards);
+		TransferTrainIdentity(t, head);
+		head->vehicle_flags.Set(VehicleFlag::DrivingBackwards, backwards);
+		NormaliseTrainHead(head);
+		pushed++;
+		IConsolePrint(CC_INFO, "Prenos stare hry: rada na ({},{}) s masinkou vzadu ({}) je vlak {}, masinka tlaci.",
+				TileX(head->tile), TileY(head->tile), GetString(STR_ENGINE_NAME, head->engine_type), head->unitnumber);
+	}
 
 	for (Train *t : Train::Iterate()) {
 		if (!t->IsFrontEngine() && !t->IsFreeWagon()) continue;
@@ -10047,8 +10079,8 @@ void SettleLegacyImportedTrains()
 		}
 	}
 
-	IConsolePrint(CC_INFO, "Prenos stare hry: {} vlaku zustalo na trase, {} zastaveno v depech, {} zastaveno na miste (bez depa), {} rad vozu ceka na spojeni, {} volnych vozu v depech, {} havarovanych ponechano.",
-			on_way, to_depot, stayed, rakes, rakes_in_depot, crashed);
+	IConsolePrint(CC_INFO, "Prenos stare hry: {} vlaku zustalo na trase, {} zastaveno v depech, {} zastaveno na miste (bez depa), {} rad vozu ceka na spojeni, {} volnych vozu v depech, {} havarovanych ponechano, {} rad s masinkou vzadu z nich vlakem.",
+			on_way, to_depot, stayed, rakes, rakes_in_depot, crashed, pushed);
 }
 
 /**
