@@ -21954,6 +21954,15 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		if (u->type == VehicleType::Aircraft && !Aircraft::From(u)->IsNormalAircraft()) {
 			if (u->vehstatus.Test(VehState::Shadow)) continue;
 			if (ThreeDEnabled() && ThreeDVehicleObjectOf(u->First()) != nullptr) continue;
+			/* Nor of one drawn as its likeness made from its sprites (below): a set's airship flown as a helicopter
+			 * stood whole and fine, and over it its rotor's sprite upright (the player, 20. 12.: "the airship of
+			 * sprites draws fine in the first person, but over it the airship's sprite"). */
+			if (ThreeDEnabled() && u->subtype == AIR_ROTOR) {
+				const Vehicle *f = u->First();
+				const PaletteID fp = f->vehstatus.Test(VehState::DefaultPalette) ? GetVehiclePalette(f) : PAL_NONE;
+				ThreeDEyeLikeness fl;
+				if (GetThreeDEyeLikeness(f, fp, 1e9, fl) == EyeLikeness::Solid) continue;
+			}
 		}
 		/* A disaster's UFO: the saucer among the figures (AddThreeDUfosToEye()), not its sprite. */
 		if (ThreeDEnabled() && ThreeDUfoDrawsDisaster(u)) continue;
