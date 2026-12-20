@@ -758,25 +758,24 @@
  {
   "soubor": "liska_skace.glb",
   "jmeno": "liska_skace",
-  "bez_uzlu": ["snow"],
   "na_zem": true,
   "druh": "pes",
   "nazev": {
    "cs": "skákající liška",
    "en": "jumping fox"
   },
-  "meritko": 6,
+  "meritko": 2,
   "rozmer_m": [
-   0.47,
-   0.38,
-   0.45
+   0.94,
+   0.2,
+   0.47
   ],
   "kde": "ulice",
   "povaha": "mirumilovne",
   "trojuhelniku": 966,
   "autor": "Jumping Fox, sheana (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/jumping-fox-a9dbdb1a689f4b8399bf0bcd0330177f), převod tvorove/par13_zvirata.py bez renderu",
   "licence": "CC BY 4.0 (uvést sheana; změny: otočený, zmenšený na skutečnou velikost)",
-  "poznamka": "skutečné metry, meritko 2 jako holky, čelem k +x, počátek mezi nohama na zemi; bez kostry, jedna póza (stojí), glb z gltfpacku"
+  "poznamka": "skutečné metry, meritko 2 jako holky, čelem k +x, počátek mezi nohama na zemi; bez kostry, jedna póza (stojí), bez gltfpacku (ten ji zmačkal na 33 cm), bez sněhu, z jumping_fox.glb"
  },
  {
   "soubor": "kocka_seda.glb",
