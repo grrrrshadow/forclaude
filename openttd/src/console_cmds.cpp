@@ -11361,6 +11361,11 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			}
 		}
 		return true;
+	} else if (what == "stavy" && argv.size() > 3 && argv[2] == "drzet") {
+		/* 'stavy drzet 0|1': a vehicle's state on the map kept a few ticks (1; StateStep()), or found every time (0). */
+		extern bool _state_steps_kept_on;
+		_state_steps_kept_on = number(3).value_or(1) != 0;
+		IConsolePrint(CC_DEFAULT, "test3d: stavy drzet {}", _state_steps_kept_on ? "ano" : "ne");
 	} else if (what == "stavy") {
 		/* 'stavy': each vehicle drawn as a 3D object, the sprite number its GRF picks for each layer and the state of the
 		 * layer it means ("stavy", "vrstva"). */

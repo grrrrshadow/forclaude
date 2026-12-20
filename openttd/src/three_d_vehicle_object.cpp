@@ -413,7 +413,7 @@ static uint32_t WearCode(const ThreeDVehicleObject *obj, const Vehicle *v, Engin
  * worn as old as the vehicle is (WearCode(), ThreeDVehicleObject::WornStateOf()).
  * @return its step; 0 none: the object as it is, its paint new, no rust
  */
-static int StateStep(const ThreeDVehicleObject *obj, EngineID engine, const Vehicle *v, EngineImageType image_type)
+static int StateStepNow(const ThreeDVehicleObject *obj, EngineID engine, const Vehicle *v, EngineImageType image_type)
 {
 	int step = GrfStateStep(obj, engine, v, image_type);
 	/* Loaded (the player, 16. 11.: "put its wheels down when it is loaded"): the whole vehicle carrying half of what it
@@ -435,6 +435,40 @@ static int StateStep(const ThreeDVehicleObject *obj, EngineID engine, const Vehi
 	if (!obj->rust.Pieces() || v == nullptr || image_type == EngineImageType::Purchase || image_type == EngineImageType::Preview) return worn;
 	const uint32_t seed = static_cast<uint32_t>(v->index.base()) * 2654435761u ^ static_cast<uint32_t>(v->build_year.base()) * 40503u;
 	return obj->RustStateOf(worn, (seed >> 13) % THREE_D_RUST_VARIANTS);
+}
+
+bool _state_steps_kept_on = true; ///< Rig: a vehicle's state on the map kept a few ticks (test3d stavy drzet 0|1); else found every time
+uint64_t _state_steps_found = 0, _state_steps_kept = 0; ///< the diary: states found, and given as kept
+
+/**
+ * The state of a vehicle on the map as StateStepNow() finds it, kept a few ticks (StateStep()): found for every piece
+ * in every view every frame, its set's callbacks each time and the load of all its train for each wagon (the player's
+ * diary #404 at the end of the game, a thousand vehicles about: "stav z GRF a svetla" a third of gathering them, 13 ms
+ * a frame -- the frames fell to 15-20 a second as he bought them). What it shows changes no oftener than that.
+ */
+static int StateStep(const ThreeDVehicleObject *obj, EngineID engine, const Vehicle *v, EngineImageType image_type)
+{
+	static constexpr uint64_t STATE_KEPT_TICKS = 8;
+	if (v == nullptr || image_type != EngineImageType::OnMap || !_state_steps_kept_on || !_three_d_rig_states.empty()) return StateStepNow(obj, engine, v, image_type);
+	struct Kept {
+		const ThreeDVehicleObject *obj;
+		EngineID engine;
+		uint64_t tick;
+		int step;
+	};
+	thread_local std::unordered_map<uint32_t, Kept> kept;
+	const uint64_t now = TimerGameTick::counter;
+	auto it = kept.find(v->index.base());
+	if (it != kept.end() && it->second.obj == obj && it->second.engine == engine && now - it->second.tick < STATE_KEPT_TICKS) {
+		_state_steps_kept++;
+		return it->second.step;
+	}
+	/* Those not drawn a while let go of, now and then. */
+	if (kept.size() > 4096) std::erase_if(kept, [now](const auto &k) { return now - k.second.tick >= STATE_KEPT_TICKS; });
+	const int step = StateStepNow(obj, engine, v, image_type);
+	kept[v->index.base()] = {obj, engine, now, step};
+	_state_steps_found++;
+	return step;
 }
 
 /**
@@ -4051,10 +4085,14 @@ std::string TakeThreeDCardThingsPrepared()
 	extern uint64_t _lasting_places_reused;
 	/* The gathering of the vehicles by its steps (GatherSplit): of the pieces gone through every eighth timed, their milliseconds. */
 	const GatherSplit &g = _gather_split;
-	const std::string s = fmt::format("{} veci umisteno (z toho {} jak stalo), {} pripraveno znovu za {:.0f} ms (nic videt {} za {:.0f}, moc velke {} za {:.0f}, jeste neudelane {} za {:.0f}, nakreslene {} za {:.0f}); jeste neudelane bez pripravy {}; karta nemela {}, z toho opakovane {} ruznych, na dotaz uz nedrzela {}; sber vozidel po krocich: {} kusu, {} z nich mereno, ty staly {:.2f} ms (stav z GRF a svetla {:.2f}, poloha a natoceni {:.2f}, co kresli karta {:.2f}, polozeni {:.2f}); nejvickrat neudelane: {}",
+	std::string s = fmt::format("{} veci umisteno (z toho {} jak stalo), {} pripraveno znovu za {:.0f} ms (nic videt {} za {:.0f}, moc velke {} za {:.0f}, jeste neudelane {} za {:.0f}, nakreslene {} za {:.0f}); jeste neudelane bez pripravy {}; karta nemela {}, z toho opakovane {} ruznych, na dotaz uz nedrzela {}; sber vozidel po krocich: {} kusu, {} z nich mereno, ty staly {:.2f} ms (stav z GRF a svetla {:.2f}, poloha a natoceni {:.2f}, co kresli karta {:.2f}, polozeni {:.2f}); nejvickrat neudelane: {}",
 			_card_things_placed, _lasting_places_reused, _card_things_prepared, _card_things_prepared_ms, h[0], hm[0], h[1], hm[1], h[2], hm[2], h[3], hm[3], _card_not_yet_skipped.load(), _card_things_missing, _card_things_missing_again, _card_things_kept_gone,
 			g.pieces, g.timed, g.ms[0], g.ms[1], g.ms[2], g.ms[3], g.ms[4], _card_not_yet_most_what.empty() ? std::string("-") : _card_not_yet_most_what);
 	_gather_split = {};
+	if (_state_steps_found + _state_steps_kept > 0) {
+		s += fmt::format("; stav vozidel nalezen {}x, drzeny {}x", _state_steps_found, _state_steps_kept);
+		_state_steps_found = _state_steps_kept = 0;
+	}
 	_card_not_yet_most = 0;
 	_card_not_yet_most_what.clear();
 	_card_not_yet_skipped = 0;
