@@ -390,6 +390,11 @@ void ShowNewGrfVehicleError(EngineID engine, StringID part1, StringID part2, GRF
  */
 void VehicleLengthChanged(const Vehicle *u)
 {
+	/* A piece drawn from its 3D object is as long as the object makes it, which the pieces around it decide
+	 * (ThreeDVehicleObjectPieceLengthOf()): coupled, split or turned round on the line it can come out other than
+	 * it was -- the game's own spacing, not a fault of the NewGRF (the player, 20. 12.: "to je naše zatáčky a
+	 * podobně, naše rozestupy"; a save of 0.10.4 brought a screenful of these red messages). Not reported. */
+	if (ThreeDVehicleObjectOf(u) != nullptr) return;
 	/* show a warning once for each engine in whole game and once for each GRF after each game load */
 	const Engine *engine = u->GetEngine();
 	GrfID grfid = engine->grf_prop.grfid;
