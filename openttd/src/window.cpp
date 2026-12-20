@@ -945,7 +945,10 @@ static void DrawOverlappedWindow(Window *w, int left, int top, int right, int bo
 	dp->dst_ptr = BlitterFactory::GetCurrentBlitter()->MoveTo(_screen.dst_ptr, left, top);
 	dp->zoom = ZoomLevel::Min;
 	const auto painting = std::chrono::steady_clock::now();
+	FrameDiaryMainWindow(to_underlying(w->window_class));
+	FrameDiaryMainStep("okno: kresleni");
 	w->OnPaint();
+	FrameDiaryMainWindow(-1);
 	FrameDiaryWindowPaint(to_underlying(w->window_class), std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - painting).count());
 }
 
@@ -3356,6 +3359,7 @@ void UpdateWindows()
 	/* The windows' clocks (among them the walker's step with its collecting of the view from the eyes) and the dirty
 	 * pieces drawn below: counted apart in the diary of the frames, so a slow frame says which of the two it was
 	 * (frame_diary.h, the player's #299 log: "okna" long, nothing saying where). */
+	FrameDiaryMainStep("okna: hodiny");
 	const auto timers_started = std::chrono::steady_clock::now();
 	/* The rig's mouse moving over the main view ('test3d okno vystavba mys', console_cmds.cpp). */
 	extern void RigMouseWalkStep();
@@ -3366,14 +3370,18 @@ void UpdateWindows()
 
 	/* A step of the smooth zoom of the main view being shown (viewport.cpp): its picture as big as it is now; at its
 	 * end the level changes, before the frame is drawn. */
+	FrameDiaryMainStep("okna: plynuly zoom");
 	SmoothZoomStep();
 
 	/* Process invalidations before anything else. */
+	FrameDiaryMainStep("okna: zmeny oken");
 	for (Window *w : Window::Iterate()) {
+		FrameDiaryMainWindow(to_underlying(w->window_class));
 		w->ProcessScheduledResize();
 		w->ProcessScheduledInvalidations();
 		w->ProcessHighlightedInvalidations();
 	}
+	FrameDiaryMainWindow(-1);
 
 	/* Skip the actual drawing on dedicated servers without screen.
 	 * But still empty the invalidation queues above. */
@@ -3381,16 +3389,19 @@ void UpdateWindows()
 
 	/* The small views the card draws following their vehicles moved before the drawing, the vehicle in the middle of
 	 * them where it is now (ViewportMovesBeforeDrawing()); following, moved again below they stay. */
+	FrameDiaryMainStep("okna: posun malych pohledu");
 	for (Window *w : Window::Iterate()) {
 		if (w->viewport != nullptr && !w->IsShaded() && ViewportMovesBeforeDrawing(*w)) UpdateViewportPosition(w, delta_ms.count());
 	}
 
+	FrameDiaryMainStep("okna: kresleni");
 	const auto blocks_started = std::chrono::steady_clock::now();
 	/* What stands on the turned views given to the card without waiting: waited for once, below (TurnedStandingSettle()). */
 	extern bool _turned_standing_settle_later;
 	_turned_standing_settle_later = true;
 	DrawDirtyBlocks();
 	FrameDiaryWindowsBlocks(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - blocks_started).count());
+	FrameDiaryMainStep("okna: posun pohledu");
 
 	for (Window *w : Window::Iterate()) {
 		/* Update viewport only if window is not shaded. */
@@ -3400,15 +3411,18 @@ void UpdateWindows()
 	 * now: after it moved above, not before (the player, 6. 11.: dragging the map, the houses, the industries, the cars
 	 * and the trains ran ahead of the ground; the move had the card's ground and what stands follow the view, and the
 	 * picture of the moving things shown over them stayed where the view was a frame before). */
+	FrameDiaryMainStep("okna: auta na kartu");
 	TurnedCardLayMovers();
 	/* What stands given to the card without waiting laid before the frame is shown; what it did not lay (an error of its
 	 * own) drawn again now, waited for, the moving things over it again. */
 	_turned_standing_settle_later = false;
 	extern bool TurnedStandingSettle();
+	FrameDiaryMainStep("okna: co stoji dorovnat");
 	if (TurnedStandingSettle()) {
 		DrawDirtyBlocks();
 		TurnedCardLayMovers();
 	}
+	FrameDiaryMainStep("okna: kurzor");
 	NetworkDrawChatMessage();
 	/* Redraw mouse cursor in case it was hidden */
 	DrawMouseCursor();

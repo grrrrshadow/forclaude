@@ -388,6 +388,36 @@ void FrameDiaryEyeCard(bool on_card, double prepare_ms, double card_ms, size_t c
 	_eye_corners += corners;
 }
 
+/* The step the main thread is at (FrameDiaryMainStep()): the watch of a freeze writes it (the player, 20. 12.: frames
+ * of 18 to 98 s, "okna" long, the windows' clocks and their drawing short, and the watch of the freeze saying only
+ * "na kartu neceka" and the game's marks of the start). Texts that last, kept as they are. */
+static std::atomic<const char *> _main_step{nullptr};
+static std::atomic<int> _main_step_window{-1};
+static std::atomic<int64_t> _main_step_at{0};
+
+/** The main thread about to take a step (a text that lasts: a literal). */
+void FrameDiaryMainStep(const char *what)
+{
+	_main_step = what;
+	_main_step_at = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+/** The kind of window the main thread works on now (WindowClass), -1 none. */
+void FrameDiaryMainWindow(int window_class)
+{
+	_main_step_window = window_class;
+}
+
+/** For the watch of a freeze: the step the main thread is at, in which window, since when. */
+std::string FrameDiaryMainStepText()
+{
+	const char *step = _main_step.load();
+	const int window = _main_step_window.load();
+	const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+	return fmt::format("hlavni vlakno: krok \"{}\"{} pred {:.1f} s", step != nullptr ? step : "-",
+			window >= 0 ? fmt::format(" v okne {}", KindName(window)) : std::string(), (now - _main_step_at.load()) / 1000.0);
+}
+
 /** A frame of the drawing done (the main thread): its parts. */
 void FrameDiaryDraw(const FrameDiaryParts &parts)
 {

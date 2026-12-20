@@ -9694,6 +9694,7 @@ static void ViewportDoDrawTurned(bool hole_only = false, bool ground_only = fals
 			tiles.push_back({tx, ty, xr + yr, TileType::Void, SLOPE_FLAT, SLOPE_FLAT, 0, 0, 0, 0, {-1, -1, -1}, false, false});
 		}
 	}
+	FrameDiaryMainStep("otoceny pohled: dlazdice");
 	std::sort(tiles.begin(), tiles.end(), [](const TurnedTile &a, const TurnedTile &b) { return a.near < b.near; });
 
 	/* The buildings that are 3D objects among them, each once, by its north tile, and the tiles of the fields from their parts. */
@@ -9942,6 +9943,7 @@ static void ViewportDoDrawTurned(bool hole_only = false, bool ground_only = fals
 	}
 	_turned_times.collect += t_collect;
 
+	FrameDiaryMainStep("otoceny pohled: objekty");
 	AddTurnedObjectsToDraw();
 
 	/* The tiles whose ground can be seen in the block, a tile more every way: the ground of the others is not drawn
@@ -10119,6 +10121,7 @@ static void ViewportDoDrawTurned(bool hole_only = false, bool ground_only = fals
 	ground_laying.kept = ground != nullptr && ground == _tg->px.data() ? _tg : nullptr;
 	/* The main view's ground laid by the card into its picture of the view, shown straight from it: the block a hole
 	 * for it, laid only where the picture has it not yet (TurnedCardGround). */
+	FrameDiaryMainStep("otoceny pohled: karta zeme");
 	const bool card_usable = TurnedCardGroundUsable(frame);
 	if (!card_usable && _tcg->vp != nullptr && _tcg->vp == _turned_vp) HideTurnedCardGround();
 	bool card_has = false;
@@ -10142,6 +10145,7 @@ static void ViewportDoDrawTurned(bool hole_only = false, bool ground_only = fals
 	/* The things that move: laid over what stands each frame when the card lays it for a view with its moving layer on
 	 * (TurnedCardLayMovers()), else here with it. */
 	const bool movers_apart = _tcg->moving_layer && card_usable && ground_laying.kept != nullptr;
+	FrameDiaryMainStep("otoceny pohled: pohyblive veci");
 	if (!movers_apart) AddTurnedMovers(zoom, &cdpi, frame);
 	/* The marijuana the walkers planted (walker_inventory.h). */
 	ForWalkerPlantParts([zoom](std::string_view name, float scale, float stretch, double x, double y, double z, float facing) {
@@ -10173,16 +10177,19 @@ static void ViewportDoDrawTurned(bool hole_only = false, bool ground_only = fals
 		AddTurnedVehiclePicture(pic, ix, iy, iz, ix - 1, iy - 1, iz, ix + 1, iy + 1, iz + height);
 	});
 	/* The fireworks over the huts. */
+	FrameDiaryMainStep("otoceny pohled: efekty");
 	AddThreeDEffectsToViewport(zoom);
 
 	CollectTurnedStrings(cdpi, zoom);
 	_vd.dpi = frame;
 
 	/* 5. Everything standing: each sprite hung from its anchor turned, far first. */
+	FrameDiaryMainStep("otoceny pohled: trideni");
 	TurnParentSprites(0);
 	std::vector<TurnedSprite> standing = SortedTurnedSprites();
 	/* The ground the card was laying while all the above was collected and sorted: in the block now, before anything
 	 * is drawn over it. */
+	FrameDiaryMainStep("otoceny pohled: zem");
 	const bool ground_on_card = FinishTurnedGround(ground_laying) || card_has;
 	if (!card_usable && !ground_of_view && ground_laying.kept != nullptr) KeepTurnedGroundOfView(frame);
 	/* Its own ground in the block while the card's picture of the view's is shown: nothing of that through it. */
@@ -10190,6 +10197,7 @@ static void ViewportDoDrawTurned(bool hole_only = false, bool ground_only = fals
 	if (card_has) ShowTurnedCardGround();
 	/* What stands on it is on the card about the view already (TurnedCardGround::stood): its ground was all it needed. */
 	if (ground_only && ground_on_card) return;
+	FrameDiaryMainStep("otoceny pohled: kresleni co stoji");
 	double tb0 = TurnedNow();
 	/* Laid by the card over its ground, the block a hole; else drawn into the block. */
 	bool standing_on_card = false;
@@ -11748,6 +11756,7 @@ void ViewportDoDraw(const Viewport &vp, int left, int top, int right, int bottom
 			_night_block_hole = true;
 			_night_card_lit = _night_windows_now;
 		}
+		FrameDiaryMainStep("otoceny pohled");
 		ViewportDoDrawTurned(whole_on_card || band == 2, band == 1);
 	} else {
 		/* Drawn as the game drew it (a small view the card does not draw, the 3D off): its picture on the card shown no
@@ -11769,18 +11778,22 @@ void ViewportDoDraw(const Viewport &vp, int left, int top, int right, int bottom
 		_turned_objects.clear();
 		_turned_vehicle_pictures.clear();
 		AutoRestoreBackup north_objects_backup(_north_house_objects_now, _north_house_objects);
+		FrameDiaryMainStep("pohled po staru: krajina");
 		ViewportAddLandscape();
+		FrameDiaryMainStep("pohled po staru: domy jako objekty");
 		if (_north_house_objects) AddTurnedObjectsToDraw();
 		if (_north_house_objects) AddThreeDDragonsToViewport(_vd.dpi.zoom);
 		if (_north_house_objects) AddThreeDAnimalsToViewport(_vd.dpi.zoom);
 		if (_north_house_objects) AddThreeDWitchesToViewport(_vd.dpi.zoom);
 		if (_north_house_objects) AddThreeDUfosToViewport(_vd.dpi.zoom);
+		FrameDiaryMainStep("pohled po staru: vozidla");
 		ViewportAddVehicles(&_vd.dpi);
 
 		ViewportAddKdtreeSigns(&_vd.dpi);
 
 		DrawTextEffects(&_vd.dpi);
 
+		FrameDiaryMainStep("pohled po staru: kresleni spritu");
 		if (!_vd.tile_sprites_to_draw.empty()) ViewportDrawTileSprites(&_vd.tile_sprites_to_draw);
 
 		for (auto &psd : _vd.parent_sprites_to_draw) {

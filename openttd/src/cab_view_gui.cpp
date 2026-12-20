@@ -456,6 +456,12 @@ void CabArrows::Drive(const Vehicle *v, DirectionKeys now, int ms)
 						return true;
 					}
 				}
+				/* Loading at a station: Up sends it off (CabDriveOp::Depart), once a press. */
+				if (key == DirectionKey::Up && !v->vehstatus.Test(VehState::Stopped) && v->current_order.IsType(OT_LOADING)) {
+					Command<Commands::CabDrive>::Post(v->tile, v->index, to_underlying(CabDriveOp::Depart));
+					this->done = "nahoru: odjet ze stanice";
+					return false;
+				}
 				if (key == DirectionKey::Up && v->vehstatus.Test(VehState::Stopped)) {
 					CabStartStop(v);
 					this->done = fmt::format("nahoru: rozjet ({})", v->vehstatus.Test(VehState::Stopped) ? "NEPOVEDLO SE, stoji dal" : "rozjeto");

@@ -9902,6 +9902,7 @@ void ThreeDGpuWatchFrame()
 					(now - at) / 1000.0,
 					kind >= 0 && kind < GPU_WAIT_KINDS ? fmt::format("ceka na kartu ({}) {:.1f} s", GPU_WAIT_NAMES[kind], (now - _watch_wait_from.load()) / 1000.0) : std::string("na kartu neceka"),
 					step, (now - _watch_step_at.load()) / 1000.0));
+			line("  " + FrameDiaryMainStepText());
 			const std::vector<std::string> marks = GetCrashTrace();
 			for (size_t i = marks.size() > 16 ? marks.size() - 16 : 0; i < marks.size(); i++) line("  " + marks[i]);
 		}

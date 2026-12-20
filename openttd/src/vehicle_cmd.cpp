@@ -1466,7 +1466,7 @@ CommandCost CmdCabDrive(DoCommandFlags flags, VehicleID veh_id, uint8_t op)
 {
 	Vehicle *v = Vehicle::GetIfValid(veh_id);
 	if (v == nullptr || !v->IsPrimaryVehicle() || v->vehstatus.Test(VehState::Crashed)) return CMD_ERROR;
-	if (op > to_underlying(CabDriveOp::Hover)) return CMD_ERROR;
+	if (op > to_underlying(CabDriveOp::Depart)) return CMD_ERROR;
 	CommandCost ret = CheckOwnership(v->owner);
 	if (ret.Failed()) return ret;
 	const CabDriveOp what = static_cast<CabDriveOp>(op);
@@ -1535,6 +1535,21 @@ CommandCost CmdCabDrive(DoCommandFlags flags, VehicleID veh_id, uint8_t op)
 			}
 			SetWindowDirty(WindowClass::FirstPerson, 0);
 			SetWindowDirty(WindowClass::VehicleView, a->index);
+		}
+		return CommandCost();
+	}
+	if (what == CabDriveOp::Depart) {
+		/* Up in the cab of a vehicle loading at a station (the player's jizda.log, 20. 12.: a train standing at a
+		 * platform, "nakladka", Up pressed and nothing -- Up only raised the limit of its speed, the loading held it):
+		 * its loading of this stop ends as it would by its order -- what it brings unloaded, nothing more loaded, no
+		 * time waited -- and it leaves the usual way, on to its next order. Only the copy of the order it works on. */
+		if (!v->current_order.IsType(OT_LOADING)) return CMD_ERROR;
+		if (flags.Test(DoCommandFlag::Execute)) {
+			v->current_order.SetLoadType(OrderLoadType::NoLoad);
+			v->current_order.SetWaitTime(0);
+			v->current_order.SetWaitTimetabled(false);
+			SetWindowDirty(WindowClass::FirstPerson, 0);
+			SetWindowDirty(WindowClass::VehicleView, v->index);
 		}
 		return CommandCost();
 	}

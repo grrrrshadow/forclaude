@@ -18,6 +18,7 @@
 #define FRAME_DIARY_H
 
 #include <cstddef>
+#include <string>
 #include <cstdint>
 #include <string>
 
@@ -50,5 +51,10 @@ std::string FrameDiaryTakeWindowPaints();
 size_t FrameDiaryMemoryMB();
 std::string FrameDiaryHeapText();
 void GiveFreedMemoryBack();
+
+/* The step the main thread is at, for the watch of a freeze (zamrznuti.log, ThreeDGpuWatchFrame()). */
+void FrameDiaryMainStep(const char *what);
+void FrameDiaryMainWindow(int window_class);
+std::string FrameDiaryMainStepText();
 
 #endif /* FRAME_DIARY_H */

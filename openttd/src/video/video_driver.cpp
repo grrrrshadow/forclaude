@@ -141,11 +141,13 @@ void VideoDriver::Tick()
 		};
 
 		/* Locking video buffer can block (especially with vsync enabled), do it before taking game state lock. */
+		FrameDiaryMainStep("buffer obrazovky");
 		this->LockVideoBuffer();
 		lap(parts.buffer);
 
 		{
 			/* Tell the game-thread to stop so we can have a go. */
+			FrameDiaryMainStep("zamek hry");
 			std::lock_guard<std::mutex> lock_wait(this->game_thread_wait_mutex);
 			std::lock_guard<std::mutex> lock_state(this->game_state_mutex);
 			lap(parts.lock);
@@ -154,6 +156,7 @@ void VideoDriver::Tick()
 			 * new values when-ever we can. */
 			InteractiveRandom();
 
+			FrameDiaryMainStep("prikazy");
 			this->DrainCommandQueue();
 
 			/* What the agent's interface was asked (agent_api.h): here, on the thread that draws, the screen's
@@ -168,6 +171,7 @@ void VideoDriver::Tick()
 			 * "klavesy" 2 to 10 s a frame while dragging the map). What is left waits for the next frame; the
 			 * moves wait merged into one, as the system keeps them. */
 			{
+				FrameDiaryMainStep("zpravy systemu");
 				const auto messages_started = std::chrono::steady_clock::now();
 				const auto messages_until = messages_started + this->GetDrawInterval();
 				while (this->PollEvent()) {
@@ -179,6 +183,7 @@ void VideoDriver::Tick()
 				}
 				parts.messages_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - messages_started).count();
 			}
+			FrameDiaryMainStep("vstup ovladace");
 			this->InputLoop();
 
 			/* Check if the fast-forward button is still pressed. */
@@ -190,6 +195,7 @@ void VideoDriver::Tick()
 				this->fast_forward_via_key = false;
 			}
 
+			FrameDiaryMainStep("vstup hry");
 			::InputLoop();
 			lap(parts.input);
 
@@ -198,10 +204,12 @@ void VideoDriver::Tick()
 				::UpdateWindows();
 			}
 
+			FrameDiaryMainStep("systemove sprity");
 			this->PopulateSystemSprites();
 			lap(parts.windows);
 		}
 
+		FrameDiaryMainStep("obraz na obrazovku");
 		this->CheckPaletteAnim();
 		this->Paint();
 
@@ -209,6 +217,7 @@ void VideoDriver::Tick()
 		lap(parts.paint);
 		parts.total = std::chrono::duration<double, std::milli>(mark - started).count();
 		FrameDiaryDraw(parts);
+		FrameDiaryMainStep("mezi snimky");
 		/* A long frame held the game's lock, the game's thread could not tick meanwhile: it may catch up before the next
 		 * frame takes the lock again (cota PRO-HRU.md section 7: on the phone the ticks fell from 37 a second to 4-13). */
 		if (this->is_game_threaded && parts.total > CATCH_UP_AFTER_MS) this->catch_up_till = mark + std::chrono::milliseconds(CATCH_UP_AFTER_MS);

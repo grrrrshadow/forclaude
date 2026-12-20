@@ -51,6 +51,7 @@ enum class CabDriveOp : uint8_t {
 	Drop = 11,        ///< an aircraft in the air: what it carries let go over where it is -- a bomb for each car of explosives aboard, else, empty, the smoke of a raid (DropRaidPayload())
 	Fire = 12,        ///< an aircraft in the air: a shot straight ahead of it -- a rocket carrying a car's explosives, a bomb where it lands, else the machine gun, the smoke of a raid there (FireRaidRocket())
 	Hover = 13,       ///< a helicopter flown freely: it stops where it is and hangs there (Vehicle::cab_reverse, as an aircraft's), Forward on again
+	Depart = 14,      ///< loading at a station: no more loaded and no time waited, it leaves as soon as what it brings is unloaded (CmdCabDrive())
 };
 
 /** The slowest speed the brake of the cab holds a vehicle to (CabSpeed()); braked further it stops. */
