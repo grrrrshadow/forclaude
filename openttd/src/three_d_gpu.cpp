@@ -893,6 +893,7 @@ struct GpuTexture {
 	size_t bytes = 0;
 	uint64_t used = 0;
 	uint8_t channels = 4; ///< of a mask only those its programs read (MaskOnCard())
+	bool holes = false;   ///< its holes left holes, not filled from beside (ThreeDObjectTexture::holes)
 };
 std::unordered_map<uint64_t, GpuShape> _card_shapes;
 std::unordered_map<uint64_t, GpuIndices> _card_indices;
@@ -1949,7 +1950,7 @@ void main()
 
 /* A building among what stands on the turned map (DrawStandingOnCard()), with MAP_BUILDING_VERTEX: each pixel at its
  * middle the texel under it -- one the texture has nothing for (0) takes the nearest drawn within three, as the
- * processor (DrawTexturedTriangle() of viewport.cpp) --, as see-through as its texel (a yard's grass with the paths of the ground through it,
+ * processor (DrawTexturedTriangle() of viewport.cpp), not in a texture of holes (u_holes, a tree's needles) --, as see-through as its texel (a yard's grass with the paths of the ground through it,
  * the colleague's pv_dvur_trava), not lit; or its lit glass at night (u_night), each pixel its texel as it is where the
  * texture has one, whole, marked lit. Its first texture painted as it is drawn where the card paints it (u_parts, as
  * EYE_BUILDING_FRAGMENT: no painted copy of the texture a house; u_turn the side the surface's normal is taken to, the
@@ -1957,6 +1958,7 @@ void main()
 const char *const STANDING_BUILDING_FRAGMENT = "#version 330 core\n" STANDING_ORDER_GLSL R"(
 uniform sampler2D u_tex;
 uniform int u_night;
+uniform int u_holes; // its holes left holes (ThreeDObjectTexture::holes)
 uniform float u_order;
 uniform int u_parts;
 uniform float u_turn;
@@ -2004,7 +2006,7 @@ void main()
 	if (at.x < 0 || at.y < 0 || at.x >= size.x || at.y >= size.y) discard;
 	vec4 t = texelFetch(u_tex, at, 0);
 	if (t == vec4(0.0)) {
-		if (u_night != 0) discard;
+		if (u_night != 0 || u_holes != 0) discard;
 		for (int k = 0; k < 24; k++) {
 			ivec2 n = at + NEAR[k];
 			if (n.x < 0 || n.y < 0 || n.x >= size.x || n.y >= size.y) continue;
@@ -4068,6 +4070,7 @@ const GpuTexture *TextureOnCard(const ThreeDObjectTexture &t)
 	gl.glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 	gl.glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, t.w, t.h, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, t.px.data());
 	g.bytes = static_cast<size_t>(t.w) * t.h * 4;
+	g.holes = t.holes;
 	g.used = _card_clock;
 	_card_bytes += g.bytes;
 	_card_bytes_of[2] += g.bytes;
@@ -6149,6 +6152,7 @@ bool DrawStandingOnCard(ThreeDGpuStanding &s)
 	/* The buildings' uniforms as last set (a uniform keeps its value with its program whatever is used meanwhile): set
 	 * again only when another. -1 / NaN not known. */
 	int lean_u_parts = -1;
+	int lean_holes = -1; ///< u_holes as last set
 	std::array<float, 3> lean_u_metres{NAN, NAN, NAN};
 	auto lean_forget = [&]() {
 		lean_cull = -1;
@@ -6259,6 +6263,7 @@ bool DrawStandingOnCard(ThreeDGpuStanding &s)
 	};
 	/* A building: its depth cleared over its rectangle, its triangles by texture and side, at night its lit glass. */
 	std::vector<GLuint> textures;
+	std::vector<uint8_t> texture_holes; ///< of each of textures: its holes left holes (GpuTexture::holes)
 	std::vector<float> night;
 	std::vector<uint8_t> cell_in;
 	std::vector<GLint> firsts;
@@ -6280,6 +6285,7 @@ bool DrawStandingOnCard(ThreeDGpuStanding &s)
 			return false;
 		}
 		textures.clear();
+		texture_holes.clear();
 		if (s.held_only) {
 			for (uint64_t uid : b.texture_uids) {
 				const GpuTexture *g = uid != 0 ? HeldTextureOnCard(uid) : nullptr;
@@ -6288,6 +6294,7 @@ bool DrawStandingOnCard(ThreeDGpuStanding &s)
 					return false;
 				}
 				textures.push_back(g != nullptr ? g->name : 0);
+				texture_holes.push_back(g != nullptr && g->holes ? 1 : 0);
 			}
 		} else {
 			for (const ThreeDObjectTexture *t : b.building.textures) {
@@ -6301,6 +6308,7 @@ bool DrawStandingOnCard(ThreeDGpuStanding &s)
 					return false;
 				}
 				textures.push_back(g != nullptr ? g->name : 0);
+				texture_holes.push_back(g != nullptr && g->holes ? 1 : 0);
 			}
 		}
 		/* What paints its first texture (ThreeDGpuBuildingPaint): the masks as they are, the patterns repeating and
@@ -6387,11 +6395,12 @@ bool DrawStandingOnCard(ThreeDGpuStanding &s)
 		/* Its paint (STANDING_BUILDING_FRAGMENT): the masks on the units 1 to 4, the patterns on 5 to 8, for its runs
 		 * of its first texture. The uniforms' places looked up once a program, not for every building. */
 		static GLuint paint_program = 0;
-		static GLint u_parts = -1, u_metres = -1, u_turn = -1, night_at = -1, u_order = -1;
+		static GLint u_parts = -1, u_metres = -1, u_turn = -1, night_at = -1, u_order = -1, u_holes = -1;
 		static std::array<GLint, THREE_D_GPU_BUILDING_PAINTS> u_colour, u_about;
 		if (paint_program != bp.program) {
 			paint_program = bp.program;
 			night_at = gl.glGetUniformLocation(bp.program, "u_night");
+			u_holes = gl.glGetUniformLocation(bp.program, "u_holes");
 			u_order = gl.glGetUniformLocation(bp.program, "u_order");
 			u_parts = gl.glGetUniformLocation(bp.program, "u_parts");
 			u_metres = gl.glGetUniformLocation(bp.program, "u_metres");
@@ -6524,6 +6533,12 @@ bool DrawStandingOnCard(ThreeDGpuStanding &s)
 			if (!lean || lean_tex0 != textures[r.texture]) {
 				gl.glBindTexture(GL_TEXTURE_2D, textures[r.texture]);
 				lean_tex0 = textures[r.texture];
+			}
+			/* A texture of holes (a tree's needles): its holes not filled from beside (STANDING_BUILDING_FRAGMENT). */
+			const int holes = r.texture < texture_holes.size() ? texture_holes[r.texture] : 0;
+			if (!lean || holes != lean_holes) {
+				gl.glUniform1i(u_holes, holes);
+				lean_holes = holes;
 			}
 			if (firsts.size() > 1 && gl.glMultiDrawArrays != nullptr) {
 				gl.glMultiDrawArrays(GL_TRIANGLES, firsts.data(), counts.data(), static_cast<GLsizei>(firsts.size()));

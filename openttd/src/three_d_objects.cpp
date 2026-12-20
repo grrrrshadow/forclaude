@@ -15395,6 +15395,13 @@ static constexpr size_t CELL_MIXED_SHARE = 200;
  * soft, its alpha as it is (a material "BLEND": see-through by it, ThreeDVehicleShape::BlendsByTexel()), none where 0.
  * Of few colours in cells, the coarsest level that keeps them noted (ThreeDObjectTexture::coarsest).
  */
+/** The levels of a picture with holes keep as many as it has (DecodeTextureLevels()); off, a texel opaque where half of the four under it are ('test3d diry 0|1'). */
+bool _texture_holes_kept = true;
+/** A picture of at least this share of holes is of holes (ThreeDObjectTexture::holes): the trees of cards 0.74 to 0.82, the buildings' and the bushes' 0. */
+static constexpr double TEXTURE_HOLES_SHARE = 0.6;
+/** Its holes left holes where triangles draw from it (ThreeDObjectTexture::holes; 'test3d diry vyplnit 0|1'); off, filled from beside as before 20. 12. */
+bool _texture_holes_left = true;
+
 static void DecodeTextureLevels(const std::vector<uint8_t> &png, std::vector<ThreeDObjectTexture> &levels, uint32_t flat, bool halved, const std::vector<float> *cover, bool soft)
 {
 	auto texel = [soft](uint8_t r, uint8_t g, uint8_t b, uint8_t a) -> uint32_t {
@@ -15441,6 +15448,11 @@ static void DecodeTextureLevels(const std::vector<uint8_t> &png, std::vector<Thr
 		t.w = t.h = 1;
 		t.px.assign(1, flat != 0 ? flat : Colour(150, 150, 150).data);
 	}
+	/* Mostly holes (ThreeDObjectTexture::holes): told before the rest of it is filled from what is drawn. */
+	if (!soft && t.px.size() > 1) {
+		const size_t holes = static_cast<size_t>(std::ranges::count(t.px, 0u));
+		t.holes = _texture_holes_left && holes >= t.px.size() * TEXTURE_HOLES_SHARE;
+	}
 	/* Where the model draws from it, when that is known (a texture of a .glb, a mask of its layout): the rest filled. */
 	std::vector<uint8_t> drawn;
 	const auto cover_start = std::chrono::steady_clock::now();
@@ -15467,21 +15479,48 @@ static void DecodeTextureLevels(const std::vector<uint8_t> &png, std::vector<Thr
 	}
 	int unmixed = 0;
 	bool mixing = !few_colours;
+	/* A picture with holes (the branches of a tree as cards, the player 20. 12.: "stromečky shora ze třech kuželů"):
+	 * each level keeps as many of its texels drawn from holes as the picture does. A texel opaque where half of the
+	 * four it covers are made each level a little more opaque, the needles of a spruce's card at a sixteenth one
+	 * solid triangle. So each texel's share of opaque texels of the picture under it is carried on, and of each level
+	 * the most covered as many opaque as the picture has. */
+	std::vector<float> cover_a;
+	double opaque_share = 1.0;
+	if (!soft && halved && _texture_holes_kept) {
+		size_t counted = 0, opaque = 0;
+		cover_a.resize(t.px.size());
+		for (size_t i = 0; i < t.px.size(); i++) {
+			cover_a[i] = t.px[i] != 0 ? 1.0f : 0.0f;
+			if (!drawn.empty() && !drawn[i]) continue;
+			counted++;
+			if (t.px[i] != 0) opaque++;
+		}
+		opaque_share = counted > 0 ? static_cast<double>(opaque) / counted : 1.0;
+		if (opaque_share >= 1.0 || opaque_share <= 0.0) cover_a.clear();
+	}
 	levels.push_back(std::move(t));
 	while (halved && (levels.back().w > 1 || levels.back().h > 1)) {
 		const ThreeDObjectTexture &a = levels.back();
 		ThreeDObjectTexture b;
 		b.w = std::max(1, a.w / 2);
 		b.h = std::max(1, a.h / 2);
+		b.holes = a.holes;
 		b.px.resize(static_cast<size_t>(b.w) * b.h);
 		/* A texel of the smaller texture is the mean of the four it covers -- of those drawn from, when that is known:
 		 * the filled ones are not mixed in, and it is drawn from when any of them is (then filled again). */
 		std::vector<uint8_t> drawn_b;
 		if (!drawn.empty()) drawn_b.assign(b.px.size(), 0);
+		std::vector<float> cover_b;
+		std::vector<uint32_t> colour_b;
+		if (!cover_a.empty()) {
+			cover_b.assign(b.px.size(), 0.0f);
+			colour_b.assign(b.px.size(), 0);
+		}
 		size_t texels = 0, mixed = 0;
 		for (int y = 0; y < b.h; y++) {
 			for (int x = 0; x < b.w; x++) {
 				uint r = 0, g = 0, bl = 0, n = 0, holes = 0, alpha = 0;
+				float covered = 0;
 				bool any_drawn = false;
 				uint8_t lo[3] = {255, 255, 255}, hi[3] = {0, 0, 0};
 				for (int k = 0; k < 4; k++) {
@@ -15489,6 +15528,7 @@ static void DecodeTextureLevels(const std::vector<uint8_t> &png, std::vector<Thr
 					const size_t at = static_cast<size_t>(sy) * a.w + sx;
 					if (!drawn.empty() && !drawn[at]) continue;
 					any_drawn = true;
+					if (!cover_a.empty()) covered += cover_a[at];
 					uint32_t p = a.px[at];
 					if (p == 0) {
 						holes++;
@@ -15511,7 +15551,13 @@ static void DecodeTextureLevels(const std::vector<uint8_t> &png, std::vector<Thr
 					if (n > 1 && std::max({hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}) > CELL_MIXED) mixed++;
 				}
 				const size_t to = static_cast<size_t>(y) * b.w + x;
-				if (soft) {
+				if (!cover_b.empty()) {
+					/* Opaque or not after the level is all summed (below); its colour the mean of the opaque ones. */
+					if (!drawn.empty()) drawn_b[to] = any_drawn ? 1 : 0;
+					const uint samples = n + holes;
+					cover_b[to] = samples > 0 ? covered / samples : 0.0f;
+					colour_b[to] = n > 0 ? Colour(r / n, g / n, bl / n).data : 0;
+				} else if (soft) {
 					/* Its alpha the mean of the four, none counted as nothing. */
 					const uint mean = alpha / 4;
 					b.px[to] = n > 0 && mean > 0 ? Colour(r / n, g / n, bl / n, mean).data : 0;
@@ -15523,8 +15569,25 @@ static void DecodeTextureLevels(const std::vector<uint8_t> &png, std::vector<Thr
 				}
 			}
 		}
+		if (!cover_b.empty()) {
+			/* The least cover an opaque texel has: of the texels drawn from as many opaque as the picture's share. */
+			std::vector<float> order;
+			order.reserve(cover_b.size());
+			for (size_t i = 0; i < cover_b.size(); i++) {
+				if (drawn_b.empty() || drawn_b[i]) order.push_back(colour_b[i] != 0 ? cover_b[i] : 0.0f);
+			}
+			const size_t keep = static_cast<size_t>(std::lround(opaque_share * order.size()));
+			float least = 2.0f;
+			if (keep > 0 && !order.empty()) {
+				const size_t at = std::min(keep, order.size()) - 1;
+				std::nth_element(order.begin(), order.begin() + at, order.end(), std::greater<float>());
+				least = std::max(order[at], 1e-6f);
+			}
+			for (size_t i = 0; i < cover_b.size(); i++) b.px[i] = colour_b[i] != 0 && cover_b[i] >= least ? colour_b[i] : 0;
+		}
 		if (!drawn.empty()) FillTexelsNotDrawn(b, drawn_b);
 		drawn = std::move(drawn_b);
+		cover_a = std::move(cover_b);
 		levels.push_back(std::move(b));
 		/* Its cells whole yet: hardly a texel drawn from mixes two colours (their edges where a triangle draws over one). */
 		if (!mixing && texels > 0 && mixed * CELL_MIXED_SHARE <= texels) {

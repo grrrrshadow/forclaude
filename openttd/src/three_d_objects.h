@@ -128,6 +128,13 @@ struct ThreeDObjectTexture {
 	 * while the card holds it (ThreeDGpuHoldsTexture()); for the processor it has nothing, and is made again.
 	 */
 	bool card_only = false;
+	/**
+	 * A picture mostly of holes (the trees of cards, their needles and leaves; DecodeTextureLevels()): a hole where a
+	 * triangle draws from it is left a hole, not filled from the texel beside it as at the edges of the sprites'
+	 * pictures (DrawTexturedTriangle() of viewport.cpp, the card's STANDING_BUILDING_FRAGMENT) -- the needles of a
+	 * spruce's crown seen from above were one solid cone (the player, 20. 12.: "stromečky shora ze třech kuželů").
+	 */
+	bool holes = false;
 };
 
 /**

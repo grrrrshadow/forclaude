@@ -11730,6 +11730,22 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		_textures_card_only = number(2).value_or(1) != 0;
 		IConsolePrint(CC_DEFAULT, "test3d: texturykarty {}", _textures_card_only ? 1 : 0);
 		return true;
+	} else if (what == "diry" && argv.size() > 3 && argv[2] == "vyplnit") {
+		/* 'diry vyplnit 0|1': a texture mostly of holes (a tree's needles, ThreeDObjectTexture::holes) drawn with its
+		 * holes left holes (0), or filled from the texel beside as the sprites' edges (1, as before 20. 12.: the
+		 * spruces' crowns seen from above solid cones); for the textures read after it. */
+		extern bool _texture_holes_left;
+		_texture_holes_left = number(3).value_or(0) == 0;
+		IConsolePrint(CC_DEFAULT, "test3d: diry vyplnit {}", _texture_holes_left ? 0 : 1);
+		return true;
+	} else if (what == "diry" && argv.size() > 2) {
+		/* 'diry 0|1': the levels of a texture with holes keep as many of them as its picture (1, DecodeTextureLevels()
+		 * of three_d_objects.cpp: the cards of the trees' branches), or a texel opaque where half under it are (0, as
+		 * before 20. 12.: the spruces of the forest of solid triangles); for the textures read after it. */
+		extern bool _texture_holes_kept;
+		_texture_holes_kept = number(2).value_or(1) != 0;
+		IConsolePrint(CC_DEFAULT, "test3d: diry {}", _texture_holes_kept ? 1 : 0);
+		return true;
 	} else if (what == "texturycisla" && argv.size() > 2) {
 		/* 'texturycisla 0|1': a texture made again of its picture keeps its levels' numbers (1, KeepLevelNumbers() of
 		 * three_d_objects.cpp); or takes numbers of its own, the card putting it on again beside what it held (0, as

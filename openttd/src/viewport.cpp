@@ -6764,7 +6764,8 @@ static void DrawObjectInto(uint32_t *dst, int pitch, int fw, int fh, const Objec
 		}
 		const uint8_t k = shape.TriangleTexture(t);
 		const ThreeDObjectTexture *tt = k < texs.size() ? texs[k] : tex;
-		DrawTexturedTriangle(dst, pitch, fw, fh, tt->px.data(), tt->w, tt->h, verts[shape.tri[t]], verts[shape.tri[t + 1]], verts[shape.tri[t + 2]], true, zb.data(), nullptr, row_lo, row_hi);
+		/* A texture of holes (a tree's needles): its holes stay (ThreeDObjectTexture::holes). */
+		DrawTexturedTriangle(dst, pitch, fw, fh, tt->px.data(), tt->w, tt->h, verts[shape.tri[t]], verts[shape.tri[t + 1]], verts[shape.tri[t + 2]], !tt->holes, zb.data(), nullptr, row_lo, row_hi);
 	}
 	};
 	const int rows = zy1 - zy0 + 1;
