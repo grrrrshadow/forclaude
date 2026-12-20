@@ -11628,7 +11628,8 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		auto x = number(2), y = number(3);
 		if (!x.has_value() || !y.has_value()) return true;
 		const TileIndex at = TileXY(*x, *y);
-		const RailType rt = argv[5] == "v" ? RAILTYPE_POWER_LINE : RAILTYPE_PIPE;
+		/* "k": an ordinary railway (a bridge of it on the level, the walker up its ramp, TEMATA 541). */
+		const RailType rt = argv[5] == "v" ? RAILTYPE_POWER_LINE : argv[5] == "k" ? RAILTYPE_RAIL : RAILTYPE_PIPE;
 		AutoRestoreBackup cur_company(_current_company, _local_company);
 		CommandCost done;
 		if (argv[4] == "most" || argv[4] == "tunel") {

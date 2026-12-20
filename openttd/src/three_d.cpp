@@ -19,6 +19,7 @@
 #include "map_func.h"
 #include "tile_map.h"
 #include "bridge_map.h"
+#include "tunnelbridge_map.h"
 #include "window_func.h"
 #include "window_gui.h"
 #include "viewport_type.h"
@@ -482,7 +483,21 @@ double GroundZF(double x, double y, bool ground_vehicle)
 	const int ix = std::min(static_cast<int>(x), max_x), iy = std::min(static_cast<int>(y), max_y);
 	const double game = GetSlopePixelZ(ix, iy, ground_vehicle);
 	const TileIndex tile = TileVirtXY(ix, iy);
-	const auto [slope, z] = GetFoundationPixelSlope(tile);
+	auto [slope, z] = GetFoundationPixelSlope(tile);
+	/* The ramp of a bridge's end on level land, as a vehicle goes up it (GetSlopePixelZ_TunnelBridge()): its plane over
+	 * the whole tile. The land's own plane is level, the game's goes up by whole units -- level till it differed by
+	 * more than one, then the game's at once, two units up: the walker steps up at most one and a half, it stood at
+	 * the foot of the ramp (the player, 20. 12.: "on a bridge built on the level I cannot walk, I do not get up on
+	 * it"; between slopes the end is levelled on a foundation, there it walked). */
+	if (ground_vehicle && IsTileType(tile, TileType::TunnelBridge) && IsBridge(tile) && GetTileSlope(tile) == SLOPE_FLAT) {
+		switch (GetTunnelBridgeDirection(tile)) {
+			case DiagDirection::NE: slope = SLOPE_NE; break;
+			case DiagDirection::SE: slope = SLOPE_SE; break;
+			case DiagDirection::SW: slope = SLOPE_SW; break;
+			case DiagDirection::NW: slope = SLOPE_NW; break;
+			default: break;
+		}
+	}
 	const double own = z + GetPartialZF(x - TileX(tile) * static_cast<double>(TILE_SIZE), y - TileY(tile) * static_cast<double>(TILE_SIZE), slope);
 	return std::abs(own - game) <= 1.0 ? own : game;
 }
