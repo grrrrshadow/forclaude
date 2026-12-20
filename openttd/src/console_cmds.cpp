@@ -11809,6 +11809,18 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		if (number(3).has_value()) _standing_paint_turn = *number(3) < 0 ? -1.0f : 1.0f;
 		IConsolePrint(CC_DEFAULT, "test3d: domykartou {}", _eye_buildings_card_paint ? 1 : 0);
 		return true;
+	} else if (what == "pamet" && argv.size() > 3 && argv[2] == "vracet") {
+		/* 'pamet vracet 0|1': what the heaps kept given back to the system after the 3D things are forgotten (1; GiveFreedMemoryBack()), or kept (0). */
+		extern bool _give_freed_memory_back;
+		_give_freed_memory_back = number(3).value_or(1) != 0;
+		IConsolePrint(CC_DEFAULT, "test3d: pamet vracet {}", _give_freed_memory_back ? "ano" : "ne");
+		return true;
+	} else if (what == "pamet" && argv.size() > 2 && argv[2] == "vrat") {
+		/* 'pamet vrat': given back now, the diary's line of the heaps after (FrameDiaryHeapText()). */
+		const size_t before = FrameDiaryMemoryMB();
+		GiveFreedMemoryBack();
+		IConsolePrint(CC_DEFAULT, "test3d: pamet vrat {} -> {} MB; {}", before, FrameDiaryMemoryMB(), FrameDiaryHeapText());
+		return true;
 	} else if (what == "pamet" && argv.size() > 2 && argv[2] == "tvary") {
 		/* 'pamet tvary': the vehicles' shapes holding the most (RigDescribeBiggestShapes()). */
 		extern std::string RigDescribeBiggestShapes();

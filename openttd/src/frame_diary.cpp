@@ -24,6 +24,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <utility>
 #include <charconv>
 #include <chrono>
 #include <ctime>
@@ -34,8 +35,10 @@
 #if defined(_WIN32)
 #	include <windows.h>
 #	include <psapi.h>
+#	include <malloc.h>
 #elif defined(__linux__)
 #	include <unistd.h>
+#	include <malloc.h>
 #endif
 
 #include "safeguards.h"
@@ -246,7 +249,7 @@ void WriteLine(std::chrono::steady_clock::time_point now)
 				" okno oci = vykresleni platna z oci do okna, zem = cekani na kartu u zeme otocene plochy; druhy oken = ktera okna kreslila nejdel (kusu a ms za 5 s, mapa i s herni plochou);"
 				" tiky hry na svem vlakne; oci sber = sber pohledu z oci na hlavnim vlakne (soubezne = kolikrat behem kresleni predchoziho snimku kartou), oci kresleni = na jeho vlakne;"
 				" z toho na karte: priprava = procesor chysta trojuhelniky, karta = posilani a kresleni kartou, rohu = kolik rohu trojuhelniku na snimek jde na kartu;"
-				" procesorem = snimky kreslene bez karty; pamet = kolik pameti si hra vzala, karta = kolik drzi graficka karta;"
+				" procesorem = snimky kreslene bez karty; pamet = kolik pameti si hra vzala (haldy: kolik z ni dano hre, kolik drzi haldy, uvolneno a drzeno = co hra pustila a halda si nechala, mimo haldy = ovladac karty a velke bloky), karta = kolik drzi graficka karta;"
 				" otocena = kresleni otocene mapy na snimek: sprity do textur, stopy domu, polozeni zeme, sber, plakaty, modely (domy kreslene procesorem), a kolik bloku vzalo zem z drzeneho pohledu; zmen naraz = zmeny hlavni mapy polozene kartou jednim kusem (a proc ne), po kouscich = v kolika obdelnicich z nich karta kreslila (a kolik procent plochy kusu), v malych oknech = totez v oknech vozidel a dalsich pohledech; stojici procesorem = bloky, kde co stoji kreslil procesor (bez zeme karty, nebo karta vratila; proc v obrazky: what stands on);"
 				" obrazky = kolik obrazku 3D objektu se udelalo (vozidla, podoby) a co delala karta, nacteno hlavnim vlaknem = tvary a textury 3D objektu, ktere si hlavni vlakno nacetlo samo nebo na ne cekalo (to drzi klik i snimek);"
 				" pamet 3d = co drzi 3D objekty (tvary, textury, domy) a obrazky; cache spritu: kolik drzi z nastavenych MB, vyhozeno = sprity vyhozene z plne cache, znovu nacteno = kolik z vyhozenych se muselo nacist znovu a jak dlouho (cache je mala, kdyz je to hodne), nejpomalejsi = ktere sprity to byly (cislo, soubor, druh, kB, ms), poprve nacteno = sprity prectene ze souboru poprve (a za kolik ms), znovu pro jemnejsi zoom = sprity prectene drive pro hrubsi zoom, ktere se kreslily jemneji (sada bez jemnych urovni se zvetsuje jen do zoomu, ve kterem se kresli), sprity 3D vozidel hlavnim vlaknem = kolik spritu vozidel z 3D modelu prevedlo hlavni vlakno a jak dlouho (drzi snimek);"
@@ -258,18 +261,90 @@ void WriteLine(std::chrono::steady_clock::time_point now)
 	const int n = std::max(1, _frames);
 	const uint32_t card_frames = _eye_card.count.load();
 	const uint64_t corners = _eye_corners.exchange(0);
-	fmt::print(*_diary, "{} {} | snimku {:.1f}/s | nejdelsi {:.0f} ms (buffer {:.0f}, zamek {:.0f}, klavesy {:.0f}, okna {:.0f}, obraz {:.0f}) | prumer {:.0f} ms (buffer {:.0f}, zamek {:.0f}, klavesy {:.0f}, okna {:.0f}, obraz {:.0f}) | zpravy {:.1f} na snimek {:.1f} ms, nejvic {}, nejdelsi snimek {} za {:.0f} ms, odlozeno {}x | hodiny {} | bloky {} | mapa {} | okno oci {} | zem {} | druhy oken {} | tiky hry {} | oci sber {} | oci kresleni {} | priprava {} | karta {} | rohu {} | procesorem {}x | pamet {} MB | karta {} MB | otocena {} | obrazky {} | pamet 3d {}\n",
+	fmt::print(*_diary, "{} {} | snimku {:.1f}/s | nejdelsi {:.0f} ms (buffer {:.0f}, zamek {:.0f}, klavesy {:.0f}, okna {:.0f}, obraz {:.0f}) | prumer {:.0f} ms (buffer {:.0f}, zamek {:.0f}, klavesy {:.0f}, okna {:.0f}, obraz {:.0f}) | zpravy {:.1f} na snimek {:.1f} ms, nejvic {}, nejdelsi snimek {} za {:.0f} ms, odlozeno {}x | hodiny {} | bloky {} | mapa {} | okno oci {} | zem {} | druhy oken {} | tiky hry {} | oci sber {} | oci kresleni {} | priprava {} | karta {} | rohu {} | procesorem {}x | pamet {} MB ({}) | karta {} MB | otocena {} | obrazky {} | pamet 3d {}\n",
 			clock, Looking(), _frames / secs, _longest.total, _longest.buffer, _longest.lock, _longest.input, _longest.windows, _longest.paint,
 			_sum.total / n, _sum.buffer / n, _sum.lock / n, _sum.input / n, _sum.windows / n, _sum.paint / n,
 			static_cast<double>(_sum.messages) / n, _sum.messages_ms / n, _most_messages, _longest.messages, _longest.messages_ms, _sum.messages_cut,
 			_windows_timers.Take(), _windows_blocks.Take(), _map_blocks.Take(), _eye_window.Take(), _ground_waits.Take(), TakeWindowPaints(),
 			_game_ticks.Take(), EyeCollectedTaken(), _eye_drawn.Take(), _eye_prepared.Take(), _eye_card.Take(),
-			card_frames > 0 ? corners / card_frames : 0, _eye_by_cpu.exchange(0), FrameDiaryMemoryMB(), ThreeDGpuHeldMB(), TakeTurnedTimesForDiary(_frames), TakePicturesForDiary(), TakeThreeDMemoryForDiary());
+			card_frames > 0 ? corners / card_frames : 0, _eye_by_cpu.exchange(0), FrameDiaryMemoryMB(), FrameDiaryHeapText(), ThreeDGpuHeldMB(), TakeTurnedTimesForDiary(_frames), TakePicturesForDiary(), TakeThreeDMemoryForDiary());
 	fflush(*_diary);
 	_lines++;
 }
 
 } // namespace
+
+/**
+ * Of the memory the game holds (FrameDiaryMemoryMB()), what its heaps hold: given out to the game, and taken of the
+ * system all in all -- the rest of it freed but kept by the heaps --, and what is outside them (the graphics card's
+ * driver's copies, big blocks of its own). The player's diary #404: after the view from the eyes the game held 0.8 GB
+ * more for good, none of it what the diary counts (its 3D things were as before): kept by the heaps, or the driver's?
+ * @return the text, "-" not known (the heaps are not told by this system: HeapSummary() needs Windows 10, not Wine)
+ */
+extern uint64_t _heap_given_back_mb, _heap_given_back_times;
+extern double _heap_given_back_ms;
+std::string FrameDiaryHeapText()
+{
+#if defined(_WIN32)
+	using HeapSummaryFn = BOOL(WINAPI *)(HANDLE, DWORD, LPHEAP_SUMMARY);
+	static const HeapSummaryFn summary = reinterpret_cast<HeapSummaryFn>(reinterpret_cast<void *>(GetProcAddress(GetModuleHandleA("kernel32.dll"), "HeapSummary")));
+	if (summary == nullptr) return "-";
+	std::vector<HANDLE> heaps(64);
+	DWORD count = GetProcessHeaps(static_cast<DWORD>(heaps.size()), heaps.data());
+	if (count > heaps.size()) {
+		heaps.resize(count);
+		count = GetProcessHeaps(count, heaps.data());
+	}
+	size_t allocated = 0, committed = 0;
+	DWORD told = 0;
+	for (DWORD i = 0; i < count && i < heaps.size(); i++) {
+		HEAP_SUMMARY h{};
+		h.cb = sizeof(h);
+		if (!summary(heaps[i], 0, &h)) continue;
+		allocated += h.cbAllocated;
+		committed += h.cbCommitted;
+		told++;
+	}
+	if (told == 0) return "-";
+	const size_t all = FrameDiaryMemoryMB();
+	const size_t outside = all > (committed >> 20) ? all - (committed >> 20) : 0;
+	return fmt::format("haldy {}: dano hre {} MB, drzi {} MB (uvolneno a drzeno {} MB), mimo haldy {} MB, vraceno systemu {} MB za {}x ({:.0f} ms)", told, allocated >> 20, committed >> 20, (committed - std::min(committed, allocated)) >> 20, outside, std::exchange(_heap_given_back_mb, 0), std::exchange(_heap_given_back_times, 0), std::exchange(_heap_given_back_ms, 0.0));
+#elif defined(__linux__) && defined(__GLIBC__) && (__GLIBC__ > 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 33))
+	const struct mallinfo2 m = mallinfo2();
+	const size_t allocated = m.uordblks + m.hblkhd, held = m.arena + m.hblkhd;
+	const size_t all = FrameDiaryMemoryMB();
+	return fmt::format("halda: dano hre {} MB, drzi {} MB (uvolneno a drzeno {} MB), mimo haldu {} MB, vraceno systemu {} MB za {}x ({:.0f} ms)", allocated >> 20, held >> 20, (held - std::min(held, allocated)) >> 20, all > (held >> 20) ? all - (held >> 20) : 0, std::exchange(_heap_given_back_mb, 0), std::exchange(_heap_given_back_times, 0), std::exchange(_heap_given_back_ms, 0.0));
+#else
+	return "-";
+#endif
+}
+
+uint64_t _heap_given_back_mb = 0; ///< the diary: how much the last giving back of the heaps let go of (GiveFreedMemoryBack())
+uint64_t _heap_given_back_times = 0;
+double _heap_given_back_ms = 0; ///< and how long it took the main thread
+
+/**
+ * What the game freed and its heaps kept, given back to the system (after the 3D things not drawn a while were
+ * forgotten, ForgetUnusedThreeDObjectsNow()): the rig held 0.5 GB so (FrameDiaryHeapText()), the player's diary #404
+ * 0.8 GB more for good after the view from the eyes.
+ */
+void GiveFreedMemoryBack()
+{
+	const auto t0 = std::chrono::steady_clock::now();
+	const size_t before = FrameDiaryMemoryMB();
+#if defined(_WIN32)
+	_heapmin();
+	std::vector<HANDLE> heaps(64);
+	const DWORD count = GetProcessHeaps(static_cast<DWORD>(heaps.size()), heaps.data());
+	for (DWORD i = 0; i < count && i < heaps.size(); i++) HeapCompact(heaps[i], 0);
+#elif defined(__linux__) && defined(__GLIBC__)
+	malloc_trim(0);
+#endif
+	const size_t after = FrameDiaryMemoryMB();
+	_heap_given_back_mb += before > after ? before - after : 0;
+	_heap_given_back_times++;
+	_heap_given_back_ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
 
 /**
  * How much memory the game holds now, megabytes: what it took of the system for itself (on Windows its private bytes,

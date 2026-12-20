@@ -48,5 +48,7 @@ void FrameDiaryGroundWait(double ms);
 void FrameDiaryWindowPaint(uint16_t window_class, double ms);
 std::string FrameDiaryTakeWindowPaints();
 size_t FrameDiaryMemoryMB();
+std::string FrameDiaryHeapText();
+void GiveFreedMemoryBack();
 
 #endif /* FRAME_DIARY_H */

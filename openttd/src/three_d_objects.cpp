@@ -107,6 +107,7 @@
 #include "walker_inventory.h"
 #include "thread.h"
 
+#include "frame_diary.h"
 #include "safeguards.h"
 
 /** Every object read, and whether they were looked for yet (read whole: the lists stay as they are from then on). */
@@ -17596,6 +17597,7 @@ static void TrimThreeDPainted()
 	if (count > 0) Debug(misc, 1, "3D objects: {} painted textures of buildings not asked for let go of, {:.1f} MB", count, freed / (1024.0 * 1024.0));
 }
 
+bool _give_freed_memory_back = true; ///< Rig: what the heaps kept given back to the system after a forgetting (test3d pamet vracet 0|1)
 static void ForgetUnusedThreeDObjectsNow()
 {
 	/* Not while the pictures of the vehicles are being made on their thread (three_d_vehicle_object.cpp) or a frame
@@ -17691,6 +17693,9 @@ static void ForgetUnusedThreeDObjectsNow()
 	all_done();
 
 	if (forgotten > 0) Debug(misc, 1, "3D objects: {} not drawn for {} s forgotten", forgotten, THREE_D_FORGET_AFTER);
+	/* What they held, and what the eyes' textures and the like freed meanwhile, given back to the system: the heaps
+	 * kept it (the rig: 0.5 GB freed and kept; the player's #404: 0.8 GB more for good after the view from the eyes). */
+	if (_give_freed_memory_back) GiveFreedMemoryBack();
 }
 
 /** The clock of the objects on by a quarter of a minute, and what was not drawn for two minutes forgotten (ForgetUnusedThreeDObjectsNow()). */
