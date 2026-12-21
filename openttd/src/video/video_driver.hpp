@@ -394,8 +394,27 @@ protected:
 
 		/* If vsync, draw interval is decided by the display driver */
 		if (_video_vsync && this->uses_hardware_acceleration) return std::chrono::microseconds(0);
-		return std::chrono::microseconds(1000000 / _settings_client.gui.refresh_rate);
+		return std::chrono::microseconds(1000000 / this->GetDrawRate());
 	}
+
+public:
+	/**
+	 * How many pictures a second are drawn at most: the setting (gui.fps_limit), or with 0 the fastest monitor's
+	 * rate -- a game for a PC and VR glasses, not capped at 60 (the player, 21. 12.). Asked of the monitors once.
+	 */
+	uint GetDrawRate()
+	{
+		if (_settings_client.gui.fps_limit != 0) return _settings_client.gui.fps_limit;
+		if (this->monitor_draw_rate == 0) {
+			int best = 0;
+			for (int r : this->GetListOfMonitorRefreshRates()) best = std::max(best, r);
+			this->monitor_draw_rate = best >= 30 ? best : 240;
+		}
+		return this->monitor_draw_rate;
+	}
+
+protected:
+	uint monitor_draw_rate = 0; ///< The fastest monitor's rate, asked once (GetDrawRate()).
 
 	/** Execute all queued commands. */
 	void DrainCommandQueue()

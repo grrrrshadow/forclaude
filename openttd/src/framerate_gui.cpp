@@ -35,6 +35,8 @@
 
 #include "table/strings.h"
 
+#include "video/video_driver.hpp"
+
 #include "safeguards.h"
 
 static std::mutex _sound_perf_lock;
@@ -515,7 +517,7 @@ struct FramerateWindow : Window {
 		this->speed_gameloop.SetRate(gl_rate / _pf_data[PerformanceElement::GameLoop].expected_rate, 1.0);
 		if (this->IsShaded()) return; // in small mode, this is everything needed
 
-		this->rate_drawing.SetRate(_pf_data[PerformanceElement::Drawing].GetRate(), _settings_client.gui.refresh_rate);
+		this->rate_drawing.SetRate(_pf_data[PerformanceElement::Drawing].GetRate(), VideoDriver::GetInstance()->GetDrawRate());
 
 		int new_active = 0;
 		for (PerformanceElement e : EnumRange(PerformanceElement::End)) {

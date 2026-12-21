@@ -161,7 +161,7 @@ DropDownList BuildSetDropDownList(int *selected_index)
 	return list;
 }
 
-std::set<int> _refresh_rates = { 30, 60, 75, 90, 100, 120, 144, 240 };
+std::set<int> _refresh_rates = { 0, 30, 60, 75, 90, 100, 120, 144, 240 };
 
 /**
  * Add the refresh rate from the config and the refresh rates from all the monitors to
@@ -170,7 +170,7 @@ std::set<int> _refresh_rates = { 30, 60, 75, 90, 100, 120, 144, 240 };
 static void AddCustomRefreshRates()
 {
 	/* Add the refresh rate as selected in the config. */
-	_refresh_rates.insert(_settings_client.gui.refresh_rate);
+	_refresh_rates.insert(_settings_client.gui.fps_limit);
 
 	/* Add all the refresh rates of all monitors connected to the machine.  */
 	std::vector<int> monitor_rates = VideoDriver::GetInstance()->GetListOfMonitorRefreshRates();
@@ -556,8 +556,8 @@ struct GameOptionsWindow : Window {
 			case WID_GO_REFRESH_RATE_DROPDOWN: // Setup refresh rate dropdown
 				for (auto it = _refresh_rates.begin(); it != _refresh_rates.end(); it++) {
 					auto i = std::distance(_refresh_rates.begin(), it);
-					if (*it == _settings_client.gui.refresh_rate) *selected_index = i;
-					list.push_back(MakeDropDownListStringItem(GetString(STR_GAME_OPTIONS_REFRESH_RATE_ITEM, *it), i));
+					if (*it == _settings_client.gui.fps_limit) *selected_index = i;
+					list.push_back(MakeDropDownListStringItem(*it == 0 ? GetString(STR_GAME_OPTIONS_REFRESH_RATE_MONITOR) : GetString(STR_GAME_OPTIONS_REFRESH_RATE_ITEM, *it), i));
 				}
 				break;
 
@@ -621,7 +621,7 @@ struct GameOptionsWindow : Window {
 			case WID_GO_BASE_GRF_DROPDOWN:     return GetListLabel(BaseGraphics::GetUsedSet());
 			case WID_GO_BASE_SFX_DROPDOWN:     return GetListLabel(BaseSounds::GetUsedSet());
 			case WID_GO_BASE_MUSIC_DROPDOWN:   return GetListLabel(BaseMusic::GetUsedSet());
-			case WID_GO_REFRESH_RATE_DROPDOWN: return GetString(STR_GAME_OPTIONS_REFRESH_RATE_ITEM, _settings_client.gui.refresh_rate);
+			case WID_GO_REFRESH_RATE_DROPDOWN: return _settings_client.gui.fps_limit == 0 ? GetString(STR_GAME_OPTIONS_REFRESH_RATE_MONITOR) : GetString(STR_GAME_OPTIONS_REFRESH_RATE_ITEM, _settings_client.gui.fps_limit);
 			case WID_GO_RESOLUTION_DROPDOWN: {
 				auto current_resolution = GetCurrentResolutionIndex();
 
@@ -1511,8 +1511,8 @@ struct GameOptionsWindow : Window {
 				break;
 
 			case WID_GO_REFRESH_RATE_DROPDOWN: {
-				_settings_client.gui.refresh_rate = *std::next(_refresh_rates.begin(), index);
-				if (_settings_client.gui.refresh_rate > 60) {
+				_settings_client.gui.fps_limit = *std::next(_refresh_rates.begin(), index);
+				if (_settings_client.gui.fps_limit > 60) {
 					/* Show warning to the user that this refresh rate might not be suitable on
 					 * larger maps with many NewGRFs and vehicles. */
 					ShowErrorMessage(GetEncodedString(STR_GAME_OPTIONS_REFRESH_RATE_WARNING), {}, WarningLevel::Info);
