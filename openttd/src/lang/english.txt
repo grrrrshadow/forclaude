@@ -2404,6 +2404,27 @@ STR_WALKER_MAT_SELLS                                            :Mat sells:
 STR_WALKER_NURSE_SELLS                                          :A nurse of the church sells:
 STR_WALKER_NURSE_INSURANCE                                      :Health insurance for {COMMA} days: a nurse walks with you and heals you
 STR_WALKER_INSURED                                              :Health insurance: {COMMA} day{P "" s} left
+STR_WALKER_HOUBA_COIN                                           :Houba coin to draw: {NUM}
+STR_WALKER_HOUBA_COIN_WAITING                                   :Waiting to be collected: {NUM}
+STR_WALKER_HOUBA_COIN_DRAW                                      :Draw into a wallet
+STR_WALKER_HOUBA_COIN_SHOW                                      :Show the QR code
+STR_WALKER_HOUBA_COIN_OFF                                       :Drawing not switched on yet
+STR_WALKER_HOUBA_COIN_TOO_FEW                                   :{NUM} at least
+STR_HOUBA_COIN_CAPTION                                          :{WHITE}Houba coin
+STR_HOUBA_COIN_DESCRIPTION                                      :Meme coin, absolutely for nothing, a souvenir from the game: the mushroom.
+STR_HOUBA_COIN_MUSHROOMS                                        :Mushrooms: {NUM}
+STR_HOUBA_COIN_SCAN                                             :Scan it on your phone with the Phantom or Solflare wallet. You pay the fee: about 0.002 SOL the first time, then almost nothing. It will not work without a little SOL in the wallet.
+STR_HOUBA_COIN_OFF                                              :Drawing not switched on yet
+STR_HOUBA_COIN_NOTHING_WAITING                                  :No drawing is waiting
+STR_HOUBA_COIN_RECEIVED                                         :{BLACK}It arrived
+STR_HOUBA_COIN_RECEIVED_TOOLTIP                                 :{BLACK}The Houba coin is in your wallet: the code is used up
+STR_HOUBA_COIN_CLOSE                                            :{BLACK}Close
+STR_HOUBA_COIN_CLOSE_TOOLTIP                                    :{BLACK}Close the window, the drawing keeps waiting. A right click anywhere on the window closes it too
+STR_HOUBA_COIN_CONFIRM_CAPTION                                  :{WHITE}Houba coin
+STR_HOUBA_COIN_CONFIRM                                          :{YELLOW}Did the Houba coin arrive in your wallet? The code is then used up and cannot be scanned again.
+STR_ERROR_CAN_T_DRAW_HOUBA_COIN                                 :{WHITE}Can't draw the Houba coin...
+STR_ERROR_HOUBA_COIN_PENDING                                    :{WHITE}... a drawing is still waiting to be collected
+STR_ERROR_HOUBA_COIN_TOO_FEW                                    :{WHITE}... at least 10 mushrooms are needed
 STR_WALKER_MATYLDA_SELLS                                        :Matylda sells:
 STR_WALKER_ITEM_HAMMER                                          :Big hammer
 STR_WALKER_ITEM_ARMOUR                                          :Armour

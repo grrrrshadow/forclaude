@@ -575,6 +575,9 @@ add_files(
     walker_cmd.h
     walker_inventory.h
     walker_inventory_gui.cpp
+    houba_coin.cpp
+    houba_coin.h
+    houba_coin_gui.cpp
     three_d_vehicle.cpp
     three_d_vehicle_object.cpp
     three_d_vehicle_object.h

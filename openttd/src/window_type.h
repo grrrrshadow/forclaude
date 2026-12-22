@@ -369,6 +369,12 @@ enum class WindowClass : uint16_t {
 	WalkerInventory,
 
 	/**
+	 * The Houba coin: what it is and the QR code of its drawing (houba_coin_gui.cpp); %Window numbers:
+	 *   - 0 = #HoubaCoinWidgets
+	 */
+	HoubaCoin,
+
+	/**
 	 * Feeding a dragon of a dragon farm the walker of the view from the first person stands by (first_person_gui.cpp); %Window numbers:
 	 *   - 0 = #DragonFeedWidgets
 	 */

@@ -164,6 +164,9 @@ CommandCost CmdBuyWalkerItem(DoCommandFlags flags, TileIndex tile, WalkerItem it
 	CommandCost cost(ExpensesType::Other, WalkerItemPrice(item));
 	if (flags.Test(DoCommandFlag::Execute)) {
 		c->walker_items[to_underlying(item)]++;
+		/* Each mushroom picked is one more Houba coin to be drawn; selling or eating mushrooms leaves it be
+		 * (grrrrf hra/3d/HOUBA-COIN-PRO-HRU.md, step 1). Stops at the top. */
+		if (item == WalkerItem::Mushrooms && c->houba_coin_k_vyberu < UINT32_MAX) c->houba_coin_k_vyberu++;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}

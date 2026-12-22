@@ -21,3 +21,10 @@ Důvod a rozhodnutí viz `../FEATURE_DESIGN_COUPLING_TOW.md` (sekce
 
 Originál je vždy dostupný na GitHubu — tohle není fork udržovaný pro
 zpětné sledování upstreamu, je to jednorázová kopie k přímé úpravě.
+
+## Přidané knihovny třetích stran
+
+- `src/3rdparty/qrcodegen/` — QR Code generator library (C++) od Project
+  Nayuki, licence MIT (`LICENSE.txt`), z https://github.com/nayuki/QR-Code-generator
+  (adresář `cpp/`, soubory `qrcodegen.hpp` a `qrcodegen.cpp` beze změn),
+  vložená 2026-12-22 pro QR kód Houba coinu (`src/houba_coin.cpp`).

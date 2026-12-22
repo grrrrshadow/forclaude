@@ -1,0 +1,176 @@
+/*
+ * This file is part of ottd Decouple by Karel Mácha, a game built on OpenTTD.
+ * Copyright (C) 2026 Karel Mácha. All rights not granted by the licence below are reserved.
+ * This file is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2 only.
+ * It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with it. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
+ * The licence grants no right to the name "ottd Decouple" or its logo.
+ */
+
+/** @file houba_coin.cpp The Houba coin's drawings, their link and its QR code (houba_coin.h). */
+
+#include "stdafx.h"
+#include "houba_coin.h"
+#include "command_func.h"
+#include "company_base.h"
+#include "company_func.h"
+#include "window_func.h"
+#include "settings_type.h"
+#include "screenshot_type.h"
+#include "provider_manager.h"
+#include "core/random_func.hpp"
+#include "3rdparty/qrcodegen/qrcodegen.hpp"
+#include "3rdparty/fmt/format.h"
+#include "table/strings.h"
+
+#include "safeguards.h"
+
+/**
+ * Whether a text is a drawing's ID: 32 hex digits, small letters.
+ * @param id the text
+ */
+bool IsHoubaCoinId(std::string_view id)
+{
+	if (id.size() != HOUBA_COIN_ID_LENGTH) return false;
+	for (char ch : id) {
+		if (!((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))) return false;
+	}
+	return true;
+}
+
+/**
+ * A new drawing's ID: 16 random bytes of the system's, not the game's Random(), which would take the players of a
+ * game in the network out of step. Drawn by the GUI and handed to the command, so it is the same for everybody.
+ */
+std::string NewHoubaCoinId()
+{
+	std::array<uint8_t, HOUBA_COIN_ID_LENGTH / 2> bytes{};
+	RandomBytesWithFallback(bytes);
+	std::string id;
+	for (uint8_t b : bytes) id += fmt::format("{:02x}", b);
+	return id;
+}
+
+/** The server that pays the drawings out (gui.houba_coin_server), without a slash at its end; empty none. */
+std::string HoubaCoinServer()
+{
+	std::string server = _settings_client.gui.houba_coin_server;
+	while (!server.empty() && server.back() == '/') server.pop_back();
+	return server;
+}
+
+/**
+ * The link of a drawing for a QR code: Solana Pay's transaction request, "solana:" and the address the wallet asks,
+ * the whole of it percent-encoded as Solana Pay wants an address with parameters.
+ * @param server the server, without a slash at its end
+ * @param id the drawing's ID
+ * @param mushrooms how many mushrooms it is for
+ */
+std::string HoubaCoinLink(std::string_view server, std::string_view id, uint32_t mushrooms)
+{
+	const std::string address = fmt::format("{}/claim?id={}&n={}", server, id, mushrooms);
+	std::string link = "solana:";
+	for (char ch : address) {
+		const bool plain = (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '-' || ch == '.' || ch == '_' || ch == '~';
+		link += plain ? std::string(1, ch) : fmt::format("%{:02X}", static_cast<uint8_t>(ch));
+	}
+	return link;
+}
+
+/**
+ * The QR code of a text: error correction M, its modules row by row.
+ * @param text the text
+ * @param[out] modules true for a black one
+ * @param[out] size the modules along a side, without the quiet zone
+ * @return whether it could be made
+ */
+bool HoubaCoinQR(std::string_view text, std::vector<bool> &modules, int &size)
+{
+	try {
+		const qrcodegen::QrCode qr = qrcodegen::QrCode::encodeText(std::string(text).c_str(), qrcodegen::QrCode::Ecc::MEDIUM);
+		size = qr.getSize();
+		modules.assign(static_cast<size_t>(size) * size, false);
+		for (int y = 0; y < size; y++) {
+			for (int x = 0; x < size; x++) modules[static_cast<size_t>(y) * size + x] = qr.getModule(x, y);
+		}
+		return true;
+	} catch (...) {
+		return false;
+	}
+}
+
+/**
+ * The QR code of a text saved as a PNG: black on white, a quiet zone of 4 modules, 8 pixels a module (the console's
+ * 'houbacoin qr', to test the code with a reader).
+ * @param text the text
+ * @param file where
+ */
+bool SaveHoubaCoinQR(std::string_view text, const std::string &file)
+{
+	std::vector<bool> modules;
+	int size = 0;
+	if (!HoubaCoinQR(text, modules, size)) return false;
+	const ScreenshotProvider *png = nullptr;
+	for (const ScreenshotProvider *p : ProviderManager<ScreenshotProvider>::GetProviders()) {
+		if (p->GetName() == "png") png = p;
+	}
+	if (png == nullptr) return false;
+	static constexpr int QUIET = 4, PX = 8;
+	const uint side = static_cast<uint>((size + 2 * QUIET) * PX);
+	auto fill = [&](void *buf, uint y, uint pitch, uint n) {
+		Colour *row = static_cast<Colour *>(buf);
+		for (uint i = 0; i < n; i++, row += pitch) {
+			const int my = static_cast<int>((y + i) / PX) - QUIET;
+			for (uint x = 0; x < side; x++) {
+				const int mx = static_cast<int>(x / PX) - QUIET;
+				const bool black = mx >= 0 && my >= 0 && mx < size && my < size && modules[static_cast<size_t>(my) * size + mx];
+				row[x] = black ? Colour(0, 0, 0) : Colour(255, 255, 255);
+			}
+		}
+	};
+	return png->MakeImage(file, fill, side, side, 32, nullptr);
+}
+
+/**
+ * Begin a drawing of the company's Houba coin: what it has to be drawn goes into the drawing, at most
+ * HOUBA_COIN_DRAW_MAX; the rest waits for the next one. A drawing begun stays till it is collected (CmdHoubaCoinDone()):
+ * no second one meanwhile and nothing given back, or it could be drawn twice.
+ * @param flags operation to perform
+ * @param id the drawing's ID, drawn by the GUI (NewHoubaCoinId())
+ */
+CommandCost CmdHoubaCoinStartDrawing(DoCommandFlags flags, const std::string &id)
+{
+	if (!IsHoubaCoinId(id)) return CMD_ERROR;
+	Company *c = Company::GetIfValid(_current_company);
+	if (c == nullptr) return CMD_ERROR;
+	if (!c->houba_coin_vyber_id.empty()) return CommandCost(STR_ERROR_HOUBA_COIN_PENDING);
+	if (c->houba_coin_k_vyberu < HOUBA_COIN_DRAW_MIN) return CommandCost(STR_ERROR_HOUBA_COIN_TOO_FEW);
+	if (flags.Test(DoCommandFlag::Execute)) {
+		const uint32_t n = std::min(c->houba_coin_k_vyberu, HOUBA_COIN_DRAW_MAX);
+		c->houba_coin_k_vyberu -= n;
+		c->houba_coin_vyber_n = n;
+		c->houba_coin_vyber_id = id;
+		InvalidateWindowData(WindowClass::WalkerInventory, 0);
+		InvalidateWindowClassesData(WindowClass::HoubaCoin);
+	}
+	return CommandCost();
+}
+
+/**
+ * The drawing collected: it is let go, if it is the one named.
+ * @param flags operation to perform
+ * @param id the drawing's ID
+ */
+CommandCost CmdHoubaCoinDone(DoCommandFlags flags, const std::string &id)
+{
+	Company *c = Company::GetIfValid(_current_company);
+	if (c == nullptr || !IsHoubaCoinId(id)) return CMD_ERROR;
+	if (c->houba_coin_vyber_id != id) return CMD_ERROR;
+	if (flags.Test(DoCommandFlag::Execute)) {
+		c->houba_coin_vyber_id.clear();
+		c->houba_coin_vyber_n = 0;
+		InvalidateWindowData(WindowClass::WalkerInventory, 0);
+		InvalidateWindowClassesData(WindowClass::HoubaCoin);
+	}
+	return CommandCost();
+}

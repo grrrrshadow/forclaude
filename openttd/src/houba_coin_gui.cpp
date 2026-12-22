@@ -1,0 +1,178 @@
+/*
+ * This file is part of ottd Decouple by Karel Mácha, a game built on OpenTTD.
+ * Copyright (C) 2026 Karel Mácha. All rights not granted by the licence below are reserved.
+ * This file is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2 only.
+ * It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with it. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
+ * The licence grants no right to the name "ottd Decouple" or its logo.
+ */
+
+/**
+ * @file houba_coin_gui.cpp The window of the Houba coin: what the coin is, and the QR code of the drawing waiting to
+ * be collected (houba_coin.h). The player, 22. 12.: its text begins "meme coin, absolutely for nothing, a souvenir
+ * of the game: the mushroom", in Czech, English and German at least; and a right click anywhere on it closes it.
+ */
+
+#include "stdafx.h"
+#include "houba_coin.h"
+#include "command_func.h"
+#include "company_base.h"
+#include "company_func.h"
+#include "window_gui.h"
+#include "window_func.h"
+#include "gfx_func.h"
+#include "zoom_func.h"
+#include "strings_func.h"
+#include "textbuf_gui.h"
+#include "palette_func.h"
+#include "widgets/houba_coin_widget.h"
+#include "table/strings.h"
+
+#include "safeguards.h"
+
+static constexpr NWidgetPart _nested_houba_coin_widgets[] = {
+	NWidget(NWID_HORIZONTAL),
+		NWidget(WWT_CLOSEBOX, Colours::Brown, WID_HC_CLOSEBOX),
+		NWidget(WWT_CAPTION, Colours::Brown, WID_HC_CAPTION), SetStringTip(STR_HOUBA_COIN_CAPTION, STR_TOOLTIP_WINDOW_TITLE_DRAG_THIS),
+	EndContainer(),
+	NWidget(WWT_PANEL, Colours::Brown, WID_HC_PANEL), SetFill(1, 1), EndContainer(),
+	NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
+		NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_HC_RECEIVED), SetStringTip(STR_HOUBA_COIN_RECEIVED, STR_HOUBA_COIN_RECEIVED_TOOLTIP), SetFill(1, 0),
+		NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_HC_CLOSE), SetStringTip(STR_HOUBA_COIN_CLOSE, STR_HOUBA_COIN_CLOSE_TOOLTIP), SetFill(1, 0),
+	EndContainer(),
+};
+
+/** The window of the Houba coin; there is one, number 0. */
+struct HoubaCoinWindow : Window {
+	std::string id;               ///< the drawing shown, empty none
+	uint32_t mushrooms = 0;       ///< and how many mushrooms it is for
+	std::vector<bool> modules;    ///< its QR code, row by row
+	int size = 0;                 ///< its modules along a side, without the quiet zone
+
+	HoubaCoinWindow(WindowDesc &desc, WindowNumber number) : Window(desc)
+	{
+		this->Refresh();
+		this->InitNested(number);
+	}
+
+	/** The drawing waiting of the local company, and its code. */
+	void Refresh()
+	{
+		const Company *c = Company::GetIfValid(_local_company);
+		const std::string server = HoubaCoinServer();
+		this->id = c != nullptr && !server.empty() ? c->houba_coin_vyber_id : std::string();
+		this->mushrooms = c != nullptr ? c->houba_coin_vyber_n : 0;
+		this->modules.clear();
+		this->size = 0;
+		if (!this->id.empty() && !HoubaCoinQR(HoubaCoinLink(server, this->id, this->mushrooms), this->modules, this->size)) this->id.clear();
+	}
+
+	/** A module's side, pixels: 4 at least, more with a bigger interface. */
+	static int ModulePixels()
+	{
+		return std::max(4, ScaleGUITrad(4));
+	}
+
+	/** The code's side with its quiet zone of 4 modules, pixels; the size of a code of version 7 when there is none, so the window keeps its size. */
+	int CodePixels() const
+	{
+		return ((this->size != 0 ? this->size : 45) + 8) * ModulePixels();
+	}
+
+	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
+	{
+		if (widget != WID_HC_PANEL) return;
+		const int width = std::max(this->CodePixels(), ScaleGUITrad(320));
+		int height = GetStringHeight(STR_HOUBA_COIN_DESCRIPTION, width) + WidgetDimensions::scaled.vsep_wide;
+		height += this->CodePixels() + WidgetDimensions::scaled.vsep_wide;
+		height += GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.vsep_normal;
+		height += GetStringHeight(STR_HOUBA_COIN_SCAN, width);
+		size.width = std::max<uint>(size.width, width + WidgetDimensions::scaled.framerect.Horizontal());
+		size.height = std::max<uint>(size.height, height + WidgetDimensions::scaled.framerect.Vertical());
+	}
+
+	void DrawWidget(const Rect &r, WidgetID widget) const override
+	{
+		if (widget != WID_HC_PANEL) return;
+		const Rect ir = r.Shrink(WidgetDimensions::scaled.framerect);
+		int y = DrawStringMultiLine(ir.left, ir.right, ir.top, INT32_MAX, STR_HOUBA_COIN_DESCRIPTION, TextColour::Yellow, AlignmentH::Centre);
+		y += WidgetDimensions::scaled.vsep_wide;
+
+		/* The code: black on white, the white of the quiet zone about it. */
+		const int px = ModulePixels(), side = this->CodePixels();
+		const int left = ir.left + (ir.Width() - side) / 2;
+		GfxFillRect(left, y, left + side - 1, y + side - 1, PC_WHITE);
+		if (this->id.empty()) {
+			DrawStringMultiLine(left, left + side - 1, y, y + side - 1, HoubaCoinServer().empty() ? STR_HOUBA_COIN_OFF : STR_HOUBA_COIN_NOTHING_WAITING, TextColour::Black, AlignmentH::Centre);
+		} else {
+			for (int my = 0; my < this->size; my++) {
+				for (int mx = 0; mx < this->size; mx++) {
+					if (!this->modules[static_cast<size_t>(my) * this->size + mx]) continue;
+					const int x0 = left + (mx + 4) * px, y0 = y + (my + 4) * px;
+					GfxFillRect(x0, y0, x0 + px - 1, y0 + px - 1, PC_BLACK);
+				}
+			}
+		}
+		y += side + WidgetDimensions::scaled.vsep_wide;
+
+		DrawString(ir.left, ir.right, y, GetString(STR_HOUBA_COIN_MUSHROOMS, this->mushrooms), TextColour::White, AlignmentH::Centre);
+		y += GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.vsep_normal;
+		DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, STR_HOUBA_COIN_SCAN, TextColour::Silver, AlignmentH::Centre);
+	}
+
+	void OnPaint() override
+	{
+		this->SetWidgetDisabledState(WID_HC_RECEIVED, this->id.empty());
+		this->DrawWidgets();
+	}
+
+	void OnInvalidateData([[maybe_unused]] int data = 0, [[maybe_unused]] bool gui_scope = true) override
+	{
+		if (!gui_scope) return;
+		this->Refresh();
+		this->SetDirty();
+	}
+
+	/** The player said the coin arrived: the drawing is let go. */
+	static void ReceivedCallback(Window *w, bool confirmed)
+	{
+		if (!confirmed) return;
+		HoubaCoinWindow *hw = static_cast<HoubaCoinWindow *>(w);
+		if (hw->id.empty()) return;
+		Command<Commands::HoubaCoinDone>::Post(STR_ERROR_CAN_T_DRAW_HOUBA_COIN, hw->id);
+		hw->Close();
+	}
+
+	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
+	{
+		switch (widget) {
+			case WID_HC_RECEIVED:
+				if (this->id.empty()) break;
+				ShowQuery(GetEncodedString(STR_HOUBA_COIN_CONFIRM_CAPTION), GetEncodedString(STR_HOUBA_COIN_CONFIRM), this, HoubaCoinWindow::ReceivedCallback);
+				break;
+			case WID_HC_CLOSE:
+				this->Close();
+				break;
+		}
+	}
+
+	/** A right click anywhere on the window closes it (the player, 22. 12.), whatever the setting of right clicks says. */
+	bool OnRightClick([[maybe_unused]] Point pt, [[maybe_unused]] WidgetID widget) override
+	{
+		this->Close();
+		return true;
+	}
+};
+
+static WindowDesc _houba_coin_desc(
+	WindowPosition::Center, "houba_coin", 0, 0,
+	WindowClass::HoubaCoin, WindowClass::None,
+	{},
+	_nested_houba_coin_widgets
+);
+
+/** Open the window of the Houba coin, or bring it to the front. */
+void ShowHoubaCoinWindow()
+{
+	AllocateWindowDescFront<HoubaCoinWindow>(_houba_coin_desc, 0);
+}

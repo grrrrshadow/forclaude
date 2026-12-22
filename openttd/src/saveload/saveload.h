@@ -441,6 +441,7 @@ enum class SaveLoadVersion : uint16_t {
 	ModularAirports, ///< Saveload version: 386\n Airports built tile by tile (air_map.h): StationType::ModularAirport tiles, StationFacility::ModularAirport.
 	ModularAircraft, ///< Saveload version: 387\n Aircraft at the modular airports (aircraft_modular.cpp): Aircraft::modular (state, goal, runway direction, trackdir, tile).
 	TrackOvergrowth, ///< Saveload version: 388\n Plain tracks grow over with grass and marijuana where no trains go (GetTrackOvergrowth(), m7 of the plain rail tiles).
+	HoubaCoin, ///< Saveload version: 389\n The Houba coin to be drawn and the drawing begun (CompanyProperties::houba_coin_k_vyberu, houba_coin_vyber_id, houba_coin_vyber_n).
 
 	MaxVersion, ///< Highest possible saveload version.
 };

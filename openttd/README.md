@@ -191,6 +191,9 @@ See `src/3rdparty/opengl/khrplatform.h` for the complete license text.
 The meshoptimizer decoders in `src/3rdparty/meshoptimizer` are licensed under the MIT license.
 See `src/3rdparty/meshoptimizer/LICENSE.md` for the complete license text.
 
+The QR Code generator library by Project Nayuki in `src/3rdparty/qrcodegen` is licensed under the MIT license.
+See `src/3rdparty/qrcodegen/LICENSE.txt` for the complete license text.
+
 The catch2 implementation in `src/3rdparty/catch2` is licensed under the Boost Software License, Version 1.0.
 See `src/3rdparty/catch2/LICENSE.txt` for the complete license text.
 

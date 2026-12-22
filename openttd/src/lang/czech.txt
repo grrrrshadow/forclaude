@@ -2512,6 +2512,27 @@ STR_WALKER_MAT_SELLS                                            :Mat prodává:
 STR_WALKER_NURSE_SELLS                                          :Sestřička od kostela prodává:
 STR_WALKER_NURSE_INSURANCE                                      :Zdravotní pojištění na {COMMA} dní: sestřička chodí s tebou a léčí tě
 STR_WALKER_INSURED                                              :Zdravotní pojištění: ještě {COMMA} {P den dny dní}
+STR_WALKER_HOUBA_COIN                                           :Houba coin k výběru: {NUM}
+STR_WALKER_HOUBA_COIN_WAITING                                   :Čeká na vyzvednutí: {NUM}
+STR_WALKER_HOUBA_COIN_DRAW                                      :Vybrat do peněženky
+STR_WALKER_HOUBA_COIN_SHOW                                      :Ukázat QR kód
+STR_WALKER_HOUBA_COIN_OFF                                       :Výběr zatím není zapnutý
+STR_WALKER_HOUBA_COIN_TOO_FEW                                   :aspoň {NUM}
+STR_HOUBA_COIN_CAPTION                                          :{WHITE}Houba coin
+STR_HOUBA_COIN_DESCRIPTION                                      :Meme coin, absolutně k ničemu, suvenýr ze hry: houba.
+STR_HOUBA_COIN_MUSHROOMS                                        :Hub: {NUM}
+STR_HOUBA_COIN_SCAN                                             :Naskenuj v mobilu peněženkou Phantom nebo Solflare. Poplatek platíš ty: poprvé asi 0,002 SOL, potom skoro nic. Bez trochy SOL v peněžence to nepůjde.
+STR_HOUBA_COIN_OFF                                              :Výběr zatím není zapnutý
+STR_HOUBA_COIN_NOTHING_WAITING                                  :Žádný výběr nečeká
+STR_HOUBA_COIN_RECEIVED                                         :{BLACK}Přišlo mi to
+STR_HOUBA_COIN_RECEIVED_TOOLTIP                                 :{BLACK}Houba coin je v peněžence: kód se spotřebuje
+STR_HOUBA_COIN_CLOSE                                            :{BLACK}Zavřít
+STR_HOUBA_COIN_CLOSE_TOOLTIP                                    :{BLACK}Zavřít okno, výběr počká. Okno zavře i pravé tlačítko kdekoli na něm
+STR_HOUBA_COIN_CONFIRM_CAPTION                                  :{WHITE}Houba coin
+STR_HOUBA_COIN_CONFIRM                                          :{YELLOW}Přišel ti Houba coin do peněženky? Kód se tím spotřebuje a znovu naskenovat nepůjde.
+STR_ERROR_CAN_T_DRAW_HOUBA_COIN                                 :{WHITE}Houba coin nejde vybrat...
+STR_ERROR_HOUBA_COIN_PENDING                                    :{WHITE}... jeden výběr ještě čeká na vyzvednutí
+STR_ERROR_HOUBA_COIN_TOO_FEW                                    :{WHITE}... je potřeba aspoň 10 hub
 STR_WALKER_MATYLDA_SELLS                                        :Matylda prodává:
 STR_WALKER_ITEM_HAMMER                                          :Velké kladivo
 STR_WALKER_ITEM_ARMOUR                                          :Zbroj

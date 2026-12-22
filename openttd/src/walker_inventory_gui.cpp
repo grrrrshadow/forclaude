@@ -15,6 +15,7 @@
 
 #include "stdafx.h"
 #include "walker_cmd.h"
+#include "houba_coin.h"
 #include "window_gui.h"
 #include "window_func.h"
 #include "gfx_func.h"
@@ -97,6 +98,7 @@ struct WalkerInventoryWindow : Window {
 		BuyOfMat, ///< buy one of Mat walking by
 		BuyNurse, ///< buy a month of the health insurance of a nurse before a church
 		Pitch, ///< pitch a tent on the tile in front of the walker
+		HoubaCoin, ///< draw the Houba coin into a wallet, or show the drawing waiting (houba_coin.h)
 	};
 	/** A line of the list a click acts on. */
 	struct Line {
@@ -290,6 +292,25 @@ struct WalkerInventoryWindow : Window {
 			DrawString(ir.left + 8, ir.right, y, GetString(STR_WALKER_INSURED, (c->walker_nurse_until - TimerGameEconomy::date).base()), TextColour::White);
 			y += lh;
 		}
+		/* The Houba coin: one for each mushroom picked, drawn into a wallet by a QR code (houba_coin.h). The button
+		 * works with a server set and ten mushrooms at least, or for the drawing waiting already (shown again). */
+		if (c->houba_coin_k_vyberu != 0 || !c->houba_coin_vyber_id.empty()) {
+			DrawString(ir.left + 8, ir.right, y, GetString(STR_WALKER_HOUBA_COIN, c->houba_coin_k_vyberu), TextColour::White);
+			const bool waiting = !c->houba_coin_vyber_id.empty();
+			if (HoubaCoinServer().empty()) {
+				DrawString(ir.left, ir.right, y, STR_WALKER_HOUBA_COIN_OFF, TextColour::Grey, AlignmentH::End);
+			} else if (waiting || c->houba_coin_k_vyberu >= HOUBA_COIN_DRAW_MIN) {
+				DrawString(ir.left, ir.right, y, waiting ? STR_WALKER_HOUBA_COIN_SHOW : STR_WALKER_HOUBA_COIN_DRAW, TextColour::Orange, AlignmentH::End);
+				this->lines.push_back({y, y + lh, WalkerItem::End, LineDoes::HoubaCoin});
+			} else {
+				DrawString(ir.left, ir.right, y, GetString(STR_WALKER_HOUBA_COIN_TOO_FEW, HOUBA_COIN_DRAW_MIN), TextColour::Grey, AlignmentH::End);
+			}
+			y += lh;
+			if (waiting) {
+				DrawString(ir.left + 8, ir.right, y, GetString(STR_WALKER_HOUBA_COIN_WAITING, c->houba_coin_vyber_n), TextColour::Silver);
+				y += lh;
+			}
+		}
 		y += 4;
 
 		/* The dogs of a seller near; bought with a click (the walker's dog then, instead of the one it had). */
@@ -446,6 +467,13 @@ struct WalkerInventoryWindow : Window {
 					if (!FirstPersonWalkerAt(x, y)) break;
 					const auto [tile, facing] = WalkerTentPlace(x, y, FirstPersonWalkerHeading());
 					Command<Commands::PitchWalkerTent>::Post(STR_ERROR_WALKER_CAN_T_PITCH, tile, l.item, facing, static_cast<uint8_t>(InteractiveRandomRange(256)));
+					break;
+				}
+				case LineDoes::HoubaCoin: {
+					/* A drawing waiting is shown again, the same code: no new one, nothing given back. */
+					const Company *c = Company::GetIfValid(_local_company);
+					if (c != nullptr && c->houba_coin_vyber_id.empty() && !Command<Commands::HoubaCoinStartDrawing>::Post(STR_ERROR_CAN_T_DRAW_HOUBA_COIN, NewHoubaCoinId())) break;
+					ShowHoubaCoinWindow();
 					break;
 				}
 			}

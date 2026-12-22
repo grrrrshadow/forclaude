@@ -120,6 +120,9 @@ struct CompanyProperties {
 	std::string walker_pet; ///< And its dog, bought of a seller of dogs: a ThreeDAnimal ("prodej") that walks with it; empty none.
 	TimerGameEconomy::Date walker_nurse_until{}; ///< And its health insurance, bought of a nurse before a church, runs till this day: the nurse walks with it and heals it (CmdBuyWalkerNurse()); before today none.
 	std::array<uint8_t, WALKER_QUICK_KEYS> walker_quick = WalkerNoQuickKeys(); ///< And its quick keys 1 to 9: the WalkerItem under each, WalkerItem::End none (walker_inventory.h).
+	uint32_t houba_coin_k_vyberu = 0; ///< Houba coin to be drawn: one for each mushroom the walker picked (CmdPickWalkerItem()), grrrrf hra/3d/HOUBA-COIN-PRO-HRU.md.
+	std::string houba_coin_vyber_id; ///< The drawing begun and not yet collected: its ID, 32 hex digits; empty none.
+	uint32_t houba_coin_vyber_n = 0; ///< And how many mushrooms it is for.
 
 	/**
 	 * If \c true, the company is (also) controlled by the computer (a NoAI program).

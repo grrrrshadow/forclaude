@@ -2391,6 +2391,27 @@ STR_WALKER_MAT_SELLS                                            :Mat verkauft:
 STR_WALKER_NURSE_SELLS                                          :Eine Krankenschwester der Kirche verkauft:
 STR_WALKER_NURSE_INSURANCE                                      :Krankenversicherung für {COMMA} Tage: eine Krankenschwester geht mit dir und heilt dich
 STR_WALKER_INSURED                                              :Krankenversicherung: noch {COMMA} Tag{P "" e}
+STR_WALKER_HOUBA_COIN                                           :Houba Coin zum Abheben: {NUM}
+STR_WALKER_HOUBA_COIN_WAITING                                   :Wartet auf Abholung: {NUM}
+STR_WALKER_HOUBA_COIN_DRAW                                      :In die Wallet abheben
+STR_WALKER_HOUBA_COIN_SHOW                                      :QR-Code zeigen
+STR_WALKER_HOUBA_COIN_OFF                                       :Abheben noch nicht eingeschaltet
+STR_WALKER_HOUBA_COIN_TOO_FEW                                   :mindestens {NUM}
+STR_HOUBA_COIN_CAPTION                                          :{WHITE}Houba Coin
+STR_HOUBA_COIN_DESCRIPTION                                      :Meme-Coin, absolut für nichts, ein Souvenir aus dem Spiel: der Pilz.
+STR_HOUBA_COIN_MUSHROOMS                                        :Pilze: {NUM}
+STR_HOUBA_COIN_SCAN                                             :Scanne ihn auf dem Handy mit der Wallet Phantom oder Solflare. Die Gebühr zahlst du: beim ersten Mal etwa 0,002 SOL, danach fast nichts. Ohne ein wenig SOL in der Wallet geht es nicht.
+STR_HOUBA_COIN_OFF                                              :Abheben noch nicht eingeschaltet
+STR_HOUBA_COIN_NOTHING_WAITING                                  :Keine Abhebung wartet
+STR_HOUBA_COIN_RECEIVED                                         :{BLACK}Ist angekommen
+STR_HOUBA_COIN_RECEIVED_TOOLTIP                                 :{BLACK}Der Houba Coin ist in deiner Wallet: der Code ist verbraucht
+STR_HOUBA_COIN_CLOSE                                            :{BLACK}Schließen
+STR_HOUBA_COIN_CLOSE_TOOLTIP                                    :{BLACK}Fenster schließen, die Abhebung wartet weiter. Ein Rechtsklick irgendwo auf das Fenster schließt es auch
+STR_HOUBA_COIN_CONFIRM_CAPTION                                  :{WHITE}Houba Coin
+STR_HOUBA_COIN_CONFIRM                                          :{YELLOW}Ist der Houba Coin in deiner Wallet angekommen? Der Code ist dann verbraucht und kann nicht noch einmal gescannt werden.
+STR_ERROR_CAN_T_DRAW_HOUBA_COIN                                 :{WHITE}Houba Coin kann nicht abgehoben werden...
+STR_ERROR_HOUBA_COIN_PENDING                                    :{WHITE}... eine Abhebung wartet noch auf Abholung
+STR_ERROR_HOUBA_COIN_TOO_FEW                                    :{WHITE}... mindestens 10 Pilze nötig
 STR_WALKER_MATYLDA_SELLS                                        :Matylda verkauft:
 STR_WALKER_ITEM_HAMMER                                          :Großer Hammer
 STR_WALKER_ITEM_ARMOUR                                          :Rüstung

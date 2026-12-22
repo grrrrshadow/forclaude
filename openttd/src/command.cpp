@@ -58,6 +58,7 @@
 #include "water_cmd.h"
 #include "waypoint_cmd.h"
 #include "walker_cmd.h"
+#include "houba_coin.h"
 #include "misc/endian_buffer.hpp"
 #include "string_func.h"
 

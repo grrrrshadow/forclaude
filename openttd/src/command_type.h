@@ -266,6 +266,8 @@ enum class Commands : uint8_t {
 	HealWalkerByNurse, ///< the walker's nurse heals it a little
 	PitchWalkerTent, ///< the walker pitches a tent of its inventory on a tile in front of it (WalkerTent, walker_inventory.h)
 	StrikeWalkerTent, ///< the walker folds its tent back into its inventory (WalkerTent)
+	HoubaCoinStartDrawing, ///< begin a drawing of the company's Houba coin into a wallet (houba_coin.h)
+	HoubaCoinDone, ///< the drawing of the Houba coin collected (houba_coin.h)
 	ConfigureVehicle, ///< choose one of the details a vehicle's set offers -- who pulls the hand cart, pushed or pulled, a stripe, a colour (vehicle_config.h)
 	SendVehicleToDepot, ///< send a vehicle to a depot
 	SetVehicleVisibility, ///< hide or unhide a vehicle in the build vehicle and autoreplace GUIs
