@@ -57,6 +57,7 @@
 #include "three_d.h"
 #include "three_d_gpu.h"
 
+#include "houba_coin.h"
 #include "table/strings.h"
 #include "table/settings.h"
 

@@ -24,6 +24,8 @@ static constexpr size_t HOUBA_COIN_ID_LENGTH = 32;   ///< hex digits of a drawin
 /** The version of the game in the link ("&v="), raised by one in each version that goes out to the players: the server pays
  * the versions from its MIN_VERZE on, so an old one can be stopped without a new one of the game (grrrrf HOUBA-COIN-PRO-HRU.md, 3). */
 static constexpr uint32_t HOUBA_COIN_VERZE = 1;
+static constexpr const char *HOUBA_COIN_SERVER = "https://houbacoin.pages.dev"; ///< the server's address, the default of gui.houba_coin_server
+static constexpr std::string_view HOUBA_COIN_OLD_SERVER = "https://houba.houbacoin.workers.dev"; ///< its first, still working for old builds; a config holding it is moved on
 
 CommandCost CmdHoubaCoinStartDrawing(DoCommandFlags flags, const std::string &id);
 CommandCost CmdHoubaCoinDone(DoCommandFlags flags, const std::string &id);
