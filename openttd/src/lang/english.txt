@@ -2413,7 +2413,7 @@ STR_WALKER_HOUBA_COIN_TOO_FEW                                   :{NUM} at least
 STR_HOUBA_COIN_CAPTION                                          :{WHITE}Houba coin
 STR_HOUBA_COIN_DESCRIPTION                                      :Meme coin, absolutely for nothing, a souvenir from the game: the mushroom.
 STR_HOUBA_COIN_MUSHROOMS                                        :Mushrooms: {NUM}
-STR_HOUBA_COIN_SCAN                                             :Scan it on your phone with the Phantom or Solflare wallet. You pay the fee: about 0.002 SOL the first time, then almost nothing. It will not work without a little SOL in the wallet.
+STR_HOUBA_COIN_SCAN                                             :Scan it on your phone with the Phantom or Solflare wallet. You pay the fee: about 0.001 SOL the first time, then almost nothing. It will not work without a little SOL in the wallet.
 STR_HOUBA_COIN_OFF                                              :Drawing not switched on yet
 STR_HOUBA_COIN_NOTHING_WAITING                                  :No drawing is waiting
 STR_HOUBA_COIN_RECEIVED                                         :{BLACK}It arrived

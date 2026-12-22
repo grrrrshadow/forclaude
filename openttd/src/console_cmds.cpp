@@ -664,7 +664,7 @@ static bool ConCztrTest(std::span<std::string_view> argv)
 static bool ConHoubaCoin(std::span<std::string_view> argv)
 {
 	if (argv.empty()) {
-		IConsolePrint(CC_HELP, "Houba coin. Usage: 'houbacoin', 'houbacoin qr <soubor.png>', 'houbacoin okno', 'houbacoin pridej <n>', 'houbacoin vyber [<id>]', 'houbacoin hotovo <id>'.");
+		IConsolePrint(CC_HELP, "Houba coin. Usage: 'houbacoin', 'houbacoin qr <soubor.png>', 'houbacoin okno', 'houbacoin pridej <n>', 'houbacoin trhej <n>', 'houbacoin vyber [<id>]', 'houbacoin hotovo <id>'.");
 		return true;
 	}
 	Company *c = Company::GetIfValid(_local_company);
@@ -684,7 +684,12 @@ static bool ConHoubaCoin(std::span<std::string_view> argv)
 		IConsolePrint(saved ? CC_DEFAULT : CC_ERROR, "houbacoin: QR {} do '{}'.", saved ? "ulozen" : "neulozen", file);
 		return true;
 	}
-	if (argv.size() >= 2 && argv[1] == "vyber") {
+	if (argv.size() >= 3 && argv[1] == "trhej") {
+		/* The walker picks so many mushrooms, by the command the first person's view sends (to test the counter). */
+		auto n = ParseInteger(argv[2]);
+		if (!n.has_value()) return false;
+		for (uint64_t i = 0; i < std::min<uint64_t>(*n, 1000); i++) Command<Commands::PickWalkerItem>::Post(WalkerItem::Mushrooms);
+	} else if (argv.size() >= 2 && argv[1] == "vyber") {
 		/* As the inventory's button: a drawing begun with a fresh ID (or 'vyber <id>', a given one, to test the link), or the one waiting kept. */
 		if (c->houba_coin_vyber_id.empty()) Command<Commands::HoubaCoinStartDrawing>::Post(STR_ERROR_CAN_T_DRAW_HOUBA_COIN, argv.size() >= 3 ? std::string(argv[2]) : NewHoubaCoinId());
 	} else if (argv.size() >= 3 && argv[1] == "hotovo") {
@@ -704,7 +709,7 @@ static bool ConHoubaCoin(std::span<std::string_view> argv)
 		c->houba_coin_k_vyberu = static_cast<uint32_t>(std::min<uint64_t>(UINT32_MAX - std::min<uint64_t>(c->houba_coin_k_vyberu, UINT32_MAX), *n) + c->houba_coin_k_vyberu);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
-	IConsolePrint(CC_DEFAULT, "houbacoin: k vyberu {}, ceka vyber {} ({} hub), server '{}'", c->houba_coin_k_vyberu,
+	IConsolePrint(CC_DEFAULT, "houbacoin: k vyberu {}, hub u chodce {}, ceka vyber {} ({} hub), server '{}'", c->houba_coin_k_vyberu, c->walker_items[to_underlying(WalkerItem::Mushrooms)],
 			c->houba_coin_vyber_id.empty() ? std::string("zadny") : c->houba_coin_vyber_id, c->houba_coin_vyber_n, server);
 	if (!c->houba_coin_vyber_id.empty() && !server.empty()) IConsolePrint(CC_DEFAULT, "houbacoin: odkaz {}", HoubaCoinLink(server, c->houba_coin_vyber_id, c->houba_coin_vyber_n));
 	return true;

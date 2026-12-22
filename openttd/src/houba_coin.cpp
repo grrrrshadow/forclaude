@@ -61,14 +61,15 @@ std::string HoubaCoinServer()
 
 /**
  * The link of a drawing for a QR code: Solana Pay's transaction request, "solana:" and the address the wallet asks,
- * the whole of it percent-encoded as Solana Pay wants an address with parameters.
+ * the whole of it percent-encoded as Solana Pay wants an address with parameters. Made when shown, of the version
+ * of the game running (HOUBA_COIN_VERZE), not saved: a drawing begun in an old version gets the new "v".
  * @param server the server, without a slash at its end
  * @param id the drawing's ID
  * @param mushrooms how many mushrooms it is for
  */
 std::string HoubaCoinLink(std::string_view server, std::string_view id, uint32_t mushrooms)
 {
-	const std::string address = fmt::format("{}/claim?id={}&n={}", server, id, mushrooms);
+	const std::string address = fmt::format("{}/claim?id={}&n={}&v={}", server, id, mushrooms, HOUBA_COIN_VERZE);
 	std::string link = "solana:";
 	for (char ch : address) {
 		const bool plain = (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '-' || ch == '.' || ch == '_' || ch == '~';

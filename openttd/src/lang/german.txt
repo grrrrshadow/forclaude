@@ -2400,7 +2400,7 @@ STR_WALKER_HOUBA_COIN_TOO_FEW                                   :mindestens {NUM
 STR_HOUBA_COIN_CAPTION                                          :{WHITE}Houba Coin
 STR_HOUBA_COIN_DESCRIPTION                                      :Meme-Coin, absolut für nichts, ein Souvenir aus dem Spiel: der Pilz.
 STR_HOUBA_COIN_MUSHROOMS                                        :Pilze: {NUM}
-STR_HOUBA_COIN_SCAN                                             :Scanne ihn auf dem Handy mit der Wallet Phantom oder Solflare. Die Gebühr zahlst du: beim ersten Mal etwa 0,002 SOL, danach fast nichts. Ohne ein wenig SOL in der Wallet geht es nicht.
+STR_HOUBA_COIN_SCAN                                             :Scanne ihn auf dem Handy mit der Wallet Phantom oder Solflare. Die Gebühr zahlst du: beim ersten Mal etwa 0,001 SOL, danach fast nichts. Ohne ein wenig SOL in der Wallet geht es nicht.
 STR_HOUBA_COIN_OFF                                              :Abheben noch nicht eingeschaltet
 STR_HOUBA_COIN_NOTHING_WAITING                                  :Keine Abhebung wartet
 STR_HOUBA_COIN_RECEIVED                                         :{BLACK}Ist angekommen

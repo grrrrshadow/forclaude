@@ -2521,7 +2521,7 @@ STR_WALKER_HOUBA_COIN_TOO_FEW                                   :aspoň {NUM}
 STR_HOUBA_COIN_CAPTION                                          :{WHITE}Houba coin
 STR_HOUBA_COIN_DESCRIPTION                                      :Meme coin, absolutně k ničemu, suvenýr ze hry: houba.
 STR_HOUBA_COIN_MUSHROOMS                                        :Hub: {NUM}
-STR_HOUBA_COIN_SCAN                                             :Naskenuj v mobilu peněženkou Phantom nebo Solflare. Poplatek platíš ty: poprvé asi 0,002 SOL, potom skoro nic. Bez trochy SOL v peněžence to nepůjde.
+STR_HOUBA_COIN_SCAN                                             :Naskenuj v mobilu peněženkou Phantom nebo Solflare. Poplatek platíš ty: poprvé asi 0,001 SOL, potom skoro nic. Bez trochy SOL v peněžence to nepůjde.
 STR_HOUBA_COIN_OFF                                              :Výběr zatím není zapnutý
 STR_HOUBA_COIN_NOTHING_WAITING                                  :Žádný výběr nečeká
 STR_HOUBA_COIN_RECEIVED                                         :{BLACK}Přišlo mi to

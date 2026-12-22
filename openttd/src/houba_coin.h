@@ -21,6 +21,9 @@
 static constexpr uint32_t HOUBA_COIN_DRAW_MIN = 10;  ///< mushrooms a drawing is for at least ...
 static constexpr uint32_t HOUBA_COIN_DRAW_MAX = 200; ///< ... and at most; the rest waits for the next one (the server pays no more)
 static constexpr size_t HOUBA_COIN_ID_LENGTH = 32;   ///< hex digits of a drawing's ID: 16 random bytes
+/** The version of the game in the link ("&v="), raised by one in each version that goes out to the players: the server pays
+ * the versions from its MIN_VERZE on, so an old one can be stopped without a new one of the game (grrrrf HOUBA-COIN-PRO-HRU.md, 3). */
+static constexpr uint32_t HOUBA_COIN_VERZE = 1;
 
 CommandCost CmdHoubaCoinStartDrawing(DoCommandFlags flags, const std::string &id);
 CommandCost CmdHoubaCoinDone(DoCommandFlags flags, const std::string &id);
