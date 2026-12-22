@@ -20,6 +20,9 @@
 #include "viewport_type.h"
 #include "three_d_gpu.h"
 #include "3rdparty/fmt/format.h"
+#if defined(_WIN32)
+#include "os/windows/win32.h"
+#endif
 
 #include <algorithm>
 #include <array>
@@ -287,7 +290,10 @@ std::string FrameDiaryHeapText()
 {
 #if defined(_WIN32)
 	using HeapSummaryFn = BOOL(WINAPI *)(HANDLE, DWORD, LPHEAP_SUMMARY);
-	static const HeapSummaryFn summary = reinterpret_cast<HeapSummaryFn>(reinterpret_cast<void *>(GetProcAddress(GetModuleHandleA("kernel32.dll"), "HeapSummary")));
+	/* Not under Wine: its kernel32 exports HeapSummary, but as a stub, so GetProcAddress finds it and the call ends
+	 * the game ("unimplemented function KERNEL32.dll.HeapSummary, aborting": the player's Winlator, 22. 12., twice in
+	 * the intro, the crash log saying only "Unknown exception code" 0x80000100). */
+	static const HeapSummaryFn summary = GetWineVersion().has_value() ? nullptr : reinterpret_cast<HeapSummaryFn>(reinterpret_cast<void *>(GetProcAddress(GetModuleHandleA("kernel32.dll"), "HeapSummary")));
 	if (summary == nullptr) return "-";
 	std::vector<HANDLE> heaps(64);
 	DWORD count = GetProcessHeaps(static_cast<DWORD>(heaps.size()), heaps.data());
