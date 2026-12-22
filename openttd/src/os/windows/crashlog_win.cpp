@@ -340,6 +340,9 @@ static const std::map<DWORD, std::string> exception_code_to_name{
 /**
  * Windows implementation for the crash logger.
  */
+/** Wine's EXCEPTION_WINE_STUB: a stub of Wine's was called; its parameters the library's and the function's name. */
+static constexpr DWORD WINE_STUB_EXCEPTION = 0x80000100;
+
 class CrashLogWindows : public CrashLog {
 	/** Information about the encountered exception */
 	EXCEPTION_POINTERS *ep;
@@ -352,6 +355,16 @@ class CrashLogWindows : public CrashLog {
 		} else if (ep->ExceptionRecord->ExceptionCode == MSVC_CPP_EXCEPTION) {
 			/* An uncaught C++ exception; say which, if it was seen thrown. */
 			survey["reason"] = _last_cpp_exception.empty() ? std::string("Uncaught C++ exception") : fmt::format("Uncaught C++ exception {}", _last_cpp_exception);
+		} else if (ep->ExceptionRecord->ExceptionCode == WINE_STUB_EXCEPTION && ep->ExceptionRecord->NumberParameters >= 2) {
+			/* Wine's own: a function of Windows that Wine has only as a stub was called. It names the library and the
+			 * function (strings of Wine's, alive as long as the process). Seen on the player's Winlator, 22. 12., in
+			 * the intro twenty-odd seconds after the start, with nothing of ours on the stack: without the name it
+			 * read "Unknown exception code" and nothing more. */
+			const char *dll = reinterpret_cast<const char *>(ep->ExceptionRecord->ExceptionInformation[0]);
+			const char *func = reinterpret_cast<const char *>(ep->ExceptionRecord->ExceptionInformation[1]);
+			const bool by_ordinal = reinterpret_cast<ULONG_PTR>(func) <= 0xFFFF;
+			survey["reason"] = fmt::format("Wine: unimplemented function {}.{}", dll != nullptr ? dll : "?",
+					func == nullptr ? std::string("?") : by_ordinal ? fmt::format("#{}", reinterpret_cast<ULONG_PTR>(func)) : std::string(func));
 		} else {
 			survey["reason"] = "Unknown exception code";
 		}

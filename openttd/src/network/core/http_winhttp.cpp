@@ -229,8 +229,13 @@ static void CALLBACK StaticWinHttpCallback(HINTERNET, DWORD_PTR context, DWORD c
  */
 void NetworkHTTPRequest::Connect()
 {
-	Debug(net, 1, "HTTP request to {}", std::string(uri.begin(), uri.end()));
-	CrashTrace(fmt::format("http: request to {}", std::string(uri.begin(), uri.end())));
+	/* Only the host in the log and the trace: the rest of a webhook's address is its key (crash_report_send.cpp),
+	 * and the trace goes into every crash log the player passes on. */
+	const std::string full(uri.begin(), uri.end());
+	const size_t host_start = full.find("://") == std::string::npos ? 0 : full.find("://") + 3;
+	const std::string host = full.substr(0, full.find('/', host_start));
+	Debug(net, 1, "HTTP request to {}", host);
+	CrashTrace(fmt::format("http: request to {}", host));
 
 	URL_COMPONENTS url_components = {};
 	wchar_t scheme[32];
