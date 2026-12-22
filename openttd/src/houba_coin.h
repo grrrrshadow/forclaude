@@ -39,4 +39,28 @@ bool HoubaCoinQR(std::string_view text, std::vector<bool> &modules, int &size);
 bool SaveHoubaCoinQR(std::string_view text, const std::string &file);
 void ShowHoubaCoinWindow();
 
+/** What the server said of this version of the game (GET /verze, step 4). */
+enum class HoubaCoinVersion : uint8_t {
+	Asking,  ///< asked, no answer yet
+	Pays,    ///< it pays this version out
+	TooOld,  ///< this version is below its MIN_VERZE: no QR code, "download a new version"
+	Stopped, ///< it pays nothing out now ("vyplaci": false)
+	Unknown, ///< no answer (a network error, an odd reply): the QR code shown all the same, the server refuses an old one anyway
+};
+
+/** What the server said of a drawing (GET /status?id=, step 4). */
+enum class HoubaCoinStatus : uint8_t {
+	None,    ///< not answered yet
+	Waiting, ///< not paid out yet ("ceka", "neznamy", anything else)
+	Paid,    ///< paid out: the drawing is collected
+	Error,   ///< a network error: nothing changes, only the text says so
+};
+
+void AskHoubaCoinVersion(std::string_view server);
+HoubaCoinVersion HoubaCoinVersionAnswer();
+void AskHoubaCoinStatus(std::string_view server, std::string_view id);
+HoubaCoinStatus HoubaCoinStatusAnswer(std::string_view id);
+HoubaCoinVersion ParseHoubaCoinVersion(std::string_view reply);
+bool ParseHoubaCoinPaid(std::string_view reply);
+
 #endif /* HOUBA_COIN_H */

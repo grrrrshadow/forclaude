@@ -21,6 +21,8 @@
 #include "core/random_func.hpp"
 #include "3rdparty/qrcodegen/qrcodegen.hpp"
 #include "3rdparty/fmt/format.h"
+#include "3rdparty/nlohmann/json.hpp"
+#include "network/core/http.h"
 #include "table/strings.h"
 
 #include "safeguards.h"
@@ -174,4 +176,139 @@ CommandCost CmdHoubaCoinDone(DoCommandFlags flags, const std::string &id)
 		InvalidateWindowClassesData(WindowClass::HoubaCoin);
 	}
 	return CommandCost();
+}
+
+/**
+ * A question to the server (step 4): one at a time of each kind. They live as long as the game, as the thread of
+ * HTTP may answer after the window closed, and the answers come on the main thread (NetworkBackgroundLoop()).
+ */
+struct HoubaCoinQuestion : HTTPCallback {
+	bool busy = false;     ///< asked, the answer not in yet
+	std::string asked;     ///< what was asked: the address
+	std::string reply;     ///< the answer as it comes
+	std::string answered;  ///< the address of the last answer come whole ...
+	std::string answer;    ///< ... and it; empty with an error
+
+	/**
+	 * Ask, unless a question of the kind is still out.
+	 * @param uri the address
+	 */
+	void Ask(const std::string &uri)
+	{
+		if (this->busy) return;
+		this->busy = true;
+		this->asked = uri;
+		this->reply.clear();
+		NetworkHTTPSocketHandler::Connect(uri, this);
+	}
+
+	void OnFailure() override
+	{
+		this->busy = false;
+		this->answered = this->asked;
+		this->answer.clear();
+		InvalidateWindowClassesData(WindowClass::HoubaCoin, 1);
+	}
+
+	void OnReceiveData(std::unique_ptr<char[]> data, size_t length) override
+	{
+		if (data != nullptr) {
+			if (this->reply.size() < 4096) this->reply.append(data.get(), length); // a short JSON; more is no answer of it
+			return;
+		}
+		this->busy = false;
+		this->answered = this->asked;
+		this->answer = std::move(this->reply);
+		this->reply.clear();
+		InvalidateWindowClassesData(WindowClass::HoubaCoin, 1);
+	}
+
+	bool IsCancelled() const override
+	{
+		return false;
+	}
+};
+
+static HoubaCoinQuestion _houba_coin_version_question; ///< GET /verze
+static HoubaCoinQuestion _houba_coin_status_question;  ///< GET /status?id=
+
+/**
+ * The server's answer of GET /verze: {"min_verze":1,"vyplaci":true}.
+ * @param reply the answer, empty with an error
+ */
+HoubaCoinVersion ParseHoubaCoinVersion(std::string_view reply)
+{
+	const nlohmann::json j = nlohmann::json::parse(reply, nullptr, false);
+	if (j.is_discarded() || !j.is_object()) return HoubaCoinVersion::Unknown;
+	if (j.contains("vyplaci") && j["vyplaci"].is_boolean() && !j["vyplaci"].get<bool>()) return HoubaCoinVersion::Stopped;
+	if (j.contains("min_verze") && j["min_verze"].is_number_integer() && j["min_verze"].get<int64_t>() > static_cast<int64_t>(HOUBA_COIN_VERZE)) return HoubaCoinVersion::TooOld;
+	if (j.contains("min_verze") && j["min_verze"].is_number_integer()) return HoubaCoinVersion::Pays;
+	return HoubaCoinVersion::Unknown;
+}
+
+/**
+ * Whether the server's answer of GET /status says the drawing is paid out: {"stav":"vyplaceno","tx":"..."}.
+ * {"stav":"ceka"}, {"stav":"neznamy"}, anything else and an error: not.
+ * @param reply the answer
+ */
+bool ParseHoubaCoinPaid(std::string_view reply)
+{
+	const nlohmann::json j = nlohmann::json::parse(reply, nullptr, false);
+	return !j.is_discarded() && j.is_object() && j.contains("stav") && j["stav"].is_string() && j["stav"].get<std::string>() == "vyplaceno";
+}
+
+/** The address of GET /verze of a server. */
+static std::string HoubaCoinVersionUri(std::string_view server)
+{
+	return fmt::format("{}/verze", server);
+}
+
+/** The address of GET /status of a drawing. */
+static std::string HoubaCoinStatusUri(std::string_view server, std::string_view id)
+{
+	return fmt::format("{}/status?id={}", server, id);
+}
+
+static std::string _houba_coin_version_server; ///< the server last asked of the version
+
+/**
+ * Ask the server of this version of the game, once when the window opens, before the QR code is shown.
+ * @param server the server
+ */
+void AskHoubaCoinVersion(std::string_view server)
+{
+	if (server.empty()) return;
+	_houba_coin_version_server = server;
+	_houba_coin_version_question.answered.clear();
+	_houba_coin_version_question.Ask(HoubaCoinVersionUri(server));
+}
+
+/** What the server said of this version of the game, the last time it was asked. */
+HoubaCoinVersion HoubaCoinVersionAnswer()
+{
+	if (_houba_coin_version_question.answered != HoubaCoinVersionUri(_houba_coin_version_server)) return HoubaCoinVersion::Asking;
+	return ParseHoubaCoinVersion(_houba_coin_version_question.answer);
+}
+
+/**
+ * Ask the server whether a drawing is paid out (the window, every 5 s).
+ * @param server the server
+ * @param id the drawing
+ */
+void AskHoubaCoinStatus(std::string_view server, std::string_view id)
+{
+	if (server.empty() || !IsHoubaCoinId(id)) return;
+	_houba_coin_status_question.Ask(HoubaCoinStatusUri(server, id));
+}
+
+/**
+ * What the server said of a drawing the last time: whether it is paid out.
+ * @param id the drawing
+ */
+HoubaCoinStatus HoubaCoinStatusAnswer(std::string_view id)
+{
+	const HoubaCoinQuestion &q = _houba_coin_status_question;
+	if (!IsHoubaCoinId(id) || q.answered.empty() || !q.answered.ends_with(fmt::format("/status?id={}", id))) return HoubaCoinStatus::None;
+	if (q.answer.empty()) return HoubaCoinStatus::Error;
+	return ParseHoubaCoinPaid(q.answer) ? HoubaCoinStatus::Paid : HoubaCoinStatus::Waiting;
 }

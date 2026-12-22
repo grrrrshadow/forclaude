@@ -2416,6 +2416,12 @@ STR_HOUBA_COIN_MUSHROOMS                                        :Mushrooms: {NUM
 STR_HOUBA_COIN_SCAN                                             :Scan it on your phone with the Phantom or Solflare wallet. You pay the fee: about 0.001 SOL the first time, then almost nothing. It will not work without a little SOL in the wallet.
 STR_HOUBA_COIN_OFF                                              :Drawing not switched on yet
 STR_HOUBA_COIN_NOTHING_WAITING                                  :No drawing is waiting
+STR_HOUBA_COIN_ASKING                                           :Asking the server...
+STR_HOUBA_COIN_TOO_OLD                                          :This version of the game no longer pays out Houba coins. Download the new version of the game.
+STR_HOUBA_COIN_STOPPED                                          :Paying out Houba coins is stopped right now. Try again later.
+STR_HOUBA_COIN_PAID                                             :Credited!{}The Houba coin is in your wallet.
+STR_HOUBA_COIN_STATE_WAITING                                    :Waiting for the wallet...
+STR_HOUBA_COIN_STATE_NO_ANSWER                                  :The server is not answering right now
 STR_HOUBA_COIN_RECEIVED                                         :{BLACK}It arrived
 STR_HOUBA_COIN_RECEIVED_TOOLTIP                                 :{BLACK}The Houba coin is in your wallet: the code is used up
 STR_HOUBA_COIN_CLOSE                                            :{BLACK}Close

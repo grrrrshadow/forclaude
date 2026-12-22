@@ -2524,6 +2524,12 @@ STR_HOUBA_COIN_MUSHROOMS                                        :Hub: {NUM}
 STR_HOUBA_COIN_SCAN                                             :Naskenuj v mobilu peněženkou Phantom nebo Solflare. Poplatek platíš ty: poprvé asi 0,001 SOL, potom skoro nic. Bez trochy SOL v peněžence to nepůjde.
 STR_HOUBA_COIN_OFF                                              :Výběr zatím není zapnutý
 STR_HOUBA_COIN_NOTHING_WAITING                                  :Žádný výběr nečeká
+STR_HOUBA_COIN_ASKING                                           :Ptám se serveru...
+STR_HOUBA_COIN_TOO_OLD                                          :Tahle verze hry už Houba coiny nevyplácí. Stáhni si novou verzi hry.
+STR_HOUBA_COIN_STOPPED                                          :Vyplácení Houba coinů je teď zastavené. Zkus to později.
+STR_HOUBA_COIN_PAID                                             :Připsáno!{}Houba coin je v peněžence.
+STR_HOUBA_COIN_STATE_WAITING                                    :Čekám na peněženku...
+STR_HOUBA_COIN_STATE_NO_ANSWER                                  :Server teď neodpovídá
 STR_HOUBA_COIN_RECEIVED                                         :{BLACK}Přišlo mi to
 STR_HOUBA_COIN_RECEIVED_TOOLTIP                                 :{BLACK}Houba coin je v peněžence: kód se spotřebuje
 STR_HOUBA_COIN_CLOSE                                            :{BLACK}Zavřít

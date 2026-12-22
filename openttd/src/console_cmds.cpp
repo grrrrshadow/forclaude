@@ -90,6 +90,7 @@
 #include "timer/timer.h"
 #include "timer/timer_game_tick.h"
 #include "timer/timer_window.h"
+#include "network/core/http.h"
 #include "company_func.h"
 #include "signal_func.h"
 #include "pbs.h"
@@ -695,6 +696,20 @@ static bool ConHoubaCoin(std::span<std::string_view> argv)
 	} else if (argv.size() >= 3 && argv[1] == "hotovo") {
 		Command<Commands::HoubaCoinDone>::Post(STR_ERROR_CAN_T_DRAW_HOUBA_COIN, std::string(argv[2]));
 	}
+	if (argv.size() >= 3 && argv[1] == "cekej") {
+		/* The rig runs a script within one frame: so many seconds of real time let go by here, the answers of HTTP
+		 * taken and the windows' timers run (the window's question every 5 s), to test step 4. */
+		auto secs = ParseInteger(argv[2]);
+		if (!secs.has_value()) return false;
+		for (uint i = 0; i < std::min<uint64_t>(*secs, 120) * 10; i++) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(100));
+			NetworkHTTPSocketHandler::HTTPReceive();
+			TimerManager<TimerWindow>::Elapsed(std::chrono::milliseconds(100));
+			for (Window *w : Window::Iterate()) w->ProcessScheduledInvalidations();
+		}
+		const Window *w = FindWindowById(WindowClass::HoubaCoin, 0);
+		IConsolePrint(CC_DEFAULT, "houbacoin: okno {}", w == nullptr ? "zavrene" : "otevrene");
+	}
 	if (argv.size() >= 2 && argv[1] == "okno") {
 		ShowHoubaCoinWindow();
 		return true;
@@ -712,6 +727,9 @@ static bool ConHoubaCoin(std::span<std::string_view> argv)
 	IConsolePrint(CC_DEFAULT, "houbacoin: k vyberu {}, hub u chodce {}, ceka vyber {} ({} hub), server '{}'", c->houba_coin_k_vyberu, c->walker_items[to_underlying(WalkerItem::Mushrooms)],
 			c->houba_coin_vyber_id.empty() ? std::string("zadny") : c->houba_coin_vyber_id, c->houba_coin_vyber_n, server);
 	if (!c->houba_coin_vyber_id.empty() && !server.empty()) IConsolePrint(CC_DEFAULT, "houbacoin: odkaz {}", HoubaCoinLink(server, c->houba_coin_vyber_id, c->houba_coin_vyber_n));
+	static constexpr std::string_view VERSIONS[] = {"ptam se", "vyplaci", "stara verze", "zastaveno", "nevim"};
+	static constexpr std::string_view STATES[] = {"zadny", "ceka", "vyplaceno", "chyba site"};
+	IConsolePrint(CC_DEFAULT, "houbacoin: server o verzi '{}', o vyberu '{}'", VERSIONS[to_underlying(HoubaCoinVersionAnswer())], STATES[to_underlying(HoubaCoinStatusAnswer(c->houba_coin_vyber_id))]);
 	return true;
 }
 

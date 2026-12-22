@@ -25,6 +25,8 @@
 #include "strings_func.h"
 #include "textbuf_gui.h"
 #include "palette_func.h"
+#include "timer/timer.h"
+#include "timer/timer_window.h"
 #include "widgets/houba_coin_widget.h"
 #include "table/strings.h"
 
@@ -48,12 +50,36 @@ struct HoubaCoinWindow : Window {
 	uint32_t mushrooms = 0;       ///< and how many mushrooms it is for
 	std::vector<bool> modules;    ///< its QR code, row by row
 	int size = 0;                 ///< its modules along a side, without the quiet zone
+	bool paid = false;            ///< the server said the drawing shown was paid out: "Credited" instead of the code
+	int shown_size = 0;           ///< the size of the last code shown, kept for "Credited", so the window keeps its size
 
 	HoubaCoinWindow(WindowDesc &desc, WindowNumber number) : Window(desc)
 	{
 		this->Refresh();
 		this->InitNested(number);
+		/* Before the code is shown, the server is asked once whether it pays this version out (step 4). */
+		AskHoubaCoinVersion(HoubaCoinServer());
+		this->AskStatus();
 	}
+
+	/** Whether the code is shown: a drawing waiting, nothing paid, the server not against this version. */
+	bool ShowsCode() const
+	{
+		if (this->id.empty() || this->paid) return false;
+		const HoubaCoinVersion v = HoubaCoinVersionAnswer();
+		return v == HoubaCoinVersion::Pays || v == HoubaCoinVersion::Unknown;
+	}
+
+	/** Ask the server whether the drawing shown is paid out. */
+	void AskStatus()
+	{
+		if (this->ShowsCode()) AskHoubaCoinStatus(HoubaCoinServer(), this->id);
+	}
+
+	/** Every 5 s while the window is open (step 4). */
+	const IntervalTimer<TimerWindow> status_interval = {std::chrono::seconds(5), [this](auto) {
+		this->AskStatus();
+	}};
 
 	/** The drawing waiting of the local company, and its code. */
 	void Refresh()
@@ -61,10 +87,12 @@ struct HoubaCoinWindow : Window {
 		const Company *c = Company::GetIfValid(_local_company);
 		const std::string server = HoubaCoinServer();
 		this->id = c != nullptr && !server.empty() ? c->houba_coin_vyber_id : std::string();
-		this->mushrooms = c != nullptr ? c->houba_coin_vyber_n : 0;
+		/* Paid out and collected: the mushrooms it was for stay shown with "Credited". */
+		if (!(this->paid && this->id.empty())) this->mushrooms = c != nullptr ? c->houba_coin_vyber_n : 0;
 		this->modules.clear();
 		this->size = 0;
 		if (!this->id.empty() && !HoubaCoinQR(HoubaCoinLink(server, this->id, this->mushrooms), this->modules, this->size)) this->id.clear();
+		if (this->size != 0) this->shown_size = this->size;
 	}
 
 	/** A module's side, pixels: 4 at least, more with a bigger interface. */
@@ -76,7 +104,7 @@ struct HoubaCoinWindow : Window {
 	/** The code's side with its quiet zone of 4 modules, pixels; the size of a code of version 7 when there is none, so the window keeps its size. */
 	int CodePixels() const
 	{
-		return ((this->size != 0 ? this->size : 45) + 8) * ModulePixels();
+		return ((this->size != 0 ? this->size : (this->shown_size != 0 ? this->shown_size : 45)) + 8) * ModulePixels();
 	}
 
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
@@ -85,7 +113,7 @@ struct HoubaCoinWindow : Window {
 		const int width = std::max(this->CodePixels(), ScaleGUITrad(320));
 		int height = GetStringHeight(STR_HOUBA_COIN_DESCRIPTION, width) + WidgetDimensions::scaled.vsep_wide;
 		height += this->CodePixels() + WidgetDimensions::scaled.vsep_wide;
-		height += GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.vsep_normal;
+		height += 2 * GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.vsep_normal;
 		height += GetStringHeight(STR_HOUBA_COIN_SCAN, width);
 		size.width = std::max<uint>(size.width, width + WidgetDimensions::scaled.framerect.Horizontal());
 		size.height = std::max<uint>(size.height, height + WidgetDimensions::scaled.framerect.Vertical());
@@ -102,8 +130,18 @@ struct HoubaCoinWindow : Window {
 		const int px = ModulePixels(), side = this->CodePixels();
 		const int left = ir.left + (ir.Width() - side) / 2;
 		GfxFillRect(left, y, left + side - 1, y + side - 1, PC_WHITE);
-		if (this->id.empty()) {
-			DrawStringMultiLine(left, left + side - 1, y, y + side - 1, HoubaCoinServer().empty() ? STR_HOUBA_COIN_OFF : STR_HOUBA_COIN_NOTHING_WAITING, TextColour::Black, AlignmentH::Centre);
+		const HoubaCoinVersion version = HoubaCoinVersionAnswer();
+		const Rect box = Rect{left, y, left + side - 1, y + side - 1}.Shrink(px * 4);
+		if (this->paid) {
+			DrawStringMultiLine(box, STR_HOUBA_COIN_PAID, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+		} else if (this->id.empty()) {
+			DrawStringMultiLine(box, HoubaCoinServer().empty() ? STR_HOUBA_COIN_OFF : STR_HOUBA_COIN_NOTHING_WAITING, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+		} else if (version == HoubaCoinVersion::Asking) {
+			DrawStringMultiLine(box, STR_HOUBA_COIN_ASKING, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+		} else if (version == HoubaCoinVersion::TooOld) {
+			DrawStringMultiLine(box, STR_HOUBA_COIN_TOO_OLD, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+		} else if (version == HoubaCoinVersion::Stopped) {
+			DrawStringMultiLine(box, STR_HOUBA_COIN_STOPPED, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
 		} else {
 			for (int my = 0; my < this->size; my++) {
 				for (int mx = 0; mx < this->size; mx++) {
@@ -116,20 +154,47 @@ struct HoubaCoinWindow : Window {
 		y += side + WidgetDimensions::scaled.vsep_wide;
 
 		DrawString(ir.left, ir.right, y, GetString(STR_HOUBA_COIN_MUSHROOMS, this->mushrooms), TextColour::White, AlignmentH::Centre);
+		y += GetCharacterHeight(FontSize::Normal);
+		/* What the server last said of the drawing: a network error changes nothing, only says so here. */
+		StringID state = STR_NULL;
+		if (this->ShowsCode()) {
+			switch (HoubaCoinStatusAnswer(this->id)) {
+				case HoubaCoinStatus::Waiting: state = STR_HOUBA_COIN_STATE_WAITING; break;
+				case HoubaCoinStatus::Error: state = STR_HOUBA_COIN_STATE_NO_ANSWER; break;
+				default: break;
+			}
+		}
+		if (state != STR_NULL) DrawString(ir.left, ir.right, y, state, TextColour::Grey, AlignmentH::Centre);
 		y += GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.vsep_normal;
 		DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, STR_HOUBA_COIN_SCAN, TextColour::Silver, AlignmentH::Centre);
 	}
 
 	void OnPaint() override
 	{
-		this->SetWidgetDisabledState(WID_HC_RECEIVED, this->id.empty());
+		this->SetWidgetDisabledState(WID_HC_RECEIVED, this->id.empty() || this->paid);
 		this->DrawWidgets();
 	}
 
 	void OnInvalidateData([[maybe_unused]] int data = 0, [[maybe_unused]] bool gui_scope = true) override
 	{
 		if (!gui_scope) return;
+		/* An answer of the server (data 1): paid out, the drawing is collected by itself, "Credited" stays shown. */
+		if (!this->id.empty() && !this->paid && HoubaCoinStatusAnswer(this->id) == HoubaCoinStatus::Paid) {
+			this->paid = true;
+			Command<Commands::HoubaCoinDone>::Post(STR_ERROR_CAN_T_DRAW_HOUBA_COIN, this->id);
+		}
+		const std::string shown = this->id;
+		const int pixels = this->CodePixels();
 		this->Refresh();
+		/* A new drawing begun with the window open: no "Credited" of the old one on it. */
+		if (!this->id.empty() && this->id != shown) this->paid = false;
+		/* The version answered and the code shown: the status asked at once, not 5 s later. */
+		if (data == 1 && HoubaCoinStatusAnswer(this->id) == HoubaCoinStatus::None) this->AskStatus();
+		/* A code of another size (a longer address of the server): the window made to fit it. */
+		if (this->CodePixels() != pixels) {
+			this->ReInit();
+			return;
+		}
 		this->SetDirty();
 	}
 

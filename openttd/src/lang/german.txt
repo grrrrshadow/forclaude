@@ -2403,6 +2403,12 @@ STR_HOUBA_COIN_MUSHROOMS                                        :Pilze: {NUM}
 STR_HOUBA_COIN_SCAN                                             :Scanne ihn auf dem Handy mit der Wallet Phantom oder Solflare. Die Gebühr zahlst du: beim ersten Mal etwa 0,001 SOL, danach fast nichts. Ohne ein wenig SOL in der Wallet geht es nicht.
 STR_HOUBA_COIN_OFF                                              :Abheben noch nicht eingeschaltet
 STR_HOUBA_COIN_NOTHING_WAITING                                  :Keine Abhebung wartet
+STR_HOUBA_COIN_ASKING                                           :Frage den Server...
+STR_HOUBA_COIN_TOO_OLD                                          :Diese Version des Spiels zahlt keine Houba Coins mehr aus. Lade dir die neue Version des Spiels herunter.
+STR_HOUBA_COIN_STOPPED                                          :Die Auszahlung der Houba Coins ist gerade angehalten. Versuche es später.
+STR_HOUBA_COIN_PAID                                             :Gutgeschrieben!{}Der Houba Coin ist in deiner Wallet.
+STR_HOUBA_COIN_STATE_WAITING                                    :Warte auf die Wallet...
+STR_HOUBA_COIN_STATE_NO_ANSWER                                  :Der Server antwortet gerade nicht
 STR_HOUBA_COIN_RECEIVED                                         :{BLACK}Ist angekommen
 STR_HOUBA_COIN_RECEIVED_TOOLTIP                                 :{BLACK}Der Houba Coin ist in deiner Wallet: der Code ist verbraucht
 STR_HOUBA_COIN_CLOSE                                            :{BLACK}Schließen
