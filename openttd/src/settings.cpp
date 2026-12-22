@@ -58,7 +58,6 @@
 
 #include "timer/timer.h"
 #include "timer/timer_window.h"
-#include "houba_coin.h"
 
 #include "safeguards.h"
 
@@ -1693,10 +1692,6 @@ void LoadFromConfig(bool startup)
 	if (startup && generic_version < IFV_SPRITE_MEMORY_8X && _settings_client.gui.sprite_cache_size_mb == 512) {
 		_settings_client.gui.sprite_cache_size_mb = SPRITE_CACHE_DEFAULT_MB;
 	}
-
-	/* The Houba coin's server moved from its first address (houba_coin.h, grrrrf HOUBA-COIN-PRO-HRU.md, 7): a config
-	 * holding exactly the old default is given the new one; any other address is the player's own and stays. */
-	if (_settings_client.gui.houba_coin_server == HOUBA_COIN_OLD_SERVER) _settings_client.gui.houba_coin_server = HOUBA_COIN_SERVER;
 
 	/* Load basic settings only during bootstrap, load other settings not during bootstrap */
 	if (!startup) {
