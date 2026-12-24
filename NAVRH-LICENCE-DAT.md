@@ -10,7 +10,7 @@ rozhoduje on jako jejich autor.*
 Starší verze vydané pod CC BY 4.0 pod ní zůstávají.
 
 Nositel práv: **Karel Mácha** a autoři uvedení v souboru licence daného balíčku.
-Kontakt pro svolení: https://openttd-decouple.pages.dev
+Kontakt pro svolení: https://openttd-decouple.pages.dev (záloha: https://karel-macha.itch.io/openttd-decouple-by-karel-macha)
 
 ## Smíš (zdarma, bez ptaní)
 
