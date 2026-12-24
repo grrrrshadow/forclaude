@@ -8163,6 +8163,14 @@ static void ReadThreeDVehicleObjects()
 							}
 						}
 					}
+					if (figure_kind == "rostlina") {
+						for (uint8_t h = 1; h <= 4; h++) {
+							ThreeDVehicleObject half = fig;
+							half.name = fmt::format("{}{}{}", fig.name, THREE_D_PLANT_HALF, h);
+							half.half = h;
+							_figure_objects.push_back(std::move(half));
+						}
+					}
 					_figure_objects.push_back(std::move(fig));
 					continue;
 				}
@@ -11549,6 +11557,7 @@ std::shared_ptr<const ThreeDVehicleShape> ThreeDVehicleObject::MakeShape(int fra
 	for (const auto &p : this->bend_to) key += fmt::format("|>{},{}", p[0], p[1]);
 	if (this->ends_beyond > 0) key += fmt::format("|e{}", this->ends_beyond);
 	if (!std::isnan(this->keep_above)) key += fmt::format("|c{}", this->keep_above);
+	if (this->half != 0) key += fmt::format("|h{}", this->half);
 	if (!std::isnan(this->floors_over)) key += fmt::format("|w{}", this->floors_over);
 	if (this->has_cab) key += fmt::format("|k{},{},{}", this->cab[0], this->cab[1], this->cab[2]);
 	if (!this->addons.empty()) {
@@ -11827,8 +11836,19 @@ std::shared_ptr<const ThreeDVehicleShape> ThreeDVehicleObject::MakeShape(int fra
 	/* Only its ends ("jen_konce_m"): a triangle with a corner nearer its origin along x is left out, as an add-on's place
 	 * leaves it ("beyond", LayAddons()). Only what is high enough (keep_above, a water lily's leaves): a triangle with a
 	 * corner lower is left out. */
-	if (this->ends_beyond > 0 || !std::isnan(this->keep_above)) {
+	if (this->ends_beyond > 0 || !std::isnan(this->keep_above) || this->half != 0) {
 		const size_t triangles = mesh.tri.size() / 3;
+		/* A plant's half: the triangles whose middle is on its side of the diagonal through the middle of its square. */
+		float mx = 0, my = 0;
+		if (this->half != 0 && !mesh.pos.empty()) {
+			float x0 = mesh.pos[0], x1 = x0, y0 = mesh.pos[1], y1 = y0;
+			for (size_t i = 0; i + 2 < mesh.pos.size(); i += 3) {
+				x0 = std::min(x0, mesh.pos[i]); x1 = std::max(x1, mesh.pos[i]);
+				y0 = std::min(y0, mesh.pos[i + 1]); y1 = std::max(y1, mesh.pos[i + 1]);
+			}
+			mx = (x0 + x1) / 2;
+			my = (y0 + y1) / 2;
+		}
 		std::vector<uint32_t> tri;
 		std::vector<uint8_t> tri_tex;
 		std::vector<uint16_t> tri_group;
@@ -11838,6 +11858,15 @@ std::shared_ptr<const ThreeDVehicleShape> ThreeDVehicleObject::MakeShape(int fra
 				const uint32_t i = mesh.tri[t * 3 + k];
 				if (this->ends_beyond > 0) kept = kept && std::abs(mesh.pos[i * 3]) >= this->ends_beyond;
 				if (!std::isnan(this->keep_above)) kept = kept && mesh.pos[i * 3 + 2] >= this->keep_above;
+			}
+			if (kept && this->half != 0) {
+				float dx = -3 * mx, dy = -3 * my;
+				for (size_t k = 0; k < 3; k++) {
+					dx += mesh.pos[mesh.tri[t * 3 + k] * 3];
+					dy += mesh.pos[mesh.tri[t * 3 + k] * 3 + 1];
+				}
+				const float d = this->half <= 2 ? dx + dy : dx - dy;
+				kept = (this->half % 2 == 1) ? d < 0 : d >= 0;
 			}
 			if (!kept) continue;
 			tri.insert(tri.end(), {mesh.tri[t * 3], mesh.tri[t * 3 + 1], mesh.tri[t * 3 + 2]});
@@ -14248,15 +14277,18 @@ bool ThreeDForestTile(TileIndex tile)
  * each about 4 m, a little apart from the grid, each of its own height and turned its own way, so that the field showed
  * squares smaller than the tile and steps between them) on the tile's grid exactly, each as wide as its cell -- edge to
  * edge, none over another --, all as high as they are on average and turned alike. A list not of n x n stays as it is.
+ * @param[out] cells each plant's square: its column (along x) and its row (along y)
+ * @return n, the squares along a side; 0 when not laid so
  */
-static void LayFieldPlantsOnTileGrid(std::vector<ThreeDObjectFigure> &plants)
+static size_t LayFieldPlantsOnTileGrid(std::vector<ThreeDObjectFigure> &plants, std::vector<std::pair<size_t, size_t>> &cells)
 {
 	const size_t n = static_cast<size_t>(std::lround(std::sqrt(static_cast<double>(plants.size()))));
-	if (n < 2 || n * n != plants.size()) return;
+	if (n < 2 || n * n != plants.size()) return 0;
 	const ThreeDVehicleObject *fig = GetThreeDFigure(plants[0].figure);
 	const ThreeDVehicleShape *shape = fig != nullptr ? fig->GetShape() : nullptr;
-	if (shape == nullptr || shape->x1 - shape->x0 <= 0.01f || shape->y1 - shape->y0 <= 0.01f) return;
-	if (std::ranges::any_of(plants, [&](const ThreeDObjectFigure &f) { return f.figure != plants[0].figure; })) return;
+	if (shape == nullptr || shape->x1 - shape->x0 <= 0.01f || shape->y1 - shape->y0 <= 0.01f) return 0;
+	if (std::ranges::any_of(plants, [&](const ThreeDObjectFigure &f) { return f.figure != plants[0].figure; })) return 0;
+	cells.assign(plants.size(), {0, 0});
 	const double side = TILE_SIZE / OBJECT_UNITS_PER_METRE;
 	const double cell = side / n;
 	/* Its own width, square, as it turns by quarters. */
@@ -14280,8 +14312,10 @@ static void LayFieldPlantsOnTileGrid(std::vector<ThreeDObjectFigure> &plants)
 			f.at[1] = static_cast<float>((row + 0.5) * cell - (shape->y0 + shape->y1) / 2 * scale);
 			f.scale = scale;
 			f.stretch = static_cast<float>(height / scale);
+			cells[order[row * n + col]] = {col, row};
 		}
 	}
+	return n;
 }
 
 const ThreeDObject *GetThreeDSlopedPlants(const ThreeDObject *plants, Slope slope)
@@ -14294,26 +14328,87 @@ const ThreeDObject *GetThreeDSlopedPlants(const ThreeDObject *plants, Slope slop
 		made->name = plants->name + fmt::format("/svah{}", to_underlying(slope));
 		made->variants = 0;
 		made->plants = plants->plants;
-		LayFieldPlantsOnTileGrid(made->plants);
+		std::vector<std::pair<size_t, size_t>> cells;
+		const size_t n = LayFieldPlantsOnTileGrid(made->plants, cells);
 		if (slope == SLOPE_FLAT) return made.get();
-		/* The corners' heights in metres: north (x 0, y 0), east (x 0, y 1), south (1, 1), west (1, 0). */
-		const double level = TILE_HEIGHT / OBJECT_HEIGHT_PER_METRE;
-		const bool steep = IsSteepSlope(slope);
-		auto corner = [&](Corner c) -> double {
-			double h = (to_underlying(slope) & to_underlying(SlopeWithOneCornerRaised(c))) != 0 ? level : 0;
-			if (steep && GetHighestSlopeCorner(slope) == c) h = 2 * level;
-			return h;
-		};
-		const double n = corner(CORNER_N), e = corner(CORNER_E), s = corner(CORNER_S), w = corner(CORNER_W);
+		/*
+		 * On the ground as it is drawn (GetPartialZF()): two planes folded along a diagonal of the tile, one of them on a
+		 * slope of one corner, of three, or of two across (the player, 24. 12.: "the triangle of the upper level is bent
+		 * down and the triangle of the lower level up ... from above the field is of little cubes"). Each square there was
+		 * leaning by the four corners' heights mixed, each a little otherwise than its neighbours. Now each lies on the
+		 * plane under it; the fold goes through the corners of the squares, across those on it, and each of these is laid
+		 * as its two halves (THREE_D_PLANT_HALF), each on its own plane.
+		 */
 		const double side = TILE_SIZE / OBJECT_UNITS_PER_METRE;
-		for (ThreeDObjectFigure &f : made->plants) {
-			const double u = std::clamp(f.at[0] / side, 0.0, 1.0), v = std::clamp(f.at[1] / side, 0.0, 1.0);
-			f.at[2] += static_cast<float>(n * (1 - u) * (1 - v) + e * (1 - u) * v + s * u * v + w * u * (1 - v));
-			/* Leaning with the slope there, not level (the player, test4: "the stairs are on the slope of the field too, the
-			 * field is of strips" -- the young wheat's squares of 3.6 m each level at its own height, terraces). */
-			f.rise[0] = static_cast<float>((-n * (1 - v) - e * v + s * v + w * (1 - v)) / side);
-			f.rise[1] = static_cast<float>((-n * (1 - u) + e * (1 - u) + s * u - w * u) / side);
+		/* The ground's height at a point of the tile (u, v from 0 to 1 along x and y), metres over its lowest corner. */
+		auto ground = [&](double u, double v) { return GetPartialZF(u * TILE_SIZE, v * TILE_SIZE, slope) / OBJECT_HEIGHT_PER_METRE; };
+		struct Plane {
+			double u, v, z, gx, gy; ///< a point of it, its height there, and how it rises along x and y (metres a metre)
+			double At(double pu, double pv) const { return z + (gx * (pu - u) + gy * (pv - v)) * TILE_SIZE / OBJECT_UNITS_PER_METRE; }
+		};
+		/* The plane of the ground about a point within one of its planes (d: a step that stays within it). */
+		auto plane_at = [&](double u, double v, double d) -> Plane {
+			const double z = ground(u, v);
+			return {u, v, z, (ground(u + d, v) - z) / (d * side), (ground(u, v + d) - z) / (d * side)};
+		};
+		/* Whether the ground at these points (of a square, as parts of it: x, y from 0 to 1 in it) is that plane. */
+		auto lies_on = [&](const Plane &p, double u0, double v0, double l, std::initializer_list<std::pair<double, double>> points) {
+			for (auto [x, y] : points) {
+				if (std::abs(ground(u0 + x * l, v0 + y * l) - p.At(u0 + x * l, v0 + y * l)) > 1e-6) return false;
+			}
+			return true;
+		};
+		auto lay = [&](ThreeDObjectFigure &f, const Plane &p, double fu, double fv) {
+			f.at[2] += static_cast<float>(p.At(fu, fv));
+			/* Leaning with the slope there, not level (the player, test4: "the stairs are on the slope of the field too"). */
+			f.rise[0] = static_cast<float>(p.gx);
+			f.rise[1] = static_cast<float>(p.gy);
+		};
+		std::vector<ThreeDObjectFigure> laid;
+		laid.reserve(made->plants.size() + 2 * n);
+		for (size_t i = 0; i < made->plants.size(); i++) {
+			ThreeDObjectFigure f = made->plants[i];
+			const double fu = std::clamp(f.at[0] / side, 0.0, 1.0), fv = std::clamp(f.at[1] / side, 0.0, 1.0);
+			if (n == 0) {
+				/* Not squares of the tile: on the plane at its foot. */
+				lay(f, plane_at(std::clamp(fu, 0.0, 0.99), std::clamp(fv, 0.0, 0.99), 0.005), fu, fv);
+				laid.push_back(std::move(f));
+				continue;
+			}
+			const double l = 1.0 / n, u0 = cells[i].first * l, v0 = cells[i].second * l;
+			const Plane whole = plane_at(u0 + l / 2, v0 + l / 2, l / 4);
+			if (lies_on(whole, u0, v0, l, {{0.05, 0.05}, {0.95, 0.05}, {0.95, 0.95}, {0.05, 0.95}})) {
+				lay(f, whole, fu, fv);
+				laid.push_back(std::move(f));
+				continue;
+			}
+			/* Folded across it: along the diagonal from its x 0, y 1 corner to its x 1, y 0 (halves 1 and 2), or along the
+			 * other (3 and 4). Each half by the middle of its triangle. */
+			struct Half { uint8_t half; double x, y, tx, ty; }; ///< which, its middle, and another point of it to check by
+			static constexpr std::array<Half, 4> halves{{{1, 1.0 / 3, 1.0 / 3, 0.15, 0.6}, {2, 2.0 / 3, 2.0 / 3, 0.85, 0.4}, {3, 1.0 / 3, 2.0 / 3, 0.4, 0.85}, {4, 2.0 / 3, 1.0 / 3, 0.85, 0.4}}};
+			bool split = false;
+			for (size_t k = 0; k < 4 && !split; k += 2) {
+				const Plane a = plane_at(u0 + halves[k].x * l, v0 + halves[k].y * l, l / 10);
+				const Plane b = plane_at(u0 + halves[k + 1].x * l, v0 + halves[k + 1].y * l, l / 10);
+				if (!lies_on(a, u0, v0, l, {{halves[k].tx, halves[k].ty}}) || !lies_on(b, u0, v0, l, {{halves[k + 1].tx, halves[k + 1].ty}})) continue;
+				const std::string name_a = fmt::format("{}{}{}", f.figure, THREE_D_PLANT_HALF, halves[k].half);
+				const std::string name_b = fmt::format("{}{}{}", f.figure, THREE_D_PLANT_HALF, halves[k + 1].half);
+				if (GetThreeDFigure(name_a) == nullptr || GetThreeDFigure(name_b) == nullptr) break;
+				ThreeDObjectFigure fa = f, fb = f;
+				fa.figure = name_a;
+				fb.figure = name_b;
+				lay(fa, a, fu, fv);
+				lay(fb, b, fu, fv);
+				laid.push_back(std::move(fa));
+				laid.push_back(std::move(fb));
+				split = true;
+			}
+			if (split) continue;
+			/* (Not so: whole, on the plane at its middle.) */
+			lay(f, whole, fu, fv);
+			laid.push_back(std::move(f));
 		}
+		made->plants = std::move(laid);
 	}
 	return made.get();
 }

@@ -1327,6 +1327,7 @@ struct ThreeDVehicleObject {
 	std::vector<std::array<float, 2>> bend_from, bend_to;
 	float ends_beyond = 0;          ///< "jen_konce_m": only its triangles all so far or farther from its origin along its own x, metres; 0 all (the grill's trestles without its bricks, as ThreeDObjectFigure::beyond)
 	float keep_above = NAN;         ///< only its triangles all so high over its origin or higher, metres (a water lily's leaves, "<jmeno>/hladina"); NAN all
+	uint8_t half = 0;               ///< a plant's half of its square cut along a diagonal through its middle (THREE_D_PLANT_HALF, "<jmeno>#pul<n>"): 1 x + y below, 2 above, 3 x - y below, 4 above; 0 all
 	bool night_glass = false;       ///< a light's thing ("kategorie": "svetlo", the lantern): its glass ("noc") part of it, lit by its own light
 	uint32_t light_colour = 0;      ///< a light's thing: "svetlo" "barva", 0xRRGGBB; 0 the game's own for it
 	float light_reach_m = 0;        ///< and "dosah_m", how far it lights; 0 the game's own
@@ -1755,6 +1756,11 @@ struct ThreeDPasture {
 	std::array<int, 3> count{};                        ///< "zvirat_na_policko": so many of each on a tile
 };
 const ThreeDPasture *GetThreeDPasture();
+/**
+ * A plant's half (ThreeDVehicleObject::half): "<jmeno>#pul<n>", made with each plant as it is read. A field on a folded
+ * slope lays its squares on the fold so, each half on its own plane of the ground (GetThreeDSlopedPlants()).
+ */
+static constexpr std::string_view THREE_D_PLANT_HALF = "#pul";
 const ThreeDObject *GetThreeDSlopedPlants(const ThreeDObject *plants, Slope slope);
 
 /** The bales on a farm's field after the harvest (GetThreeDFieldBales()): the colleague's shared pieces of the loads, in the straw's colour. */

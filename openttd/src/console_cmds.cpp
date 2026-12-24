@@ -12052,8 +12052,17 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			IConsolePrint(CC_DEFAULT, "test3d: svah {},{} podel y{}; nejvic se lisi o {:.2f}", *x, *y, along_y, most);
 			return true;
 		}
-		int fields = 0, roads = 0, grass = 0;
+		int fields = 0, roads = 0, grass = 0, folded = 0;
+		/* 'svah stred [n]': the view over the n-th of those folded fields (0). */
+		const bool centre = argv.size() > 2 && argv[2] == "stred";
+		const int centre_on = centre ? std::max(0, number(3).value_or(0)) : -1;
 		for (const auto t : Map::Iterate()) {
+			/* And the fields on a slope folded across (one corner up, three, two across: GetThreeDSlopedPlants()). */
+			const Slope sl = GetTileSlope(t);
+			if (sl != SLOPE_FLAT && !IsSteepSlope(sl) && GetInclinedSlopeDirection(sl) == DiagDirection::Invalid && IsTileType(t, TileType::Clear) && IsClearGround(t, ClearGround::Fields) && folded++ < 6) {
+				IConsolePrint(CC_DEFAULT, "test3d: svah zalomene pole {},{} svah {} typ {}", TileX(t), TileY(t), to_underlying(sl), GetFieldType(t));
+				if (folded - 1 == centre_on) ScrollMainWindowToTile(t, true);
+			}
 			if (GetInclinedSlopeDirection(GetTileSlope(t)) == DiagDirection::Invalid) continue;
 			if (IsTileType(t, TileType::Clear) && IsClearGround(t, ClearGround::Fields) && fields++ < 4) IConsolePrint(CC_DEFAULT, "test3d: svah pole {},{} svah {}", TileX(t), TileY(t), to_underlying(GetTileSlope(t)));
 			if (IsTileType(t, TileType::Road) && roads++ < 4) IConsolePrint(CC_DEFAULT, "test3d: svah silnice {},{} svah {}", TileX(t), TileY(t), to_underlying(GetTileSlope(t)));
