@@ -689,6 +689,11 @@ static bool ConHoubaCoin(std::span<std::string_view> argv)
 		/* The walker picks so many mushrooms, by the command the first person's view sends (to test the counter). */
 		auto n = ParseInteger(argv[2]);
 		if (!n.has_value()) return false;
+		/* Mushrooms for nothing: a cheat, not to be had in a network game (the others' games would take it as picked). */
+		if (_networking) {
+			IConsolePrint(CC_ERROR, "houbacoin trhej: only in a single player game.");
+			return true;
+		}
 		for (uint64_t i = 0; i < std::min<uint64_t>(*n, 1000); i++) Command<Commands::PickWalkerItem>::Post(WalkerItem::Mushrooms);
 	} else if (argv.size() >= 2 && argv[1] == "vyber") {
 		/* As the inventory's button: a drawing begun with a fresh ID (or 'vyber <id>', a given one, to test the link), or the one waiting kept. */
