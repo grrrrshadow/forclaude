@@ -320,6 +320,11 @@ static void CabStandingRecord(const Vehicle *v, const CabArrows &arrows, Directi
 	static std::optional<FileHandle> file;
 	static int lines = 0;
 	if (lines >= CAB_STILL_LINES) return;
+	/* Standing for a cause that is seen, no line (the player, 25. 12.: "ja občas zapomenu že je to pausnutý … nebo jsem
+	 * zabořenej ve zdi domu. nabouranej. tak neni to vždy chyba, někdy to je spravně"): the game paused, the vehicle
+	 * stopped, broken down or crashed, a wall or the map's edge before it. */
+	if (_pause_mode.Any() || v->vehstatus.Test(VehState::Stopped) || v->vehstatus.Test(VehState::Crashed) || v->breakdown_ctr == 1) return;
+	if (const std::string ahead = DescribeRoadVehFreeAhead(v); ahead.find("NELZE VJET") != std::string::npos || ahead == "kraj mapy") return;
 	if (!file.has_value()) {
 		file = FileHandle::Open(FioDiaryPath("jizda.log"), "w");
 		if (!file.has_value()) {
