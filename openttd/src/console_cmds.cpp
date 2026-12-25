@@ -21178,4 +21178,7 @@ void IConsoleStdLibRegister()
 		const bool rig = name.starts_with("test") || name == "mmm" || name == "cztr_test" || name == "legacyimport" || name == "iddqd";
 		if (rig && cmd.hook == nullptr) cmd.hook = ConHookNoNetwork;
 	}
+	/* The test of a network game: by the commands of the network only, as the player's clicks (mp_test.cpp). */
+	extern void RegisterMpTestConsoleCommand();
+	RegisterMpTestConsoleCommand();
 }

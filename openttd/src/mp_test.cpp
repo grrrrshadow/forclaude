@@ -1,0 +1,260 @@
+/*
+ * This file is part of ottd Decouple by Karel Mácha, a game built on OpenTTD.
+ * Copyright (C) 2026 Karel Mácha. All rights not granted by the licence below are reserved.
+ * This file is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2 only.
+ * It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with it. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>
+ * The licence grants no right to the name "ottd Decouple" or its logo.
+ */
+
+/**
+ * @file mp_test.cpp The test of a network game (the player, 25. 12.: "Připojí se dva klienti a běží hra aspoň hodinu bez
+ * rozsynchronizování? Zkus i 3D chození, posun, auta na vlacích, houby a výběr Houba coinu"): the console command
+ * 'mptest', allowed in a network game because it changes the game only by the commands of the network, as the
+ * player's clicks do -- the walker's, the vehicles'. And the fingerprint of the game's state at the same ticks on every
+ * computer ('mptest otisk'), to be compared between the logs of the server and of the clients.
+ */
+
+#include "stdafx.h"
+#include "console_func.h"
+#include "console_internal.h"
+#include "command_func.h"
+#include "company_base.h"
+#include "company_func.h"
+#include "map_func.h"
+#include "vehicle_base.h"
+#include "train.h"
+#include "vehicle_cmd.h"
+#include "train_cmd.h"
+#include "core/string_consumer.hpp"
+#include "walker_cmd.h"
+#include "walker_inventory.h"
+#include "three_d_animals.h"
+#include "houba_coin.h"
+#include "network/network.h"
+#include "core/random_func.hpp"
+#include "timer/timer.h"
+#include "timer/timer_game_tick.h"
+#include "timer/timer_window.h"
+#include "3rdparty/md5/md5.h"
+#include "string_func.h"
+#include "strings_func.h"
+#include "debug.h"
+
+#include "table/strings.h"
+
+#include "safeguards.h"
+
+extern std::string RigFirstPersonToMushroom(bool pick);
+extern bool FirstPersonWalkerAt(double &x, double &y);
+extern double FirstPersonWalkerHeading();
+extern void ShowFirstPersonWindowAt(TileIndex tile);
+
+namespace {
+
+/**
+ * A console command of 'mptest za' / 'mptest opakuj': in so many ticks of the game, every so often again (0 once).
+ * Counted down by the ticks the game runs, not by its counter: a client plans its own on connecting (on_client.scr),
+ * before it has the server's map and the server's count.
+ */
+struct Planned {
+	uint64_t left;
+	uint64_t every;
+	std::string cmd;
+};
+std::vector<Planned> _planned;
+std::vector<std::string> _due; ///< the commands due, to be run out of the game's loop (_mptest_run_timer)
+uint64_t _fingerprint_every = 0; ///< 'mptest otisk': every so many ticks, 0 never
+
+/** The fingerprint of the game's state: the map, the vehicles, the companies and their walkers, the mushrooms picked. */
+std::string StateFingerprint()
+{
+	Md5 md5;
+	auto add = [&md5](const auto &v) { md5.Append(&v, sizeof(v)); };
+	for (uint i = 0; i < Map::Size(); i++) {
+		Tile t(TileIndex{i});
+		add(t.type()); add(t.height()); add(t.m1()); add(t.m2()); add(t.m3()); add(t.m4()); add(t.m5()); add(t.m6()); add(t.m7()); add(t.m8());
+	}
+	size_t vehicles = 0;
+	for (const Vehicle *v : Vehicle::Iterate()) {
+		vehicles++;
+		add(v->index); add(v->type); add(v->tile); add(v->x_pos); add(v->y_pos); add(v->z_pos); add(v->direction);
+		add(v->cur_speed); add(v->progress); add(v->breakdown_ctr); add(v->vehstatus); add(v->cargo_type);
+		const uint cargo = v->cargo.StoredCount();
+		add(cargo);
+		if (v->type == VehicleType::Train) {
+			const Train *t = Train::From(v);
+			add(t->track); add(t->gcache.cached_veh_length);
+		}
+	}
+	for (const Company *c : Company::Iterate()) {
+		add(c->index); add(c->money); add(c->walker_health); add(c->houba_coin_k_vyberu);
+		md5.Append(c->walker_items.data(), sizeof(c->walker_items));
+	}
+	for (const auto &[key, tick] : ThreeDMushroomsPicked()) { add(key); add(tick); }
+	for (const WalkerPlant &p : _walker_plants) { add(p.x); add(p.y); add(p.planted_tick); }
+	for (const WalkerTent &t : _walker_tents) { add(t.tile); add(t.facing); add(t.item); }
+	add(_random.state);
+	MD5Hash digest;
+	md5.Finish(digest);
+	return fmt::format("{} (vozidel {})", FormatArrayAsHex(digest).substr(0, 16), vehicles);
+}
+
+const IntervalTimer<TimerGameTick> _mptest_timer({TimerGameTick::Priority::None, 1}, [](auto) {
+	const uint64_t now = TimerGameTick::counter;
+	if (_fingerprint_every != 0 && now % _fingerprint_every == 0) {
+		Debug(net, 0, "MPOTISK tik {} {}", now, StateFingerprint());
+	}
+	for (auto it = _planned.begin(); it != _planned.end();) {
+		if (--it->left > 0) {
+			++it;
+			continue;
+		}
+		_due.push_back(it->cmd);
+		if (it->every == 0) {
+			it = _planned.erase(it);
+		} else {
+			it->left = it->every;
+			++it;
+		}
+	}
+});
+
+/* Run where the player's clicks run, out of the game's loop: in it the current company is not the player's (the tile
+ * loop's), and a command posted there is the wrong company's -- refused. */
+const IntervalTimer<TimerWindow> _mptest_run_timer(std::chrono::milliseconds(30), [](auto) {
+	std::vector<std::string> due = std::move(_due);
+	_due.clear();
+	for (const std::string &cmd : due) IConsoleCmdExec(cmd);
+});
+
+std::string Rest(std::span<std::string_view> argv, size_t from)
+{
+	std::string cmd;
+	for (size_t i = from; i < argv.size(); i++) {
+		if (!cmd.empty()) cmd += ' ';
+		cmd += argv[i];
+	}
+	return cmd;
+}
+
+/** A primary vehicle of the local company, picked by the interface's random numbers; nullptr none. */
+const Vehicle *SomeOwnVehicle()
+{
+	std::vector<const Vehicle *> own;
+	for (const Vehicle *v : Vehicle::Iterate()) {
+		if (v->IsPrimaryVehicle() && v->owner == _local_company && !v->vehstatus.Test(VehState::Crashed)) own.push_back(v);
+	}
+	return own.empty() ? nullptr : own[InteractiveRandomRange(static_cast<uint32_t>(own.size()))];
+}
+
+/** Said on the console and into the log (the test's logs of the server and the clients compared). */
+template <typename... Args>
+void Say(fmt::format_string<Args...> f, Args &&... args)
+{
+	const std::string text = fmt::format(f, std::forward<Args>(args)...);
+	IConsolePrint(CC_DEFAULT, "{}", text);
+	Debug(net, 0, "MPTEST tik {} {}", TimerGameTick::counter, text);
+}
+
+/** The id of the Houba coin drawing this computer began, to collect it. */
+std::string _coin_id;
+
+bool ConMpTest(std::span<std::string_view> argv)
+{
+	if (argv.size() < 2) {
+		IConsolePrint(CC_HELP, "The test of a network game, by the commands of the network only. Usage: 'mptest <what>':");
+		IConsolePrint(CC_HELP, "  za <ticks> <command> | opakuj <ticks> <command> | otisk <every ticks> | stav");
+		IConsolePrint(CC_HELP, "  chodec <x> <y> | houba | stan | coin | coinhotovo | vlak | depo | otoc | spoj");
+		return true;
+	}
+	const std::string_view what = argv[1];
+	auto number = [&](size_t i) -> std::optional<uint64_t> { return i < argv.size() ? ParseInteger<uint64_t>(argv[i]) : std::nullopt; };
+	if ((what == "za" || what == "opakuj") && argv.size() >= 4) {
+		const auto ticks = number(2);
+		if (!ticks.has_value() || *ticks == 0) return false;
+		_planned.push_back({*ticks, what == "opakuj" ? *ticks : 0, Rest(argv, 3)});
+		return true;
+	}
+	if (what == "otisk") {
+		_fingerprint_every = number(2).value_or(0);
+		Say("mptest: otisk stavu kazdych {} tiku", _fingerprint_every);
+		return true;
+	}
+	if (what == "stav") {
+		const Company *c = Company::GetIfValid(_local_company);
+		const size_t tents = c == nullptr ? 0 : std::ranges::count_if(_walker_tents, [&](const WalkerTent &t) { return t.owner == c->index.base(); });
+		Say("mptest: otisk {}; firma {}: hub {}, k vyberu {}, vyber '{}', stanu {}, utrzenych hub ve hre {}", StateFingerprint(),
+				c == nullptr ? -1 : static_cast<int>(c->index.base()), c == nullptr ? 0 : c->walker_items[to_underlying(WalkerItem::Mushrooms)],
+				c == nullptr ? 0 : c->houba_coin_k_vyberu, c == nullptr ? std::string() : c->houba_coin_vyber_id, tents, ThreeDMushroomsPicked().size());
+		return true;
+	}
+	if (what == "chodec") {
+		const auto x = number(2), y = number(3);
+		if (!x.has_value() || !y.has_value() || *x >= Map::SizeX() || *y >= Map::SizeY()) return false;
+		ShowFirstPersonWindowAt(TileXY(static_cast<uint>(*x), static_cast<uint>(*y)));
+		Say("mptest: chodec na {},{}", *x, *y);
+		return true;
+	}
+	if (what == "houba") {
+		Say("mptest: houba {}", RigFirstPersonToMushroom(true));
+		return true;
+	}
+	double wx = 0, wy = 0;
+	const bool walker = FirstPersonWalkerAt(wx, wy);
+	if (what == "stan") {
+		if (!walker) return true;
+		const auto [tile, facing] = WalkerTentPlace(wx, wy, FirstPersonWalkerHeading());
+		const Company *c = Company::GetIfValid(_local_company);
+		const bool pitched = c != nullptr && std::ranges::any_of(_walker_tents, [&](const WalkerTent &t) { return t.owner == c->index.base(); });
+		/* Pitched, struck: by turns. */
+		bool ok;
+		if (pitched) {
+			const auto it = std::ranges::find_if(_walker_tents, [&](const WalkerTent &t) { return t.owner == c->index.base(); });
+			ok = Command<Commands::StrikeWalkerTent>::Post(TileIndex{it->tile});
+		} else {
+			const uint8_t colour = static_cast<uint8_t>(InteractiveRandomRange(8));
+			const CommandCost test = Command<Commands::PitchWalkerTent>::Do(DoCommandFlags{}, tile, WalkerItem::CampingTent, facing, colour);
+			if (test.Failed()) {
+				Say("mptest: stan na {},{} ne: {}", TileX(tile), TileY(tile), GetString(test.GetErrorMessage()));
+				return true;
+			}
+			ok = Command<Commands::PitchWalkerTent>::Post(tile, WalkerItem::CampingTent, facing, colour);
+		}
+		Say("mptest: stan {} {}", pitched ? "slozit" : "postavit", ok ? "poslano" : "NE");
+		return true;
+	}
+	if (what == "coin") {
+		_coin_id = NewHoubaCoinId();
+		const bool ok = Command<Commands::HoubaCoinStartDrawing>::Post(_coin_id);
+		Say("mptest: coin vyber {}", ok ? "poslan" : "NE");
+		return true;
+	}
+	if (what == "coinhotovo") {
+		const Company *c = Company::GetIfValid(_local_company);
+		if (c == nullptr || c->houba_coin_vyber_id.empty()) return true;
+		const bool ok = Command<Commands::HoubaCoinDone>::Post(c->houba_coin_vyber_id);
+		Say("mptest: coin hotovo {}", ok ? "poslano" : "NE");
+		return true;
+	}
+	if (what == "vlak" || what == "depo" || what == "otoc" || what == "spoj") {
+		const Vehicle *v = SomeOwnVehicle();
+		if (v == nullptr) return true;
+		bool ok = false;
+		if (what == "vlak") ok = Command<Commands::StartStopVehicle>::Post(v->tile, v->index, false);
+		if (what == "depo") ok = Command<Commands::SendVehicleToDepot>::Post(v->index, DepotCommandFlags{}, {});
+		if (what == "otoc" && v->type == VehicleType::Train) ok = Command<Commands::ReverseTrainDirection>::Post(v->tile, v->index, false);
+		if (what == "spoj" && v->type == VehicleType::Train) ok = Command<Commands::CoupleTrains>::Post(v->tile, v->index);
+		Say("mptest: {} vozidlo {} {}", what, v->unitnumber, ok ? "poslano" : "NE");
+		return true;
+	}
+	return false;
+}
+
+} // namespace
+
+/** The console command 'mptest' registered (console_cmds.cpp). */
+void RegisterMpTestConsoleCommand()
+{
+	IConsole::CmdRegister("mptest", ConMpTest);
+}

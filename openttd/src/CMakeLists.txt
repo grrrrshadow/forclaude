@@ -299,6 +299,7 @@ add_files(
     mixer.cpp
     mixer.h
     mouse_debug.cpp
+    mp_test.cpp
     mouse_debug.h
     music.cpp
     music_gui.cpp
