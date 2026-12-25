@@ -547,16 +547,43 @@ const IntervalTimer<TimerGameTick> _ufo_timer({TimerGameTick::Priority::None, 1}
  * Whether a disaster's vehicle is drawn as the saucer (ForPoses()) in the 3D views, its sprite and its shadow's left
  * out: the small and the big UFO, when the indices have a saucer for the disasters.
  */
+/**
+ * The rescue helicopter of a wreck (SpawnRescueHelicopter()) as our 3D one: the Mi-24 of the Vrtulník 3D package in
+ * red and yellow, rotor turning, as its configurator paints it (the player, 25. 12.: "dáme náš 3D vrtulník místo vanila
+ * vrtulníku, pestrý žluto červený výrazné barvy záchranářský"); without the package the game's sprite.
+ */
+static constexpr std::string_view RESCUE_HELICOPTER_FIGURE = "vozidlo:vrtulnik3d_mi24|+rotor.glb=toci|*D81E14,FFCC00";
+
+/** Whether the rescue helicopter is drawn as our 3D one (its package there). */
+static bool RescueHelicopterIn3D()
+{
+	return GetThreeDVehicleObjectNamed("vrtulnik3d_mi24") != nullptr;
+}
+
+/** Each rescue helicopter flying or standing: where, facing which way. */
+static void ForRescueHelicopters(const std::function<void(int x, int y, int z, float facing)> &each)
+{
+	if (!RescueHelicopterIn3D()) return;
+	for (const DisasterVehicle *v : DisasterVehicle::Iterate()) {
+		if (v->subtype != ST_RESCUE_HELICOPTER) continue;
+		each(v->x_pos, v->y_pos, v->z_pos, DirectionFacing(v->direction));
+	}
+}
+
 bool ThreeDUfoDrawsDisaster(const Vehicle *v)
 {
 	if (v->type != VehicleType::Disaster) return false;
+	if (v->subtype == ST_RESCUE_HELICOPTER || v->subtype == ST_RESCUE_HELICOPTER_SHADOW || v->subtype == ST_RESCUE_HELICOPTER_ROTORS) return RescueHelicopterIn3D();
 	if (v->subtype != ST_SMALL_UFO && v->subtype != ST_BIG_UFO && v->subtype != ST_SMALL_UFO_SHADOW && v->subtype != ST_BIG_UFO_SHADOW) return false;
 	return DisasterKind() != nullptr;
 }
 
-/** The saucers on the map (the turned view, and facing north with the houses as objects). */
+/** The saucers on the map (the turned view, and facing north with the houses as objects), and the rescue helicopters. */
 void AddThreeDUfosToViewport(ZoomLevel zoom)
 {
+	ForRescueHelicopters([zoom](int x, int y, int z, float facing) {
+		AddThreeDFigureToViewport(RESCUE_HELICOPTER_FIGURE, MAP_SCALE, x, y, z, facing, zoom);
+	});
 	ForPoses([zoom](const Pose &p) {
 		Draw(p, MAP_SCALE, [zoom](const std::string &figure, float scale, double x, double y, double z, float facing, int frame) {
 			AddThreeDFigureToViewport(figure, scale, static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y)), static_cast<int>(std::lround(z)), facing, zoom, INVALID_TILE, 0, ThreeDMapPose(figure, frame));
@@ -564,9 +591,12 @@ void AddThreeDUfosToViewport(ZoomLevel zoom)
 	});
 }
 
-/** The saucers in the view from an eye, at their true size. */
+/** The saucers in the view from an eye, at their true size, and the rescue helicopters. */
 void AddThreeDUfosToEye()
 {
+	ForRescueHelicopters([](int x, int y, int z, float facing) {
+		AddCabFigure(std::string(RESCUE_HELICOPTER_FIGURE), 1.0f, x, y, z, facing, 0);
+	});
 	ForPoses([](const Pose &p) {
 		Draw(p, 1.0f, [](const std::string &figure, float scale, double x, double y, double z, float facing, int frame) {
 			AddCabFigure(figure, scale, static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y)), static_cast<int>(std::lround(z)), facing, frame);

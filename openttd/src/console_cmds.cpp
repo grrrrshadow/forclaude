@@ -10472,6 +10472,14 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			ShowFirstPersonWindow();
 		}
 		IConsolePrint(CC_DEFAULT, "test3d: {}", DescribeFirstPerson());
+	} else if (what == "vrtulnik" && argv.size() > 3) {
+		/* 'vrtulnik <x> <y>': the rescue helicopter of a wreck on that tile (SpawnRescueHelicopter()), no wreck: it lands
+		 * by the tile and flies off again. */
+		extern void SpawnRescueHelicopter(TileIndex crash_tile, VehicleID wreck);
+		auto x = number(2), y = number(3);
+		if (!x.has_value() || !y.has_value()) return false;
+		SpawnRescueHelicopter(TileXY(*x, *y), VehicleID::Invalid());
+		IConsolePrint(CC_DEFAULT, "test3d: vrtulnik {},{}", *x, *y);
 	} else if (what == "noviny" && argv.size() > 3) {
 		/* 'noviny <x> <y>': the papers of a crash on the level crossing on that tile, the window as the player sees it
 		 * (the player, 25. 12.: "při srážce vyjeli noviny bez obrazu"). */

@@ -6117,6 +6117,7 @@ bool GetThreeDStandingVehicle(std::string_view name, ThreeDEyeVehicle &ev)
 	std::vector<int> steps;
 	ThreeDParts wanted, addon_parts;
 	bool by_addons = false;
+	uint16_t true_colours = 0;
 	bool worn = false;
 	uint32_t worn_colour = 0;
 	float worn_rust = 0;
@@ -6135,6 +6136,28 @@ bool GetThreeDStandingVehicle(std::string_view name, ThreeDEyeVehicle &ev)
 			}
 		} else if (token.starts_with('^')) {
 			ev.pitch = static_cast<float>(std::atof(std::string(token.substr(1)).c_str()));
+		} else if (token.starts_with('*')) {
+			/* "*<RRGGBB>,<RRGGBB>": in these colours of its set, as its configurator would paint it (callback 1C1,
+			 * true_colour.h): the first over the body's details of its masks (0x60), the second over the cab's (0xC6) --
+			 * the rescue helicopter, red and yellow (the player, 25. 12.: "pestrý žluto červený výrazné barvy záchranářský"). */
+			TrueColourSet set;
+			const std::string_view list = token.substr(1);
+			const size_t comma = list.find(',');
+			const uint8_t firsts[2] = {0x60, 0xC6};
+			for (int k = 0; k < 2; k++) {
+				const std::string_view hex = k == 0 ? list.substr(0, comma) : (comma == std::string_view::npos ? std::string_view() : list.substr(comma + 1));
+				const std::optional<uint32_t> c = ParseInteger<uint32_t>(hex, 16);
+				if (!c.has_value()) continue;
+				TrueColourRange r;
+				r.first = firsts[k];
+				r.r = static_cast<uint8_t>(*c >> 16);
+				r.g = static_cast<uint8_t>(*c >> 8);
+				r.b = static_cast<uint8_t>(*c);
+				/* The colour itself at the light grey of the helicopter's body (200), not lightened to pink. */
+				r.light_start = 200;
+				set.push_back(r);
+			}
+			if (!set.empty()) true_colours = InternTrueColourSet(set);
 		} else if (token.starts_with('~')) {
 			/* "~<RRGGBB>@<rust>": painted and rusted so ("vozidla" "barva", "rez"; PaintedStateOf()). */
 			const size_t at = token.find('@');
@@ -6161,6 +6184,7 @@ bool GetThreeDStandingVehicle(std::string_view name, ThreeDEyeVehicle &ev)
 			}
 		}
 	}
+	if (true_colours != 0) state = obj->ComposeState(state > 0 ? std::vector<int>{state} : std::vector<int>{}, true_colours);
 	ev.obj = obj;
 	ev.state = obj->EmptyStateOf(state);
 	if (worn) ev.state = obj->PaintedStateOf(ev.state, worn_colour != 0 ? Colour(static_cast<uint8_t>(worn_colour >> 16), static_cast<uint8_t>(worn_colour >> 8), static_cast<uint8_t>(worn_colour)).data : 0, worn_rust);
