@@ -2,7 +2,7 @@
 # Hlídač serveru hry: jednou nainstalovat na serveru (root), pak server řídí soubor server/rizeni.txt v repu forclaude.
 #   bash hlidac-instaluj.sh
 # Každých 5 minut si stáhne server/rizeni.txt (jen čte, nic neposílá) a udělá jen to, co umí: přestaví server na
-# build hráčů (hra-postav: překlad ze zdrojového kódu na serveru, nic se nikde nezveřejňuje), nastaví jméno serveru,
+# build hráčů (hra-stahni z vydání server-<číslo>, jinak hra-postav: překlad na serveru), nastaví jméno serveru,
 # viditelnost (neveřejný: invite-only) a čas na připojení klienta. Žádné jiné příkazy, žádné klíče, žádná hesla:
 # hodnoty ze souboru se přísně kontrolují a cokoli jiného se zahodí. Záznam: journalctl -u hra-hlidac.
 set -euo pipefail
@@ -51,7 +51,10 @@ if [[ $SHA =~ ^[0-9a-f]{40}$ && $BUILD =~ ^[0-9]+$ ]]; then
 	if [ "$(cat $STAV 2>/dev/null)" != "$SHA $BUILD" ] && [ ! -e $ZAMEK ]; then
 		echo "přestavuji na build #$BUILD ($SHA)"; touch $ZAMEK
 		# Nastavení se projeví restartem uvnitř hra-postav.
-		if hra-postav "$SHA" "$BUILD"; then echo "$SHA $BUILD" > $STAV; ZMENA=0; else echo "přestavba selhala"; fi
+		# Hotový build z vydání server-<číslo> (smaže se, jakmile ho server stáhne), jinak překlad na serveru.
+		if command -v hra-stahni >/dev/null && hra-stahni "$BUILD"; then echo "$SHA $BUILD" > $STAV; ZMENA=0
+		elif hra-postav "$SHA" "$BUILD"; then echo "$SHA $BUILD" > $STAV; ZMENA=0
+		else echo "přestavba selhala"; fi
 		rm -f $ZAMEK
 	fi
 elif [[ -n $SHA || -n $BUILD ]]; then
