@@ -102,6 +102,7 @@ struct Answer {
 struct Job {
 	std::function<Answer()> run;
 	std::promise<Answer> done;
+	bool on_server = false; ///< done on a network game's server too: what only reads, and the server's console
 };
 
 std::mutex _api_mutex;                    ///< of the jobs
@@ -656,7 +657,7 @@ Answer VehicleAnswer(const Params &p)
 	return Error(400, "do: buy, start, stop, sell, depot or order");
 }
 
-Answer OnGameThread(std::function<Answer()> run);
+Answer OnGameThread(std::function<Answer()> run, bool on_server = false);
 
 /** A picture of the main view: asked on the game's thread, made on the video driver's, waited for and read here (the server's thread). */
 Answer ScreenshotAnswer()
@@ -691,10 +692,11 @@ Answer ScreenshotAnswer()
 }
 
 /** A request done on the game's thread, waited for here. */
-Answer OnGameThread(std::function<Answer()> run)
+Answer OnGameThread(std::function<Answer()> run, bool on_server)
 {
 	auto job = std::make_shared<Job>();
 	job->run = std::move(run);
+	job->on_server = on_server;
 	std::future<Answer> done = job->done.get_future();
 	{
 		std::lock_guard lock(_api_mutex);
@@ -722,16 +724,16 @@ Answer Dispatch(const std::string &method, const std::string &path, const Params
 	if (known->second != method) return Error(405, "this path takes another method");
 	if (path == "/") return {200, "application/json; charset=utf-8", std::string(ROUTES)};
 	if (path == "/guide") return {200, "text/plain; charset=utf-8", std::string(GUIDE)};
-	if (path == "/state") return OnGameThread([] { return StateAnswer(); });
-	if (path == "/map") return OnGameThread([query] { return MapAnswer(query); });
-	if (path == "/industries") return OnGameThread([] { return IndustriesAnswer(); });
-	if (path == "/vehicles") return OnGameThread([query] { return VehiclesAnswer(query); });
-	if (path == "/towns") return OnGameThread([] { return TownsAnswer(); });
-	if (path == "/stations") return OnGameThread([] { return StationsAnswer(); });
-	if (path == "/engines") return OnGameThread([query] { return EnginesAnswer(query); });
+	if (path == "/state") return OnGameThread([] { return StateAnswer(); }, true);
+	if (path == "/map") return OnGameThread([query] { return MapAnswer(query); }, true);
+	if (path == "/industries") return OnGameThread([] { return IndustriesAnswer(); }, true);
+	if (path == "/vehicles") return OnGameThread([query] { return VehiclesAnswer(query); }, true);
+	if (path == "/towns") return OnGameThread([] { return TownsAnswer(); }, true);
+	if (path == "/stations") return OnGameThread([] { return StationsAnswer(); }, true);
+	if (path == "/engines") return OnGameThread([query] { return EnginesAnswer(query); }, true);
 	if (path == "/build") return OnGameThread([query] { return BuildAnswer(query); });
 	if (path == "/vehicle") return OnGameThread([query] { return VehicleAnswer(query); });
-	if (path == "/console") return OnGameThread([body] { return ConsoleAnswer(body); });
+	if (path == "/console") return OnGameThread([body] { return ConsoleAnswer(body); }, true);
 	if (path == "/screenshot") return ScreenshotAnswer();
 	return Error(404, "no such path; GET / lists them");
 }
@@ -1018,7 +1020,10 @@ void AgentApiPump()
 		try {
 			/* In a network game a command done straight here is done on this computer only and the others never see
 			 * it: the games part (desync). The interface waits for a game of one player. */
-			if (_networking) throw std::runtime_error("the interface for an agent works only in a single player game");
+			/* On a network game's server what only reads, and the server's console -- its commands are the server's own,
+			 * sent to the clients as a server's are (the player, 25. 12.: "api zaheslujem a mužeš ovládat server"; our
+			 * server's interface is on 127.0.0.1 behind the password of server/hra-ovladac). */
+			if (_networking && !(job->on_server && _network_server)) throw std::runtime_error("the interface for an agent works only in a single player game, and on a server only for reading and its console");
 			answer = job->run();
 			/* Its commands were done straight (Command<>::Do), not through the command queue that brings the signals
 			 * up to date after each: the tiles they marked are updated now, or the next signal update asserts
