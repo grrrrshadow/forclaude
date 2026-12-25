@@ -124,6 +124,7 @@
 #include "effectvehicle_func.h"
 #include "news_gui.h"
 #include "news_type.h"
+#include "news_func.h"
 #include "road.h"
 #include "rail.h"
 #include "tunnelbridge_map.h"
@@ -10471,6 +10472,14 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			ShowFirstPersonWindow();
 		}
 		IConsolePrint(CC_DEFAULT, "test3d: {}", DescribeFirstPerson());
+	} else if (what == "noviny" && argv.size() > 3) {
+		/* 'noviny <x> <y>': the papers of a crash on the level crossing on that tile, the window as the player sees it
+		 * (the player, 25. 12.: "při srážce vyjeli noviny bez obrazu"). */
+		auto x = number(2), y = number(3);
+		if (!x.has_value() || !y.has_value()) return false;
+		AddTileNewsItem(GetEncodedString(STR_NEWS_ROAD_VEHICLE_CRASH_DRIVER), NewsType::Accident, TileXY(*x, *y));
+		ShowLastNewsMessage();
+		IConsolePrint(CC_DEFAULT, "test3d: noviny {},{}", *x, *y);
 	} else if (what == "prejezd" && argv.size() > 4) {
 		/* 'prejezd <x> <y> zavri|otevri': the level crossing on the tile closed or open as a train would have it (its
 		 * AŽD posts' barriers and lights, DrawThreeDCrossingPosts()), till a train comes. */

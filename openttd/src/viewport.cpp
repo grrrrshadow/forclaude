@@ -7960,6 +7960,13 @@ static bool TurnedCardGroundUsable(const DrawPixelInfo &frame)
 	if (_tcg == &_turned_card_ground) {
 		const Window *main = FindMainWindow();
 		if (main == nullptr || main->viewport == nullptr || static_cast<const Viewport *>(main->viewport.get()) != _turned_vp) return false;
+	} else {
+		/* Not the view of the papers: the papers shade it grey (NWidgetViewport::Draw(), PALETTE_NEWSPAPER), and the grey
+		 * of a hole's pixel is black over all -- the ground under it hidden, every paper's picture black (the player,
+		 * 25. 12.: "při srážce vyjeli noviny bez obrazu", "seriová chyba novin"). Drawn by the processor, as a picture. */
+		for (const Window *w : Window::Iterate()) {
+			if (w->window_class == WindowClass::News && w->viewport != nullptr && static_cast<const Viewport *>(w->viewport.get()) == _turned_vp) return false;
+		}
 	}
 	/* The blitter that draws over a hole as over what shows through it (Blitter_40bppAnim::ComposeOver()). */
 	if (BlitterFactory::GetCurrentBlitter()->GetName() != "40bpp-anim") return false;
