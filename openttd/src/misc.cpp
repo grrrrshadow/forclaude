@@ -38,6 +38,7 @@
 #include "industry.h"
 
 #include "walker_inventory.h"
+#include "three_d_animals.h"
 
 #include "safeguards.h"
 
@@ -175,6 +176,7 @@ void InitializeGame(uint size_x, uint size_y, bool reset_date, bool reset_settin
 	InitializeAnimatedTiles();
 	_walker_plants.clear();
 	_walker_tents.clear();
+	ThreeDMushroomsPicked().clear();
 
 	InitializeEconomy();
 

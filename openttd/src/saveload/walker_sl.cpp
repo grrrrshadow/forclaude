@@ -14,6 +14,7 @@
 #include "saveload.h"
 
 #include "../walker_inventory.h"
+#include "../three_d_animals.h"
 
 #include "../safeguards.h"
 
@@ -82,11 +83,55 @@ struct WTNTChunkHandler : ChunkHandler {
 	}
 };
 
+/** A mushroom picked, as saved (ThreeDMushroomsPicked()). */
+struct PickedMushroom {
+	uint64_t key = 0;  ///< which (three_d_animals.cpp MushroomAt::key)
+	uint64_t tick = 0; ///< when it was picked, TimerGameTick::counter
+};
+
+static const SaveLoad _picked_mushroom_desc[] = {
+	SLE_VAR(PickedMushroom, key, VarTypes::U64),
+	SLE_VAR(PickedMushroom, tick, VarTypes::U64),
+};
+
+/**
+ * The mushrooms picked (the player, 25. 12.: "houby stav hry"): a client joining a network game gets them with the
+ * map, so that the ones picked are gone for it too. A game saved before has none.
+ */
+struct WMSHChunkHandler : ChunkHandler {
+	WMSHChunkHandler() : ChunkHandler('WMSH', ChunkType::Table) {}
+
+	void Save() const override
+	{
+		SlTableHeader(_picked_mushroom_desc);
+		int index = 0;
+		for (const auto &[key, tick] : ThreeDMushroomsPicked()) {
+			PickedMushroom m{key, tick};
+			SlSetArrayIndex(index++);
+			SlObject(&m, _picked_mushroom_desc);
+		}
+	}
+
+	void Load() const override
+	{
+		const std::vector<SaveLoad> slt = SlTableHeader(_picked_mushroom_desc);
+		std::map<uint64_t, uint64_t> &picked = ThreeDMushroomsPicked();
+		picked.clear();
+		while (SlIterateArray() != -1) {
+			PickedMushroom m;
+			SlObject(&m, slt);
+			picked[m.key] = m.tick;
+		}
+	}
+};
+
 static const WPLTChunkHandler WPLT;
 static const WTNTChunkHandler WTNT;
+static const WMSHChunkHandler WMSH;
 static const ChunkHandlerRef walker_chunk_handlers[] = {
 	WPLT,
 	WTNT,
+	WMSH,
 };
 
 extern const ChunkHandlerTable _walker_chunk_handlers(walker_chunk_handlers);

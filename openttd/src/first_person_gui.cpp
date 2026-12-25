@@ -1554,8 +1554,9 @@ struct FirstPersonWindow : Window {
 				return;
 			}
 		}
-		if (PickThreeDMushroom(this->walker.x, this->walker.y, FIRST_PERSON_PICK_M)) {
-			Command<Commands::PickWalkerItem>::Post(STR_ERROR_WALKER_CAN_T_BUY, WalkerItem::Mushrooms);
+		/* Picked by the command: gone on every computer of a network game, not only in this one's picture. */
+		if (const auto mushroom = ThreeDMushroomToPick(this->walker.x, this->walker.y, FIRST_PERSON_PICK_M); mushroom.has_value()) {
+			Command<Commands::PickWalkerMushroom>::Post(STR_ERROR_WALKER_CAN_T_BUY, *mushroom);
 			return;
 		}
 		/* By a farm's dragon resting: what it is fed chosen (ShowDragonFeedWindow()). */

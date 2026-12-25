@@ -16,6 +16,9 @@
 
 #include <string>
 #include <vector>
+#include <map>
+#include <optional>
+#include <cstdint>
 
 void AddThreeDAnimalsToViewport(ZoomLevel zoom);
 void AddThreeDAnimalsToEye();
@@ -42,7 +45,10 @@ bool ThreeDNurseHealsWalker();
 struct ThreeDMushroom;
 void AddThreeDMushroomsToEye();
 const ThreeDMushroom *ThreeDMushroomNear(double x, double y, double reach_m);
-bool PickThreeDMushroom(double x, double y, double reach_m);
+std::optional<uint64_t> ThreeDMushroomToPick(double x, double y, double reach_m);
+bool ThreeDMushroomGrows(uint64_t key);
+void PickThreeDMushroom(uint64_t key);
+std::map<uint64_t, uint64_t> &ThreeDMushroomsPicked();
 bool ThreeDMushroomPlace(double x, double y, int tiles, double &mx, double &my, std::string &name);
 
 #endif /* THREE_D_ANIMALS_H */

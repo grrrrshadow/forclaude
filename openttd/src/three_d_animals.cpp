@@ -50,6 +50,7 @@
 #include "core/random_func.hpp"
 #include "timer/timer.h"
 #include "timer/timer_game_tick.h"
+#include "timer/timer_game_economy.h"
 #include "debug.h"
 
 #include <cmath>
@@ -223,7 +224,20 @@ constexpr int MUSHROOM_SEEN_TILES = 3;       ///< seen this many tiles about the
  * make them much bigger"): a quarter to half a metre. */
 constexpr float MUSHROOM_SCALE = 5.0f;
 constexpr uint64_t MUSHROOM_REGROW_TICKS = 74 * 30; ///< a picked one grows again after about a month
-std::map<uint64_t, uint64_t> _mushrooms_picked; ///< the mushrooms picked (MushroomAt::key), and when
+/**
+ * The mushrooms picked (MushroomAt::key), and the tick when: the game's state, saved with it (walker_sl.cpp) and
+ * changed only by the command of the walker that picks one (CmdPickWalkerMushroom()), so that in a network game a
+ * mushroom picked is gone on every computer. Looked at, it is only read: the ones grown again leave it each day
+ * (_mushrooms_regrown), the same on every computer.
+ */
+std::map<uint64_t, uint64_t> _mushrooms_picked;
+
+/** Whether a mushroom is picked and not grown again yet. */
+bool MushroomPicked(uint64_t key)
+{
+	auto picked = _mushrooms_picked.find(key);
+	return picked != _mushrooms_picked.end() && TimerGameTick::counter - picked->second < MUSHROOM_REGROW_TICKS;
+}
 
 /** A mushroom where it grows. */
 struct MushroomAt {
@@ -246,11 +260,7 @@ bool MushroomOnTile(TileIndex t, MushroomAt &at)
 	if (kinds.empty()) return false;
 	const ThreeDMushroom &m = kinds[(h >> 9) % kinds.size()];
 	if (!forest && m.theme != 0 && to_underlying(GetTownThemeAt(t)) != m.theme) return false;
-	auto picked = _mushrooms_picked.find(t.base());
-	if (picked != _mushrooms_picked.end()) {
-		if (TimerGameTick::counter - picked->second < MUSHROOM_REGROW_TICKS) return false;
-		_mushrooms_picked.erase(picked);
-	}
+	if (MushroomPicked(t.base())) return false;
 	at.key = t.base();
 	at.kind = &m;
 	at.x = TileX(t) * TILE_SIZE + 2 + (h >> 13) % (TILE_SIZE - 4);
@@ -269,11 +279,7 @@ bool ForestMushroom(TileIndex t, const ThreeDForestPart &part, size_t place, Mus
 	const std::vector<ThreeDMushroom> &kinds = GetThreeDMushrooms();
 	if (kinds.empty() || place >= part.mushrooms.size()) return false;
 	at.key = (static_cast<uint64_t>(place) + 1) << 32 | t.base();
-	auto picked = _mushrooms_picked.find(at.key);
-	if (picked != _mushrooms_picked.end()) {
-		if (TimerGameTick::counter - picked->second < MUSHROOM_REGROW_TICKS) return false;
-		_mushrooms_picked.erase(picked);
-	}
+	if (MushroomPicked(at.key)) return false;
 	const uint32_t h = (TileX(t) * 2654435761u) ^ (TileY(t) * 40503u) ^ (static_cast<uint32_t>(place) * 0x9e3779b9u);
 	at.kind = &kinds[(h >> 9) % kinds.size()];
 	const ThreeDObjectFigure &f = part.mushrooms[place];
@@ -1996,8 +2002,11 @@ bool ThreeDMushroomPlace(double x, double y, int tiles, double &mx, double &my, 
 	return best < 1e18;
 }
 
-/** The mushroom nearest a point within reach picked: gone till it grows again. @return whether one was */
-bool PickThreeDMushroom(double x, double y, double reach_m)
+/**
+ * The mushroom nearest a point within reach, to be picked (CmdPickWalkerMushroom() picks it).
+ * @return its key (MushroomAt::key), none when there is none
+ */
+std::optional<uint64_t> ThreeDMushroomToPick(double x, double y, double reach_m)
 {
 	std::optional<uint64_t> best;
 	double best_d = reach_m * OBJECT_UNITS_PER_METRE;
@@ -2008,10 +2017,41 @@ bool PickThreeDMushroom(double x, double y, double reach_m)
 			best = at.key;
 		}
 	});
-	if (!best.has_value()) return false;
-	_mushrooms_picked[*best] = TimerGameTick::counter;
-	return true;
+	return best;
 }
+
+/**
+ * Whether a mushroom grows now: its tile (the low half of its key) as ForMushroomsNear() looks at it, the place of
+ * the forest's part in the high half (one more than it, 0 a tile of no forest). By the map and the indices alone, the
+ * same on every computer with the same sets.
+ */
+bool ThreeDMushroomGrows(uint64_t key)
+{
+	const TileIndex t{static_cast<uint32_t>(key)};
+	if (!IsValidTile(t) || TileX(t) < 1 || TileY(t) < 1 || TileX(t) >= Map::MaxX() || TileY(t) >= Map::MaxY()) return false;
+	const uint64_t place = key >> 32;
+	MushroomAt at;
+	const ThreeDForestPart *forest = ThreeDGameForestPartAt(t);
+	if (place == 0) return forest == nullptr && MushroomOnTile(t, at);
+	return forest != nullptr && ForestMushroom(t, *forest, static_cast<size_t>(place - 1), at);
+}
+
+/** A mushroom picked: gone till it grows again (CmdPickWalkerMushroom(), on every computer). */
+void PickThreeDMushroom(uint64_t key)
+{
+	_mushrooms_picked[key] = TimerGameTick::counter;
+}
+
+/** The mushrooms picked, for the savegame (walker_sl.cpp). */
+std::map<uint64_t, uint64_t> &ThreeDMushroomsPicked()
+{
+	return _mushrooms_picked;
+}
+
+/** Every day the mushrooms grown again leave the picked ones, the same on every computer (the game's timer). */
+static const IntervalTimer<TimerGameEconomy> _mushrooms_regrown({TimerGameEconomy::Trigger::Day, TimerGameEconomy::Priority::None}, [](auto) {
+	std::erase_if(_mushrooms_picked, [](const auto &p) { return TimerGameTick::counter - p.second >= MUSHROOM_REGROW_TICKS; });
+});
 
 /**
  * A blow of the walker's hammer or sword: the one it reaches in front of it takes it (Strike()).

@@ -26,6 +26,7 @@
 #include "climate_industries.h"
 #include "cargotype.h"
 #include "three_d_objects.h"
+#include "three_d_animals.h"
 #include "viewport_func.h"
 #include "water_map.h"
 #include "bridge_map.h"
@@ -439,6 +440,9 @@ CommandCost CmdHealWalkerByNurse(DoCommandFlags flags, uint8_t health)
 CommandCost CmdPickWalkerItem(DoCommandFlags flags, WalkerItem item)
 {
 	if (item != WalkerItem::Mushrooms && !IsWalkerFishItem(item)) return CMD_ERROR;
+	/* A mushroom from nowhere is the rig's (houbacoin trhej): in a network game one is picked where it grows, by
+	 * CmdPickWalkerMushroom(), so that it is gone for the others too. */
+	if (item == WalkerItem::Mushrooms && _networking) return CMD_ERROR;
 	Company *c = Company::GetIfValid(_current_company);
 	if (c == nullptr) return CMD_ERROR;
 	if (c->walker_items[to_underlying(item)] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
@@ -447,6 +451,30 @@ CommandCost CmdPickWalkerItem(DoCommandFlags flags, WalkerItem item)
 		/* Each mushroom picked is one more Houba coin to be drawn; bought, sold or eaten ones leave it be
 		 * (grrrrf hra/3d/HOUBA-COIN-PRO-HRU.md, step 1). Stops at the top. */
 		if (item == WalkerItem::Mushrooms && c->houba_coin_k_vyberu < UINT32_MAX) c->houba_coin_k_vyberu++;
+		InvalidateWindowData(WindowClass::FirstPerson, 0);
+		InvalidateWindowData(WindowClass::WalkerInventory, 0);
+	}
+	return CommandCost();
+}
+
+/**
+ * The walker picks a mushroom growing where it is (the player, 25. 12.: "ošetři multiplayer - houby stav hry"): gone
+ * on every computer till it grows again, one more in the inventory, one more Houba coin to be drawn. Its place is the
+ * game's (the map and the sets); the walker's reach the view looked at.
+ * @param flags operation to perform
+ * @param key which mushroom (ThreeDMushroomToPick())
+ * @return nothing, or an error when none grows there now
+ */
+CommandCost CmdPickWalkerMushroom(DoCommandFlags flags, uint64_t key)
+{
+	Company *c = Company::GetIfValid(_current_company);
+	if (c == nullptr || !ThreeDMushroomGrows(key)) return CMD_ERROR;
+	if (c->walker_items[to_underlying(WalkerItem::Mushrooms)] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
+	if (flags.Test(DoCommandFlag::Execute)) {
+		PickThreeDMushroom(key);
+		c->walker_items[to_underlying(WalkerItem::Mushrooms)]++;
+		/* Each mushroom picked is one more Houba coin to be drawn (grrrrf hra/3d/HOUBA-COIN-PRO-HRU.md, step 1). */
+		if (c->houba_coin_k_vyberu < UINT32_MAX) c->houba_coin_k_vyberu++;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
