@@ -3186,6 +3186,8 @@ std::string ThreeDDataFingerprint()
 	};
 	std::vector<std::pair<std::string, MD5Hash>> files;
 	size_t sets = 0, bytes = 0;
+	/* Each set as it went into the fingerprint, for the diary otisk_3d.log: which set differs between two computers. */
+	std::vector<std::string> diary;
 	for (const std::string &index : FindObjectIndices()) {
 		const bool in_tar = index.starts_with(IN_TAR), in_btar = index.starts_with(IN_BASESET_TAR);
 		const bool own = !in_tar && !in_btar && index.find(PATHSEP "decouple" PATHSEP "objekty" PATHSEP) != std::string::npos;
@@ -3222,10 +3224,33 @@ std::string ThreeDDataFingerprint()
 				here.emplace_back(path.substr(folder.size()), path);
 			}
 		}
+		/* Only the files the set's index names (and the index): an old model left in the folder by a new version of the
+		 * game unpacked over the old one is not read, and is not to part two computers whose game reads alike (the
+		 * player's first try on the server, 25. 12.: refused with the game unpacked over the old one). */
+		std::set<std::string> named{"objekty.json"};
+		try {
+			const std::vector<uint8_t> text = ReadWholeFile(index);
+			std::function<void(const nlohmann::json &)> walk = [&](const nlohmann::json &j) {
+				if (j.is_string()) {
+					std::string v = lower(j.get<std::string>());
+					if (v.ends_with(".glb") || v.ends_with(".json")) {
+						while (v.starts_with("./")) v.erase(0, 2);
+						named.insert(v);
+					}
+				} else if (j.is_structured()) {
+					for (const auto &e : j) walk(e);
+				}
+			};
+			walk(nlohmann::json::parse(text.begin(), text.end()));
+		} catch (const std::exception &) {
+		}
+		Md5 set_md5;
+		size_t set_files = 0;
 		for (const auto &[name, path] : here) {
 			const std::string key = set + "/" + lower(name);
 			const bool glb = key.ends_with(".glb");
 			if (!glb && !key.ends_with(".json")) continue;
+			if (!named.contains(lower(name))) continue;
 			const std::vector<uint8_t> data = FingerprintBytesOf(path, glb);
 			bytes += data.size();
 			Md5 md5;
@@ -3233,7 +3258,13 @@ std::string ThreeDDataFingerprint()
 			MD5Hash digest;
 			md5.Finish(digest);
 			files.emplace_back(key, digest);
+			set_md5.Append(key.data(), key.size());
+			set_md5.Append(digest.data(), digest.size());
+			set_files++;
 		}
+		MD5Hash set_digest;
+		set_md5.Finish(set_digest);
+		diary.push_back(fmt::format("{:<28} {} {:>4} souboru  {}", set, FormatArrayAsHex(set_digest), set_files, index));
 	}
 	std::sort(files.begin(), files.end());
 	Md5 all;
@@ -3246,6 +3277,16 @@ std::string ThreeDDataFingerprint()
 	const std::string hex = FormatArrayAsHex(result);
 	Debug(misc, 1, "3D data fingerprint {}: {} sets, {} files, {} kB read, {} ms", hex, sets, files.size(), bytes / 1024,
 		std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count());
+	/* The diary otisk_3d.log (the player's first try on the server, 25. 12.: refused, "spojeni straceno, 3 pokusy"): the
+	 * sets by name, each its own fingerprint and where it was read from -- the two diaries, the client's and the
+	 * server's, side by side show the set that differs, a set the one has and the other has not, or a set read twice
+	 * (an old copy in another of the game's folders). */
+	std::sort(diary.begin(), diary.end());
+	if (std::optional<FileHandle> f = FileHandle::Open(FioDiaryPath("otisk_3d.log"), "w"); f.has_value()) {
+		fmt::print(*f, "OpenTTD Decouple: otisk 3D dat {} ({} sad, {} souboru). Server pusti jen klienta se stejnym otiskem;\n", hex, sets, files.size());
+		fmt::print(*f, "porovnej tento soubor se souborem serveru: radek, ktery se lisi nebo chybi, je sada, ktera se lisi.\n\n");
+		for (const std::string &line : diary) fmt::print(*f, "{}\n", line);
+	}
 	return hex;
 }
 
