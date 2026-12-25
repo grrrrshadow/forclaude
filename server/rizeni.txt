@@ -1,8 +1,8 @@
 # Řízení veřejného serveru hry: čte ho hlídač na serveru (server/hlidac-instaluj.sh) každých 5 minut.
 # Jen tyto klíče, hodnoty se přísně kontrolují; nic tajného sem nepatří (repo je veřejné).
 # build/sha: Windows build, který mají hráči, a jeho celé SHA (server se přeloží sám, nic se nezveřejňuje).
-build=412
-sha=5f93de933d20e368a8b36e14c287f4a45cac3d21
+build=413
+sha=402ade9e70b370fef4457322e640b2f570a5c523
 server_name=Decouple by Karel Macha
 game_type=public
 # Pauza, dokud se hráč nepřipojí.
