@@ -914,6 +914,10 @@ int openttd_main(std::span<std::string_view> arguments)
 	CrashTrace("main loop");
 	VideoDriver::GetInstance()->MainLoop();
 
+	/* Decouple: the thread reading the 3D indices done before anything goes -- the lists it reads into and the ones it
+	 * looks up are let go of from here on, some of them before the thread's own end is waited for (a dedicated server
+	 * whose savegame could not be loaded read freed memory: std::bad_alloc in prumysl/objekty.json). */
+	WaitForReadingThreeDObjects();
 	PostMainLoop();
 	return 0;
 }
