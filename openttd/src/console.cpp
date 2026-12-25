@@ -18,6 +18,7 @@
 #include "debug.h"
 #include "console_func.h"
 #include "settings_type.h"
+#include "signal_func.h"
 
 #include "safeguards.h"
 
@@ -362,6 +363,11 @@ void IConsoleCmdExec(std::string_view command_string, const uint recurse_count)
 				if (!cmd->proc(views)) { // index started with 0
 					cmd->proc({}); // if command failed, give help
 				}
+				/* Decouple: the signals a console command's Command::Do() left in the buffer (the rig's scenes build
+				 * track so, testprejezd, testnavest...) set now, as a command of the network has them set by its
+				 * caller (CommandHelper::Execute()); left there, the next train to move finds the buffer full and the
+				 * game stops (signal.cpp, UpdateSignalsOnSegment(): _globset.IsEmpty()). */
+				UpdateSignalsInBuffer();
 				return;
 			}
 

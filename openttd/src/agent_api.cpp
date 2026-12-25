@@ -10,6 +10,7 @@
 #include "stdafx.h"
 #include "agent_api.h"
 #include "network/core/os_abstraction.h"
+#include "network/network.h"
 #include "3rdparty/nlohmann/json.hpp"
 #include "bridge.h"
 #include "cargotype.h"
@@ -1015,6 +1016,9 @@ void AgentApiPump()
 		Answer answer;
 		_api_in_job = true;
 		try {
+			/* In a network game a command done straight here is done on this computer only and the others never see
+			 * it: the games part (desync). The interface waits for a game of one player. */
+			if (_networking) throw std::runtime_error("the interface for an agent works only in a single player game");
 			answer = job->run();
 			/* Its commands were done straight (Command<>::Do), not through the command queue that brings the signals
 			 * up to date after each: the tiles they marked are updated now, or the next signal update asserts

@@ -14,6 +14,7 @@
 #include "command_func.h"
 #include "company_base.h"
 #include "company_func.h"
+#include "network/network.h"
 #include "economy_func.h"
 #include "window_func.h"
 #include "tile_map.h"
@@ -319,6 +320,9 @@ CommandCost CmdWalkerCheat(DoCommandFlags flags, uint16_t quiver)
 {
 	Company *c = Company::GetIfValid(_current_company);
 	if (c == nullptr || quiver > WALKER_ITEM_MAX) return CMD_ERROR;
+	/* A cheat of a single player game (iddqd): in a network game refused by the command itself, on every computer
+	 * the same, not only by the console of the one who asks -- a changed client could send it all the same. */
+	if (_networking) return CMD_ERROR;
 	if (flags.Test(DoCommandFlag::Execute)) {
 		for (uint8_t i = 0; i < to_underlying(WalkerItem::End); i++) {
 			c->walker_items[i] = WalkerCheatCount(static_cast<WalkerItem>(i), c->walker_items[i], quiver);

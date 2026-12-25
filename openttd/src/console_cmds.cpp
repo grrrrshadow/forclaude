@@ -21165,4 +21165,12 @@ void IConsoleStdLibRegister()
 	IConsole::CmdRegister("testklon",                ConTestClone);
 	IConsole::CmdRegister("testpustklon",            ConTestReleaseClone);
 	IConsole::CmdRegister("cztr_test",               ConCztrTest);
+
+	/* The rig's commands and the cheats change the game straight (Command<>::Do(), the cargo, the money), on this
+	 * computer only: in a network game the others never see it and the games part (desync), and on a public server
+	 * they are cheats. Refused there, as the original game refuses its own such commands (ConHookNoNetwork). */
+	for (auto &[name, cmd] : IConsole::Commands()) {
+		const bool rig = name.starts_with("test") || name == "mmm" || name == "cztr_test" || name == "legacyimport" || name == "iddqd";
+		if (rig && cmd.hook == nullptr) cmd.hook = ConHookNoNetwork;
+	}
 }
