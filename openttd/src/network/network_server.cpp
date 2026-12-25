@@ -39,6 +39,8 @@
 
 #include "table/strings.h"
 
+#include "../three_d_objects.h"
+
 #include "../safeguards.h"
 
 
@@ -1062,11 +1064,21 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientGetMap(Packet &)
 	return this->SendMap();
 }
 
-NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientMapOk(Packet &)
+NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientMapOk(Packet &p)
 {
 	/* Client has the map, now start syncing */
 	if (this->status == ClientStatus::DoneMap && !this->HasClientQuit()) {
 		Debug(net, 9, "client[{}] ReceiveClientMapOk()", this->client_id);
+
+		/* Decouple: the 3D data is read alike on both computers, or the client is not let in (the player, 25. 12.:
+		 * "nemůže a nesmí se připojit s jiným balíčkem grf"): the lengths of the vehicles come from it, and a changed
+		 * package would make the games part, or cheat. */
+		const std::string theirs = p.Recv_string(64);
+		const std::string ours = ThreeDDataFingerprint();
+		if (theirs != ours) {
+			Debug(net, 0, "[{}] Client #{} ({}) refused: its 3D data {} is not the server's {}", ServerNetworkGameSocketHandler::GetName(), this->client_id, this->GetClientIP(), theirs.empty() ? std::string("(none)") : theirs, ours);
+			return this->SendError(NetworkErrorCode::NewGRFMismatch);
+		}
 
 		std::string client_name = this->GetClientName();
 

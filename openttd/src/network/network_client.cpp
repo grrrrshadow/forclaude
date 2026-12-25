@@ -38,6 +38,8 @@
 
 #include "../settings_func.h"
 
+#include "../three_d_objects.h"
+
 #include "../safeguards.h"
 
 /* This file handles all the client-commands */
@@ -376,6 +378,9 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::SendMapOk()
 	my_client->status = ServerStatus::Active;
 
 	auto p = std::make_unique<Packet>(my_client, PacketGameType::ClientMapOk);
+	/* Decouple: the fingerprint of this computer's 3D data, now that the game's GRFs are loaded; the server lets in
+	 * only a client whose 3D data is its own (ReceiveClientMapOk()). */
+	p->Send_string(ThreeDDataFingerprint());
 	my_client->SendPacket(std::move(p));
 	return NetworkRecvStatus::Okay;
 }

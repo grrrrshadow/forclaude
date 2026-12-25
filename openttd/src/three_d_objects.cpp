@@ -78,6 +78,7 @@
 #include "error.h"
 #include "strings_func.h"
 #include "string_func.h"
+#include "3rdparty/md5/md5.h"
 #include "window_func.h"
 #include "vehicle_config.h"
 #include "table/strings.h"
@@ -87,6 +88,7 @@
 #include <bit>
 #include <cmath>
 #include <filesystem>
+#include <chrono>
 #include <functional>
 #include <map>
 #include <numeric>
@@ -3137,6 +3139,114 @@ static std::string PackageOf(const std::string &index)
 	size_t last = index.find_last_of(PATHSEPCHAR);
 	size_t set = last == std::string::npos || last == 0 ? std::string::npos : index.find_last_of(PATHSEPCHAR, last - 1);
 	return set == std::string::npos ? std::string() : index.substr(0, set + 1);
+}
+
+/**
+ * What of a file of the objects goes into the fingerprint of the 3D data (ThreeDDataFingerprint()): an index (.json)
+ * whole; of a .glb its length and its glTF JSON chunk -- its nodes, the sizes of its parts (the accessors' min and max)
+ * -- not the megabytes of its pictures. Empty for any other file, and one that cannot be read.
+ */
+static std::vector<uint8_t> FingerprintBytesOf(const std::string &path, bool glb)
+{
+	if (!glb) return ReadWholeFile(path);
+	std::vector<uint8_t> out;
+	size_t len = 0;
+	std::optional<FileHandle> f = OpenObjectFile(path, len);
+	if (!f.has_value() || len < 20) return out;
+	uint8_t head[20];
+	if (fread(head, sizeof(head), 1, *f) != 1) return out;
+	const uint32_t chunk = head[12] | head[13] << 8 | head[14] << 16 | static_cast<uint32_t>(head[15]) << 24;
+	out.assign(head, head + sizeof(head));
+	for (int i = 0; i < 8; i++) out.push_back(static_cast<uint8_t>(len >> (8 * i)));
+	if (chunk == 0 || chunk > len - 20 || chunk > 16 * 1024 * 1024) return out;
+	const size_t at = out.size();
+	out.resize(at + chunk);
+	if (fread(out.data() + at, chunk, 1, *f) != 1) out.resize(at);
+	return out;
+}
+
+/**
+ * The fingerprint of the 3D data the game reads now (the player, 25. 12.: "nemůže a nesmí se připojit s jiným
+ * balíčkem grf ... grf musí být stejná verze"): the game's own sets and the packages beside the GRFs of the game, each
+ * index and each model (FingerprintBytesOf()), by its name in its set -- where it lies (a folder or a tar, which
+ * computer's folders) does not count. Two computers whose 3D data the game reads alike have the same; a client of a
+ * network game must have the server's (network_server.cpp ReceiveClientMapOk()). The GRFs themselves the game already
+ * compares by their MD5.
+ * @return 32 hex digits
+ */
+std::string ThreeDDataFingerprint()
+{
+	const auto start = std::chrono::steady_clock::now();
+	auto lower = [](std::string s) {
+		for (char &ch : s) {
+			if (ch == '\\') ch = '/';
+			if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+		}
+		return s;
+	};
+	std::vector<std::pair<std::string, MD5Hash>> files;
+	size_t sets = 0, bytes = 0;
+	for (const std::string &index : FindObjectIndices()) {
+		const bool in_tar = index.starts_with(IN_TAR), in_btar = index.starts_with(IN_BASESET_TAR);
+		const bool own = !in_tar && !in_btar && index.find(PATHSEP "decouple" PATHSEP "objekty" PATHSEP) != std::string::npos;
+		if (!own) {
+			const std::string package = PackageOf(index);
+			bool used = false;
+			for (const auto &c : _grfconfig) {
+				if (c->status == GRFStatus::Disabled || c->status == GRFStatus::NotFound) continue;
+				if (PackageBesideLoadedGrf(package, c->ident.grfid)) {
+					used = true;
+					break;
+				}
+			}
+			if (!used) continue;
+		}
+		sets++;
+		/* The set's folder, its name (the folder objekty/ holds), and every file under it. */
+		const std::string folder = index.substr(0, index.size() - std::string_view("objekty.json").size());
+		const size_t name_end = folder.size() - 1;
+		const size_t name_start = folder.find_last_of(PATHSEPCHAR, name_end - 1);
+		const std::string set = lower(folder.substr(name_start + 1, name_end - name_start - 1));
+		std::vector<std::pair<std::string, std::string>> here; // its name in the set, its path
+		if (in_tar || in_btar) {
+			const std::string_view prefix = in_tar ? IN_TAR : IN_BASESET_TAR;
+			const std::string inside = folder.substr(prefix.size());
+			for (const auto &[name, entry] : _tar_filelist[in_tar ? Subdirectory::NewGrf : Subdirectory::Baseset]) {
+				if (name.size() > inside.size() && name.starts_with(inside)) here.emplace_back(name.substr(inside.size()), std::string(prefix) + name);
+			}
+		} else {
+			std::error_code ec;
+			for (const auto &entry : std::filesystem::recursive_directory_iterator(OTTD2FS(folder), ec)) {
+				if (!entry.is_regular_file(ec)) continue;
+				const std::string path = FS2OTTD(entry.path().native());
+				here.emplace_back(path.substr(folder.size()), path);
+			}
+		}
+		for (const auto &[name, path] : here) {
+			const std::string key = set + "/" + lower(name);
+			const bool glb = key.ends_with(".glb");
+			if (!glb && !key.ends_with(".json")) continue;
+			const std::vector<uint8_t> data = FingerprintBytesOf(path, glb);
+			bytes += data.size();
+			Md5 md5;
+			md5.Append(data.data(), data.size());
+			MD5Hash digest;
+			md5.Finish(digest);
+			files.emplace_back(key, digest);
+		}
+	}
+	std::sort(files.begin(), files.end());
+	Md5 all;
+	for (const auto &[key, digest] : files) {
+		all.Append(key.data(), key.size());
+		all.Append(digest.data(), digest.size());
+	}
+	MD5Hash result;
+	all.Finish(result);
+	const std::string hex = FormatArrayAsHex(result);
+	Debug(misc, 1, "3D data fingerprint {}: {} sets, {} files, {} kB read, {} ms", hex, sets, files.size(), bytes / 1024,
+		std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count());
+	return hex;
 }
 
 /** The most parts painted a colour by number an object has: ten of three bits below the top bit of its paint (PaintBits()). */

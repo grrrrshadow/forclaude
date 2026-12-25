@@ -2000,4 +2000,7 @@ std::span<const ThreeDMapTree> GetThreeDHousePlants(bool desert = false);
 std::optional<std::string> GetThreeDHouseTitle(TileIndex tile);
 std::string DescribeThreeDObjects();
 
+/** The fingerprint of the 3D data the game reads now, the same on computers that read it alike (three_d_objects.cpp). */
+std::string ThreeDDataFingerprint();
+
 #endif /* THREE_D_OBJECTS_H */
