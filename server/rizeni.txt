@@ -5,6 +5,8 @@ build=412
 sha=5f93de933d20e368a8b36e14c287f4a45cac3d21
 server_name=Decouple by Karel Macha
 game_type=public
+# Pauza, dokud se hráč nepřipojí.
+pause_on_join=true
 # Limity v tikách (30 ms), výchozí + 5 s (167 tiků): připojení, start, stažení mapy, zpoždění klienta.
 max_join_time=3000
 max_init_time=267
