@@ -12,6 +12,7 @@
 
 #include "core/enum_type.hpp"
 #include "string_type.h"
+#include "debug.h"
 
 std::optional<std::string_view> GetDriverParam(const StringList &parm, std::string_view name);
 bool GetDriverParamBool(const StringList &parm, std::string_view name);
@@ -126,7 +127,11 @@ public:
 	{
 		for (Driver::Type dt : EnumRange(Driver::Type::End)) {
 			auto &driver = GetActiveDriver(dt);
-			if (driver != nullptr) driver->Stop();
+			if (driver == nullptr) continue;
+			/* Each in the diary of the end by itself (debug.h): which one hangs (the player's konec.log, 25. 12.: 15 s
+			 * at "ovladace", then Winlator's sound server fell). */
+			ExitDiary(fmt::format("ovladac {} ({})", dt == Driver::Type::Music ? "hudby" : dt == Driver::Type::Sound ? "zvuku" : "videa", driver->GetName()));
+			driver->Stop();
 		}
 	}
 

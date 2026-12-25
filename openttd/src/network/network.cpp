@@ -923,6 +923,13 @@ static void CheckClientAndServerName()
 bool NetworkServerStart()
 {
 	if (!_network_available) return false;
+#ifdef _WIN32
+	/* The game's builds for players join, they serve no game: only our Linux server does (the player, 25. 12.: "seberem
+	 * příštím windows buildum právo spustit server"). */
+	IConsolePrint(CC_ERROR, "Tato verze hry server spustit nemuze, jen se pripojit.");
+	_is_network_server = false;
+	return false;
+#endif
 
 	/* Call the pre-scripts */
 	IConsoleCmdExec("exec scripts/pre_server.scr 0");

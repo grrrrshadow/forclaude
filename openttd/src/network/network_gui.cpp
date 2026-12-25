@@ -606,6 +606,10 @@ public:
 		this->SetWidgetDisabledState(WID_NG_ADD, true);
 		this->SetWidgetDisabledState(WID_NG_START, true);
 #endif
+#ifdef _WIN32
+		/* No server from a player's build (NetworkServerStart()). */
+		this->SetWidgetDisabledState(WID_NG_START, true);
+#endif
 
 		this->DrawWidgets();
 	}
