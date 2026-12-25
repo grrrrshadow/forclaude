@@ -11,7 +11,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 
 curl -fsSL --max-time 30 --max-filesize 4096 "$VETEV/rizeni.txt" -o "$T/rizeni" || { echo "rizeni.txt se nestáhl"; exit 0; }
 hodnota() { sed -n "s/^$1=//p" "$T/rizeni" | head -1 | tr -d '\r'; }
-SHA=$(hodnota sha); BUILD=$(hodnota build); JMENO=$(hodnota server_name); TYP=$(hodnota game_type); JOIN=$(hodnota max_join_time)
+SHA=$(hodnota sha); BUILD=$(hodnota build); JMENO=$(hodnota server_name); TYP=$(hodnota game_type);
 
 # Hodnota klíče v sekci [network]; prázdná, když tam není.
 cti() { awk -v k="$2" '/^\[/{s=($0=="[network]")} s && $0 ~ "^"k" *=" {sub(/^[^=]*= */,""); print; exit}' "$1" 2>/dev/null; }
@@ -33,7 +33,11 @@ ZMENY=()
 pridej() { [ "$(cti "$1" "$2")" = "$3" ] || ZMENY+=("$1|$2|$3"); }
 if [[ -n $JMENO ]]; then [[ $JMENO =~ ^[A-Za-z0-9\ ._-]{1,40}$ ]] && pridej $DATA/openttdDecouple_private.cfg server_name "$JMENO" || echo "server_name zahozeno"; fi
 if [[ -n $TYP ]]; then [[ $TYP =~ ^(invite-only|local|public)$ ]] && pridej $DATA/openttd.cfg server_game_type "$TYP" || echo "game_type zahozeno"; fi
-if [[ -n $JOIN ]]; then [[ $JOIN =~ ^[0-9]{3,5}$ ]] && pridej $DATA/openttd.cfg max_join_time "$JOIN" || echo "max_join_time zahozeno"; fi
+# Limity v tikách (1 tik = 30 ms): po kolika tikách server klienta odpojí.
+for k in max_join_time max_init_time max_download_time max_lag_time; do
+	v=$(hodnota $k); [[ -z $v ]] && continue
+	[[ $v =~ ^[0-9]{3,5}$ ]] && pridej $DATA/openttd.cfg $k "$v" || echo "$k zahozeno"
+done
 
 # Nový build: přeloží (nebo stáhne) a spustí; nastavení se zapíší až potom, u zastaveného serveru.
 if [[ $SHA =~ ^[0-9a-f]{40}$ && $BUILD =~ ^[0-9]+$ ]]; then
