@@ -1617,8 +1617,11 @@ struct BlueprintToolbarWindow : Window {
 				_paste_preview_dirty = true;
 				if (count == 0) {
 					ShowErrorMessage(GetEncodedString(STR_BLUEPRINT_ERROR_NOTHING_TO_COPY), {}, WarningLevel::Info);
-				} else if (_settings_client.sound.confirm) {
-					SndPlayTileFx(SND_1F_CONSTRUCTION_OTHER, end_tile);
+				} else {
+					if (_settings_client.sound.confirm) SndPlayTileFx(SND_1F_CONSTRUCTION_OTHER, end_tile);
+					/* Copied: the button comes up and the selecting ends, so it is seen the blueprint has it (the player,
+					 * 25. 12.: "chybí mi odezva že to má načtený … kdyby se ta ikonka označení zvedla"). */
+					ResetObjectToPlace();
 				}
 				this->SetDirty();
 				break;
