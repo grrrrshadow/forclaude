@@ -395,11 +395,24 @@ int HealthOf(const ThreeDAnimal &a)
 	return static_cast<int>(std::clamp(std::lround(1.0 + a.size[0] * a.size[2]), 2L, 12L));
 }
 
+/**
+ * How big it is drawn on the map: three times its "meritko"; the people (sellers, nurses) as the girls; the dogs of a
+ * farm as big as the cows and the sheep of its pastures, their true size ("meritko_zvirat"); and the dog lying before a
+ * door as big as it is through the eyes (the player, 25. 12.: "pejska ležícího u dveří při pohledu shora zmenšíme na
+ * třetinu … při pohledu first person je pejsek dobrej, jen při pohledu ze zhora je moc velkej").
+ */
+float MapScaleOf(const Beast &b, const ThreeDAnimal &a)
+{
+	if (b.place == Place::Farm || b.place == Place::Pasture) return 1.0f;
+	if (a.People() || b.place == Place::Door) return a.scale;
+	return a.scale * THREE_D_MAP_CREATURE_SCALE;
+}
+
 /** Its part of the screen dirty, as big as it is drawn. */
 void MarkDirty(const Beast &b, const ThreeDAnimal &a)
 {
 	/* As big as it is drawn on the map (AddThreeDAnimalsToViewport()), floating as high. */
-	const float scale = a.scale * (a.kind == ThreeDAnimal::Kind::Seller ? 1.0f : THREE_D_MAP_CREATURE_SCALE);
+	const float scale = MapScaleOf(b, a);
 	const double len_m = std::max(a.size[0], a.size[1]) * scale, tall_m = (a.size[2] + a.hover_m) * scale;
 	const Point pt = RemapCoords(static_cast<int>(b.x), static_cast<int>(b.y), b.z);
 	const int r = static_cast<int>(len_m * OBJECT_UNITS_PER_METRE * 4 * ZOOM_BASE) + 32 * ZOOM_BASE;
@@ -1938,9 +1951,7 @@ void AddThreeDAnimalsToViewport(ZoomLevel zoom)
 		if (a == nullptr || b.inside) continue;
 		/* A few poses of each, no passages between them (ThreeDMapPose()). */
 		const std::string figure = FigureIn(b, b.pose);
-		/* The dogs of a farm as big as the cows and the sheep of its pastures, their true size ("meritko_zvirat"). */
-		const bool farm = b.place == Place::Farm || b.place == Place::Pasture;
-		const float scale = farm ? 1.0f : a->scale * (a->People() ? 1.0f : THREE_D_MAP_CREATURE_SCALE);
+		const float scale = MapScaleOf(b, *a);
 		const int z = b.z + static_cast<int>(std::lround(a->hover_m * OBJECT_HEIGHT_PER_METRE * (scale - 1.0f)));
 		AddThreeDFigureToViewport(figure, scale, static_cast<int>(std::lround(b.x)), static_cast<int>(std::lround(b.y)), z, Facing(b), zoom, INVALID_TILE, 0, ThreeDMapPose(figure, b.frame));
 	}
