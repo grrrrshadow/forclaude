@@ -3148,7 +3148,14 @@ static std::string PackageOf(const std::string &index)
  */
 static std::vector<uint8_t> FingerprintBytesOf(const std::string &path, bool glb)
 {
-	if (!glb) return ReadWholeFile(path);
+	if (!glb) {
+		/* An index without its carriage returns: the Windows build checks the repository out with Windows line ends
+		 * (CRLF), the Linux server with LF -- the same index, and every set of the player's game came out different
+		 * from the server's (the player's otisk_3d.log, 25. 12.). The game reads both alike. */
+		std::vector<uint8_t> text = ReadWholeFile(path);
+		std::erase(text, static_cast<uint8_t>('\r'));
+		return text;
+	}
 	std::vector<uint8_t> out;
 	size_t len = 0;
 	std::optional<FileHandle> f = OpenObjectFile(path, len);
