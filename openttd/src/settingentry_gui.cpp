@@ -976,6 +976,8 @@ SettingsContainer &GetSettingsTree()
 			/* The size of all the vehicles from 3D objects at once, first on the page (the player: "I want to set all
 			 * our 3D GRFs at once somewhere to the size, original BRYLE bigger or smaller; for vehicles"). */
 			vehicles->Add(new SettingEntry("vehicle.object_original_size"));
+			/* Shared tracks between companies: with the vehicles, not the AI (the player, 26. 12.: "dej to k dopravním prostředkum"). */
+			vehicles->Add(new SettingEntry("economy.rail_sharing"));
 			SettingsPage *physics = vehicles->Add(new SettingsPage(STR_CONFIG_SETTING_VEHICLES_PHYSICS));
 			{
 				physics->Add(new SettingEntry("vehicle.train_acceleration_model"));
@@ -1179,7 +1181,6 @@ SettingsContainer &GetSettingsTree()
 			}
 
 			ai->Add(new SettingEntry("economy.give_money"));
-			ai->Add(new SettingEntry("economy.rail_sharing"));
 		}
 
 		SettingsPage *network = main->Add(new SettingsPage(STR_CONFIG_SETTING_NETWORK));
