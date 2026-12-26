@@ -22,6 +22,7 @@ extern bool _show_train_orientation;
 #include "../tunnelbridge.h"
 #include "../tunnelbridge_map.h"
 #include "../depot_map.h"
+#include "../rail_sharing.h"
 #include "pathfinder_func.h"
 
 /* Whether a ship goes through a ship tunnel (three_d_vehicle_object.h). */
@@ -445,8 +446,9 @@ protected:
 			}
 		}
 
-		/* rail transport is possible only on tiles with the same owner as vehicle */
-		if (IsRailTT() && GetTileOwner(this->new_tile) != this->veh_owner) {
+		/* rail transport is possible only on the owner's tiles, those of others that let it, and on along the tracks it is
+		 * on without leave: its way out (rail_sharing.h) */
+		if (IsRailTT() && !RailSharingMayEnter(this->veh_owner, this->old_tile, this->new_tile)) {
 			/* different owner */
 			this->err = ErrorCode::NoWay;
 			return false;

@@ -17,6 +17,8 @@
 #include "company_base.h"
 #include "pbs.h"
 
+#include "rail_sharing.h"
+
 #include "table/signal_data.h"
 
 #include "safeguards.h"
@@ -310,7 +312,7 @@ static SigFlags ExploreSegment(Owner owner)
 
 		switch (GetTileType(tile)) {
 			case TileType::Railway: {
-				if (GetTileOwner(tile) != owner) continue; // do not propagate signals on others' tiles (remove for tracksharing)
+				if (!RailSharingOneSignalBlock(GetTileOwner(tile), owner)) continue; // do not propagate signals on others' tiles (remove for tracksharing)
 
 				if (IsRailDepot(tile)) {
 					if (enterdir == DiagDirection::Invalid) { // from 'inside' - train just entered or left the depot
@@ -388,7 +390,7 @@ static SigFlags ExploreSegment(Owner owner)
 
 			case TileType::Station:
 				if (!HasStationRail(tile)) continue;
-				if (GetTileOwner(tile) != owner) continue;
+				if (!RailSharingOneSignalBlock(GetTileOwner(tile), owner)) continue;
 				if (DiagDirToAxis(enterdir) != GetRailStationAxis(tile)) continue; // different axis
 				if (IsStationTileBlocked(tile)) continue; // 'eye-candy' station tile
 
@@ -398,7 +400,7 @@ static SigFlags ExploreSegment(Owner owner)
 
 			case TileType::Road:
 				if (!IsLevelCrossing(tile)) continue;
-				if (GetTileOwner(tile) != owner) continue;
+				if (!RailSharingOneSignalBlock(GetTileOwner(tile), owner)) continue;
 				if (DiagDirToAxis(enterdir) == GetCrossingRoadAxis(tile)) continue; // different axis
 
 				if (!flags.Test(SigFlag::Train) && HasVehicleOnTile(tile, IsTrainAndNotInDepot)) flags.Set(SigFlag::Train);
@@ -406,7 +408,7 @@ static SigFlags ExploreSegment(Owner owner)
 				break;
 
 			case TileType::TunnelBridge: {
-				if (GetTileOwner(tile) != owner) continue;
+				if (!RailSharingOneSignalBlock(GetTileOwner(tile), owner)) continue;
 				if (GetTunnelBridgeTransportType(tile) != TransportType::Rail) continue;
 				DiagDirection dir = GetTunnelBridgeDirection(tile);
 
@@ -630,7 +632,7 @@ void AddTrackToSignalBuffer(TileIndex tile, Track track, Owner owner)
 	};
 
 	/* do not allow signal updates for two companies in one run */
-	assert(_globset.IsEmpty() || owner == _last_owner);
+	assert(_globset.IsEmpty() || RailSharingOneSignalBlock(owner, _last_owner));
 
 	_last_owner = owner;
 
@@ -655,7 +657,7 @@ void AddTrackToSignalBuffer(TileIndex tile, Track track, Owner owner)
 void AddSideToSignalBuffer(TileIndex tile, DiagDirection side, Owner owner)
 {
 	/* do not allow signal updates for two companies in one run */
-	assert(_globset.IsEmpty() || owner == _last_owner);
+	assert(_globset.IsEmpty() || RailSharingOneSignalBlock(owner, _last_owner));
 
 	_last_owner = owner;
 

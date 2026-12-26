@@ -65,6 +65,8 @@
 
 #include "three_d_vehicle_object.h"
 
+#include "rail_sharing.h"
+
 #include "safeguards.h"
 
 static Track ChooseTrainTrack(Train *v, TileIndex tile, DiagDirection enterdir, TrackBits tracks, bool force_res, bool *got_reservation, bool mark_stuck);
@@ -2313,6 +2315,8 @@ void NormalizeTrainVehInDepot(const Train *u)
 		 * newly built engine gathers the loose wagons standing in the shed, and
 		 * the ones another engine is already coming for are not loose. */
 		if (IsRakeClaimedForCoupling(Train::Get(vehicle))) continue;
+		/* Never another company's, in a shed of tracks shared (rail_sharing.h). */
+		if (Train::Get(vehicle)->owner != u->owner) continue;
 		if (Command<Commands::MoveRailVehicle>::Do(DoCommandFlag::Execute, vehicle, u->index, true).Failed()) {
 			break;
 		}
@@ -2517,6 +2521,8 @@ static Train *FindGoodVehiclePos(const Train *src)
 		 * was on the way had them jump into the reserved row, and the engine
 		 * arrived and took the lot. What is spoken for is closed. */
 		if (IsRakeClaimedForCoupling(dst)) continue;
+		/* Nor onto another company's: in a shed of tracks shared both may stand (rail_sharing.h). */
+		if (dst->owner != src->owner) continue;
 
 		/* check so all vehicles in the line have the same engine. */
 		Train *t = dst;
@@ -2974,6 +2980,9 @@ CommandCost CmdMoveRailVehicle(DoCommandFlags flags, VehicleID src_veh, VehicleI
 	/* Do not allow moving crashed vehicles inside the depot, it is likely to cause asserts later */
 	if (src->vehstatus.Test(VehState::Crashed)) return CMD_ERROR;
 
+	/* Wagons taken off or put together in another company's shed only with its leave (rail_sharing.h). */
+	if (!RailSharingMayDetachHere(src->First())) return CommandCost(STR_ERROR_RAIL_SHARING_NO_DETACH);
+
 	/* if nothing is selected as destination, try and find a matching vehicle to drag to. */
 	Train *dst;
 	if (dest_veh == VehicleID::Invalid()) {
@@ -3131,6 +3140,10 @@ CommandCost CmdMoveRailVehicle(DoCommandFlags flags, VehicleID src_veh, VehicleI
  */
 static CommandCost TryConsistSplice(DoCommandFlags flags, Train *src, Train *dst, bool move_chain, bool keep_absorbed_identity)
 {
+	/* Never another company's wagons, in no case ("mašinka se nesmi v žadnem připadě připojit k cizim vagonum jineho
+	 * hrače", 26. 12.): every joining of two consists comes through here, in a shed, on the line, a rescue. */
+	if (dst != nullptr && dst->owner != src->owner) return CommandCost(STR_ERROR_RAIL_SHARING_FOREIGN_WAGONS);
+
 	/* locate the head of the two chains */
 	Train *src_head = src->First();
 	Train *dst_head = (dst != nullptr) ? dst->First() : nullptr;
@@ -10256,6 +10269,11 @@ static bool SellDroppedRake(Train *rake, Money *paid)
 bool TryDecoupleAtStation(Train *v, uint8_t keep_count, bool whole_train, OrderLoadType load_type, OrderUnloadType unload_type, uint16_t hold_ticks, StationID cargo_dest, bool sell)
 {
 	if (v->vehstatus.Test(VehState::Crashed) || v->IsWrecked()) return false;
+	/* At another company's station or on its tracks only with its leave (rail_sharing.h). */
+	if (!RailSharingMayDetachHere(v)) {
+		SayOnChange(v, fmt::format("Vlak {}: odpojeni - cizi koleje, majitel odpojovani nedovolil", v->unitnumber));
+		return false;
+	}
 
 	/* Said on the way in, not only on the way out: a refusal tells you what
 	 * the train looked like when it was refused, which is no help at all if
@@ -10727,6 +10745,8 @@ bool TryDecoupleAtStation(Train *v, uint8_t keep_count, bool whole_train, OrderL
  */
 static void TryDecoupleAtDepot(Train *v, uint8_t keep_count, bool whole_train, bool sell)
 {
+	/* In another company's shed only with its leave (rail_sharing.h). */
+	if (!RailSharingMayDetachHere(v)) return;
 	/* Every way of doing nothing here says so. The player watched a train
 	 * stand in a shed with its wagons still on it under an order that plainly
 	 * said to put them down, and there was nothing to go on: four separate
@@ -13804,9 +13824,10 @@ static void TrainEnterStation(Train *consist, StationID station)
  * @param check_railtype Should we check the railtype for compatibility?
  * @return \c true iff the tile is compatible with the train.
  */
-static inline bool CheckCompatibleRail(const Train *v, TileIndex tile, bool check_railtype)
+static inline bool CheckCompatibleRail(const Train *v, TileIndex tile, bool check_railtype, TileIndex from_tile)
 {
-	return IsTileOwner(tile, v->owner) &&
+	/* The owner's own, or another's that lets it, or on along the tracks it is on without leave: its way out (rail_sharing.h). */
+	return RailSharingMayEnter(v->owner, from_tile, tile) &&
 			(!check_railtype || !v->IsFrontEngine() || v->compatible_railtypes.Test(GetRailType(tile)));
 }
 
@@ -14400,7 +14421,7 @@ static bool ConduitController(Train *v, Vehicle *nomove, bool reverse)
 			}
 
 			TrackBits chosen_track{};
-			if (bits.None() || !CheckCompatibleRail(first, gp.new_tile, v->IsMovingFront())) {
+			if (bits.None() || !CheckCompatibleRail(first, gp.new_tile, v->IsMovingFront(), gp.old_tile)) {
 				blocked = true;
 			} else if (prev == nullptr) {
 				/* The way at a fork: the pathfinder's, with nothing booked. */
@@ -14693,7 +14714,7 @@ bool TrainController(Train *v, Vehicle *nomove, bool reverse)
 
 				/* Check if the new tile constrains tracks that are compatible
 				 * with the current train, if not, bail out. */
-				if (!CheckCompatibleRail(v->First(), gp.new_tile, v->IsMovingFront())) {
+				if (!CheckCompatibleRail(v->First(), gp.new_tile, v->IsMovingFront(), gp.old_tile)) {
 					if (_show_train_orientation) {
 						IConsolePrint(CC_INFO, "  krok duvod: cizi kolej na ({},{})", TileX(gp.new_tile), TileY(gp.new_tile));
 					}
@@ -15637,7 +15658,7 @@ static TileIndex TrainApproachingCrossingTile(const Train *moving_front)
 
 	/* not a crossing || wrong axis || unusable rail (wrong type or owner) */
 	if (!IsLevelCrossingTile(tile) || DiagDirToAxis(dir) == GetCrossingRoadAxis(tile) ||
-			!CheckCompatibleRail(moving_front->First(), tile, true)) {
+			!CheckCompatibleRail(moving_front->First(), tile, true, moving_front->tile)) {
 		return INVALID_TILE;
 	}
 
@@ -15690,7 +15711,7 @@ static bool TrainCheckIfLineEnds(Train *moving_front, bool reverse)
 	}
 
 	/* no suitable trackbits at all || unusable rail (wrong type or owner) */
-	if (bits.None() || !CheckCompatibleRail(consist, tile, true)) {
+	if (bits.None() || !CheckCompatibleRail(consist, tile, true, moving_front->tile)) {
 		return TrainApproachingLineEnd(moving_front, false, reverse);
 	}
 

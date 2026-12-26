@@ -1179,6 +1179,7 @@ SettingsContainer &GetSettingsTree()
 			}
 
 			ai->Add(new SettingEntry("economy.give_money"));
+			ai->Add(new SettingEntry("economy.rail_sharing"));
 		}
 
 		SettingsPage *network = main->Add(new SettingsPage(STR_CONFIG_SETTING_NETWORK));

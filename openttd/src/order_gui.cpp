@@ -49,6 +49,8 @@
 
 #include "table/strings.h"
 
+#include "rail_sharing.h"
+
 #include "safeguards.h"
 
 /** Order load types that could be given to station orders. */
@@ -714,7 +716,9 @@ static Order GetOrderCmdFromTile(const Vehicle *v, TileIndex tile)
 	Order order{};
 
 	/* check depot first */
-	if (IsDepotTypeTile(tile, (TransportType)(uint)v->type) && IsTileOwner(tile, _local_company)) {
+	/* A train's also those of the companies that let it on their tracks (rail_sharing.h). */
+	const auto ours = [&](Owner o) { return o == _local_company || (v->type == VehicleType::Train && RailSharingAllows(v->owner, o)); };
+	if (IsDepotTypeTile(tile, (TransportType)(uint)v->type) && ours(GetTileOwner(tile))) {
 		order.MakeGoToDepot(GetDepotDestinationIndex(tile),
 				OrderDepotTypeFlag::PartOfOrders,
 				(_settings_client.gui.new_nonstop && v->IsGroundVehicle()) ? OrderNonStopFlag::NonStop : OrderNonStopFlags{});
@@ -730,7 +734,7 @@ static Order GetOrderCmdFromTile(const Vehicle *v, TileIndex tile)
 	/* check rail waypoint */
 	if (IsRailWaypointTile(tile) &&
 			v->type == VehicleType::Train &&
-			IsTileOwner(tile, _local_company)) {
+			ours(GetTileOwner(tile))) {
 		order.MakeGoToWaypoint(GetStationIndex(tile));
 		if (_settings_client.gui.new_nonstop != _ctrl_pressed) order.SetNonStopType({OrderNonStopFlag::NonStop, OrderNonStopFlag::GoVia});
 		return order;
@@ -761,7 +765,7 @@ static Order GetOrderCmdFromTile(const Vehicle *v, TileIndex tile)
 			const Industry *in = Industry::GetByTile(tile);
 			st = in->neutral_station;
 		}
-		if (st != nullptr && (st->owner == _local_company || st->owner == OWNER_NONE)) {
+		if (st != nullptr && (ours(st->owner) || st->owner == OWNER_NONE)) {
 			StationFacilities facil;
 			switch (v->type) {
 				case VehicleType::Ship:     facil = StationFacility::Dock;    break;

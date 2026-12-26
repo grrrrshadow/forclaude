@@ -124,6 +124,11 @@ struct CompanyProperties {
 	std::string houba_coin_vyber_id; ///< The drawing begun and not yet collected: its ID, 32 hex digits; empty none.
 	uint32_t houba_coin_vyber_n = 0; ///< And how many mushrooms it is for.
 
+	/* Tracks shared (economy.rail_sharing; rail_sharing.h). */
+	CompanyMask rail_sharing_allowed{}; ///< The companies whose trains may on this company's tracks.
+	CompanyMask rail_sharing_detach{}; ///< And of them those that may detach wagons at its stations.
+	std::array<TimerGameEconomy::Date, MAX_COMPANIES> rail_sharing_revoked{}; ///< The day the company's leave was taken back, per company; before 1 none.
+
 	/**
 	 * If \c true, the company is (also) controlled by the computer (a NoAI program).
 	 * @note It is possible that the user is also participating in such a company.

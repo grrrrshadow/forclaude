@@ -1608,6 +1608,12 @@ STR_CONFIG_SETTING_ALLOW_FUND_ROAD_HELPTEXT                     :Allow companies
 
 STR_CONFIG_SETTING_ALLOW_GIVE_MONEY                             :Allow sending money to other companies: {STRING2}
 STR_CONFIG_SETTING_ALLOW_GIVE_MONEY_HELPTEXT                    :Allow transfer of money between companies in multiplayer mode
+STR_CONFIG_SETTING_RAIL_SHARING                                 :Shared tracks: {STRING2}
+STR_CONFIG_SETTING_RAIL_SHARING_HELPTEXT                        :Trains may run on the tracks of the companies that let them, in the company list. Cannot be turned off while a train is on another company's tracks
+STR_CONFIG_SETTING_RAIL_SHARING_TRAINS_ON_OTHERS                :{WHITE}Some trains are on other companies' tracks
+STR_ERROR_RAIL_SHARING_FOREIGN_WAGONS                           :{WHITE}... these wagons belong to another company
+STR_ERROR_RAIL_SHARING_NO_DETACH                                :{WHITE}... the owner of these tracks does not let you detach wagons here
+STR_NEWS_RAIL_SHARING_TRAIN_SOLD                                :{BIG_FONT}{BLACK}Train {COMMA} sold: three months on the tracks of {COMPANY} without leave
 
 STR_CONFIG_SETTING_FREIGHT_TRAINS                               :Weight multiplier for freight to simulate heavy trains: {STRING2}
 STR_CONFIG_SETTING_FREIGHT_TRAINS_HELPTEXT                      :Set the impact of carrying freight in trains. A higher value makes carrying freight more demanding for trains, especially at hills

@@ -21069,6 +21069,8 @@ void IConsoleStdLibRegister()
 	IConsole::CmdRegister("vlak123",                 ConShowTrainOrientation);
 	IConsole::CmdRegister("legacyimport",            ConLegacyDecoupleImport);
 	IConsole::CmdRegister("testspoj",                ConTestCouple);
+	extern bool ConTestRailSharing(std::span<std::string_view> argv);
+	IConsole::CmdRegister("testsdileni",             ConTestRailSharing);
 	IConsole::CmdRegister("testnaklad",              ConTestCargoScene);
 	IConsole::CmdRegister("teststanice",             ConTestStationCargo);
 	IConsole::CmdRegister("testpauza",               ConTestUnpause);

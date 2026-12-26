@@ -58,6 +58,7 @@
 #include "three_d_gpu.h"
 
 #include "houba_coin.h"
+#include "rail_sharing.h"
 #include "table/strings.h"
 #include "table/settings.h"
 

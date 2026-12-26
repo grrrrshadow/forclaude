@@ -413,6 +413,8 @@ add_files(
     round_track.cpp
     round_track.h
     rail_cmd.h
+    rail_sharing.cpp
+    rail_sharing.h
     rail_gui.cpp
     rail_gui.h
     rail_map.h

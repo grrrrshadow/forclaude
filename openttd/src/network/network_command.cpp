@@ -53,6 +53,7 @@
 #include "../water_cmd.h"
 #include "../waypoint_cmd.h"
 #include "../walker_cmd.h"
+#include "../rail_sharing.h"
 #include "../houba_coin.h"
 #include "../script/script_cmd.h"
 

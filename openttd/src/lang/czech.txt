@@ -1716,6 +1716,12 @@ STR_CONFIG_SETTING_ALLOW_FUND_ROAD_HELPTEXT                     :Povolit společ
 
 STR_CONFIG_SETTING_ALLOW_GIVE_MONEY                             :Umožnit zasílání peněz ostatním společnostem: {STRING}
 STR_CONFIG_SETTING_ALLOW_GIVE_MONEY_HELPTEXT                    :Umožňuje darování peněz ve hře s více hráči
+STR_CONFIG_SETTING_RAIL_SHARING                                 :Sdílené koleje: {STRING}
+STR_CONFIG_SETTING_RAIL_SHARING_HELPTEXT                        :Vlaky smí na koleje společností, které je pustí (v seznamu společností). Nejde vypnout, dokud je nějaký vlak na cizích kolejích
+STR_CONFIG_SETTING_RAIL_SHARING_TRAINS_ON_OTHERS                :{WHITE}Některé vlaky jsou na kolejích cizí společnosti
+STR_ERROR_RAIL_SHARING_FOREIGN_WAGONS                           :{WHITE}... tyto vagony patří jiné společnosti
+STR_ERROR_RAIL_SHARING_NO_DETACH                                :{WHITE}... majitel těchto kolejí ti tu nedovolil odpojovat vagony
+STR_NEWS_RAIL_SHARING_TRAIN_SOLD                                :{BIG_FONT}{BLACK}Vlak {COMMA} prodán: tři měsíce na kolejích {COMPANY} bez povolení
 
 STR_CONFIG_SETTING_FREIGHT_TRAINS                               :Pro simulaci těžkých vlaků vynásobit hmotnost nákladu: {STRING}x
 STR_CONFIG_SETTING_FREIGHT_TRAINS_HELPTEXT                      :Nastaví vliv nákladu na vlaky. Vyšší hodnota znamená obtížnější vožení nákladu, zejména do kopce.

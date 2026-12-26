@@ -37,6 +37,8 @@
 
 #include "train.h"
 
+#include "rail_sharing.h"
+
 #include "safeguards.h"
 
 /* DestinationID must be at least as large as every these below, because it can
@@ -689,7 +691,8 @@ CommandCost CmdInsertOrder(DoCommandFlags flags, VehicleID veh, VehicleOrderID s
 			const Station *st = Station::GetIfValid(new_order.GetDestination().ToStationID());
 			if (st == nullptr) return CMD_ERROR;
 
-			if (st->owner != OWNER_NONE) {
+			/* A train may to the stations of the companies that let it on their tracks (rail_sharing.h). */
+			if (st->owner != OWNER_NONE && !(v->type == VehicleType::Train && RailSharingAllows(v->owner, st->owner))) {
 				ret = CheckOwnership(st->owner);
 				if (ret.Failed()) return ret;
 			}
@@ -762,8 +765,10 @@ CommandCost CmdInsertOrder(DoCommandFlags flags, VehicleID veh, VehicleOrderID s
 
 					if (dp == nullptr) return CMD_ERROR;
 
-					ret = CheckOwnership(GetTileOwner(dp->xy));
-					if (ret.Failed()) return ret;
+					if (!(v->type == VehicleType::Train && RailSharingAllows(v->owner, GetTileOwner(dp->xy)))) {
+						ret = CheckOwnership(GetTileOwner(dp->xy));
+						if (ret.Failed()) return ret;
+					}
 
 					switch (v->type) {
 						case VehicleType::Train:
@@ -816,8 +821,10 @@ CommandCost CmdInsertOrder(DoCommandFlags flags, VehicleID veh, VehicleOrderID s
 				case VehicleType::Train: {
 					if (!wp->facilities.Test(StationFacility::Train)) return CommandCost(STR_ERROR_CAN_T_ADD_ORDER, STR_ERROR_NO_RAIL_WAYPOINT);
 
-					ret = CheckOwnership(wp->owner);
-					if (ret.Failed()) return ret;
+					if (!RailSharingAllows(v->owner, wp->owner)) {
+						ret = CheckOwnership(wp->owner);
+						if (ret.Failed()) return ret;
+					}
 					break;
 				}
 
@@ -2937,6 +2944,34 @@ bool ProcessOrders(Vehicle *v)
 		v->current_order.Free();
 		v->SetDestTile(INVALID_TILE);
 		return false;
+	}
+
+	/* A train whose leave on another company's tracks was taken back goes there no more ("odjede ven a zpátky ho to
+	 * nepustí"): its orders to that company's stations, waypoints and depots are passed over (rail_sharing.h). */
+	if (v->type == VehicleType::Train) {
+		auto lets = [&](const Order *o) {
+			Owner dest_owner = OWNER_NONE;
+			if (o->IsType(OT_GOTO_STATION) || o->IsType(OT_GOTO_WAYPOINT)) {
+				const BaseStation *st = BaseStation::GetIfValid(o->GetDestination().ToStationID());
+				if (st != nullptr) dest_owner = st->owner;
+			} else if (o->IsType(OT_GOTO_DEPOT) && !o->GetDepotActionType().Test(OrderDepotActionFlag::NearestDepot)) {
+				const Depot *dp = Depot::GetIfValid(o->GetDestination().ToDepotID());
+				if (dp != nullptr) dest_owner = GetTileOwner(dp->xy);
+			}
+			return RailSharingAllows(v->owner, dest_owner);
+		};
+		for (uint tries = v->GetNumOrders(); tries > 0 && !lets(order); --tries) {
+			v->cur_implicit_order_index = v->cur_real_order_index;
+			v->IncrementImplicitOrderIndex();
+			v->UpdateRealOrderIndex();
+			order = v->GetOrder(v->cur_real_order_index);
+			if (order == nullptr || order->IsType(OT_IMPLICIT)) break;
+		}
+		if (order == nullptr || order->IsType(OT_IMPLICIT) || !lets(order)) {
+			v->current_order.Free();
+			v->SetDestTile(INVALID_TILE);
+			return false;
+		}
 	}
 
 	/* If it is unchanged, keep it. */

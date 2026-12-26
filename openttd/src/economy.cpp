@@ -60,6 +60,8 @@
 #include "timer/timer_game_calendar.h"
 #include "timer/timer_game_economy.h"
 
+#include "rail_sharing.h"
+
 #include "table/strings.h"
 #include "table/pricebase.h"
 
@@ -328,6 +330,8 @@ void ChangeOwnershipOfCompanyItems(Owner old_owner, Owner new_owner)
 	 * the client. This is needed as it needs to know whether "you" really
 	 * are the current local company. */
 	AutoRestoreBackup cur_company(_current_company, old_owner);
+	/* The tracks shared: the trains of others on its tracks, before the tracks go or change hands (rail_sharing.h). */
+	RailSharingCompanyGone(old_owner, new_owner);
 	/* In all cases, make spectators of clients connected to that company */
 	if (_networking) NetworkClientsToSpectators(old_owner);
 	if (old_owner == _local_company) {
