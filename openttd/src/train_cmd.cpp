@@ -3142,7 +3142,7 @@ static CommandCost TryConsistSplice(DoCommandFlags flags, Train *src, Train *dst
 {
 	/* Never another company's wagons, in no case ("mašinka se nesmi v žadnem připadě připojit k cizim vagonum jineho
 	 * hrače", 26. 12.): every joining of two consists comes through here, in a shed, on the line, a rescue. */
-	if (dst != nullptr && dst->owner != src->owner) return CommandCost(STR_ERROR_RAIL_SHARING_FOREIGN_WAGONS);
+	if (dst != nullptr && dst->owner != src->owner && !RailSharingTowPair(src->First(), dst->First())) return CommandCost(STR_ERROR_RAIL_SHARING_FOREIGN_WAGONS);
 
 	/* locate the head of the two chains */
 	Train *src_head = src->First();
@@ -3491,6 +3491,12 @@ bool IsWaitingToBeRescued(const Train *v)
 	 * one breakdown for as long as it lasted. It waits out its deadline as if
 	 * nobody were on call. */
 	if (v->flags.Test(VehicleRailFlag::RescueGivenUp)) return false;
+
+	/* A foreign train or rake the track owner called its tow for (rail_sharing.h): waits while that still holds. */
+	if (v->foreign_tow_by != INVALID_OWNER) {
+		return v->First() == v && !v->vehicle_flags.Test(VehicleFlag::RescueEngine) && !IsWholeTrainInsideDepot(v) &&
+				(Train::IsValidID(v->couple_claim) || RailSharingForeignTowPossible(v, v->foreign_tow_by));
+	}
 
 	/* Wagons the player has asked to have taken away: a rake standing out on
 	 * the line with a call written on it (see CmdRequestWagonTow()). The tow
@@ -4737,7 +4743,8 @@ static bool IsValidCouplePartner(const Train *v, const Train *partner)
 {
 	if (partner == nullptr) return false;
 	if (partner == v->First()) return false; // that's us
-	if (partner->owner != v->owner) return false;
+	/* Never another company's -- save the one its tow was called for (rail_sharing.h). */
+	if (partner->owner != v->owner && !RailSharingTowPair(v->First(), partner)) return false;
 
 	/* And this train has to be here for a coupling in the first place. Without
 	 * that the question is only ever asked of trains that are, so nothing was
@@ -4964,7 +4971,8 @@ static Train *FindOrClaimCoupleTarget(Train *v, const Order &order, const Waypoi
 
 	for (Train *rake : Train::Iterate()) {
 		if (rake == v) continue;
-		if (rake->owner != v->owner) continue;
+		/* Its own company's -- or the foreign rake this tow was called for (rail_sharing.h). */
+		if (rake->owner != v->owner && !(rake->foreign_tow_by == v->owner && v->rescue_target == rake->index)) continue;
 		if (depot_order) {
 			if (!rake->IsFreeWagon()) continue;
 			if (rake->track != Track::Depot || rake->tile != depot_tile) continue;
@@ -7892,7 +7900,8 @@ static void TryDispatchRescueEngine(Train *tow)
 		 * "nothing to do" for both. */
 		if (casualty->IsFrontEngine() && (casualty->breakdown_ctr == 1 || casualty->IsWrecked() || casualty->IsSoldForScrap())) saw_trouble = true;
 
-		if (casualty->owner != tow->owner) continue;
+		/* Its own company's -- or a foreign one this company called it for (rail_sharing.h), and that one only so. */
+		if (casualty->foreign_tow_by != INVALID_OWNER ? casualty->foreign_tow_by != tow->owner : casualty->owner != tow->owner) continue;
 		if (!IsWaitingToBeRescued(casualty)) continue;
 		saw_casualty = true;
 
@@ -8303,6 +8312,13 @@ bool HandleRescueEngineInDepot(Train *tow)
 		return false;
 	}
 
+	/* A foreign train in tow (rail_sharing.h) is put down only in the depot it is taken to: a depot on the way is where
+	 * the path turns round, not the end of it. */
+	if (in_tow && called != nullptr && called->foreign_tow_by == tow->owner && tow->current_order.IsType(OT_GOTO_DEPOT) &&
+			tow->current_order.GetDestination().ToDepotID() != GetDepotIndex(tow->tile)) {
+		return false;
+	}
+
 	EndRescueErrand(tow);
 
 	/* Nothing was ever picked up -- the casualty was sold, or sorted itself out
@@ -8359,7 +8375,21 @@ bool HandleRescueEngineInDepot(Train *tow)
 		 * its way. */
 		bool called_for_wagons = called != nullptr && !called->IsEngine();
 
-		if (casualty->IsFreeWagon() || called_for_wagons) {
+		if (called != nullptr && called->foreign_tow_by == tow->owner) {
+			/* A foreign train or rake the track owner called this tow for (rail_sharing.h): left in a depot of its
+			 * owner, standing; sold in any other, the money to its owner. */
+			if (casualty->IsFrontEngine()) casualty = RestoreCasualtyOrientation(casualty, called);
+			const bool owners = GetTileOwner(tow->tile) == casualty->owner;
+			if (_show_train_orientation) {
+				IConsolePrint(CC_INFO, "Vlak {}: odtah ciziho - {} v depu na ({},{})", tow->unitnumber,
+						owners ? "nechan v depu majitele" : "prodan, penize majiteli", TileX(tow->tile), TileY(tow->tile));
+			}
+			called->foreign_tow_by = INVALID_OWNER;
+			wagons = !casualty->IsFrontEngine();
+			sold = !owners;
+			RailSharingPutDownTowed(casualty, tow->tile);
+			casualty = nullptr;
+		} else if (casualty->IsFreeWagon() || called_for_wagons) {
 			/* Wagons fetched on the player's call: they are simply stored here
 			 * now, a rake in a shed for the next engine to collect, and the
 			 * call is answered. */
@@ -8935,6 +8965,28 @@ static void SetInclinationForTravel(Train *u)
 }
 
 /**
+ * Send a tow with its casualty in hand to the nearest depot. A foreign train it was called for goes to a depot of its
+ * owner, to be left there; none reached, to one of the tow's company, to be sold there, the money to its owner
+ * (rail_sharing.h).
+ * @param tow the tow, front of the joined train
+ * @return the depot order's outcome
+ */
+static CommandCost SendTowToDepot(Train *tow)
+{
+	AutoRestoreBackup cur_company(_current_company, tow->owner);
+	auto send = [&](Owner depot_owner) {
+		AutoRestoreBackup cur_owner(_rail_sharing_depot_owner, depot_owner);
+		return Command<Commands::SendVehicleToDepot>::Do(DoCommandFlag::Execute, tow->index,
+				DepotCommandFlags{DepotCommandFlag::DontCancel}, VehicleListIdentifier{});
+	};
+	const Train *fetched = Train::GetIfValid(tow->rescue_target);
+	if (fetched == nullptr || fetched->foreign_tow_by != tow->owner) return send(INVALID_OWNER);
+	CommandCost owners = send(fetched->owner);
+	if (owners.Succeeded()) return owners;
+	return send(tow->owner);
+}
+
+/**
  * Couple a stopped train to another stopped train immediately adjacent to
  * it on the open track (as opposed to #CmdMoveRailVehicle, which rearranges
  * consists inside a depot). See #GetTrainCouplePartner for exactly which
@@ -8952,7 +9004,7 @@ static CommandCost CoupleTrainTo(DoCommandFlags flags, Train *v, Train *partner,
 	/* Re-check ownership of the partner explicitly: GetTrainCouplePartner()
 	 * already requires matching owners, but CheckOwnership() also handles
 	 * the "spectator"/deity edge cases that a plain == comparison would not. */
-	CommandCost ret = CheckOwnership(partner->owner);
+	CommandCost ret = RailSharingTowPair(v->First(), partner) ? CommandCost() : CheckOwnership(partner->owner);
 	if (ret.Failed()) return ret;
 
 	/* The head of the merged chain has to be an engine. A chain heading with a
@@ -9480,9 +9532,7 @@ static CommandCost CoupleTrainTo(DoCommandFlags flags, Train *v, Train *partner,
 			IConsolePrint(CC_INFO, "Vlak {}: odtah - porucha trci z depa ({},{}), tlacim ji dovnitr", new_head->unitnumber, TileX(shed), TileY(shed));
 		}
 	} else if (tow != nullptr) {
-		AutoRestoreBackup cur_company(_current_company, new_head->owner);
-		CommandCost sent = Command<Commands::SendVehicleToDepot>::Do(DoCommandFlag::Execute, new_head->index,
-				DepotCommandFlags{DepotCommandFlag::DontCancel}, VehicleListIdentifier{});
+		CommandCost sent = SendTowToDepot(new_head);
 		/* This can fail -- no depot within reach at this instant -- and its
 		 * result used to be thrown away. A rescue engine that has just coupled
 		 * to a casualty and been given nowhere to take it is a train standing
@@ -12283,7 +12333,9 @@ static bool CheckTrainStayInDepot(Train *v)
 			 * engine broken down right behind the rake it had just left on
 			 * the platform, the rake standing on the one place the tow could
 			 * stop -- read from it as a tow that would not go. */
-			if (++v->rescue_nopath_tries >= 8) {
+			/* Only a case still out there is let go: one in hand -- a foreign one turned round in a shed on its way to
+			 * its owner's (rail_sharing.h) -- waits for the road, it cannot be put down anywhere but where it goes. */
+			if (++v->rescue_nopath_tries >= 8 && !IsRescueTargetAttached(v)) {
 				const Train *casualty = Train::GetIfValid(v->rescue_target);
 				LogAnomaly("Vlak {}: odtah - k pripadu {} ({}) na ({},{}) se osmkrat po sobe nedalo dostat, ceka doma, dokud se cesta neuvolni nebo pripad nezmizi. Duvod: {}",
 						v->unitnumber, v->rescue_target.base(),
@@ -13827,7 +13879,7 @@ static void TrainEnterStation(Train *consist, StationID station)
 static inline bool CheckCompatibleRail(const Train *v, TileIndex tile, bool check_railtype, TileIndex from_tile)
 {
 	/* The owner's own, or another's that lets it, or on along the tracks it is on without leave: its way out (rail_sharing.h). */
-	return RailSharingMayEnter(v->owner, from_tile, tile) &&
+	return RailSharingMayEnter(v, v->owner, from_tile, tile) &&
 			(!check_railtype || !v->IsFrontEngine() || v->compatible_railtypes.Test(GetRailType(tile)));
 }
 
@@ -14166,8 +14218,9 @@ static uint CheckTrainCollision(Vehicle *v, Train *moving_front)
 	/* We can't crash into trains in a depot. */
 	if (Train::From(v)->track == Track::Depot) return 0;
 
-	/* Do not crash into trains of another company. */
-	if (v->owner != moving_front->First()->owner) return 0;
+	/* Do not crash into trains of another company -- but the tow called for one of them meets it here, as its own
+	 * company's tow meets its casualty (rail_sharing.h). */
+	if (v->owner != moving_front->First()->owner && !RailSharingTowPair(Train::From(v)->First(), moving_front->First())) return 0;
 
 	/* Do not collide with our own wagons */
 	if (v->First() == moving_front->First()) return 0;
@@ -16000,9 +16053,7 @@ static bool TrainLocoHandler(Train *consist, bool mode)
 	 * takes far longer than a tick anyway. */
 	if (IsOnRescueRun(consist) && IsRescueTargetAttached(consist) &&
 			!consist->current_order.IsType(OT_GOTO_DEPOT) && (consist->tick_counter & 0x3F) == 0) {
-		AutoRestoreBackup cur_company(_current_company, consist->owner);
-		bool took = Command<Commands::SendVehicleToDepot>::Do(DoCommandFlag::Execute, consist->index,
-				DepotCommandFlags{DepotCommandFlag::DontCancel}, VehicleListIdentifier{}).Succeeded();
+		bool took = SendTowToDepot(consist).Succeeded();
 
 		/* And the window says so meanwhile, because from the outside an engine
 		 * that has coupled up and cannot go anywhere looks exactly like one

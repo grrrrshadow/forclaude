@@ -5315,6 +5315,7 @@ STR_VEHICLE_CONFIG_OPTION_UNKNOWN                               :volba {NUM}
 STR_PURCHASE_INFO_CONFIG_ASPECTS                                :{BLACK}Konfigurátor: {GOLD}{STRING}
 STR_ERROR_CAN_T_CONFIGURE_VEHICLE                               :{WHITE}Podrobnosti vozidla nejde změnit...
 STR_VEHICLE_VIEW_TOW_WAGONS_TOOLTIP                             :{BLACK}Zavolat odtahovku, ať tyto vagony odtáhne do depa. Druhým kliknutím se volání zruší
+STR_VEHICLE_VIEW_FOREIGN_TOW_TOOLTIP                            :{BLACK}Stojí na tvých kolejích bez povolení: zavolej pro něj svou odtahovku. Odveze ho do depa majitele, nebo do tvého a prodá, peníze dostane majitel
 STR_VEHICLE_VIEW_ROAD_VEHICLE_REVERSE_TOOLTIP                   :{BLACK}Otoč vozidlo
 STR_VEHICLE_VIEW_ORDER_LOCATION_TOOLTIP                         :{BLACK}Vycentrovat hlavní zobrazení na cíl objednávky. Ctrl+Klik pro otevření nového zobrazení na umístění cíle pokynu.
 

@@ -77,6 +77,8 @@
 
 #include <unordered_map>
 
+#include "rail_sharing.h"
+
 #include "safeguards.h"
 
 /** @{
@@ -2115,6 +2117,9 @@ void VehicleEnterDepot(Vehicle *v)
 			/* We are heading for another depot, keep driving. */
 			return;
 		}
+		/* A tow with a foreign train it was called for, taken to a depot of the train's owner (rail_sharing.h): a depot on
+		 * the way is where it turns round. */
+		if (v->type == VehicleType::Train && RailSharingTowIgnoresLeave(v) && v->dest_tile != v->tile) return;
 
 		if (v->current_order.IsRefit()) {
 			AutoRestoreBackup cur_company(_current_company, v->owner);

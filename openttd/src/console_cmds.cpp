@@ -21070,7 +21070,12 @@ void IConsoleStdLibRegister()
 	IConsole::CmdRegister("legacyimport",            ConLegacyDecoupleImport);
 	IConsole::CmdRegister("testspoj",                ConTestCouple);
 	extern bool ConTestRailSharing(std::span<std::string_view> argv);
-	IConsole::CmdRegister("testsdileni",             ConTestRailSharing);
+	/* On the local rig's server too (OTTD_RIG_MP set), for its network test: what it changes after the clients joined
+	 * goes over the network (TestCmd() in rail_sharing.cpp). Anywhere else refused in a network game like the others. */
+	IConsole::CmdRegister("testsdileni",             ConTestRailSharing, [](bool echo) {
+		if (_networking && _network_server && std::getenv("OTTD_RIG_MP") != nullptr) return ConsoleHookResult::Allow;
+		return ConHookNoNetwork(echo);
+	});
 	IConsole::CmdRegister("testnaklad",              ConTestCargoScene);
 	IConsole::CmdRegister("teststanice",             ConTestStationCargo);
 	IConsole::CmdRegister("testpauza",               ConTestUnpause);

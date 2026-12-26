@@ -242,6 +242,7 @@ struct Train final : public GroundVehicle<Train, VehicleType::Train> {
 	uint8_t rescue_nopath_tries = 0; ///< NOSAVE: how many times in a row the road to the current case could not be booked.
 	mutable int driver_ceiling = INT32_MAX; ///< NOSAVE: the driver's own braking ceiling (BrakingCeiling()) as GetCurrentMaxSpeed() last found it, INT32_MAX when it did not ask.
 	uint16_t couple_refuse_tries = 0; ///< NOSAVE: how many ticks in a row a coupling has been refused while standing against the partner. A rescue engine gives the case up when it runs out; see TrainLocoHandler().
+	Owner foreign_tow_by = INVALID_OWNER; ///< The company on whose tracks this foreign train or rake stands and which called its tow for it (rail_sharing.h).
 	TimerGameEconomy::Date rescue_deadline{}; ///< When a casualty gives up waiting to be fetched and sorts itself out the vanilla way. Unset while nothing is wrong.
 
 	/* The driver of this train, as the player set him in the driver window

@@ -935,6 +935,7 @@ public:
 		     SLE_VAR(Train, rescue_target,     VarTypes::U32),
 		     SLE_VAR(Train, rescue_deadline,   VarTypes::I32),
 		     SLE_VAR(Train, couple_claim,      VarTypes::U32),
+		 SLE_CONDVAR(Train, foreign_tow_by,    VarTypes::U8, SaveLoadVersion::RailSharing, SaveLoadVersion::MaxVersion),
 		     SLE_VAR(Train, couple_target,     VarTypes::U32),
 		     SLE_VAR(Train, depot_decouple_pending, VarTypes::U8),
 		     SLE_VAR(Train, depot_decouple_sell,    VarTypes::BOOL),

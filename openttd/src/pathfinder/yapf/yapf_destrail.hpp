@@ -11,6 +11,7 @@
 #ifndef YAPF_DESTRAIL_HPP
 #define YAPF_DESTRAIL_HPP
 
+#include "../../rail_sharing.h"
 #include "../../train.h"
 #include "../pathfinder_func.h"
 #include "../pathfinder_type.h"
@@ -59,7 +60,8 @@ public:
 	/** @copydoc CYapfBaseT::PfDetectDestinationTileFunc */
 	inline bool PfDetectDestination(TileIndex tile, [[maybe_unused]] Trackdir td)
 	{
-		return IsRailDepotTile(tile);
+		/* A foreign train in tow goes to a depot of its owner first (rail_sharing.h). */
+		return IsRailDepotTile(tile) && (_rail_sharing_depot_owner == INVALID_OWNER || GetTileOwner(tile) == _rail_sharing_depot_owner);
 	}
 
 	/** @copydoc CYapfBaseT::PfCalcEstimateFunc */

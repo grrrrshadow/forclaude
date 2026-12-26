@@ -30,6 +30,8 @@
 
 #include "safeguards.h"
 
+Owner _rail_sharing_depot_owner = INVALID_OWNER;
+
 /** How long a train may stay on tracks whose leave was taken back: three months ("po 3 měsicich zákazu zmizí"). */
 static constexpr int RAIL_SHARING_GRACE_DAYS = 91;
 
@@ -109,6 +111,100 @@ static void SellTrainOffTheMap(Train *v)
 }
 
 /**
+ * Is the vehicle in the tow of the track owner with a foreign train it was called for (or on the way to it)? Such a tow
+ * may anywhere.
+ */
+bool RailSharingTowIgnoresLeave(const Vehicle *v)
+{
+	if (v == nullptr || v->type != VehicleType::Train) return false;
+	const Train *head = Train::From(v)->First();
+	if (!head->IsFrontEngine() || !head->vehicle_flags.Test(VehicleFlag::RescueEngine)) return false;
+	const Train *t = Train::GetIfValid(head->rescue_target);
+	return t != nullptr && t->foreign_tow_by == head->owner;
+}
+
+/** Are the two a tow and the foreign train or rake it was called for: the one coupling of another's ever allowed. */
+bool RailSharingTowPair(const Train *a, const Train *b)
+{
+	for (int i = 0; i < 2; i++) {
+		if (a->vehicle_flags.Test(VehicleFlag::RescueEngine) && a->rescue_target == b->index && b->foreign_tow_by == a->owner) return true;
+		std::swap(a, b);
+	}
+	return false;
+}
+
+/**
+ * May the company call its tow for the foreign train or rake standing on its tracks? Standing ("pohybujici vlaky
+ * neodtahnem"), on its tracks, without its leave: a train not let on them, wagons not let be left there.
+ */
+bool RailSharingForeignTowPossible(const Train *head, Owner by)
+{
+	if (!_settings_game.economy.rail_sharing || head == nullptr || head->First() != head) return false;
+	if (!Company::IsValidID(by) || head->owner == by || !Company::IsValidID(head->owner)) return false;
+	if (head->vehstatus.Test(VehState::Crashed) || head->vehicle_flags.Test(VehicleFlag::RescueEngine)) return false;
+	if (head->IsFreeWagon()) {
+		if (RailSharingMayDetach(head->owner, by)) return false;
+	} else {
+		if (!head->IsFrontEngine() || head->cur_speed != 0 || RailSharingAllows(head->owner, by)) return false;
+	}
+	bool on = false;
+	for (const Train *u = head; u != nullptr; u = u->Next()) {
+		if (u->track == Track::Depot) return false;
+		if (IsOwnedTrackTile(u->tile) && GetTileOwner(u->tile) == by) on = true;
+	}
+	return on;
+}
+
+/**
+ * The track owner calls its tow for a foreign train or rake standing on its tracks, or calls it off.
+ * @param flags operation to perform
+ * @param veh_id a vehicle of it
+ * @param call call or call off
+ */
+CommandCost CmdSetForeignTow(DoCommandFlags flags, VehicleID veh_id, bool call)
+{
+	Train *v = Train::GetIfValid(veh_id);
+	if (v == nullptr) return CMD_ERROR;
+	Train *head = v->First();
+	if (call) {
+		if (!RailSharingForeignTowPossible(head, _current_company)) return CMD_ERROR;
+	} else {
+		if (head->foreign_tow_by != _current_company) return CMD_ERROR;
+		/* A tow already coming or with it in hand brings it in. */
+		if (Train::IsValidID(head->couple_claim)) return CMD_ERROR;
+	}
+	if (flags.Test(DoCommandFlag::Execute)) {
+		head->foreign_tow_by = call ? _current_company : INVALID_OWNER;
+		InvalidateWindowData(WindowClass::VehicleView, head->index);
+	}
+	return CommandCost();
+}
+
+/**
+ * The foreign train or rake its tow was called for, brought into a depot and split off it: in a depot of its owner it is
+ * left there, standing ("tam je odpojí"); in any other it is sold, the money to its owner.
+ */
+void RailSharingPutDownTowed(Train *casualty, TileIndex depot)
+{
+	casualty->foreign_tow_by = INVALID_OWNER;
+	casualty->rescue_deadline = {};
+	casualty->couple_claim = VehicleID::Invalid();
+	casualty->current_order.Free();
+	casualty->SetDestTile(INVALID_TILE);
+	casualty->vehstatus.Set(VehState::Stopped);
+	casualty->cur_speed = 0;
+	casualty->subspeed = 0;
+	if (casualty->IsFrontEngine()) casualty->ConsistChanged(CCF_ARRANGE);
+	if (GetTileOwner(depot) == casualty->owner) {
+		InvalidateWindowData(WindowClass::VehicleView, casualty->index);
+		SetWindowDirty(WindowClass::VehicleDepot, depot);
+		return;
+	}
+	SellTrainOffTheMap(casualty);
+	SetWindowDirty(WindowClass::VehicleDepot, depot);
+}
+
+/**
  * May the train leave wagons where it stands? Not on the tracks or at the stations of another company that has not let
  * it ("jestli ta společnost muže i odpojit vagony u něj"): there they would stand in the other's way.
  */
@@ -133,7 +229,9 @@ bool RailSharingSettingChange(int32_t &new_value)
 	}
 	/* The paths they hold into others' tracks given back while they can still be followed; reserved again after. */
 	for (const Train *v : Train::Iterate()) {
-		if (IsDrivenTrain(v)) FreeTrainTrackReservation(v);
+		if (!IsDrivenTrain(v)) continue;
+		FreeTrainTrackReservation(v);
+		v->ReserveTrackUnderConsist();
 	}
 	return true;
 }
@@ -195,6 +293,9 @@ CommandCost CmdSetRailSharing(DoCommandFlags flags, CompanyID other, bool allowe
 			for (Train *v : Train::Iterate()) {
 				if (v->owner != other || !IsDrivenTrain(v)) continue;
 				FreeTrainTrackReservation(v);
+				/* The ground under it stays its own: freed, a standing train's platform read as empty and another
+				 * booked its way through it. */
+				v->ReserveTrackUnderConsist();
 				if (!v->IsInDepot() && !v->vehstatus.Test(VehState::Stopped)) again.push_back(v);
 			}
 			c->rail_sharing_revoked[other.base()] = TimerGameEconomy::date;
@@ -224,12 +325,16 @@ void RailSharingCompanyGone(Owner old_owner, Owner new_owner)
 		c->rail_sharing_detach.Reset(old_owner);
 		c->rail_sharing_revoked[old_owner.base()] = {};
 	}
+	for (Train *v : Train::Iterate()) {
+		if (v->foreign_tow_by == old_owner) v->foreign_tow_by = INVALID_OWNER;
+	}
 	if (!_settings_game.economy.rail_sharing) return;
 
 	Company *buyer = Company::GetIfValid(new_owner);
 	std::vector<Train *> sell;
 	for (Train *v : Train::Iterate()) {
 		if (v->Previous() != nullptr || v->owner == old_owner) continue;
+		if (RailSharingTowIgnoresLeave(v)) continue;
 		if (TrainOnTracksWithoutLeave(v, old_owner) == OWNER_NONE) continue;
 		if (buyer == nullptr) {
 			sell.push_back(v);
@@ -248,6 +353,12 @@ static const IntervalTimer<TimerGameEconomy> _rail_sharing_monthly({TimerGameEco
 	std::vector<std::pair<Train *, Owner>> sell;
 	for (Train *v : Train::Iterate()) {
 		if (v->Previous() != nullptr || !Company::IsValidID(v->owner)) continue;
+		/* A call no longer holding: it left, or the leave was given again. */
+		if (v->foreign_tow_by != INVALID_OWNER && !Train::IsValidID(v->couple_claim) && !RailSharingForeignTowPossible(v, v->foreign_tow_by)) {
+			v->foreign_tow_by = INVALID_OWNER;
+		}
+		/* A tow with a foreign train in hand is on its errand, not without leave. */
+		if (RailSharingTowIgnoresLeave(v)) continue;
 		const Owner o = TrainOnTracksWithoutLeave(v);
 		if (o == OWNER_NONE) continue;
 		const Company *c = Company::GetIfValid(o);
@@ -285,8 +396,22 @@ static const IntervalTimer<TimerGameEconomy> _rail_sharing_monthly({TimerGameEco
 #include "core/backup_type.hpp"
 #include "newgrf_station.h"
 #include "rail_sharing_gui.h"
+#include "train_cmd.h"
 
+static CompanyID _testsdileni_a = CompanyID::Invalid();
 static CompanyID _testsdileni_b = CompanyID::Invalid();
+
+/** A command of the test as the company: over the network in a network game (the test's server console), else here. */
+template <Commands Tcmd, typename... Targs>
+static bool TestCmd(CompanyID c, Targs... args)
+{
+	if (_networking) {
+		Command<Tcmd>::SendNet(STR_NULL, c, args...);
+		return true;
+	}
+	AutoRestoreBackup cur(_current_company, c);
+	return Command<Tcmd>::Do(DoCommandFlag::Execute, args...).Succeeded();
+}
 static VehicleID _testsdileni_train = VehicleID::Invalid();
 static TileIndex _testsdileni_strip = INVALID_TILE;
 
@@ -306,20 +431,93 @@ bool ConTestRailSharing(std::span<std::string_view> argv)
 			return true;
 		}
 		const int dx = IsValidTile(_testsdileni_strip) ? static_cast<int>(TileX(t->tile)) - static_cast<int>(TileX(_testsdileni_strip)) : -1;
-		IConsolePrint(CC_DEFAULT, "testsdileni: vlak na x+{} (koleje firmy {}), rychlost {}, rozkaz {} cil {}, stoji {}, v depu {}", dx,
+		IConsolePrint(CC_DEFAULT, "testsdileni: vlak na x+{} (koleje firmy {}), rychlost {}, rozkaz {} cil {}, stoji {}, v depu {}, tazen {}, odtah zavolan {}", dx,
 				GetTileOwner(t->tile).base(), t->cur_speed, to_underlying(t->current_order.GetType()), t->current_order.GetDestination().base(),
-				t->vehstatus.Test(VehState::Stopped), t->IsInDepot());
+				t->vehstatus.Test(VehState::Stopped), t->IsInDepot(), t->First() != t, t->foreign_tow_by.base());
 		return true;
 	}
 	if (what == "zakaz" || what == "povol" || what == "odpojit") {
 		if (b == nullptr) return false;
+		const bool r = TestCmd<Commands::SetRailSharing>(b->index, _testsdileni_a, what != "zakaz", what == "odpojit");
+		IConsolePrint(CC_DEFAULT, "testsdileni: {} {}", what, r ? "ok" : "selhalo");
+		return true;
+	}
+	if (what == "zastav") {
+		Train *t = Train::GetIfValid(_testsdileni_train);
+		if (t == nullptr) return true;
+		const bool r = TestCmd<Commands::StartStopVehicle>(t->owner, t->index, false);
+		IConsolePrint(CC_DEFAULT, "testsdileni: zastav {}", r ? "ok" : "selhalo");
+		return true;
+	}
+	if (what == "odpoj") {
+		Train *t = Train::GetIfValid(_testsdileni_train);
+		if (t == nullptr) return true;
+		AutoRestoreBackup cur(_current_company, t->owner);
+		const bool ok = TryDecoupleAtStation(t, 0, false, OrderLoadType::NoLoad, OrderUnloadType::NoUnload, 0);
+		IConsolePrint(CC_DEFAULT, "testsdileni: odpoj {}", ok ? "ok" : "neodpojeno");
+		return true;
+	}
+	if (what == "rada") {
+		for (const Train *w : Train::Iterate()) {
+			if (!w->IsFreeWagon() || w->Previous() != nullptr) continue;
+			IConsolePrint(CC_DEFAULT, "testsdileni: rada {} firmy {} na x+{} (koleje firmy {}), v depu {}, tazena {}, odtah zavolan {}", w->index.base(), w->owner.base(),
+					static_cast<int>(TileX(w->tile)) - static_cast<int>(TileX(_testsdileni_strip)), GetTileOwner(w->tile).base(), w->track == Track::Depot, false, w->foreign_tow_by.base());
+		}
+		for (const Train *w : Train::Iterate()) {
+			if (w->IsWagon() && w->Previous() != nullptr && w->owner != w->First()->owner) {
+				IConsolePrint(CC_DEFAULT, "testsdileni: vagon {} firmy {} tazen vlakem firmy {}", w->index.base(), w->owner.base(), w->First()->owner.base());
+			}
+		}
+		return true;
+	}
+	if (what == "zavolej") {
+		/* The tow built with the line ('testsdileni mp'): only the call, over the network in a network game. */
+		Train *t = Train::GetIfValid(_testsdileni_train);
+		if (b == nullptr || t == nullptr) return true;
+		const bool r = TestCmd<Commands::SetForeignTow>(b->index, t->index, true);
+		IConsolePrint(CC_DEFAULT, "testsdileni: zavolej {}", r ? "poslano" : "odmitnuto");
+		return true;
+	}
+	if (what == "odtah") {
+		/* B's tow in its depot, called for the player's train; 'odtah prodej' with the player's line cut first, so no
+		 * road to its own depot: sold in B's. */
+		Train *t = Train::GetIfValid(_testsdileni_train);
+		if (b == nullptr || t == nullptr || !IsValidTile(_testsdileni_strip)) return true;
+		const uint x0 = TileX(_testsdileni_strip), y0 = TileY(_testsdileni_strip);
+		if (argv.size() > 2 && argv[2] == "prodej") {
+			AutoRestoreBackup cur_a(_current_company, _testsdileni_a);
+			CommandCost cut = Command<Commands::RemoveRail>::Do(DoCommandFlag::Execute, TileXY(x0 + 3, y0), Track::X);
+			IConsolePrint(CC_DEFAULT, "testsdileni: trat hrace prerusena {}", cut.Succeeded() ? "ok" : "selhalo");
+		}
 		AutoRestoreBackup cur(_current_company, b->index);
-		CommandCost r = Command<Commands::SetRailSharing>::Do(DoCommandFlag::Execute, _local_company, what != "zakaz", what == "odpojit");
-		IConsolePrint(CC_DEFAULT, "testsdileni: {} {}", what, r.Succeeded() ? "ok" : "selhalo");
+		EngineID loco = EngineID::Invalid();
+		for (const Engine *e : Engine::IterateType(VehicleType::Train)) {
+			if (!e->company_avail.Test(b->index) || !RailVehInfo(e->index)->railtypes.Test(RAILTYPE_RAIL)) continue;
+			if (RailVehInfo(e->index)->railveh_type == RailVehicleType::Wagon) continue;
+			loco = e->index;
+			break;
+		}
+		auto [cost, tow, un1, un2, un3] = Command<Commands::BuildVehicle>::Do(DoCommandFlag::Execute, TileXY(x0 + 39, y0), loco, true, INVALID_CARGO, ClientID::Invalid);
+		CommandCost r1 = cost.Succeeded() ? Command<Commands::SetRescueEngine>::Do(DoCommandFlag::Execute, tow, true) : cost;
+		if (r1.Succeeded()) Command<Commands::StartStopVehicle>::Do(DoCommandFlag::Execute, tow, false);
+		Train *target = t;
+		if (argv.size() > 2 && argv[2] == "vagony") {
+			for (Train *w : Train::Iterate()) {
+				if (w->IsFreeWagon() && w->Previous() == nullptr && w->owner == _testsdileni_a) target = w;
+			}
+		}
+		CommandCost r2 = Command<Commands::SetForeignTow>::Do(DoCommandFlag::Execute, target->index, true);
+		IConsolePrint(CC_DEFAULT, "testsdileni: odtahovka B {} ({}), zavolana {} (penize hrace {})", tow.base(), r1.Succeeded() ? "ok" : GetString(r1.GetErrorMessage()),
+				r2.Succeeded() ? "ok" : "odmitnuto", Company::Get(_testsdileni_a)->money);
+		return true;
+	}
+	if (what == "penize") {
+		IConsolePrint(CC_DEFAULT, "testsdileni: penize hrace {}, vlaku hrace {}", Company::Get(_testsdileni_a)->money,
+				[] { int n = 0; for (const Train *t : Train::Iterate()) if (t->owner == _testsdileni_a) n++; return n; }());
 		return true;
 	}
 	if (what == "okno") {
-		ShowRailSharingWindow(argv.size() > 2 && argv[2] == "b" && b != nullptr ? b->index : _local_company);
+		ShowRailSharingWindow(argv.size() > 2 && argv[2] == "b" && b != nullptr ? b->index : _testsdileni_a);
 		return true;
 	}
 	if (what == "vypni") {
@@ -362,6 +560,15 @@ bool ConTestRailSharing(std::span<std::string_view> argv)
 	const uint x0 = TileX(strip), y0 = TileY(strip);
 
 	extern Company *DoStartupNewCompany(bool is_ai, CompanyID company);
+	/* The player's company; on a dedicated server, where there is none, one made. */
+	_testsdileni_a = _local_company;
+	if (!Company::IsValidID(_testsdileni_a)) {
+		Company *a = DoStartupNewCompany(false, CompanyID::Invalid());
+		if (a == nullptr) return true;
+		a->money = 100000000;
+		_testsdileni_a = a->index;
+	}
+	AutoRestoreBackup cur_a(_current_company, _testsdileni_a);
 	b = DoStartupNewCompany(false, CompanyID::Invalid());
 	if (b == nullptr) {
 		IConsolePrint(CC_ERROR, "testsdileni: no second company");
@@ -382,7 +589,7 @@ bool ConTestRailSharing(std::span<std::string_view> argv)
 		ok = ok && Command<Commands::BuildRailDepot>::Do(DoCommandFlag::Execute, depot_b, RAILTYPE_RAIL, DiagDirection::NE).Succeeded() &&
 				Command<Commands::BuildRailLong>::Do(DoCommandFlag::Execute, TileXY(x0 + LEN - 2, y0), TileXY(x0 + 20, y0), RAILTYPE_RAIL, Track::X, false, true).Succeeded() &&
 				Command<Commands::BuildRailStation>::Do(DoCommandFlag::Execute, st_tile, RAILTYPE_RAIL, Axis::X, 1, 4, STAT_CLASS_DFLT, 0, StationID::Invalid(), false).Succeeded() &&
-				Command<Commands::SetRailSharing>::Do(DoCommandFlag::Execute, _local_company, true, false).Succeeded();
+				Command<Commands::SetRailSharing>::Do(DoCommandFlag::Execute, _testsdileni_a, true, false).Succeeded();
 	}
 	UpdateSignalsInBuffer();
 	if (!ok) {
@@ -392,7 +599,7 @@ bool ConTestRailSharing(std::span<std::string_view> argv)
 
 	EngineID loco = EngineID::Invalid();
 	for (const Engine *e : Engine::IterateType(VehicleType::Train)) {
-		if (!e->company_avail.Test(_local_company) || !RailVehInfo(e->index)->railtypes.Test(RAILTYPE_RAIL)) continue;
+		if (!e->company_avail.Test(_testsdileni_a) || !RailVehInfo(e->index)->railtypes.Test(RAILTYPE_RAIL)) continue;
 		if (RailVehInfo(e->index)->railveh_type == RailVehicleType::Wagon) continue;
 		loco = e->index;
 		break;
@@ -403,13 +610,40 @@ bool ConTestRailSharing(std::span<std::string_view> argv)
 		return true;
 	}
 	_testsdileni_train = veh;
+	if (what == "vagon" || what == "mp") {
+		EngineID wagon = EngineID::Invalid();
+		for (const Engine *e : Engine::IterateType(VehicleType::Train)) {
+			if (!e->company_avail.Test(_testsdileni_a) || !RailVehInfo(e->index)->railtypes.Test(RAILTYPE_RAIL)) continue;
+			if (RailVehInfo(e->index)->railveh_type != RailVehicleType::Wagon) continue;
+			wagon = e->index;
+			break;
+		}
+		auto [wcost, wveh, w1, w2, w3] = Command<Commands::BuildVehicle>::Do(DoCommandFlag::Execute, depot_a, wagon, true, INVALID_CARGO, ClientID::Invalid);
+		CommandCost mv = wcost.Succeeded() ? Command<Commands::MoveRailVehicle>::Do(DoCommandFlag::Execute, wveh, veh, false) : wcost;
+		IConsolePrint(CC_DEFAULT, "testsdileni: vagon {}", mv.Succeeded() ? "pripojen" : GetString(mv.GetErrorMessage()));
+	}
 	Order there{};
 	there.MakeGoToStation(GetStationIndex(st_tile));
+	if (what == "mp") there.SetLoadType(OrderLoadType::FullLoadAny);
 	Order back{};
 	back.MakeGoToDepot(DestinationID(GetDepotIndex(depot_a)), OrderDepotTypeFlag::PartOfOrders, OrderNonStopFlags{}, OrderDepotActionFlags{});
 	CommandCost o1 = Command<Commands::InsertOrder>::Do(DoCommandFlag::Execute, veh, 0, there);
 	CommandCost o2 = Command<Commands::InsertOrder>::Do(DoCommandFlag::Execute, veh, 1, back);
 	Command<Commands::StartStopVehicle>::Do(DoCommandFlag::Execute, veh, false);
+	if (what == "mp") {
+		AutoRestoreBackup cur(_current_company, b->index);
+		EngineID bloco = EngineID::Invalid();
+		for (const Engine *e : Engine::IterateType(VehicleType::Train)) {
+			if (!e->company_avail.Test(b->index) || !RailVehInfo(e->index)->railtypes.Test(RAILTYPE_RAIL)) continue;
+			if (RailVehInfo(e->index)->railveh_type == RailVehicleType::Wagon) continue;
+			bloco = e->index;
+			break;
+		}
+		auto [tcost, tow, t1, t2, t3] = Command<Commands::BuildVehicle>::Do(DoCommandFlag::Execute, depot_b, bloco, true, INVALID_CARGO, ClientID::Invalid);
+		const bool on = tcost.Succeeded() && Command<Commands::SetRescueEngine>::Do(DoCommandFlag::Execute, tow, true).Succeeded() &&
+				Command<Commands::StartStopVehicle>::Do(DoCommandFlag::Execute, tow, false).Succeeded();
+		IConsolePrint(CC_DEFAULT, "testsdileni: odtahovka B {}", on ? "v pohotovosti" : "NE");
+	}
 	IConsolePrint(CC_DEFAULT, "testsdileni: postaveno na ({},{}), firma B {}, vlak {}, rozkaz do cizi stanice {}, domu {}", x0, y0, b->index.base(), veh.base(),
 			o1.Succeeded() ? "ok" : "odmitnut", o2.Succeeded() ? "ok" : "odmitnut");
 	return true;

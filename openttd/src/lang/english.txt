@@ -5195,6 +5195,7 @@ STR_VEHICLE_CONFIG_OPTION_UNKNOWN                               :option {NUM}
 STR_PURCHASE_INFO_CONFIG_ASPECTS                                :{BLACK}Configurator: {GOLD}{RAW_STRING}
 STR_ERROR_CAN_T_CONFIGURE_VEHICLE                               :{WHITE}Can't change the vehicle's details...
 STR_VEHICLE_VIEW_TOW_WAGONS_TOOLTIP                             :{BLACK}Call a rescue engine to take these wagons to a depot. Click again to take the call back
+STR_VEHICLE_VIEW_FOREIGN_TOW_TOOLTIP                            :{BLACK}This stands on your tracks without your leave: call your rescue engine for it. It is taken to a depot of its owner, or to yours and sold, the money to its owner
 STR_VEHICLE_VIEW_TRAIN_REVERSE_TOOLTIP                          :{BLACK}Reverse direction of train
 STR_VEHICLE_VIEW_ROAD_VEHICLE_REVERSE_TOOLTIP                   :{BLACK}Force vehicle to turn around
 STR_VEHICLE_VIEW_ORDER_LOCATION_TOOLTIP                         :{BLACK}Centre main view on order destination. Ctrl+Click to open a new viewport on the order destination's location

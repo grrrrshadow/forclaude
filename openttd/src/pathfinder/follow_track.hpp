@@ -448,7 +448,7 @@ protected:
 
 		/* rail transport is possible only on the owner's tiles, those of others that let it, and on along the tracks it is
 		 * on without leave: its way out (rail_sharing.h) */
-		if (IsRailTT() && !RailSharingMayEnter(this->veh_owner, this->old_tile, this->new_tile)) {
+		if (IsRailTT() && !RailSharingMayEnter(this->veh, this->veh_owner, this->old_tile, this->new_tile)) {
 			/* different owner */
 			this->err = ErrorCode::NoWay;
 			return false;

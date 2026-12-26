@@ -424,7 +424,8 @@ enum class Commands : uint8_t {
 	RemoveAirportPiece, ///< remove tiles of a modular airport
 
 	TurnObject, ///< turn a built object of a GRF by a quarter, its view (the decorative castle walls, a click on them)
-	SetRailSharing, ///< let the trains of another company on the own tracks, and detach wagons at the own stations, or not (rail_sharing.h)
+	SetRailSharing,
+	SetForeignTow, ///< the track owner calls its tow for a foreign train standing on its tracks (rail_sharing.h) ///< let the trains of another company on the own tracks, and detach wagons at the own stations, or not (rail_sharing.h)
 
 	End, ///< @important Must ALWAYS be on the end of this list!! (period)
 };

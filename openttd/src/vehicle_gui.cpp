@@ -56,6 +56,8 @@
 
 #include "road_on_rail.h"
 
+#include "rail_sharing.h"
+
 #include "safeguards.h"
 
 
@@ -3291,6 +3293,18 @@ static bool ShowsRaidButton(const Vehicle *v)
 	return true;
 }
 
+/**
+ * The tow button on a train or rake of another company standing on the tracks of the local one without its leave: it
+ * calls the local company's tow for it (rail_sharing.h). 0 not shown, 1 shown, 2 shown and called.
+ */
+static int ForeignTowButton(const Vehicle *v)
+{
+	if (v->type != VehicleType::Train || v->owner == _local_company || !Company::IsValidID(_local_company)) return 0;
+	const Train *head = Train::From(v)->First();
+	if (head->foreign_tow_by == _local_company) return 2;
+	return RailSharingForeignTowPossible(head, _local_company) ? 1 : 0;
+}
+
 static bool ShowsRescueEngineButton(const Vehicle *v)
 {
 	if (v->type != VehicleType::Train) return false;
@@ -3463,6 +3477,7 @@ public:
 			 * already coming and the sale is already made. */
 			this->SetWidgetDisabledState(WID_VV_SELL, !is_localcompany || Train::From(v)->IsSoldForScrap());
 			this->GetWidget<NWidgetCore>(WID_VV_SELL)->SetToolTip(STR_VEHICLE_VIEW_WAGONS_SELL_TOOLTIP);
+			this->UpdateForeignTowButton(v);
 			return;
 		}
 
@@ -3502,7 +3517,21 @@ public:
 		}
 
 		this->SetWidgetDisabledState(WID_VV_ORDER_LOCATION, v->current_order.GetLocation(v) == INVALID_TILE);
+		this->UpdateForeignTowButton(v);
 	}
+
+	/** The tow button over another company's train standing on the local one's tracks (ForeignTowButton()). */
+	void UpdateForeignTowButton(const Vehicle *v)
+	{
+		this->foreign_tow = ForeignTowButton(v);
+		if (this->foreign_tow == 0) return;
+		this->SetWidgetDisabledState(WID_VV_RESCUE_ENGINE, false);
+		this->SetWidgetLoweredState(WID_VV_RESCUE_ENGINE, this->foreign_tow == 2);
+		this->GetWidget<NWidgetCore>(WID_VV_RESCUE_ENGINE)->SetToolTip(STR_VEHICLE_VIEW_FOREIGN_TOW_TOOLTIP);
+	}
+
+	/** What ForeignTowButton() said when the buttons were last set. */
+	int foreign_tow = 0;
 
 	void OnPaint() override
 	{
@@ -4008,6 +4037,11 @@ public:
 
 			case WID_VV_RESCUE_ENGINE: // station here as a rescue engine, or stand down; on wagons: call a tow for them
 				assert(v->type == VehicleType::Train);
+				if (v->owner != _local_company) {
+					/* Another company's on the local one's tracks: its tow called for it, or called off (rail_sharing.h). */
+					Command<Commands::SetForeignTow>::Post(STR_ERROR_CAN_T_REQUEST_TOW, v->tile, v->index, ForeignTowButton(v) != 2);
+					break;
+				}
 				if (IsWaitingWagonChain(v)) {
 					Command<Commands::RequestWagonTow>::Post(STR_ERROR_CAN_T_REQUEST_TOW, v->tile, v->index, !IsWagonTowRequested(Train::From(v)), false);
 					break;
@@ -4131,7 +4165,9 @@ public:
 		bool wagons = IsWaitingWagonChain(v);
 
 		int depot_clone = SZSP_NONE;
-		if (wagons) {
+		if (ForeignTowButton(v) != 0) {
+			depot_clone = SEL_DC_RESCUE - SEL_DC_BASEPLANE;
+		} else if (wagons) {
 			/* The tow button: these wagons can ask to be taken away. */
 			depot_clone = SEL_DC_RESCUE - SEL_DC_BASEPLANE;
 		} else {
@@ -4200,6 +4236,12 @@ public:
 	{
 		/* Between frames, with no click on its way in and nothing being drawn:
 		 * the one safe moment to move every widget in the window. */
+		/* Another company's train stopping or leaving tells this window nothing; asked here. */
+		if (ForeignTowButton(Vehicle::Get(this->window_number)) != this->foreign_tow) {
+			this->UpdatePlanes();
+			this->UpdateButtons();
+			this->SetDirty();
+		}
 		if (this->rows_changed) {
 			this->rows_changed = false;
 			this->ReInit();
