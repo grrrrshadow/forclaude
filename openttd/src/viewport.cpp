@@ -113,6 +113,7 @@
 #include "command_func.h"
 #include "network/network_func.h"
 #include "settings_func.h"
+#include "anomaly_log.h"
 #include "framerate_type.h"
 #include "viewport_cmd.h"
 #include "three_d.h"
@@ -12344,6 +12345,23 @@ static int _auto_zoom_hold = 0; ///< seconds before the cap may move again
 static int _auto_zoom_good = 0; ///< seconds of network game kept up with, at the full level, since it last fell behind
 static bool _auto_zoom_apply = false; ///< the level was lowered when the server threw this computer out: the sprites to be made again, back in the menu
 
+/** @return A zoom out level as the settings name it: 1x, 2x, 4x, 8x. */
+static std::string ZoomName(ZoomLevel z)
+{
+	return z <= ZoomLevel::Normal ? "1x" : fmt::format("{}x", 1 << (to_underlying(z) - to_underlying(ZoomLevel::Normal)));
+}
+
+/**
+ * What 'Automatic' did, into the record (log.txt beside the saves) too, not only the debug output a phone does not show
+ * (the player, 26. 12.: "jo mužem přidat log" -- to see from the Oppo whether and when it steps in).
+ * @param line the line
+ */
+static void AutoZoomLog(const std::string &line)
+{
+	Debug(misc, 1, "{}", line);
+	LogAnomalyFileOnly(line);
+}
+
 /** @return Whether the player chose 'Automatic' for the zoom out. */
 static bool AutoZoomOut()
 {
@@ -12404,7 +12422,7 @@ static const IntervalTimer<TimerWindow> _auto_zoom_timer(std::chrono::seconds(1)
 			const ZoomLevel now = ViewportZoomMax();
 			if (now > ZoomLevel::Normal) {
 				_auto_zoom_cap = static_cast<ZoomLevel>(to_underlying(now) - 1);
-				Debug(misc, 1, "Automatic zoom out: {} ticks behind the server, zoom out now at most {}", behind, to_underlying(_auto_zoom_cap));
+				AutoZoomLog(fmt::format("ODDALENI AUTOMATICKY: {} tiku za serverem, oddaleni ted nejvys {} (sprity {})", behind, ZoomName(_auto_zoom_cap), ZoomName(g.zoom_max)));
 				ApplyViewportZoomMax();
 				if (_auto_zoom_cap < g.zoom_max_auto_level) {
 					g.zoom_max_auto_level = _auto_zoom_cap;
@@ -12421,13 +12439,13 @@ static const IntervalTimer<TimerWindow> _auto_zoom_timer(std::chrono::seconds(1)
 			_auto_zoom_good = 0;
 			if (++_auto_zoom_caught_up >= 300) {
 				_auto_zoom_cap = static_cast<ZoomLevel>(to_underlying(ViewportZoomMax()) + 1);
-				Debug(misc, 1, "Automatic zoom out: kept up, zoom out now at most {}", to_underlying(_auto_zoom_cap));
+				AutoZoomLog(fmt::format("ODDALENI AUTOMATICKY: 5 minut stiha, oddaleni ted nejvys {}", ZoomName(_auto_zoom_cap)));
 				ApplyViewportZoomMax();
 				_auto_zoom_caught_up = 0;
 			}
 		} else if (++_auto_zoom_good >= 1800 && g.zoom_max_auto_level < ZoomLevel::Max && g.zoom_max_auto_level <= g.zoom_max) {
 			g.zoom_max_auto_level = static_cast<ZoomLevel>(to_underlying(g.zoom_max) + 1);
-			Debug(misc, 1, "Automatic zoom out: kept up half an hour, sprites next time to {}", to_underlying(g.zoom_max_auto_level));
+			AutoZoomLog(fmt::format("ODDALENI AUTOMATICKY: pul hodiny stiha, sprity pristi spusteni do {}", ZoomName(g.zoom_max_auto_level)));
 			SaveToConfig();
 			_auto_zoom_good = 0;
 		}
@@ -12446,7 +12464,7 @@ void ViewportZoomThrownOutTooSlow()
 	g.zoom_max_choice = to_underlying(ZoomLevel::End);
 	g.zoom_max_auto_level = static_cast<ZoomLevel>(std::max<int>(to_underlying(ZoomLevel::Normal), to_underlying(was) - 1));
 	SaveToConfig();
-	Debug(misc, 1, "Automatic zoom out: thrown out as too slow, the level now {}", to_underlying(g.zoom_max_auto_level));
+	AutoZoomLog(fmt::format("ODDALENI AUTOMATICKY: server vyhodil jako prilis pomaly (oddaleno bylo {}), zapnuto Automaticky, sprity do {}", ZoomName(was), ZoomName(g.zoom_max_auto_level)));
 	_auto_zoom_cap = ZoomLevel::Max;
 	_auto_zoom_behind = _auto_zoom_caught_up = _auto_zoom_good = 0;
 	_auto_zoom_apply = true;
