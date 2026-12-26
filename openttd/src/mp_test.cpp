@@ -26,6 +26,13 @@
 #include "train.h"
 #include "vehicle_cmd.h"
 #include "train_cmd.h"
+#include "road_cmd.h"
+#include "road_map.h"
+#include "depot_map.h"
+#include "engine_base.h"
+#include "engine_func.h"
+#include "tile_map.h"
+#include "slope_func.h"
 #include "core/string_consumer.hpp"
 #include "walker_cmd.h"
 #include "walker_inventory.h"
@@ -198,6 +205,51 @@ bool ConMpTest(std::span<std::string_view> argv)
 	}
 	if (what == "houba") {
 		Say("mptest: houba {}", RigFirstPersonToMushroom(true));
+		return true;
+	}
+	if (what == "silnicnidepo") {
+		/* A road depot of the company by a town's road, facing it: the first place it can be built. */
+		for (TileIndex t{0}; t < Map::Size(); ++t) {
+			if (!IsTileType(t, TileType::Road) || !IsNormalRoad(t) || !HasTileRoadType(t, RoadTramType::Road)) continue;
+			for (DiagDirection d : EnumRange(DiagDirection::End)) {
+				const TileIndex next = TileAddByDiagDir(t, d);
+				if (!IsValidTile(next) || !IsTileType(next, TileType::Clear) || GetTileSlope(next) != SLOPE_FLAT) continue;
+				const RoadType rt = GetRoadTypeRoad(t);
+				const DiagDirection face = ReverseDiagDir(d);
+				if (Command<Commands::BuildRoadDepot>::Do(DoCommandFlags{}, next, rt, face).Failed()) continue;
+				if (!GetAnyRoadBits(t, RoadTramType::Road).Any(DiagDirToRoadBits(d))) continue;
+				const bool ok = Command<Commands::BuildRoadDepot>::Post(next, rt, face);
+				Say("mptest: silnicni depo na {},{} {}", TileX(next), TileY(next), ok ? "poslano" : "NE");
+				return true;
+			}
+		}
+		Say("mptest: silnicni depo nenalezeno misto");
+		return true;
+	}
+	if (what == "kup") {
+		/* Every road vehicle the company may buy, one each, in its first road depot: 'kup [n]' the first n. */
+		const uint most = static_cast<uint>(number(2).value_or(1000));
+		TileIndex depot = INVALID_TILE;
+		for (TileIndex t{0}; t < Map::Size() && depot == INVALID_TILE; ++t) {
+			if (IsRoadDepotTile(t) && GetTileOwner(t) == _local_company) depot = t;
+		}
+		if (depot == INVALID_TILE) {
+			Say("mptest: kup: zadne depo");
+			return true;
+		}
+		/* The next ones each time it is asked (the server sends off a client giving too many commands at once). */
+		static size_t cursor = 0;
+		size_t at = 0;
+		uint sent = 0;
+		for (const Engine *e : Engine::IterateType(VehicleType::Road)) {
+			if (sent >= most) break;
+			if (!IsEngineBuildable(e->index, VehicleType::Road, _local_company)) continue;
+			if (at++ < cursor) continue;
+			cursor++;
+			const bool ok = Command<Commands::BuildVehicle>::Post(depot, e->index, true, INVALID_CARGO, ClientID::Invalid);
+			Say("mptest: kup motor {} ({}) {}", e->index.base(), GetString(STR_ENGINE_NAME, e->index), ok ? "poslano" : "NE");
+			sent++;
+		}
 		return true;
 	}
 	double wx = 0, wy = 0;
