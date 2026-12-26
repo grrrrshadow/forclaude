@@ -3045,6 +3045,12 @@ STR_NETWORK_SPECTATORS                                          :Spectators
 # Network company info join/password
 STR_COMPANY_VIEW_JOIN                                           :{BLACK}Join
 STR_COMPANY_VIEW_JOIN_TOOLTIP                                   :{BLACK}Join and play as this company
+STR_COMPANY_VIEW_INVITE_BUTTON                                  :{BLACK}Invite
+STR_COMPANY_VIEW_INVITE_TOOLTIP                                 :{BLACK}Make an invite key to this company: who types it in this company's window joins it. Valid once
+STR_COMPANY_VIEW_INVITE_USE                                     :{BLACK}Invite key
+STR_COMPANY_VIEW_INVITE_USE_TOOLTIP                             :{BLACK}Type the invite key a player of this company gave you, and join it
+STR_COMPANY_VIEW_INVITE_QUERY_CAPTION                           :Invite key (8 letters and digits)
+STR_COMPANY_VIEW_INVITE_CAPTION                                 :{WHITE}Invite key
 
 # Network chat
 STR_NETWORK_CHAT_SEND                                           :{BLACK}Send

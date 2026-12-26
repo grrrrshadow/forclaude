@@ -2079,6 +2079,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_company_widgets = {
 						EndContainer(),
 						NWidget(NWID_SELECTION, Colours::Invalid, WID_C_SELECT_MULTIPLAYER),
 							NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_COMPANY_JOIN), SetStringTip(STR_COMPANY_VIEW_JOIN, STR_COMPANY_VIEW_JOIN_TOOLTIP),
+							NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_INVITE_USE), SetStringTip(STR_COMPANY_VIEW_INVITE_USE, STR_COMPANY_VIEW_INVITE_USE_TOOLTIP),
 						EndContainer(),
 					EndContainer(),
 				EndContainer(),
@@ -2092,6 +2093,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_company_widgets = {
 			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_COLOUR_SCHEME), SetFill(1, 0), SetStringTip(STR_COMPANY_VIEW_COLOUR_SCHEME_BUTTON, STR_COMPANY_VIEW_COLOUR_SCHEME_TOOLTIP),
 			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_PRESIDENT_NAME), SetFill(1, 0), SetStringTip(STR_COMPANY_VIEW_PRESIDENT_NAME_BUTTON, STR_COMPANY_VIEW_PRESIDENT_NAME_TOOLTIP),
 			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_COMPANY_NAME), SetFill(1, 0), SetStringTip(STR_COMPANY_VIEW_COMPANY_NAME_BUTTON, STR_COMPANY_VIEW_COMPANY_NAME_TOOLTIP),
+			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_INVITE), SetFill(1, 0), SetStringTip(STR_COMPANY_VIEW_INVITE_BUTTON, STR_COMPANY_VIEW_INVITE_TOOLTIP),
 		EndContainer(),
 	EndContainer(),
 };
@@ -2153,7 +2155,17 @@ struct CompanyWindow : Window
 			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_HOSTILE_TAKEOVER)->SetDisplayedPlane((local || _local_company == COMPANY_SPECTATOR || !c->is_ai || _networking) ? SZSP_NONE : 0);
 
 			/* Multiplayer buttons. */
-			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_MULTIPLAYER)->SetDisplayedPlane((!_networking || !NetworkCanJoinCompany(c->index) || _local_company == c->index) ? (int)SZSP_NONE : 0);
+			/* Join when allowed, else give an invite key (the player, 26. 12.: "zada ho do okna te firmy"). */
+			int multiplayer_plane = SZSP_NONE;
+			if (_networking && _local_company != c->index) {
+				if (NetworkCanJoinCompany(c->index)) {
+					multiplayer_plane = 0;
+				} else if (!c->is_ai) {
+					multiplayer_plane = 1;
+				}
+			}
+			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_MULTIPLAYER)->SetDisplayedPlane(multiplayer_plane);
+			this->SetWidgetDisabledState(WID_C_INVITE, !_networking);
 
 			this->SetWidgetDisabledState(WID_C_COMPANY_JOIN, c->is_ai);
 
@@ -2214,7 +2226,9 @@ struct CompanyWindow : Window
 			case WID_C_GIVE_MONEY:
 			case WID_C_HOSTILE_TAKEOVER:
 			case WID_C_COMPANY_JOIN:
+			case WID_C_INVITE_USE:
 				size.width = GetStringBoundingBox(STR_COMPANY_VIEW_VIEW_HQ_BUTTON).width;
+				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_INVITE_USE).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_BUILD_HQ_BUTTON).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_RELOCATE_HQ).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_INFRASTRUCTURE_BUTTON).width);
@@ -2411,6 +2425,15 @@ struct CompanyWindow : Window
 				ShowBuyCompanyDialog(this->window_number, true);
 				break;
 
+			case WID_C_INVITE:
+				NetworkRequestInvite();
+				break;
+
+			case WID_C_INVITE_USE:
+				ShowQueryString({}, STR_COMPANY_VIEW_INVITE_QUERY_CAPTION, 16, this, CS_ALPHANUMERAL, {});
+				this->query_widget = WID_C_INVITE_USE;
+				break;
+
 			case WID_C_COMPANY_JOIN: {
 				this->query_widget = WID_C_COMPANY_JOIN;
 				CompanyID company = this->window_number;
@@ -2468,6 +2491,10 @@ struct CompanyWindow : Window
 
 			case WID_C_COMPANY_NAME:
 				Command<Commands::RenameCompany>::Post(STR_ERROR_CAN_T_CHANGE_COMPANY_NAME, *str);
+				break;
+
+			case WID_C_INVITE_USE:
+				NetworkUseInvite(this->window_number, *str);
 				break;
 		}
 	}

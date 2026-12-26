@@ -3153,6 +3153,12 @@ STR_NETWORK_SPECTATORS                                          :Pozorovatelé
 # Network company info join/password
 STR_COMPANY_VIEW_JOIN                                           :{BLACK}Přidat se
 STR_COMPANY_VIEW_JOIN_TOOLTIP                                   :{BLACK}Připojit se a hrát za tuto společnost
+STR_COMPANY_VIEW_INVITE_BUTTON                                  :{BLACK}Pozvánka
+STR_COMPANY_VIEW_INVITE_TOOLTIP                                 :{BLACK}Vytvoří pozvánku do této společnosti: kdo ji zadá v okně této společnosti, přidá se k ní. Platí jednou
+STR_COMPANY_VIEW_INVITE_USE                                     :{BLACK}Zadat pozvánku
+STR_COMPANY_VIEW_INVITE_USE_TOOLTIP                             :{BLACK}Zadej pozvánku, kterou ti dal hráč této společnosti, a přidej se k ní
+STR_COMPANY_VIEW_INVITE_QUERY_CAPTION                           :Pozvánka (8 písmen a číslic)
+STR_COMPANY_VIEW_INVITE_CAPTION                                 :{WHITE}Pozvánka
 
 # Network chat
 STR_NETWORK_CHAT_SEND                                           :{BLACK}Poslat

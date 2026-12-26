@@ -76,6 +76,12 @@ bool NetworkServerChangeClientName(ClientID client_id, const std::string &new_na
 bool NetworkCanJoinCompany(CompanyID company_id);
 void NetworkServerDoMove(ClientID client_id, CompanyID company_id);
 void NetworkServerSendRcon(ClientID client_id, ExtendedTextColour colour_code, std::string_view string);
+/** What a chat line about an invite key starts with (NetworkServerHandleInvite(), NetworkShowInviteMessage()). */
+static constexpr std::string_view NETWORK_INVITE_PREFIX = "#pozvanka";
+void NetworkServerHandleInvite(ClientID from, std::string_view msg);
+void NetworkShowInviteMessage(std::string_view text);
+void NetworkRequestInvite();
+void NetworkUseInvite(CompanyID company, std::string_view key);
 void NetworkServerSendChat(NetworkAction action, NetworkChatDestinationType type, int dest, std::string_view msg, ClientID from_id, int64_t data = 0, bool from_admin = false);
 void NetworkServerSendExternalChat(std::string_view source, ExtendedTextColour colour, std::string_view user, std::string_view msg);
 

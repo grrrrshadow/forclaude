@@ -1002,6 +1002,14 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerChat(Packet &p)
 
 	Debug(net, 9, "Client::ReceiveServerChat(): action={}, client_id={}, self_send={}", action, client_id, self_send);
 
+	/* The server's answer about an invite key (NetworkServerHandleInvite()). */
+	if (action == NetworkAction::ServerMessage && client_id == ClientID::Server && msg.starts_with(NETWORK_INVITE_PREFIX)) {
+		std::string_view text = msg;
+		text.remove_prefix(std::min(text.size(), NETWORK_INVITE_PREFIX.size() + 1));
+		NetworkShowInviteMessage(text);
+		return NetworkRecvStatus::Okay;
+	}
+
 	ci_to = NetworkClientInfo::GetByClientID(client_id);
 	if (ci_to == nullptr) return NetworkRecvStatus::Okay;
 
@@ -1391,6 +1399,36 @@ void NetworkUpdateClientName(const std::string &client_name)
 void NetworkClientSendChat(NetworkAction action, NetworkChatDestinationType type, int dest, std::string_view msg, int64_t data)
 {
 	MyClient::SendChat(action, type, dest, msg, data);
+}
+
+/** The server's word about an invite key: in the chat, and in a box that stays till closed (a key is to be copied). */
+void NetworkShowInviteMessage(std::string_view text)
+{
+	NetworkTextMessage(NetworkAction::ServerMessage, CC_DEFAULT, false, "", text);
+	Debug(net, 3, "Pozvanka: {}", text);
+	ShowErrorMessage(GetEncodedString(STR_COMPANY_VIEW_INVITE_CAPTION), GetEncodedString(STR_JUST_RAW_STRING, std::string(text)), WarningLevel::Critical);
+}
+
+/** Ask the server for an invite key to the company played (NetworkServerHandleInvite()). */
+void NetworkRequestInvite()
+{
+	const std::string msg = fmt::format("{} nova", NETWORK_INVITE_PREFIX);
+	if (_network_server) {
+		NetworkServerHandleInvite(ClientID::Server, msg);
+	} else {
+		NetworkClientSendChat(NetworkAction::ChatClient, NetworkChatDestinationType::Client, to_underlying(ClientID::Server), msg);
+	}
+}
+
+/** Give the server an invite key to the company. */
+void NetworkUseInvite(CompanyID company, std::string_view key)
+{
+	const std::string msg = fmt::format("{} {} {}", NETWORK_INVITE_PREFIX, company.base() + 1, key);
+	if (_network_server) {
+		NetworkServerHandleInvite(ClientID::Server, msg);
+	} else {
+		NetworkClientSendChat(NetworkAction::ChatClient, NetworkChatDestinationType::Client, to_underlying(ClientID::Server), msg);
+	}
 }
 
 /**

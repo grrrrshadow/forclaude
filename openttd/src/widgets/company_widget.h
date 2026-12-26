@@ -52,6 +52,8 @@ enum CompanyWidgets : WidgetID {
 
 	WID_C_SELECT_MULTIPLAYER,         ///< Multiplayer selection panel.
 	WID_C_COMPANY_JOIN,               ///< Button to join company.
+	WID_C_INVITE_USE,                 ///< Button to give an invite key to the company.
+	WID_C_INVITE,                     ///< Button to ask for an invite key to the own company.
 };
 
 /** Widgets of the #CompanyStatisticsWindow class. */

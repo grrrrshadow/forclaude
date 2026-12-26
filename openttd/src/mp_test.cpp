@@ -47,6 +47,8 @@
 #include "string_func.h"
 #include "strings_func.h"
 #include "debug.h"
+#include "fileio_func.h"
+#include "network/network_func.h"
 
 #include "table/strings.h"
 
@@ -205,6 +207,25 @@ bool ConMpTest(std::span<std::string_view> argv)
 	}
 	if (what == "houba") {
 		Say("mptest: houba {}", RigFirstPersonToMushroom(true));
+		return true;
+	}
+	if (what == "pozvanka") {
+		/* An invite key to the own company asked for; the answer comes as the server's message (NetworkShowInviteMessage()). */
+		NetworkRequestInvite();
+		Say("mptest: pozvanka vyzadana");
+		return true;
+	}
+	if (what == "pozvankazadej" && argv.size() >= 4) {
+		/* "mptest pozvankazadej <company number> <key or file>": the key given to that company, read from the file if it is one. */
+		const auto company = number(2);
+		if (!company.has_value() || *company == 0) return false;
+		std::string key{argv[3]};
+		if (auto f = FileHandle::Open(key, "rb"); f.has_value()) {
+			char buf[64] = {};
+			key = std::string(buf, fread(buf, 1, sizeof(buf) - 1, *f));
+		}
+		NetworkUseInvite(static_cast<CompanyID>(*company - 1), key);
+		Say("mptest: pozvanka zadana do firmy {}", *company);
 		return true;
 	}
 	if (what == "silnicnidepo") {

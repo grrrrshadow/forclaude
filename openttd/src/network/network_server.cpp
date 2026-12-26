@@ -28,6 +28,7 @@
 #include "../order_backup.h"
 #include "../core/pool_func.hpp"
 #include "../core/random_func.hpp"
+#include "../core/string_consumer.hpp"
 #include "../company_cmd.h"
 #include "../rev.h"
 #include "../timer/timer.h"
@@ -1459,6 +1460,11 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientChat(Packet &p)
 	int64_t data = p.Recv_uint64();
 
 	NetworkClientInfo *ci = this->GetInfo();
+	/* An invite key asked for or given (NetworkServerHandleInvite()): to the server only, never passed on. */
+	if (desttype == NetworkChatDestinationType::Client && static_cast<ClientID>(dest) == ClientID::Server && msg.starts_with(NETWORK_INVITE_PREFIX)) {
+		NetworkServerHandleInvite(this->client_id, msg);
+		return NetworkRecvStatus::Okay;
+	}
 	switch (action) {
 		case NetworkAction::ChatBroadcast:
 		case NetworkAction::ChatClient:
@@ -2037,6 +2043,98 @@ void NetworkServerSendConfigUpdate()
 void NetworkServerUpdateGameInfo()
 {
 	if (_network_server) FillStaticNetworkServerGameInfo();
+}
+
+/*
+ * Invite keys (the player, 26. 12.: "pozvankovy klic to jo. dame ho do okna firmy jak je barva firmy a jmeno firmy",
+ * "znaky normalni, zadny zvlastni znaky, to radsi delsi kod 8 znaku", "zada ho do okna te firmy, tam kde jeden generuje
+ * tak v tom okne druhy zadava"). Kept by the server alone, out of the game state: no command, so nothing to desync, and
+ * no other client ever sees a key.
+ */
+/** The letters of a key: no I, L, O, 0 or 1, that are easily mistaken for each other. */
+static constexpr std::string_view INVITE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+static constexpr size_t INVITE_LENGTH = 8;
+/** Wrong keys a client may give before it is refused for the rest of its connection. */
+static constexpr int INVITE_WRONG_MAX = 10;
+static std::map<CompanyID, std::string> _company_invite_keys;
+static std::map<ClientID, int> _company_invite_wrong;
+
+/** Tell the client of the invite, to it alone (not through NetworkServerSendChat(): the server would write it in its log). */
+static void InviteReply(ClientID to, std::string_view text)
+{
+	if (to == ClientID::Server) {
+		NetworkShowInviteMessage(text);
+		return;
+	}
+	for (NetworkClientSocket *cs : NetworkClientSocket::Iterate()) {
+		if (cs->client_id == to && cs->status >= ServerNetworkGameSocketHandler::ClientStatus::Authorized) {
+			cs->SendChat(NetworkAction::ServerMessage, ClientID::Server, false, fmt::format("{} {}", NETWORK_INVITE_PREFIX, text), 0);
+			break;
+		}
+	}
+}
+
+/** The key as typed, its letters only, upper case. */
+static std::string NormaliseInviteKey(std::string_view typed)
+{
+	std::string key;
+	for (char ch : typed) {
+		if (ch >= 'a' && ch <= 'z') ch = ch - 'a' + 'A';
+		if (INVITE_ALPHABET.find(ch) != std::string_view::npos) key += ch;
+	}
+	return key;
+}
+
+/**
+ * A client's chat line to the server about an invite: "#pozvanka nova" makes a key to the company it plays (a new key
+ * replaces the old one), "#pozvanka <company number> <key>" gives it: right, the client goes on the company's list and
+ * into the company, and the key is used up.
+ */
+void NetworkServerHandleInvite(ClientID from, std::string_view msg)
+{
+	NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(from);
+	if (ci == nullptr) return;
+	std::string_view rest = msg.substr(NETWORK_INVITE_PREFIX.size());
+	while (!rest.empty() && rest.front() == ' ') rest.remove_prefix(1);
+
+	if (rest == "nova") {
+		const Company *c = Company::GetIfValid(ci->client_playas);
+		if (c == nullptr) {
+			InviteReply(from, "Pozvanku muze dat jen hrac firmy.");
+			return;
+		}
+		std::array<uint8_t, INVITE_LENGTH> bytes;
+		RandomBytesWithFallback(bytes);
+		std::string key;
+		for (uint8_t b : bytes) key += INVITE_ALPHABET[b % INVITE_ALPHABET.size()];
+		_company_invite_keys[c->index] = key;
+		InviteReply(from, fmt::format("Pozvanka do firmy {}: {} {} (plati jednou, dalsi pozvanka ji zrusi)", GetString(STR_COMPANY_NAME, c->index), key.substr(0, 4), key.substr(4)));
+		return;
+	}
+
+	auto space = rest.find(' ');
+	auto number = ParseInteger<uint32_t>(rest.substr(0, space));
+	if (space == std::string_view::npos || !number.has_value() || *number == 0) return;
+	const CompanyID company = static_cast<CompanyID>(*number - 1);
+	const Company *c = Company::GetIfValid(company);
+	if (c == nullptr || c->is_ai) return;
+
+	int &wrong = _company_invite_wrong[from];
+	if (wrong >= INVITE_WRONG_MAX) {
+		InviteReply(from, "Prilis mnoho spatnych pozvanek, zkus to po novem pripojeni.");
+		return;
+	}
+	auto it = _company_invite_keys.find(company);
+	if (it == _company_invite_keys.end() || it->second != NormaliseInviteKey(rest.substr(space + 1))) {
+		wrong++;
+		InviteReply(from, "Pozvanka neplati. Zkontroluj ji, nebo si rekni o novou.");
+		return;
+	}
+	_company_invite_keys.erase(it);
+	_company_invite_wrong.erase(from);
+	if (!ci->public_key.empty()) Command<Commands::CompanyAllowListControl>::SendNet(STR_NULL, company, CompanyAllowListCtrlAction::AddKey, ci->public_key);
+	InviteReply(from, fmt::format("Pozvanka plati, vitej ve firme {}.", GetString(STR_COMPANY_NAME, company)));
+	NetworkServerDoMove(from, company);
 }
 
 /**
