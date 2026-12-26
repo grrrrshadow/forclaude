@@ -78,6 +78,8 @@
 
 #include "table/strings.h"
 
+#include "../anomaly_log.h"
+
 #include "../safeguards.h"
 
 extern Company *DoStartupNewCompany(bool is_ai, CompanyID company = CompanyID::Invalid());
@@ -404,7 +406,13 @@ static void CDECL HandleSavegameLoadCrash(int signum)
 			"Please file a bug report and attach this savegame.\n";
 	}
 
-	ShowInfoI(message);
+	/* Said into the log and the record, not in a box: on Windows the box waited for its OK before the crash report was
+	 * written, with the game's lock held, so the game froze behind it and no report was ever written (the player, 26. 12.:
+	 * "crash se neuložil, zamrzlo to a nemohl jsem zmačknout ok ... udělej ať se uloží bez ok"). The crash report that
+	 * follows says the rest, and shows its own message once it is saved. */
+	fmt::print(stderr, "{}\n", message);
+	LogAnomalyFileOnly(message);
+	CloseAnomalyLog();
 
 	SignalHandlerPointer call = nullptr;
 	switch (signum) {

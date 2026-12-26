@@ -9,6 +9,8 @@
 #   GET  /desynclog?kb=256      konec záznamu příkazů pro desync (debug_level desync=1)
 #   GET  /ulozeni               uložené hry serveru (save/ a save/autosave/): jméno, velikost, čas
 #   GET  /ulozeni/<cesta>.sav   stáhne uloženou hru (jen .sav v save/, nic tajného v ní není)
+#   GET  /padlo                 crash logy serveru (save/crash*.json.log, *.log): jméno, velikost, čas
+#   GET  /padlo/<jmeno>         stáhne crash log, hesla a tajné hodnoty v něm skryté
 #   PUT  /ulozeni/<jmeno>.sav   nahraje uloženou hru hráče do save/ (stejné jméno odloží); pak 'load <jmeno>' v /hra/console
 #   PUT  /decouple/<jmeno>.tar  nahraje tar do baseset/decouple (staré stejné jméno odloží)
 #   POST /odloz/<jmeno>.tar     přesune tar z decouple do /srv/ottd/odlozene (nic se nemaže)
@@ -25,6 +27,8 @@ MAX_TAR = 600 * 1024 * 1024
 MAX_SAV = 300 * 1024 * 1024
 JMENO = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.tar$')
 SAVE = D + '/data/save'
+PADLO = re.compile(r'^crash[0-9]{14}(\.json)?\.log$')
+TAJNE = re.compile(r'(?i)("?[a-z_.]*(password|secret|token|key)[a-z_.]*"?\s*[:=]\s*)("[^"]*"|\S+)')
 ULOZENI = re.compile(r'^(autosave/)?[A-Za-z0-9][A-Za-z0-9 ._-]{0,100}\.sav$')
 
 with open('/etc/hra-ovladac/heslo', encoding='ascii') as f:
@@ -110,6 +114,31 @@ class Ovladac(BaseHTTPRequestHandler):
                 with open(p, 'rb') as f:
                     f.seek(max(0, os.path.getsize(p) - kolik))
                     data = f.read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/plain; charset=utf-8')
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            if m == 'GET' and cesta == '/padlo':
+                # Crash logy serveru, nejnovejsi prvni: proc server spadl (napr. pri load z admin okna).
+                logy = []
+                if os.path.isdir(SAVE):
+                    for n in os.listdir(SAVE):
+                        p = os.path.join(SAVE, n)
+                        if PADLO.match(n) and os.path.isfile(p):
+                            st = os.stat(p)
+                            logy.append({'jmeno': n, 'velikost': st.st_size, 'cas': time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(st.st_mtime))})
+                logy.sort(key=lambda h: h['cas'], reverse=True)
+                return self.odpoved(200, {'padlo': logy})
+            if m == 'GET' and cesta.startswith('/padlo/'):
+                jmeno = urllib.parse.unquote(cesta[len('/padlo/'):])
+                p = os.path.join(SAVE, jmeno)
+                if not PADLO.match(jmeno) or not os.path.isfile(p):
+                    return self.odpoved(404, {'chyba': 'takovy crash log neni'})
+                with open(p, 'r', encoding='utf-8', errors='replace') as f:
+                    text = TAJNE.sub(lambda m: m.group(1) + '"<skryto>"', f.read())
+                data = text.encode('utf-8')
                 self.send_response(200)
                 self.send_header('Content-Type', 'text/plain; charset=utf-8')
                 self.send_header('Content-Length', str(len(data)))
@@ -205,7 +234,7 @@ class Ovladac(BaseHTTPRequestHandler):
                 return self.odpoved(200, {'odlozeno': self.odloz(cil)})
             if m == 'POST' and cesta == '/restart':
                 return self.odpoved(200, {'restart': spust('sudo', '-n', '/usr/bin/systemctl', 'restart', 'ottd') or 'ok'})
-            return self.odpoved(404, {'chyba': 'neznamy prikaz', 'prikazy': ['GET /stav', 'GET /log?n=', 'GET /desynclog?kb=', 'GET /ulozeni', 'GET /ulozeni/<jmeno>.sav', 'PUT /ulozeni/<jmeno>.sav', 'PUT /decouple/<jmeno>.tar', 'POST /odloz/<jmeno>.tar', 'POST /restart', '* /hra/<cesta>']})
+            return self.odpoved(404, {'chyba': 'neznamy prikaz', 'prikazy': ['GET /stav', 'GET /log?n=', 'GET /desynclog?kb=', 'GET /ulozeni', 'GET /ulozeni/<jmeno>.sav', 'GET /padlo', 'GET /padlo/<jmeno>', 'PUT /ulozeni/<jmeno>.sav', 'PUT /decouple/<jmeno>.tar', 'POST /odloz/<jmeno>.tar', 'POST /restart', '* /hra/<cesta>']})
         except Exception as e:
             return self.odpoved(500, {'chyba': str(e)})
 

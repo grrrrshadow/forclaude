@@ -63,6 +63,12 @@ ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
 systemctl daemon-reload
 systemctl enable -q --now hra-ovladac; systemctl restart hra-ovladac
 systemctl enable -q caddy; systemctl restart caddy
+# Po restartu server pokračuje v nejnovější uložené hře, ale nikdy v nouzové crash*.sav: ta vzniká při pádu
+# a server by na ní padal znovu, nebo by na ní padali hráči při připojení (26. 12.: load z admin okna).
+if [ -f /usr/local/sbin/hra-start ] && ! grep -q "crash\*" /usr/local/sbin/hra-start; then
+	sed -i "s/-name '\*\.sav'/-name '*.sav' ! -name 'crash*'/" /usr/local/sbin/hra-start
+	grep -q "crash\*" /usr/local/sbin/hra-start && echo "== hra-start: crash*.sav se po restartu nenačítá" || echo "POZOR: hra-start jsem neupravil, pošli Claudovi jeho obsah"
+fi
 echo "== restart serveru hry (zapne API)"; systemctl restart ottd
 sleep 5
 systemctl is-active --quiet hra-ovladac && systemctl is-active --quiet caddy && echo "HOTOVO: ovladač běží na https://$DOMENA" || { echo "CHYBA:"; journalctl -u hra-ovladac -u caddy -n 20 --no-pager; exit 1; }
