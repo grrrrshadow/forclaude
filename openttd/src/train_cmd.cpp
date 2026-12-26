@@ -6590,12 +6590,12 @@ static void LogConsistState(const Train *consist, std::string_view why)
 			gap = std::max(abs(ahead->x_pos - u->x_pos), abs(ahead->y_pos - u->y_pos));
 			want = ahead->CalcNextVehicleOffset();
 		}
-		LogAnomaly("VYPIS #{}  {:2d} {:5} poz ({},{},{}) smer {} kolej {:#x} delka {} mezera {} chce {} preklopen {} vezeno {}",
+		LogAnomalyFileOnly(fmt::format("VYPIS #{}  {:2d} {:5} poz ({},{},{}) smer {} kolej {:#x} delka {} mezera {} chce {} preklopen {} vezeno {}",
 				dump_no, index, u->IsArticulatedPart() ? "cast" : (u->IsEngine() ? "masin" : "vagon"),
 				u->x_pos, u->y_pos, u->z_pos, to_underlying(u->direction), u->track.base(),
 				u->gcache.cached_veh_length, gap, want,
 				u->flags.Test(VehicleRailFlag::Flipped) ? "ano" : "ne",
-				u->carrying == VehicleID::Invalid() ? -1 : (int)u->carrying.base());
+				u->carrying == VehicleID::Invalid() ? -1 : (int)u->carrying.base()));
 	}
 }
 

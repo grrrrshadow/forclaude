@@ -34,8 +34,13 @@ static const char *ANOMALY_LOG_NAME = "log.txt";
  */
 static const uint ANOMALY_REPEAT_TICKS = 2000;
 
-/** At what point the file stops growing, so a game left running overnight cannot fill a disk. */
-static const uint ANOMALY_MAX_LINES = 5000;
+/**
+ * How big the file may grow, so a game left running for days cannot fill a disk. Past it the older half goes and the
+ * newer half stays (the player, 26. 12.: "denik spojovani omezime mb, když dosahne moc tak pulku smažem"). It used to
+ * stop writing after 5000 lines of one game, and the dump of every coupling (train_cmd.cpp) reached that within hours
+ * on the server, after which nothing at all was written.
+ */
+static const size_t ANOMALY_MAX_BYTES = 4 * 1024 * 1024;
 
 /**
  * How many times one particular line may be written before it is taken as
@@ -49,7 +54,7 @@ static const uint ANOMALY_MAX_SAME = 10;
 static std::optional<FileHandle> _anomaly_file; ///< Opened when a game begins, then kept open.
 static bool _anomaly_on = true;                 ///< The player's switch: whether anything is written at all.
 static bool _anomaly_broken = false;            ///< This game's file could not be opened; retried at the next start.
-static bool _anomaly_full = false;              ///< The cap has been reached and said so.
+static size_t _anomaly_bytes = 0;               ///< How big the open file is.
 static uint _anomaly_lines = 0;                 ///< How many lines this game has written.
 
 /** What has been said already, so that saying it again can be counted instead of repeated. */
@@ -72,6 +77,50 @@ bool IsAnomalyLogOn() { return _anomaly_on; }
 void SetAnomalyLogOn(bool on)
 {
 	_anomaly_on = on;
+}
+
+/** The file is open for appending: how big it is now. */
+static void MeasureAnomalyLog()
+{
+	_anomaly_bytes = 0;
+	if (!_anomaly_file.has_value()) return;
+	if (fseek(*_anomaly_file, 0, SEEK_END) == 0) {
+		long end = ftell(*_anomaly_file);
+		if (end > 0) _anomaly_bytes = static_cast<size_t>(end);
+	}
+}
+
+/**
+ * The file grew past ANOMALY_MAX_BYTES: the older half dropped, from the first whole line of the newer half on, and the
+ * file opened again for appending.
+ */
+static void HalveAnomalyLog()
+{
+	_anomaly_file.reset();
+	const std::string path = GetAnomalyLogPath();
+	std::string keep;
+	if (auto in = FileHandle::Open(path, "rb"); in.has_value()) {
+		if (fseek(*in, 0, SEEK_END) == 0) {
+			long size = ftell(*in);
+			if (size > 0 && fseek(*in, size / 2, SEEK_SET) == 0) {
+				keep.resize(static_cast<size_t>(size - size / 2));
+				keep.resize(fread(keep.data(), 1, keep.size(), *in));
+				size_t nl = keep.find('\n');
+				keep.erase(0, nl == std::string::npos ? keep.size() : nl + 1);
+			}
+		}
+	}
+	if (auto out = FileHandle::Open(path, "wb"); out.has_value()) {
+		fmt::print(*out, "=== {} | starsi pulka zaznamu smazana (vic nez {} MB) ===\n", GetLogPrefix(true), ANOMALY_MAX_BYTES / (1024 * 1024));
+		if (!keep.empty()) fwrite(keep.data(), 1, keep.size(), *out);
+	}
+	_anomaly_file = FileHandle::Open(path, "ab");
+	if (!_anomaly_file.has_value()) {
+		_anomaly_broken = true;
+		IConsolePrint(CC_ERROR, "log: nejde psat do '{}' - zaznam vypnut do dalsi hry.", path);
+		return;
+	}
+	MeasureAnomalyLog();
 }
 
 /** Let go of the file, so that what is in it is on the disk. */
@@ -103,7 +152,6 @@ void StartAnomalyLogForGame(std::string_view what)
 {
 	_anomaly_said.clear();
 	_anomaly_lines = 0;
-	_anomaly_full = false;
 	_anomaly_broken = false;
 	_anomaly_file.reset();
 
@@ -116,8 +164,12 @@ void StartAnomalyLogForGame(std::string_view what)
 		return;
 	}
 
+	MeasureAnomalyLog();
+	if (_anomaly_bytes > ANOMALY_MAX_BYTES) HalveAnomalyLog();
+	if (!_anomaly_file.has_value()) return;
 	fmt::print(*_anomaly_file, "\n=== {} {} | {} ===\n", GetLogPrefix(true), _openttd_revision, what);
 	fflush(*_anomaly_file);
+	MeasureAnomalyLog();
 }
 
 /**
@@ -141,6 +193,7 @@ static void WriteAnomalyLine(const std::string &line)
 			}
 			return;
 		}
+		MeasureAnomalyLog();
 		fmt::print(*_anomaly_file, "\n=== {} {} | pred zacatkem hry ===\n", GetLogPrefix(true), _openttd_revision);
 	}
 
@@ -158,6 +211,8 @@ static void WriteAnomalyLine(const std::string &line)
 	}
 
 	_anomaly_lines++;
+	_anomaly_bytes += line.size() + 1;
+	if (_anomaly_bytes > ANOMALY_MAX_BYTES) HalveAnomalyLog();
 }
 
 /**
@@ -169,7 +224,7 @@ static void WriteAnomalyLine(const std::string &line)
  *
  * @param what what happened, in one line
  */
-void LogAnomaly(const std::string &what)
+static void WriteAnomaly(const std::string &what, bool console)
 {
 	if (!_anomaly_on || _anomaly_broken) return;
 
@@ -186,14 +241,6 @@ void LogAnomaly(const std::string &what)
 	said.said = TimerGameTick::counter;
 	said.written++;
 
-	if (_anomaly_lines >= ANOMALY_MAX_LINES) {
-		if (!_anomaly_full) {
-			_anomaly_full = true;
-			WriteAnomalyLine(fmt::format("--- {} radek, dost; dal uz se nezapisuje ---", _anomaly_lines));
-		}
-		return;
-	}
-
 	TimerGameCalendar::YearMonthDay ymd = TimerGameCalendar::ConvertDateToYMD(TimerGameCalendar::date);
 	std::string line = fmt::format("[tik {} | {}-{:02}-{:02}] {}", TimerGameTick::counter,
 			ymd.year.base(), ymd.month + 1, ymd.day, what);
@@ -204,5 +251,20 @@ void LogAnomaly(const std::string &what)
 	/* Marked on the console, so that a player watching sees it as it happens
 	 * and the headless rig can count these without knowing what any of them
 	 * says. In the file the mark would be on every line and says nothing. */
-	IConsolePrint(CC_WARNING, "ZAZNAM: {}", what);
+	if (console) IConsolePrint(CC_WARNING, "ZAZNAM: {}", what);
+}
+
+void LogAnomaly(const std::string &what)
+{
+	WriteAnomaly(what, true);
+}
+
+/**
+ * A line for the file only, not the console: the vehicle lines of a dump, which on the server filled the system log
+ * the console goes to.
+ * @param what the line
+ */
+void LogAnomalyFileOnly(const std::string &what)
+{
+	WriteAnomaly(what, false);
 }

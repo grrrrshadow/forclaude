@@ -678,7 +678,7 @@ STR_ABOUT_MENU_LAND_BLOCK_INFO                                  :Informace o zem
 STR_ABOUT_MENU_HELP                                             :Nápověda a příručky
 STR_ABOUT_MENU_TOGGLE_CONSOLE                                   :Zobrazit nebo skrýt konzoli
 STR_ABOUT_MENU_NIGHT                                            :Noc
-STR_ABOUT_MENU_VR                                               :Virtuální realita
+STR_ABOUT_MENU_VR                                               :Virtuální realita (ve vývoji)
 STR_ABOUT_MENU_AI_DEBUG                                         :Ladění AI / herních skriptů
 STR_ABOUT_MENU_SCREENSHOT                                       :Screenshot
 STR_ABOUT_MENU_SHOW_FRAMERATE                                   :Zobrazit počet snímků za sekundu
