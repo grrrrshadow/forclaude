@@ -16156,9 +16156,12 @@ static bool TrainLocoHandler(Train *consist, bool mode)
 		EndRescueErrand(consist);
 		SendTowHome(consist);
 		InvalidateWindowData(WindowClass::VehicleView, consist->index);
-		/* Standing, it asks for the road home now; rolling, it asks at the
-		 * next tile the way every train does once its road runs out. */
-		if (consist->cur_speed == 0) TryPathReserve(consist, true, false);
+		/* It asks for the road home now, standing or rolling, by the ordinary rules: to the next signal, as any train
+		 * does -- the whole road is booked only to fetch a case. Rolling, it asked nothing until the next path signal,
+		 * and drove on over track nobody had booked, the road it had just given back (the player, 26. 12.: "jestli
+		 * jede do depa a reservuje si jen kousek k dalšimu semaforu tak to je v pořádku"). A refusal stops it at the
+		 * next signal, as any train. */
+		TryPathReserve(consist, consist->cur_speed == 0, false);
 	}
 
 	/* What this train left in a shed is out of its own reach only while it is
