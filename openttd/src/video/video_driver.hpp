@@ -247,6 +247,16 @@ public:
 		this->cmd_queue.emplace_back(std::forward<std::function<void()>>(func));
 	}
 
+	/**
+	 * Whether this runs on the game's own thread (the game loop away from the thread that draws): the screen's buffer
+	 * is not locked for it there, and the thread that draws may be painting it meanwhile.
+	 * @return On the game's thread.
+	 */
+	bool IsOnGameThread() const
+	{
+		return this->game_thread.joinable() && std::this_thread::get_id() == this->game_thread.get_id();
+	}
+
 	void GameLoopPause();
 
 	/**

@@ -16979,7 +16979,14 @@ static const IntervalTimer<TimerGameTick> _testspoj_heartbeat({TimerGameTick::Pr
 		if (it->first <= 0) {
 			std::string cmd = std::move(it->second);
 			it = _testza_queue.erase(it);
-			IConsoleCmdExec(cmd);
+			/* This timer goes on the game's thread, where the screen's buffer is not locked and the thread that draws
+			 * may be painting it: a command that draws at once ('test3d snimek ... okna', DrawDirtyBlocks()) went down
+			 * there (40bpp-anim: no animation buffer). Done on the thread that draws, as one typed in the console. */
+			if (VideoDriver::GetInstance()->IsOnGameThread()) {
+				VideoDriver::GetInstance()->QueueOnMainThread([cmd] { IConsoleCmdExec(cmd); });
+			} else {
+				IConsoleCmdExec(cmd);
+			}
 		} else {
 			++it;
 		}
