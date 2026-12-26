@@ -3172,9 +3172,10 @@ STR_RAIL_SHARING_TOOLTIP                                        :{BLACK}Klikni n
 STR_RAIL_SHARING_COMPANY                                        :{BLACK}Společnost
 STR_RAIL_SHARING_TRACKS                                         :{BLACK}Moje koleje
 STR_RAIL_SHARING_DETACH                                         :{BLACK}Odpojovat
-STR_RAIL_SHARING_LETS_ME                                        :{BLACK}Pustí mě
+STR_RAIL_SHARING_LETS_ME                                        :{BLACK}Pustí mě?
 STR_RAIL_SHARING_OFF                                            :{BLACK}Sdílené koleje jsou v nastavení vypnuté
 STR_RAIL_SHARING_NOBODY                                         :{BLACK}Žádná jiná společnost
+STR_RAIL_SHARING_NOT_YOURS                                      :{ORANGE}Jen ke čtení – nastavuje majitel
 STR_ERROR_RAIL_SHARING_CANT                                     :{WHITE}Sdílení kolejí nejde změnit...
 
 # Network chat

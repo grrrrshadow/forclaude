@@ -85,7 +85,10 @@ struct RailSharingWindow : Window {
 		size.width = WidgetDimensions::scaled.framerect.Horizontal() + this->icon.width + WidgetDimensions::scaled.hsep_wide +
 				this->name_width + WidgetDimensions::scaled.hsep_wide + this->column_width * 3;
 		/* A header and the other companies there are (the window is built again when one comes or goes). */
-		size.height = WidgetDimensions::scaled.framerect.Vertical() + this->line_height * (1 + std::max<int>(1, static_cast<int>(this->Others().size())));
+		/* Another company's window: one row more, saying only its owner sets it (the player, 26. 12.: clicked in it and
+		 * nothing changed -- he was looking at the other company's window). */
+		const int note = this->Company() != _local_company ? 1 : 0;
+		size.height = WidgetDimensions::scaled.framerect.Vertical() + this->line_height * (1 + note + std::max<int>(1, static_cast<int>(this->Others().size())));
 	}
 
 	/** The rectangle of the square of the row and column. */
@@ -127,6 +130,10 @@ struct RailSharingWindow : Window {
 		}
 
 		const std::vector<CompanyID> others = this->Others();
+		if (this->Company() != _local_company) {
+			const int rows = std::max<int>(1, static_cast<int>(others.size()));
+			DrawString(ir.left, ir.right, ir.top + this->line_height * (1 + rows) + text_dy, STR_RAIL_SHARING_NOT_YOURS, TextColour::Black, AlignmentH::Centre);
+		}
 		if (others.empty()) {
 			DrawString(ir.left, ir.right, ir.top + this->line_height + text_dy, STR_RAIL_SHARING_NOBODY);
 			return;
