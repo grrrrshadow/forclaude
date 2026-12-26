@@ -49,6 +49,7 @@
 #include "timer/timer_window.h"
 #include "core/string_consumer.hpp"
 
+#include "rail_sharing_gui.h"
 #include "widgets/company_widget.h"
 
 #include "table/strings.h"
@@ -2065,6 +2066,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_company_widgets = {
 					NWidget(WWT_EMPTY, Colours::Invalid, WID_C_DESC_INFRASTRUCTURE_COUNTS), SetMinimalTextLines(5, 0), SetFill(1, 0),
 					NWidget(NWID_VERTICAL), SetPIPRatio(0, 0, 1),
 						NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_VIEW_INFRASTRUCTURE), SetStringTip(STR_COMPANY_VIEW_INFRASTRUCTURE_BUTTON, STR_COMPANY_VIEW_INFRASTRUCTURE_TOOLTIP),
+						NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_RAIL_SHARING), SetStringTip(STR_COMPANY_VIEW_RAIL_SHARING_BUTTON, STR_COMPANY_VIEW_RAIL_SHARING_TOOLTIP),
 					EndContainer(),
 				EndContainer(),
 
@@ -2166,6 +2168,7 @@ struct CompanyWindow : Window
 			}
 			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_MULTIPLAYER)->SetDisplayedPlane(multiplayer_plane);
 			this->SetWidgetDisabledState(WID_C_INVITE, !_networking);
+			this->SetWidgetDisabledState(WID_C_RAIL_SHARING, !_settings_game.economy.rail_sharing);
 
 			this->SetWidgetDisabledState(WID_C_COMPANY_JOIN, c->is_ai);
 
@@ -2223,12 +2226,14 @@ struct CompanyWindow : Window
 			case WID_C_BUILD_HQ:
 			case WID_C_RELOCATE_HQ:
 			case WID_C_VIEW_INFRASTRUCTURE:
+			case WID_C_RAIL_SHARING:
 			case WID_C_GIVE_MONEY:
 			case WID_C_HOSTILE_TAKEOVER:
 			case WID_C_COMPANY_JOIN:
 			case WID_C_INVITE_USE:
 				size.width = GetStringBoundingBox(STR_COMPANY_VIEW_VIEW_HQ_BUTTON).width;
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_INVITE_USE).width);
+				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_RAIL_SHARING_BUTTON).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_BUILD_HQ_BUTTON).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_RELOCATE_HQ).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_INFRASTRUCTURE_BUTTON).width);
@@ -2427,6 +2432,10 @@ struct CompanyWindow : Window
 
 			case WID_C_INVITE:
 				NetworkRequestInvite();
+				break;
+
+			case WID_C_RAIL_SHARING:
+				ShowRailSharingWindow(this->window_number);
 				break;
 
 			case WID_C_INVITE_USE:

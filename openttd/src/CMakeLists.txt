@@ -415,6 +415,8 @@ add_files(
     rail_cmd.h
     rail_sharing.cpp
     rail_sharing.h
+    rail_sharing_gui.cpp
+    rail_sharing_gui.h
     rail_gui.cpp
     rail_gui.h
     rail_map.h

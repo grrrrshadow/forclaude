@@ -3057,6 +3057,17 @@ STR_COMPANY_VIEW_INVITE_USE                                     :{BLACK}Invite k
 STR_COMPANY_VIEW_INVITE_USE_TOOLTIP                             :{BLACK}Type the invite key a player of this company gave you, and join it
 STR_COMPANY_VIEW_INVITE_QUERY_CAPTION                           :Invite key (8 letters and digits)
 STR_COMPANY_VIEW_INVITE_CAPTION                                 :{WHITE}Invite key
+STR_COMPANY_VIEW_RAIL_SHARING_BUTTON                            :{BLACK}Shared tracks
+STR_COMPANY_VIEW_RAIL_SHARING_TOOLTIP                           :{BLACK}Which companies may run on this company's tracks and detach wagons at its stations
+STR_RAIL_SHARING_CAPTION                                        :{WHITE}Shared tracks of {COMPANY}
+STR_RAIL_SHARING_TOOLTIP                                        :{BLACK}Click a square: green lets the company on your tracks (and detach wagons at your stations), red not. The last column: whether it lets you on its tracks
+STR_RAIL_SHARING_COMPANY                                        :{BLACK}Company
+STR_RAIL_SHARING_TRACKS                                         :{BLACK}My tracks
+STR_RAIL_SHARING_DETACH                                         :{BLACK}Detach
+STR_RAIL_SHARING_LETS_ME                                        :{BLACK}Lets me
+STR_RAIL_SHARING_OFF                                            :{BLACK}Shared tracks are off in the settings
+STR_RAIL_SHARING_NOBODY                                         :{BLACK}No other company
+STR_ERROR_RAIL_SHARING_CANT                                     :{WHITE}Can't change the shared tracks...
 
 # Network chat
 STR_NETWORK_CHAT_SEND                                           :{BLACK}Send

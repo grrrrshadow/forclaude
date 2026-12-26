@@ -168,7 +168,7 @@ void RailSharingSettingChanged(int32_t new_value)
 			if (IsDrivenTrain(v) && !v->IsInDepot() && !v->vehstatus.Test(VehState::Stopped)) TryPathReserve(v, true);
 		}
 	}
-	InvalidateWindowClassesData(WindowClass::CompanyLeague);
+	InvalidateWindowClassesData(WindowClass::RailSharing);
 	MarkWholeScreenDirty();
 }
 
@@ -204,7 +204,7 @@ CommandCost CmdSetRailSharing(DoCommandFlags flags, CompanyID other, bool allowe
 		c->rail_sharing_detach.Set(other, detach);
 		YapfNotifyTrackLayoutChange(INVALID_TILE, Track::Invalid);
 		for (Train *v : again) TryPathReserve(v, true);
-		InvalidateWindowClassesData(WindowClass::CompanyLeague);
+		InvalidateWindowClassesData(WindowClass::RailSharing);
 		InvalidateWindowData(WindowClass::Company, c->index);
 		InvalidateWindowData(WindowClass::Company, other);
 	}
@@ -284,6 +284,7 @@ static const IntervalTimer<TimerGameEconomy> _rail_sharing_monthly({TimerGameEco
 #include "vehicle_cmd.h"
 #include "core/backup_type.hpp"
 #include "newgrf_station.h"
+#include "rail_sharing_gui.h"
 
 static CompanyID _testsdileni_b = CompanyID::Invalid();
 static VehicleID _testsdileni_train = VehicleID::Invalid();
@@ -315,6 +316,10 @@ bool ConTestRailSharing(std::span<std::string_view> argv)
 		AutoRestoreBackup cur(_current_company, b->index);
 		CommandCost r = Command<Commands::SetRailSharing>::Do(DoCommandFlag::Execute, _local_company, what != "zakaz", what == "odpojit");
 		IConsolePrint(CC_DEFAULT, "testsdileni: {} {}", what, r.Succeeded() ? "ok" : "selhalo");
+		return true;
+	}
+	if (what == "okno") {
+		ShowRailSharingWindow(argv.size() > 2 && argv[2] == "b" && b != nullptr ? b->index : _local_company);
 		return true;
 	}
 	if (what == "vypni") {

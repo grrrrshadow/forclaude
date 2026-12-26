@@ -810,6 +810,12 @@ enum class WindowClass : uint16_t {
 	 */
 	BlueprintFile,
 
+	/**
+	 * Shared tracks: whom the company lets on its tracks (rail_sharing_gui.cpp); %Window numbers:
+	 *   - #CompanyID = the company
+	 */
+	RailSharing,
+
 	Invalid = 0xFFFF, ///< Invalid window.
 };
 

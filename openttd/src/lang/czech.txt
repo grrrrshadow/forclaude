@@ -3165,6 +3165,17 @@ STR_COMPANY_VIEW_INVITE_USE                                     :{BLACK}Zadat po
 STR_COMPANY_VIEW_INVITE_USE_TOOLTIP                             :{BLACK}Zadej pozvánku, kterou ti dal hráč této společnosti, a přidej se k ní
 STR_COMPANY_VIEW_INVITE_QUERY_CAPTION                           :Pozvánka (8 písmen a číslic)
 STR_COMPANY_VIEW_INVITE_CAPTION                                 :{WHITE}Pozvánka
+STR_COMPANY_VIEW_RAIL_SHARING_BUTTON                            :{BLACK}Sdílené koleje
+STR_COMPANY_VIEW_RAIL_SHARING_TOOLTIP                           :{BLACK}Které společnosti smí jezdit po kolejích této společnosti a odpojovat vagony v jejích stanicích
+STR_RAIL_SHARING_CAPTION                                        :{WHITE}Sdílené koleje – {COMPANY}
+STR_RAIL_SHARING_TOOLTIP                                        :{BLACK}Klikni na čtvereček: zelená pustí společnost na tvé koleje (a odpojovat vagony v tvých stanicích), červená ne. Poslední sloupec: jestli ona pustí tebe
+STR_RAIL_SHARING_COMPANY                                        :{BLACK}Společnost
+STR_RAIL_SHARING_TRACKS                                         :{BLACK}Moje koleje
+STR_RAIL_SHARING_DETACH                                         :{BLACK}Odpojovat
+STR_RAIL_SHARING_LETS_ME                                        :{BLACK}Pustí mě
+STR_RAIL_SHARING_OFF                                            :{BLACK}Sdílené koleje jsou v nastavení vypnuté
+STR_RAIL_SHARING_NOBODY                                         :{BLACK}Žádná jiná společnost
+STR_ERROR_RAIL_SHARING_CANT                                     :{WHITE}Sdílení kolejí nejde změnit...
 
 # Network chat
 STR_NETWORK_CHAT_SEND                                           :{BLACK}Poslat

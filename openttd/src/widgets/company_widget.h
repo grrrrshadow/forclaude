@@ -54,6 +54,7 @@ enum CompanyWidgets : WidgetID {
 	WID_C_COMPANY_JOIN,               ///< Button to join company.
 	WID_C_INVITE_USE,                 ///< Button to give an invite key to the company.
 	WID_C_INVITE,                     ///< Button to ask for an invite key to the own company.
+	WID_C_RAIL_SHARING,               ///< Button to open the window of the shared tracks.
 };
 
 /** Widgets of the #CompanyStatisticsWindow class. */
