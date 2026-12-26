@@ -676,6 +676,12 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerError(Packet &p)
 		ShowErrorMessage(GetEncodedString(err), {}, WarningLevel::Critical);
 	}
 
+	/* Thrown out as too slow: zoom out automatically from now on (ViewportZoomThrownOutTooSlow()). */
+	if (error == NetworkErrorCode::TimeoutComputer) {
+		extern void ViewportZoomThrownOutTooSlow();
+		ViewportZoomThrownOutTooSlow();
+	}
+
 	/* Perform an emergency save if we had already entered the game */
 	if (this->status == ServerStatus::Active) ClientNetworkEmergencySave();
 

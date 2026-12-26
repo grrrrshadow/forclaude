@@ -1656,7 +1656,7 @@ void LoadFromConfig(bool startup)
 		const IniGroup *gui = generic_ini.GetGroup("gui");
 		auto has = [gui](std::string_view name) { return gui != nullptr && gui->GetItem(name) != nullptr; };
 		_settings_client.gui.zoom_min = ZoomLevel::Min;
-		if (has("zoom_max")) _settings_client.gui.zoom_max = std::min(_settings_client.gui.zoom_max + 1, ZoomLevel::Max);
+		if (has("zoom_max")) _settings_client.gui.zoom_max_choice = std::min<uint8_t>(_settings_client.gui.zoom_max_choice + 1, to_underlying(ZoomLevel::Max));
 		if (has("sprite_zoom_min") && _settings_client.gui.sprite_zoom_min != ZoomLevel::Min) {
 			_settings_client.gui.sprite_zoom_min = std::min(_settings_client.gui.sprite_zoom_min + 1, ZoomLevel::Normal);
 		}
@@ -1673,7 +1673,7 @@ void LoadFromConfig(bool startup)
 		const IniGroup *gui = generic_ini.GetGroup("gui");
 		auto has = [gui](std::string_view name) { return gui != nullptr && gui->GetItem(name) != nullptr; };
 		if (has("zoom_min") || generic_version < IFV_ZOOM_IN_8X) _settings_client.gui.zoom_min = std::min(_settings_client.gui.zoom_min + 1, ZoomLevel::Normal);
-		if (has("zoom_max")) _settings_client.gui.zoom_max = std::min(_settings_client.gui.zoom_max + 1, ZoomLevel::Max);
+		if (has("zoom_max")) _settings_client.gui.zoom_max_choice = std::min<uint8_t>(_settings_client.gui.zoom_max_choice + 1, to_underlying(ZoomLevel::Max));
 		if (has("sprite_zoom_min") && _settings_client.gui.sprite_zoom_min != ZoomLevel::Min) {
 			_settings_client.gui.sprite_zoom_min = std::min(_settings_client.gui.sprite_zoom_min + 1, ZoomLevel::Normal);
 		}
@@ -1775,6 +1775,10 @@ void LoadFromConfig(bool startup)
 		ScheduleErrorMessage(_settings_error_list);
 		if (FindWindowById(WindowClass::ErrorMessage, 0) == nullptr) ShowFirstError();
 	}
+
+	/* zoom_max is worked out from the choice stored as "zoom_max" ('Automatic' among them). */
+	extern void ApplyZoomMaxChoice();
+	ApplyZoomMaxChoice();
 }
 
 /** Save the values to the configuration file */

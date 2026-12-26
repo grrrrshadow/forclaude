@@ -112,6 +112,7 @@
 #include "company_base.h"
 #include "command_func.h"
 #include "network/network_func.h"
+#include "settings_func.h"
 #include "framerate_type.h"
 #include "viewport_cmd.h"
 #include "three_d.h"
@@ -324,7 +325,7 @@ void InitializeWindowViewport(Window *w, int x, int y,
 	vp->width = width;
 	vp->height = height;
 
-	vp->zoom = Clamp(zoom, _settings_client.gui.zoom_min, _settings_client.gui.zoom_max);
+	vp->zoom = Clamp(zoom, _settings_client.gui.zoom_min, ViewportZoomMax());
 
 	vp->virtual_width = ScaleByZoom(width, zoom);
 	vp->virtual_height = ScaleByZoom(height, zoom);
@@ -597,7 +598,7 @@ void HandleZoomMessage(Window *w, const Viewport &vp, WidgetID widget_zoom_in, W
 	w->SetWidgetDisabledState(widget_zoom_in, vp.zoom <= _settings_client.gui.zoom_min);
 	w->SetWidgetDirty(widget_zoom_in);
 
-	w->SetWidgetDisabledState(widget_zoom_out, vp.zoom >= _settings_client.gui.zoom_max);
+	w->SetWidgetDisabledState(widget_zoom_out, vp.zoom >= ViewportZoomMax());
 	w->SetWidgetDirty(widget_zoom_out);
 }
 
@@ -10519,7 +10520,7 @@ bool SmoothZoomTakes(bool in, bool to_cursor, Window *w)
 	const Viewport &vp = *w->viewport;
 	const TurnedCardGround &g = _turned_card_ground;
 	if (g.vp != &vp || !g.shown || g.zoom != vp.zoom) return false;
-	if (in ? vp.zoom <= _settings_client.gui.zoom_min : vp.zoom >= _settings_client.gui.zoom_max) return false;
+	if (in ? vp.zoom <= _settings_client.gui.zoom_min : vp.zoom >= ViewportZoomMax()) return false;
 	SmoothZoom &z = _smooth_zoom;
 	z = {};
 	z.on = true;
@@ -12335,12 +12336,128 @@ bool MarkAllViewportsDirty(int left, int top, int right, int bottom)
 	return dirty;
 }
 
+/** 'Automatic' zoom out (gui.zoom_max_choice is ZoomLevel::End): how far the views may zoom out now, lowered while this computer falls behind the server. */
+static ZoomLevel _auto_zoom_cap = ZoomLevel::Max;
+static int _auto_zoom_behind = 0; ///< seconds in a row this computer has been well behind the server
+static int _auto_zoom_caught_up = 0; ///< seconds in a row it has kept up
+static int _auto_zoom_hold = 0; ///< seconds before the cap may move again
+static int _auto_zoom_good = 0; ///< seconds of network game kept up with, at the full level, since it last fell behind
+static bool _auto_zoom_apply = false; ///< the level was lowered when the server threw this computer out: the sprites to be made again, back in the menu
+
+/** @return Whether the player chose 'Automatic' for the zoom out. */
+static bool AutoZoomOut()
+{
+	return _settings_client.gui.zoom_max_choice == to_underlying(ZoomLevel::End);
+}
+
+/**
+ * How far the views may zoom out: zoom_max (the level chosen, or for 'Automatic' the level this computer managed, which
+ * the sprites are made for too), and in a network game with 'Automatic' no further than this computer keeps up with now.
+ * A slow phone zoomed far out drew so long that it fell behind the server's game and was thrown out, "your computer is
+ * too slow" (the player, 26. 12.); rejoining, it paused the game for everybody.
+ * @return The furthest zoom out allowed.
+ */
+ZoomLevel ViewportZoomMax()
+{
+	if (!AutoZoomOut() || !_networking || _network_server) return _settings_client.gui.zoom_max;
+	return std::max(_settings_client.gui.zoom_min, std::min(_settings_client.gui.zoom_max, _auto_zoom_cap));
+}
+
+/** The views and the zoom buttons brought to the limit as it is now. */
+static void ApplyViewportZoomMax()
+{
+	ConstrainAllViewportsZoom();
+	InvalidateWindowData(WindowClass::MainToolbar, 0);
+}
+
+/** The zoom out setting changed: the views from its limit again. */
+void ViewportZoomMaxChanged()
+{
+	_auto_zoom_cap = ZoomLevel::Max;
+	_auto_zoom_behind = _auto_zoom_caught_up = _auto_zoom_hold = _auto_zoom_good = 0;
+	ApplyViewportZoomMax();
+}
+
+/**
+ * 'Automatic', once a second, in a network game: behind the server by more than three seconds of game for three
+ * seconds, the views one zoom level less (not below normal), and the sprites next time made only to there; keeping up
+ * for five minutes, the views one level more again, up to the level the sprites are made for; keeping up at that level
+ * for half an hour, the sprites next time one level further. The server throws a client out after twenty seconds behind
+ * (max_lag_time). The sprites are not made again during the game: that would stall it the more.
+ */
+static const IntervalTimer<TimerWindow> _auto_zoom_timer(std::chrono::seconds(1), [](auto) {
+	if (!AutoZoomOut()) return;
+	GUISettings &g = _settings_client.gui;
+	if (_auto_zoom_apply && _game_mode == GameMode::Menu) {
+		_auto_zoom_apply = false;
+		extern void ZoomMaxAutoLevelChanged();
+		ZoomMaxAutoLevelChanged();
+		return;
+	}
+	if (!_networking || _network_server || _game_mode != GameMode::Normal) return;
+	extern uint32_t _frame_counter_server, _frame_counter;
+	const int behind = static_cast<int>(_frame_counter_server - _frame_counter);
+	if (_auto_zoom_hold > 0) _auto_zoom_hold--;
+	if (behind > 100) {
+		_auto_zoom_caught_up = _auto_zoom_good = 0;
+		if (++_auto_zoom_behind >= 3 && _auto_zoom_hold == 0) {
+			const ZoomLevel now = ViewportZoomMax();
+			if (now > ZoomLevel::Normal) {
+				_auto_zoom_cap = static_cast<ZoomLevel>(to_underlying(now) - 1);
+				Debug(misc, 1, "Automatic zoom out: {} ticks behind the server, zoom out now at most {}", behind, to_underlying(_auto_zoom_cap));
+				ApplyViewportZoomMax();
+				if (_auto_zoom_cap < g.zoom_max_auto_level) {
+					g.zoom_max_auto_level = _auto_zoom_cap;
+					SaveToConfig();
+				}
+			}
+			_auto_zoom_behind = 0;
+			_auto_zoom_hold = 30;
+		}
+	} else {
+		_auto_zoom_behind = 0;
+		if (behind >= 20) return;
+		if (ViewportZoomMax() < g.zoom_max) {
+			_auto_zoom_good = 0;
+			if (++_auto_zoom_caught_up >= 300) {
+				_auto_zoom_cap = static_cast<ZoomLevel>(to_underlying(ViewportZoomMax()) + 1);
+				Debug(misc, 1, "Automatic zoom out: kept up, zoom out now at most {}", to_underlying(_auto_zoom_cap));
+				ApplyViewportZoomMax();
+				_auto_zoom_caught_up = 0;
+			}
+		} else if (++_auto_zoom_good >= 1800 && g.zoom_max_auto_level < ZoomLevel::Max && g.zoom_max_auto_level <= g.zoom_max) {
+			g.zoom_max_auto_level = static_cast<ZoomLevel>(to_underlying(g.zoom_max) + 1);
+			Debug(misc, 1, "Automatic zoom out: kept up half an hour, sprites next time to {}", to_underlying(g.zoom_max_auto_level));
+			SaveToConfig();
+			_auto_zoom_good = 0;
+		}
+	}
+});
+
+/**
+ * The server threw this computer out as too slow: 'Automatic' chosen, its level one nearer than this computer zoomed out
+ * to, kept in the config, and the sprites made again for it back in the menu (the player: "jakmile to někoho vyhodí s
+ * hláškou your computer is too slow tak se mu samo zapne automatic, protože nam pausuje hru když se opakovaně připojuje").
+ */
+void ViewportZoomThrownOutTooSlow()
+{
+	GUISettings &g = _settings_client.gui;
+	const ZoomLevel was = std::min(ViewportZoomMax(), g.zoom_max);
+	g.zoom_max_choice = to_underlying(ZoomLevel::End);
+	g.zoom_max_auto_level = static_cast<ZoomLevel>(std::max<int>(to_underlying(ZoomLevel::Normal), to_underlying(was) - 1));
+	SaveToConfig();
+	Debug(misc, 1, "Automatic zoom out: thrown out as too slow, the level now {}", to_underlying(g.zoom_max_auto_level));
+	_auto_zoom_cap = ZoomLevel::Max;
+	_auto_zoom_behind = _auto_zoom_caught_up = _auto_zoom_good = 0;
+	_auto_zoom_apply = true;
+}
+
 void ConstrainAllViewportsZoom()
 {
 	for (Window *w : Window::Iterate()) {
 		if (w->viewport == nullptr) continue;
 
-		ZoomLevel zoom = Clamp(w->viewport->zoom, _settings_client.gui.zoom_min, _settings_client.gui.zoom_max);
+		ZoomLevel zoom = Clamp(w->viewport->zoom, _settings_client.gui.zoom_min, ViewportZoomMax());
 		if (zoom != w->viewport->zoom) {
 			while (w->viewport->zoom < zoom) DoZoomInOutWindow(ZOOM_OUT, w);
 			while (w->viewport->zoom > zoom) DoZoomInOutWindow(ZOOM_IN, w);

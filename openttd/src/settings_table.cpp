@@ -431,14 +431,32 @@ static void TownFoundingChanged(int32_t)
 	}
 }
 
+/** zoom_max from the player's choice: the level chosen, or for 'Automatic' the level this computer manages (viewport.cpp). */
+void ApplyZoomMaxChoice()
+{
+	GUISettings &g = _settings_client.gui;
+	if (g.zoom_max_choice > to_underlying(ZoomLevel::End) || g.zoom_max_choice < to_underlying(ZoomLevel::Out2x)) g.zoom_max_choice = to_underlying(ZoomLevel::Max);
+	g.zoom_max = g.zoom_max_choice == to_underlying(ZoomLevel::End) ? Clamp(g.zoom_max_auto_level, ZoomLevel::Normal, ZoomLevel::Max) : static_cast<ZoomLevel>(g.zoom_max_choice);
+	g.zoom_max = std::max(g.zoom_max, g.zoom_min);
+}
+
 static void ZoomMinMaxChanged(int32_t)
 {
+	extern void ViewportZoomMaxChanged();
+	ApplyZoomMaxChoice();
+	ViewportZoomMaxChanged();
 	ConstrainAllViewportsZoom();
 	GfxClearSpriteCache();
 	InvalidateWindowClassesData(WindowClass::SpriteAligner);
 	if (AdjustGUIZoom(false)) {
 		ReInitAllWindows(true);
 	}
+}
+
+/** 'Automatic' lowered its level after this computer was thrown out as too slow: the sprites made again for it. */
+void ZoomMaxAutoLevelChanged()
+{
+	ZoomMinMaxChanged(0);
 }
 
 static void SpriteZoomMinChanged(int32_t)

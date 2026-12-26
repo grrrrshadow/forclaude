@@ -254,7 +254,9 @@ struct GUISettings {
 	uint8_t window_snap_radius; ///< windows snap at each other if closer than this
 	uint8_t window_soft_limit; ///< soft limit of maximum number of non-stickied non-vital windows (0 = no limit)
 	ZoomLevel zoom_min; ///< minimum zoom out level
-	ZoomLevel zoom_max; ///< maximum zoom out level
+	ZoomLevel zoom_max; ///< maximum zoom out level, and the coarsest level sprites are made for: zoom_max_choice, or for 'Automatic' zoom_max_auto_level (ApplyZoomMaxChoice())
+	uint8_t zoom_max_choice; ///< the 'Maximum zoom out level' the player chose, stored as "zoom_max": a ZoomLevel, or ZoomLevel::End for 'Automatic'
+	ZoomLevel zoom_max_auto_level; ///< 'Automatic': the level this computer manages, lowered when it falls behind the server, raised when it keeps up (viewport.cpp)
 	ZoomLevel sprite_zoom_min; ///< maximum zoom level at which higher-resolution alternative sprites will be used (if available) instead of scaling a lower resolution sprite
 	uint32_t sprite_cache_size_mb; ///< Memory for the sprite cache in MB with a 32bpp blitter (a quarter of it with 8bpp), the player's to set: more sets and finer zoom want more, else the game loads sprites over and over.
 	bool sprite_mitchell; ///< The 8x and the 4x a 32bpp set has not got made straight from its finest level with Mitchell's filter (DownscaleMitchell()), not by halves with a 2x2 mean: sharper, and about twice the time to load a sprite.
