@@ -9,6 +9,7 @@
 #   GET  /desynclog?kb=256      konec záznamu příkazů pro desync (debug_level desync=1)
 #   GET  /ulozeni               uložené hry serveru (save/ a save/autosave/): jméno, velikost, čas
 #   GET  /ulozeni/<cesta>.sav   stáhne uloženou hru (jen .sav v save/, nic tajného v ní není)
+#   PUT  /ulozeni/<jmeno>.sav   nahraje uloženou hru hráče do save/ (stejné jméno odloží); pak 'load <jmeno>' v /hra/console
 #   PUT  /decouple/<jmeno>.tar  nahraje tar do baseset/decouple (staré stejné jméno odloží)
 #   POST /odloz/<jmeno>.tar     přesune tar z decouple do /srv/ottd/odlozene (nic se nemaže)
 #   POST /restart               restartuje server hry (načte nové tary)
@@ -21,6 +22,7 @@ DECOUPLE = D + '/data/baseset/decouple'
 ODLOZENE = D + '/odlozene'
 HRA_API = ('127.0.0.1', 3990)
 MAX_TAR = 600 * 1024 * 1024
+MAX_SAV = 300 * 1024 * 1024
 JMENO = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.tar$')
 SAVE = D + '/data/save'
 ULOZENI = re.compile(r'^(autosave/)?[A-Za-z0-9][A-Za-z0-9 ._-]{0,100}\.sav$')
@@ -141,6 +143,34 @@ class Ovladac(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(data)
                 return
+            if m == 'PUT' and cesta.startswith('/ulozeni/'):
+                # Ulozena hra od hrace (scena na pokusy): jen do save/, ne do autosave/; musi to byt save OpenTTD.
+                jmeno = urllib.parse.unquote(cesta[len('/ulozeni/'):])
+                if not ULOZENI.match(jmeno) or jmeno.startswith('autosave/') or '..' in jmeno:
+                    return self.odpoved(400, {'chyba': 'jmeno ulozene hry (pismena, cisla, mezera . _ -, konci .sav)'})
+                delka = self.telo(MAX_SAV)
+                os.makedirs(SAVE, exist_ok=True)
+                docasny = os.path.join(SAVE, '.' + jmeno + '.nahravam')
+                h = hashlib.sha256()
+                with open(docasny, 'wb') as f:
+                    zbyva = delka
+                    while zbyva > 0:
+                        kus = self.rfile.read(min(zbyva, 1 << 20))
+                        if not kus:
+                            raise ValueError('nahravani preruseno')
+                        f.write(kus)
+                        h.update(kus)
+                        zbyva -= len(kus)
+                with open(docasny, 'rb') as f:
+                    hlavicka = f.read(4)
+                if not hlavicka.startswith(b'OTT'):
+                    os.remove(docasny)
+                    return self.odpoved(400, {'chyba': 'to neni ulozena hra OpenTTD'})
+                cil = os.path.join(SAVE, jmeno)
+                if os.path.exists(cil):
+                    self.odloz(cil)
+                os.replace(docasny, cil)
+                return self.odpoved(200, {'nahrano': jmeno, 'velikost': delka, 'sha256': h.hexdigest()})
             if m == 'PUT' and cesta.startswith('/decouple/'):
                 jmeno = cesta[len('/decouple/'):]
                 if not JMENO.match(jmeno):
@@ -175,7 +205,7 @@ class Ovladac(BaseHTTPRequestHandler):
                 return self.odpoved(200, {'odlozeno': self.odloz(cil)})
             if m == 'POST' and cesta == '/restart':
                 return self.odpoved(200, {'restart': spust('sudo', '-n', '/usr/bin/systemctl', 'restart', 'ottd') or 'ok'})
-            return self.odpoved(404, {'chyba': 'neznamy prikaz', 'prikazy': ['GET /stav', 'GET /log?n=', 'GET /desynclog?kb=', 'GET /ulozeni', 'GET /ulozeni/<jmeno>.sav', 'PUT /decouple/<jmeno>.tar', 'POST /odloz/<jmeno>.tar', 'POST /restart', '* /hra/<cesta>']})
+            return self.odpoved(404, {'chyba': 'neznamy prikaz', 'prikazy': ['GET /stav', 'GET /log?n=', 'GET /desynclog?kb=', 'GET /ulozeni', 'GET /ulozeni/<jmeno>.sav', 'PUT /ulozeni/<jmeno>.sav', 'PUT /decouple/<jmeno>.tar', 'POST /odloz/<jmeno>.tar', 'POST /restart', '* /hra/<cesta>']})
         except Exception as e:
             return self.odpoved(500, {'chyba': str(e)})
 
