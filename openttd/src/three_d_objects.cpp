@@ -9352,14 +9352,19 @@ const ThreeDVehicleSize *GetThreeDVehicleSize(uint32_t grfid)
  */
 bool ThreeDObjectsOriginalSize()
 {
-	/* The first set with a size, looked up again only when the list of sets changes (this is asked for every tile). */
-	static const void *list_data = nullptr;
-	static size_t list_size = SIZE_MAX;
+	/* The first set with a size, looked up again only when the list of sets changes (this is asked for every tile).
+	 * The list is told by the sets in it, each one's own address: told by where the list's storage was and how long it
+	 * was, a game loaded with the same sets got its new list at the same address and the same length, and the set
+	 * kept here was one of the old game's, freed -- the server crashed on it loading a game (AfterLoadVehiclesPhase2,
+	 * 26. 12.: "load save" from the admin window), and the player's game joining after it. */
+	static std::vector<std::pair<const GRFConfig *, uint32_t>> list; // each set and its id (a new set at a freed one's address)
 	static const GRFConfig *sized = nullptr;
 	static const ThreeDVehicleSize *size = nullptr;
-	if (list_data != static_cast<const void *>(_grfconfig.data()) || list_size != _grfconfig.size()) {
-		list_data = _grfconfig.data();
-		list_size = _grfconfig.size();
+	const bool same = list.size() == _grfconfig.size() && std::equal(list.begin(), list.end(), _grfconfig.begin(),
+			[](const auto &a, const auto &b) { return a.first == b.get() && a.second == b->ident.grfid; });
+	if (!same) {
+		list.clear();
+		for (const auto &c : _grfconfig) list.emplace_back(c.get(), c->ident.grfid);
 		sized = nullptr;
 		size = nullptr;
 		for (const auto &c : _grfconfig) {
