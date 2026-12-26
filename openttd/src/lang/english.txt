@@ -583,6 +583,7 @@ STR_ABOUT_MENU_HELP                                             :Help & manuals
 STR_ABOUT_MENU_TOGGLE_CONSOLE                                   :Toggle console
 STR_ABOUT_MENU_NIGHT                                            :Night
 STR_ABOUT_MENU_VR                                               :Virtual reality (in development)
+STR_ABOUT_MENU_SERVER_ADMIN                                     :Server admin
 STR_ABOUT_MENU_AI_DEBUG                                         :AI/Game script debug
 STR_ABOUT_MENU_SCREENSHOT                                       :Screenshot
 STR_ABOUT_MENU_SHOW_FRAMERATE                                   :Show frame rate
@@ -3069,6 +3070,29 @@ STR_RAIL_SHARING_LETS_ME                                        :{BLACK}Lets me 
 STR_RAIL_SHARING_OFF                                            :{BLACK}Shared tracks are off in the settings
 STR_RAIL_SHARING_NOBODY                                         :{BLACK}No other company
 STR_RAIL_SHARING_NOT_YOURS                                      :{ORANGE}Read only – set by its owner
+
+# Server admin window (server_admin_gui.cpp)
+STR_SERVER_ADMIN_CAPTION                                        :Server admin
+STR_SERVER_ADMIN_SAVE                                           :Save game
+STR_SERVER_ADMIN_SAVE_TOOLTIP                                   :Saves the game on the server under the name you give
+STR_SERVER_ADMIN_SAVE_QUERY                                     :Name of the save on the server
+STR_SERVER_ADMIN_SAVES                                          :Load save
+STR_SERVER_ADMIN_AUTOSAVES                                      :Load autosave
+STR_SERVER_ADMIN_SAVES_TOOLTIP                                  :Lists the saves on the server; a click on one loads it
+STR_SERVER_ADMIN_PAUSE                                          :Pause
+STR_SERVER_ADMIN_UNPAUSE                                        :Go on
+STR_SERVER_ADMIN_PAUSE_TOOLTIP                                  :Pauses or resumes the game on the server for everybody
+STR_SERVER_ADMIN_SHARING_ON                                     :Sharing: on
+STR_SERVER_ADMIN_SHARING_OFF                                    :Sharing: off
+STR_SERVER_ADMIN_SHARING_TOOLTIP                                :Turns the shared tracks on the server on or off
+STR_SERVER_ADMIN_KICK                                           :Kick player
+STR_SERVER_ADMIN_KICK_TOOLTIP                                   :Pick a player and the server disconnects them
+STR_SERVER_ADMIN_LIST_TOOLTIP                                   :Click a save and it is loaded on the server
+STR_SERVER_ADMIN_LIST_EMPTY                                     :The saves are shown here
+STR_SERVER_ADMIN_LISTING                                        :Waiting for the list from the server... (if it does not come, the server has not let you in as admin yet)
+STR_SERVER_ADMIN_NOBODY                                         :No other player is connected
+STR_SERVER_ADMIN_LOAD_CAPTION                                   :Load a game on the server
+STR_SERVER_ADMIN_LOAD_QUESTION                                  :Load {RAW_STRING}? All players are disconnected and join again.
 STR_ERROR_RAIL_SHARING_CANT                                     :{WHITE}Can't change the shared tracks...
 
 # Network chat

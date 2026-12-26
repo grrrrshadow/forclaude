@@ -81,6 +81,9 @@
 
 #include "dropdown_common_type.h"
 
+#include "server_admin_gui.h"
+#include "network/network.h"
+
 #include "safeguards.h"
 
 
@@ -1151,6 +1154,8 @@ static CallBackFunction PlaceLandBlockInfo()
 static constexpr int HELP_MENU_NIGHT = 11;
 /** The help menu's item of virtual reality (gui.vr), under the night (the player, 18. 12.). */
 static constexpr int HELP_MENU_VR = 12;
+/** The help menu's item of the server admin window, for a client of a network game, under virtual reality (the player, 26. 12.). */
+static constexpr int HELP_MENU_SERVER_ADMIN = 13;
 
 static CallBackFunction ToolbarHelpClick(Window *w)
 {
@@ -1166,6 +1171,7 @@ static CallBackFunction ToolbarHelpClick(Window *w)
 		if (string == STR_ABOUT_MENU_TOGGLE_CONSOLE) {
 			list.push_back(MakeDropDownListCheckedItem(_settings_client.gui.night, STR_ABOUT_MENU_NIGHT, HELP_MENU_NIGHT));
 			list.push_back(MakeDropDownListCheckedItem(_settings_client.gui.vr, STR_ABOUT_MENU_VR, HELP_MENU_VR));
+			if (_networking && !_network_server) list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_SERVER_ADMIN, HELP_MENU_SERVER_ADMIN));
 		}
 	};
 	for (StringID string : {STR_ABOUT_MENU_LAND_BLOCK_INFO, STR_ABOUT_MENU_HELP, STR_NULL, STR_ABOUT_MENU_TOGGLE_CONSOLE, STR_ABOUT_MENU_AI_DEBUG,
@@ -1276,6 +1282,7 @@ static CallBackFunction MenuClickHelp(int index)
 		case  9: ToggleDirtyBlocks();              break;
 		case 10: ToggleWidgetOutlines();           break;
 		case HELP_MENU_NIGHT: ToggleNight();       break;
+		case HELP_MENU_SERVER_ADMIN: ShowServerAdminWindow(); break;
 		case HELP_MENU_VR: SetSettingValue(GetSettingFromName("gui.vr")->AsIntSetting(), _settings_client.gui.vr ? 0 : 1); break;
 	}
 	return CallBackFunction::None;

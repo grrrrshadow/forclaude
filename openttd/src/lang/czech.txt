@@ -679,6 +679,7 @@ STR_ABOUT_MENU_HELP                                             :Nápověda a p�
 STR_ABOUT_MENU_TOGGLE_CONSOLE                                   :Zobrazit nebo skrýt konzoli
 STR_ABOUT_MENU_NIGHT                                            :Noc
 STR_ABOUT_MENU_VR                                               :Virtuální realita (ve vývoji)
+STR_ABOUT_MENU_SERVER_ADMIN                                     :Admin serveru
 STR_ABOUT_MENU_AI_DEBUG                                         :Ladění AI / herních skriptů
 STR_ABOUT_MENU_SCREENSHOT                                       :Screenshot
 STR_ABOUT_MENU_SHOW_FRAMERATE                                   :Zobrazit počet snímků za sekundu
@@ -3177,6 +3178,29 @@ STR_RAIL_SHARING_LETS_ME                                        :{BLACK}Pustí m
 STR_RAIL_SHARING_OFF                                            :{BLACK}Sdílené koleje jsou v nastavení vypnuté
 STR_RAIL_SHARING_NOBODY                                         :{BLACK}Žádná jiná společnost
 STR_RAIL_SHARING_NOT_YOURS                                      :{ORANGE}Jen ke čtení – nastavuje majitel
+
+# Server admin window (server_admin_gui.cpp)
+STR_SERVER_ADMIN_CAPTION                                        :Admin serveru
+STR_SERVER_ADMIN_SAVE                                           :Uložit hru
+STR_SERVER_ADMIN_SAVE_TOOLTIP                                   :Uloží hru na serveru pod jménem, které zadáš
+STR_SERVER_ADMIN_SAVE_QUERY                                     :Jméno uložené hry na serveru
+STR_SERVER_ADMIN_SAVES                                          :Nahrát save
+STR_SERVER_ADMIN_AUTOSAVES                                      :Nahrát autosave
+STR_SERVER_ADMIN_SAVES_TOOLTIP                                  :Vypíše uložené hry na serveru; kliknutím na jednu se nahraje
+STR_SERVER_ADMIN_PAUSE                                          :Pauza
+STR_SERVER_ADMIN_UNPAUSE                                        :Pokračovat
+STR_SERVER_ADMIN_PAUSE_TOOLTIP                                  :Zastaví nebo pustí hru na serveru pro všechny
+STR_SERVER_ADMIN_SHARING_ON                                     :Sdílení: zapnuto
+STR_SERVER_ADMIN_SHARING_OFF                                    :Sdílení: vypnuto
+STR_SERVER_ADMIN_SHARING_TOOLTIP                                :Zapne nebo vypne sdílení kolejí na serveru
+STR_SERVER_ADMIN_KICK                                           :Vyhodit hráče
+STR_SERVER_ADMIN_KICK_TOOLTIP                                   :Vybereš hráče a server ho odpojí
+STR_SERVER_ADMIN_LIST_TOOLTIP                                   :Klikni na uloženou hru a nahraje se na serveru
+STR_SERVER_ADMIN_LIST_EMPTY                                     :Tady se ukážou uložené hry
+STR_SERVER_ADMIN_LISTING                                        :Čekám na seznam ze serveru… (když nepřijde, server tě ještě nepovolil jako admina)
+STR_SERVER_ADMIN_NOBODY                                         :Žádný jiný hráč není připojený
+STR_SERVER_ADMIN_LOAD_CAPTION                                   :Nahrát hru na serveru
+STR_SERVER_ADMIN_LOAD_QUESTION                                  :Nahrát {RAW_STRING}? Všichni hráči se odpojí a připojí znovu.
 STR_ERROR_RAIL_SHARING_CANT                                     :{WHITE}Sdílení kolejí nejde změnit...
 
 # Network chat

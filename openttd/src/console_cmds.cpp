@@ -203,6 +203,7 @@
 #include "air_map.h"
 #include "misc/endian_buffer.hpp"
 
+#include "server_admin_gui.h"
 #include "safeguards.h"
 
 /* scriptfile handling */
@@ -21149,6 +21150,7 @@ void IConsoleStdLibRegister()
 	IConsole::CmdRegister("testminimalne",           ConTestCoupleMin);
 	IConsole::CmdRegister("testmaximalne",           ConTestCoupleMax);
 	IConsole::CmdRegister("testokno",                ConTestOpenWindow);
+	IConsole::CmdRegister("testadmin", [](std::span<std::string_view> argv) { ServerAdminTest(argv); return true; });
 	IConsole::CmdRegister("testokna",                ConTestRefreshWindows);
 	IConsole::CmdRegister("testcil",                 ConTestRakeCargoDest);
 	IConsole::CmdRegister("testodvoz",               ConTestRequestTow);
@@ -21207,7 +21209,7 @@ void IConsoleStdLibRegister()
 	 * they are cheats. Refused there, as the original game refuses its own such commands (ConHookNoNetwork). */
 	for (auto &[name, cmd] : IConsole::Commands()) {
 		/* 'teststav' only reads and says: allowed in a network game too (the server's console, through its interface). */
-		if (name == "teststav") continue;
+		if (name == "teststav" || name == "testadmin") continue; // testadmin: the admin window exists only in a network game
 		const bool rig = name.starts_with("test") || name == "mmm" || name == "cztr_test" || name == "legacyimport" || name == "iddqd";
 		if (rig && cmd.hook == nullptr) cmd.hook = ConHookNoNetwork;
 	}

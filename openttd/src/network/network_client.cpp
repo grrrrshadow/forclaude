@@ -37,6 +37,7 @@
 #include "table/strings.h"
 
 #include "../settings_func.h"
+#include "../server_admin_gui.h"
 
 #include "../three_d_objects.h"
 
@@ -1174,6 +1175,7 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerRemoteConsoleComm
 	std::string rcon_out = p.Recv_string(NETWORK_RCONCOMMAND_LENGTH);
 
 	IConsolePrint(colour, rcon_out);
+	ServerAdminRconAnswer(rcon_out); // its window, if open (server_admin_gui.cpp)
 
 	return NetworkRecvStatus::Okay;
 }

@@ -816,6 +816,9 @@ enum class WindowClass : uint16_t {
 	 */
 	RailSharing,
 
+	/** The server admin window for a client (server_admin_gui.cpp). */
+	ServerAdmin,
+
 	Invalid = 0xFFFF, ///< Invalid window.
 };
 
