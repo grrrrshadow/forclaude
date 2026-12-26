@@ -9723,7 +9723,9 @@ static void ViewportDoDrawTurned(bool hole_only = false, bool ground_only = fals
 	AutoRestoreBackup field_fences_backup(_draw_fences, false);
 	_vd.dpi = cdpi;
 	double t_collect = 0;
+	uint32_t tiles_done = 0;
 	for (TurnedTile &t : tiles) {
+		FrameDiaryMainProgress(tiles_done++, static_cast<uint32_t>(tiles.size()));
 		double tc0 = TurnedNow();
 		TileType tile_type;
 		_cur_ti.x = t.x * TILE_SIZE;

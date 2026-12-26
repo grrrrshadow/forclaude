@@ -54,6 +54,7 @@ void GiveFreedMemoryBack();
 
 /* The step the main thread is at, for the watch of a freeze (zamrznuti.log, ThreeDGpuWatchFrame()). */
 void FrameDiaryMainStep(const char *what);
+void FrameDiaryMainProgress(uint32_t done, uint32_t all);
 void FrameDiaryMainWindow(int window_class);
 std::string FrameDiaryMainStepText();
 

@@ -400,12 +400,52 @@ void FrameDiaryEyeCard(bool on_card, double prepare_ms, double card_ms, size_t c
 static std::atomic<const char *> _main_step{nullptr};
 static std::atomic<int> _main_step_window{-1};
 static std::atomic<int64_t> _main_step_at{0};
+/* How far the step is, for a step of many alike (the tiles of the turned view): done of all, 0 of 0 none. */
+static std::atomic<uint32_t> _main_done{0}, _main_all{0};
+
+
+/* The steps taken before it (the player's zamrznuti.log, 25. 12.: frames of 9 s in "otoceny pohled: dlazdice" begun
+ * 2 s before -- where the other 7 s went was not seen): the last ones, each with when it began, a ring. */
+static constexpr size_t MAIN_TRAIL = 24;
+static std::array<std::atomic<const char *>, MAIN_TRAIL> _main_trail_step{};
+static std::array<std::atomic<int64_t>, MAIN_TRAIL> _main_trail_at{};
+static std::atomic<size_t> _main_trail_next{0};
 
 /** The main thread about to take a step (a text that lasts: a literal). */
 void FrameDiaryMainStep(const char *what)
 {
+	const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 	_main_step = what;
-	_main_step_at = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+	_main_step_at = now;
+	_main_all = 0;
+	const size_t at = _main_trail_next.fetch_add(1) % MAIN_TRAIL;
+	_main_trail_step[at] = what;
+	_main_trail_at[at] = now;
+}
+
+/** The step the main thread is at has done so many of so many (FrameDiaryMainStep() sets it to none). */
+void FrameDiaryMainProgress(uint32_t done, uint32_t all)
+{
+	_main_done = done;
+	_main_all = all;
+}
+
+/** For the watch of a freeze: the steps before the one it is at, oldest first, each with how long it took. */
+static std::string FrameDiaryMainTrailText(int64_t now)
+{
+	const size_t next = _main_trail_next.load();
+	const size_t count = std::min(next, MAIN_TRAIL);
+	std::string out;
+	for (size_t k = next - count; k < next; k++) {
+		const size_t at = k % MAIN_TRAIL;
+		const char *step = _main_trail_step[at].load();
+		const int64_t from = _main_trail_at[at].load();
+		const int64_t to = k + 1 < next ? _main_trail_at[(k + 1) % MAIN_TRAIL].load() : now;
+		/* Only what took long enough to matter, and the last few whatever they took. */
+		if (to - from < 50 && k + 4 < next) continue;
+		fmt::format_to(std::back_inserter(out), "{}\"{}\" {:.2f} s", out.empty() ? "" : ", ", step != nullptr ? step : "-", (to - from) / 1000.0);
+	}
+	return out;
 }
 
 /** The kind of window the main thread works on now (WindowClass), -1 none. */
@@ -420,8 +460,10 @@ std::string FrameDiaryMainStepText()
 	const char *step = _main_step.load();
 	const int window = _main_step_window.load();
 	const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-	return fmt::format("hlavni vlakno: krok \"{}\"{} pred {:.1f} s", step != nullptr ? step : "-",
-			window >= 0 ? fmt::format(" v okne {}", KindName(window)) : std::string(), (now - _main_step_at.load()) / 1000.0);
+	const uint32_t all = _main_all.load();
+	return fmt::format("hlavni vlakno: krok \"{}\"{}{} pred {:.1f} s; kroky pred tim (nad 0,05 s): {}", step != nullptr ? step : "-",
+			window >= 0 ? fmt::format(" v okne {}", KindName(window)) : std::string(), all != 0 ? fmt::format(" (hotovo {} z {})", _main_done.load(), all) : std::string(),
+			(now - _main_step_at.load()) / 1000.0, FrameDiaryMainTrailText(now));
 }
 
 /** A frame of the drawing done (the main thread): its parts. */
