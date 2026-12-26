@@ -123,8 +123,15 @@ static constexpr float SQUEEZE = 0.70710678f;
 static constexpr int SUPERSAMPLE = 2;
 /** The pictures of a turn of a thing that turns (ThreeDVehicleObject::spin_ticks, the spit of the pub). */
 static constexpr int SPIN_STEPS = 24;
-/** The pictures of the turned view kept: the vehicles ask for the same few over and over. */
-static constexpr size_t PICTURES_KEPT = 1024;
+/**
+ * The pictures of the turned view kept: the vehicles ask for the same few over and over. The memory (PICTURE_BYTES_KEPT)
+ * is what bounds them; this only the count, high: at 1024 a wood's small pictures of trees filled it at 20 MB of the
+ * 128, half of them went and the trees not drawn till made again, over and over (the colleague's look at the Oppo's
+ * snimky.log, 26. 12.: the count a saw from 512 to 1024; the player: "zahazuje a načita furt to same").
+ */
+static constexpr size_t PICTURES_KEPT = 8192;
+/** When full, the longest not asked for go till so many quarters are left: a quarter made again, not half. */
+static constexpr size_t PICTURES_LEFT_QUARTERS = 3;
 /**
  * And no more memory than this for them: a figure close up is a big picture, and one moving is a new picture each frame
  * and each angle -- a flying dragon (120 frames, three times its size on the map) zoomed 16 times in, some 10 MB a
@@ -3077,7 +3084,7 @@ static size_t PictureBytes(const ThreeDModelPicture &p)
 	return (p.pixels.capacity() + p.lit.capacity()) * sizeof(uint32_t);
 }
 
-/** Room for one more picture kept: at PICTURES_KEPT pictures, or PICTURE_BYTES_KEPT of them, the longest not asked for go till half is left. */
+/** Room for one more picture kept: at PICTURES_KEPT pictures, or PICTURE_BYTES_KEPT of them, the longest not asked for go till three quarters are left. */
 static void MakeRoomForPicture()
 {
 	size_t bytes = 0;
@@ -3092,7 +3099,7 @@ static void MakeRoomForPicture()
 	const uint64_t keep_from = std::min(_pictures_pinned_from, _pictures_block_from);
 	size_t count = _object_pictures.size();
 	for (const auto &[used, it] : ages) {
-		if (used >= keep_from || (count <= PICTURES_KEPT / 2 && bytes <= PICTURE_BYTES_KEPT / 2)) break;
+		if (used >= keep_from || (count <= PICTURES_KEPT / 4 * PICTURES_LEFT_QUARTERS && bytes <= PICTURE_BYTES_KEPT / 4 * PICTURES_LEFT_QUARTERS)) break;
 		bytes -= PictureBytes(it->second.picture);
 		count--;
 		_object_pictures.erase(it);
