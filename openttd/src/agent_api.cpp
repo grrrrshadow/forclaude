@@ -50,9 +50,12 @@
 #include "tile_cmd.h"
 #include "tile_map.h"
 #include "timer/timer_game_calendar.h"
+#include "timer/timer_game_economy.h"
 #include "town.h"
 #include "train.h"
 #include "train_cmd.h"
+#include "pbs.h"
+#include "rail_map.h"
 #include "tunnelbridge_cmd.h"
 #include "vehicle_base.h"
 #include "vehicle_cmd.h"
@@ -274,8 +277,15 @@ Answer MapAnswer(const std::map<std::string, std::string> &query)
 			GetTileDesc(tile, td);
 			const std::string what = td.name.has_value() ? *td.name : GetString(td.str, td.dparam);
 			const Owner owner = IsTileType(tile, TileType::Void) || IsTileType(tile, TileType::House) || IsTileType(tile, TileType::Industry) ? INVALID_OWNER : GetTileOwner(tile);
-			s += fmt::format("{}{{\"x\":{},\"y\":{},\"index\":{},\"kind\":{},\"z\":{},\"slope\":{},\"owner\":{},\"what\":{}}}", first ? "" : ",", tx, ty, tile.base(),
-					JsonString(TileKindName(GetTileType(tile))), GetTileZ(tile), to_underlying(GetTileSlope(tile)), owner == INVALID_OWNER ? -1 : static_cast<int>(owner.base()), JsonString(what));
+			/* The rails' booking (path reservation) and the signals: what holds a train at a signal, read on the server too
+			 * (the player, 26. 12.: a train standing at Wrenington behind a booking nobody had). Track bits as numbers:
+			 * 1 X, 2 Y, 4 upper, 8 lower, 16 left, 32 right; signals as the game keeps them (present, states: bit per signal). */
+			std::string rail;
+			if (const TrackBits reserved = GetReservedTrackbits(tile); reserved.Any()) rail += fmt::format(",\"reserved\":{}", reserved.base());
+			if (IsTileType(tile, TileType::Railway) && IsRailDepot(tile)) rail += fmt::format(",\"depot_reserved\":{}", HasDepotReservation(tile) ? "true" : "false");
+			if (IsTileType(tile, TileType::Railway) && HasSignals(tile)) rail += fmt::format(",\"signals_present\":{},\"signals_green\":{}", GetPresentSignals(tile), GetSignalStates(tile));
+			s += fmt::format("{}{{\"x\":{},\"y\":{},\"index\":{},\"kind\":{},\"z\":{},\"slope\":{},\"owner\":{},\"what\":{}{}}}", first ? "" : ",", tx, ty, tile.base(),
+					JsonString(TileKindName(GetTileType(tile))), GetTileZ(tile), to_underlying(GetTileSlope(tile)), owner == INVALID_OWNER ? -1 : static_cast<int>(owner.base()), JsonString(what), rail);
 			first = false;
 		}
 	}
@@ -423,6 +433,24 @@ Answer VehiclesAnswer(const Params &p)
 			order["y"] = TileY(v->dest_tile);
 		}
 		one["order"] = std::move(order);
+		/* A train: what the rescue and the coupling make of it, and where its front stands -- what 'teststav' says, as data. */
+		if (v->type == VehicleType::Train) {
+			const Train *t = Train::From(v);
+			const Train *front = t->GetMovingFront();
+			auto id = [](VehicleID i) { return i == VehicleID::Invalid() ? -1 : static_cast<int>(i.base()); };
+			json tr = {{"front_x", TileX(front->tile)}, {"front_y", TileY(front->tile)}, {"front_track", front->track.base()},
+					{"backwards", t->vehicle_flags.Test(VehicleFlag::DrivingBackwards)}, {"stuck", t->flags.Test(VehicleRailFlag::Stuck)},
+					{"wait_counter", t->wait_counter}, {"sold", t->IsSoldForScrap()}, {"wrecked", t->IsWrecked()}, {"broken_down", t->breakdown_ctr == 1},
+					{"rescue_engine", t->vehicle_flags.Test(VehicleFlag::RescueEngine)}, {"rescue_target", id(t->rescue_target)},
+					{"rescue_hold", to_underlying(t->rescue_hold)}, {"rescue_nopath_tries", t->rescue_nopath_tries},
+					{"couple_target", id(t->couple_target)}, {"couple_claim", id(t->couple_claim)},
+					{"rescue_deadline", t->rescue_deadline.base()}, {"date", TimerGameEconomy::date.base()}};
+			if (t->rescue_home_depot != INVALID_TILE) {
+				tr["home_x"] = TileX(t->rescue_home_depot);
+				tr["home_y"] = TileY(t->rescue_home_depot);
+			}
+			one["train"] = std::move(tr);
+		}
 		/* An aircraft: its state at the airport, at a modular one where it is on it (aircraft_modular.cpp). */
 		if (v->type == VehicleType::Aircraft) {
 			static const std::array<std::string_view, 13> modular_names = {"none", "approach", "landing", "rollout", "taxi", "at stand",

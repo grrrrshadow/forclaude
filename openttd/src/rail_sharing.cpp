@@ -89,25 +89,11 @@ static void SellTrainOffTheMap(Train *v)
 {
 	assert(v->Previous() == nullptr);
 	Money value = 0;
-	std::vector<std::pair<TileIndex, TrackBits>> held;
-	for (Train *u = v; u != nullptr; u = u->Next()) {
-		value += u->value;
-		held.emplace_back(u->tile, u->track);
-	}
+	for (const Train *u = v; u != nullptr; u = u->Next()) value += u->value;
 	const Owner owner = v->owner;
-	if (v->IsFrontEngine()) FreeTrainTrackReservation(v);
-	delete v;
-
+	/* Its ground given back with it, a platform it stood on whole (TakeTrainOffTheLine()). */
+	TakeTrainOffTheLine(v);
 	SubtractMoneyFromCompany(owner, CommandCost(ExpensesType::NewVehicles, -value));
-	for (const auto &[tile, track] : held) {
-		if (!IsValidTile(tile)) continue;
-		if (IsLevelCrossingTile(tile)) UpdateLevelCrossing(tile);
-		if (!IsOwnedTrackTile(tile)) continue;
-		TrackBits tracks = track;
-		tracks &= TRACK_BIT_ALL;
-		for (Track t : tracks) AddTrackToSignalBuffer(tile, t, GetTileOwner(tile));
-		UpdateSignalsInBuffer();
-	}
 }
 
 /**

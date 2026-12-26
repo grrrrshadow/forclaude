@@ -21206,6 +21206,8 @@ void IConsoleStdLibRegister()
 	 * computer only: in a network game the others never see it and the games part (desync), and on a public server
 	 * they are cheats. Refused there, as the original game refuses its own such commands (ConHookNoNetwork). */
 	for (auto &[name, cmd] : IConsole::Commands()) {
+		/* 'teststav' only reads and says: allowed in a network game too (the server's console, through its interface). */
+		if (name == "teststav") continue;
 		const bool rig = name.starts_with("test") || name == "mmm" || name == "cztr_test" || name == "legacyimport" || name == "iddqd";
 		if (rig && cmd.hook == nullptr) cmd.hook = ConHookNoNetwork;
 	}

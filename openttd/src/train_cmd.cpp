@@ -15395,6 +15395,59 @@ static bool IsRailStationPlatformOccupied(TileIndex tile, const Train *ignore)
 }
 
 /**
+ * Take a whole train off the line where it stands -- a sold train or a wreck nobody fetched, a foreign train gone after
+ * its leave ran out (rail_sharing.cpp) -- and give back the ground it held: the road booked ahead of it, the track under
+ * each of its vehicles, and a platform it stood on whole.
+ *
+ * ClearPathReservation() is not this: it is what a train driving on gives back behind its tail, and on a platform it
+ * gives the platform back only as the train leaves its end. A sold train gone from the middle of a platform left the
+ * whole platform booked for good, and the next train stood at the signal before it with nothing there (the player's
+ * server, 26. 12.: "prodany vlak drži reservaci na nádraži wrenington"; rig: sold on a platform, gone, still booked
+ * months later). So the ground is given back after the train is gone, each piece unless another train stands on it.
+ * @param head the train's first vehicle; deleted here
+ */
+void TakeTrainOffTheLine(Train *head)
+{
+	assert(head->Previous() == nullptr);
+	const Owner owner = head->owner;
+	std::vector<std::pair<TileIndex, TrackBits>> held;
+	for (const Train *u = head; u != nullptr; u = u->Next()) held.emplace_back(u->tile, u->track);
+	if (head->IsFrontEngine()) FreeTrainTrackReservation(head);
+	delete head;
+
+	for (const auto &[tile, bits] : held) {
+		if (!IsValidTile(tile) || bits == Track::Depot) continue;
+		if (bits == Track::Wormhole) {
+			if (!IsTileType(tile, TileType::TunnelBridge)) continue;
+			const TileIndex end = GetOtherTunnelBridgeEnd(tile);
+			if (TunnelBridgeIsFree(tile, end).Succeeded()) {
+				SetTunnelBridgeReservation(tile, false);
+				SetTunnelBridgeReservation(end, false);
+				UpdateTunnelBridgeSignals(tile);
+				MarkTileDirtyByTile(tile);
+				MarkTileDirtyByTile(end);
+			}
+			continue;
+		}
+		if (bits.Count() != 1) continue;
+		const Track track = TrackBitsToTrack(bits);
+		const bool other_stands = HasVehicleOnTile(tile, [track](const Vehicle *o) {
+			return o->type == VehicleType::Train && Train::From(o)->track.Test(track);
+		});
+		if (!other_stands && HasReservedTracks(tile, bits)) UnreserveRailTrack(tile, track);
+		if (IsLevelCrossingTile(tile)) UpdateLevelCrossing(tile);
+		if (IsRailStationTile(tile) && !IsRailStationPlatformOccupied(tile)) {
+			const DiagDirection dir = AxisToDiagDir(GetRailStationAxis(tile));
+			SetRailStationPlatformReservation(tile, dir, false);
+			SetRailStationPlatformReservation(tile, ReverseDiagDir(dir), false);
+		}
+		if (_settings_client.gui.show_track_reservation) MarkTileDirtyByTile(tile);
+		SetSignalsOnBothDir(tile, track, owner);
+	}
+	UpdateSignalsInBuffer();
+}
+
+/**
  * Deletes/Clears the last wagon of a crashed train. It takes the engine of the
  * train, then goes to the last wagon and deletes that. Each call to this function
  * will remove the last wagon of a crashed train. If this wagon was on a crossing,
@@ -16870,11 +16923,7 @@ bool Train::Tick()
 			 * of the whole train, which is what he threw away to get it. */
 			LogAnomaly("Vlak {}: prodany vlak mizi z ({},{}) - lhuta na odtah vyprsela. Prodej se neuskutecnil, takze zaplaceno nebylo a nebude. Jel-li pro nej odtah a vzdal to, je duvod v zaznamu vys",
 					this->unitnumber, TileX(this->tile), TileY(this->tile));
-			FreeTrainTrackReservation(this);
-			for (const Train *u = this; u != nullptr; u = u->Next()) {
-				ClearPathReservation(u, u->tile, u->GetVehicleTrackdir());
-			}
-			delete this;
+			TakeTrainOffTheLine(this);
 			return false;
 		}
 
@@ -16894,11 +16943,7 @@ bool Train::Tick()
 				 * wagon at a time as it falls apart, and this one does not
 				 * fall apart. Left reserved, it is a piece of line marked
 				 * taken with nothing on it and nothing coming to release it. */
-				FreeTrainTrackReservation(this);
-				for (const Train *u = this; u != nullptr; u = u->Next()) {
-					ClearPathReservation(u, u->tile, u->GetVehicleTrackdir());
-				}
-				delete this;
+				TakeTrainOffTheLine(this);
 				return false;
 			}
 

@@ -7,11 +7,13 @@
 #   GET  /stav                  stav serveru, build, tary v decouple (velikost, sha256)
 #   GET  /log?n=80              konec deníku serveru a hlídače
 #   GET  /desynclog?kb=256      konec záznamu příkazů pro desync (debug_level desync=1)
+#   GET  /ulozeni               uložené hry serveru (save/ a save/autosave/): jméno, velikost, čas
+#   GET  /ulozeni/<cesta>.sav   stáhne uloženou hru (jen .sav v save/, nic tajného v ní není)
 #   PUT  /decouple/<jmeno>.tar  nahraje tar do baseset/decouple (staré stejné jméno odloží)
 #   POST /odloz/<jmeno>.tar     přesune tar z decouple do /srv/ottd/odlozene (nic se nemaže)
 #   POST /restart               restartuje server hry (načte nové tary)
 #   *    /hra/<cesta>           předá API hry (agent_api, 127.0.0.1:3990), např. POST /hra/console
-import hashlib, hmac, http.client, json, os, re, shutil, subprocess, time
+import hashlib, hmac, http.client, json, os, re, shutil, subprocess, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 D = '/srv/ottd'
@@ -20,6 +22,8 @@ ODLOZENE = D + '/odlozene'
 HRA_API = ('127.0.0.1', 3990)
 MAX_TAR = 600 * 1024 * 1024
 JMENO = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.tar$')
+SAVE = D + '/data/save'
+ULOZENI = re.compile(r'^(autosave/)?[A-Za-z0-9][A-Za-z0-9 ._-]{0,100}\.sav$')
 
 with open('/etc/hra-ovladac/heslo', encoding='ascii') as f:
     HESLO = f.read().strip().encode()
@@ -110,6 +114,33 @@ class Ovladac(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(data)
                 return
+            if m == 'GET' and cesta == '/ulozeni':
+                # Ulozene hry serveru, nejnovejsi prvni: at se da hra nacist v testovaci sestave (stav kolejí, vlaků).
+                hry = []
+                for pod in ('', 'autosave/'):
+                    adr = os.path.join(SAVE, pod)
+                    if not os.path.isdir(adr):
+                        continue
+                    for n in os.listdir(adr):
+                        p = os.path.join(adr, n)
+                        if ULOZENI.match(pod + n) and os.path.isfile(p):
+                            st = os.stat(p)
+                            hry.append({'jmeno': pod + n, 'velikost': st.st_size, 'cas': time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(st.st_mtime))})
+                hry.sort(key=lambda h: h['cas'], reverse=True)
+                return self.odpoved(200, {'ulozeni': hry})
+            if m == 'GET' and cesta.startswith('/ulozeni/'):
+                jmeno = urllib.parse.unquote(cesta[len('/ulozeni/'):])
+                p = os.path.join(SAVE, jmeno)
+                if not ULOZENI.match(jmeno) or '..' in jmeno or not os.path.isfile(p):
+                    return self.odpoved(404, {'chyba': 'takova ulozena hra neni'})
+                with open(p, 'rb') as f:
+                    data = f.read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/octet-stream')
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
             if m == 'PUT' and cesta.startswith('/decouple/'):
                 jmeno = cesta[len('/decouple/'):]
                 if not JMENO.match(jmeno):
@@ -144,7 +175,7 @@ class Ovladac(BaseHTTPRequestHandler):
                 return self.odpoved(200, {'odlozeno': self.odloz(cil)})
             if m == 'POST' and cesta == '/restart':
                 return self.odpoved(200, {'restart': spust('sudo', '-n', '/usr/bin/systemctl', 'restart', 'ottd') or 'ok'})
-            return self.odpoved(404, {'chyba': 'neznamy prikaz', 'prikazy': ['GET /stav', 'GET /log?n=', 'GET /desynclog?kb=', 'PUT /decouple/<jmeno>.tar', 'POST /odloz/<jmeno>.tar', 'POST /restart', '* /hra/<cesta>']})
+            return self.odpoved(404, {'chyba': 'neznamy prikaz', 'prikazy': ['GET /stav', 'GET /log?n=', 'GET /desynclog?kb=', 'GET /ulozeni', 'GET /ulozeni/<jmeno>.sav', 'PUT /decouple/<jmeno>.tar', 'POST /odloz/<jmeno>.tar', 'POST /restart', '* /hra/<cesta>']})
         except Exception as e:
             return self.odpoved(500, {'chyba': str(e)})
 
