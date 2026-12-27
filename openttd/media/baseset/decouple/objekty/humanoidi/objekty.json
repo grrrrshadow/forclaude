@@ -363,6 +363,30 @@
    "ruce_nahoru": {
     "kotva": "chodidla",
     "popis": "zasažená bez zbraně zvedne ruce: nadloktí do stran, předloktí nahoru, dlaně u hlavy (bez míče)"
+   },
+   "chuze_kouri": {
+    "kotva": "chodidla",
+    "smycka": true,
+    "krok_m": 2.0,
+    "doba_s": 2.0,
+    "popis": "chůze a kouření: 2× kolo chuze, pravá ruka (rameno až ruka) jako v kouri ve stejném čase",
+    "predmet": {
+     "soubor": "dzoint.glb",
+     "jmeno": "dzoint",
+     "kost": "RightHand",
+     "poloha": [
+      0.0003,
+      -0.0007,
+      0.0747
+     ],
+     "rotace": [
+      0.47502,
+      0.52701,
+      0.65256,
+      0.26605
+     ],
+     "poznamka": "velký džoint (trychtýř) v pravé ruce, jen v pohybu kouri: poloha a rotace (x, y, z, w) v rámu kosti RightHand (glTF), jde s rukou"
+    }
    }
   },
   "autor": "grrrrf: postavy/kostra_pozy.py (pózy a chůze udělané na College Girl)",

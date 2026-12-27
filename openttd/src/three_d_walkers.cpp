@@ -1523,6 +1523,7 @@ static std::string_view NetworkWalkerMotion(NetworkWalkerAction a)
 		case NetworkWalkerAction::Waves: return "ruce_nahoru";
 		case NetworkWalkerAction::Hit: return "ruce_nahoru";
 		case NetworkWalkerAction::Handshake: return "plati";
+		case NetworkWalkerAction::WalksSmoking: return "chuze_kouri";
 		default: return "stoji";
 	}
 }

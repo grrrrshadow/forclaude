@@ -911,7 +911,8 @@ struct FirstPersonWindow : Window {
 	uint last_health = WALKER_HEALTH_MAX; ///< the health at the last step: less now, it was hit (hit_time)
 	double hit_time = 0;                 ///< seconds more it raises its hands, hit with nothing in them (the others see it)
 	/* A gesture of the inventory (the player: "gesta na konci inventáře: kouření, mávání, podání ruky"): the others see
-	 * it while the walker stands with nothing in its hands; a step or a weapon taken ends it. */
+	 * it while the walker has nothing in its hands, smoking walking too; a weapon taken or another gesture ends it,
+	 * smoking only that or its line clicked again (GestureSeconds()). */
 	NetworkWalkerAction gesture = NetworkWalkerAction::Stands;
 	double gesture_time = 0;             ///< seconds more of it
 	std::map<ClientID, bool> bump_armed; ///< whether bumping into each other player would offer a meeting now (BumpOthers())
@@ -1925,14 +1926,15 @@ struct FirstPersonWindow : Window {
 			st.action = NetworkWalkerAction::Aims;
 		} else if (this->hit_time > 0 && st.held.empty()) {
 			st.action = NetworkWalkerAction::Hit;
-		} else if (this->gesture_time > 0 && st.held.empty() && !moved) {
-			st.action = this->gesture;
-		} else {
-			if (this->gesture_time > 0 && moved) {
-				this->gesture_time = 0; // a step: the gesture is over (a weapon still being put away only waits)
-				this->gesture = NetworkWalkerAction::Stands;
-				InvalidateWindowData(WindowClass::WalkerInventory, 0);
+		} else if (this->gesture_time > 0 && st.held.empty()) {
+			/* Walking it goes on (the player, 27. 12.: "chtěl bych při kouřeni chodit"): smoking walks smoking, the
+			 * others walk and are made again standing. */
+			if (!moved) {
+				st.action = this->gesture;
+			} else {
+				st.action = this->gesture == NetworkWalkerAction::Smokes ? NetworkWalkerAction::WalksSmoking : NetworkWalkerAction::Walks;
 			}
+		} else {
 			st.action = moved ? NetworkWalkerAction::Walks : NetworkWalkerAction::Stands;
 		}
 		NetworkSendOwnWalker(st);
@@ -4354,10 +4356,13 @@ WalkerItem FirstPersonWeaponInHand()
  * A weapon clicked in the inventory (walker_inventory_gui.cpp; the player, 17. 10.: "a click on a thing in the inventory
  * does not use it, I want to take the bow in my hand"): into the hand, as its key does; the one in the hand put away.
  */
-/** How long each gesture lasts, seconds. */
+/**
+ * How long each gesture lasts, seconds (the player, 27. 12.: "kouřeni nekonečne ... sam si kouřeni vypnu ... ostatni gesta
+ * 3 vteřiny je malo, dej 20 vteřin, když vytahne zbraň nebo dá jiné gesto tak gesto skonči").
+ */
 static double GestureSeconds(NetworkWalkerAction g)
 {
-	return g == NetworkWalkerAction::Smokes ? 8.0 : 3.0;
+	return g == NetworkWalkerAction::Smokes ? std::numeric_limits<double>::infinity() : 20.0;
 }
 
 /** A gesture of the inventory made by the walker of the view from the first person, or ended when it makes it already. */
