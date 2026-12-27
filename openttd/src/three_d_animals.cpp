@@ -47,6 +47,7 @@
 #include "company_base.h"
 #include "company_func.h"
 #include "walker_cmd.h"
+#include "network/network_creatures.h"
 #include "core/random_func.hpp"
 #include "timer/timer.h"
 #include "timer/timer_game_tick.h"
@@ -164,6 +165,7 @@ enum class State : uint8_t {
 };
 
 struct Beast {
+	uint32_t id = 0;       ///< its number, the same on every computer of a network game (network_creatures.h)
 	std::string kind;      ///< its ThreeDAnimal
 	Place place = Place::Street;
 	State state = State::Idle;
@@ -205,6 +207,9 @@ struct Beast {
 };
 
 std::vector<Beast> _beasts;
+uint32_t _last_id = 0;            ///< the last beast's number (Beast::id)
+/** The beasts of the host as it tells them in parts (ReadThreeDAnimals()): all of them gathered till the last part. */
+std::vector<Beast> _beasts_heard;
 bool _walker_moving = false;      ///< the walker walked a moment ago (its dog goes before it; standing, it rests)
 double _walker_heading = 0;       ///< the way the walker faces, radians
 double _walker_last_x = 0, _walker_last_y = 0; ///< where the walker was the tick before
@@ -1092,8 +1097,15 @@ void Unstick(Beast &b, const ThreeDAnimal &a, uint64_t now)
 	}
 }
 
-void Update(Beast &b, const ThreeDAnimal &a, uint64_t now, bool walker, double wx, double wy)
+/**
+ * A beast's step: it goes for, runs from or looks at the walker nearest it, this player's or another's
+ * (CreatureTargets()), and hurts that one (HurtCreatureTarget()); this player's dog and nurse go with its own.
+ * @param t the walker, nullptr none out
+ */
+void Update(Beast &b, const ThreeDAnimal &a, uint64_t now, const CreatureTarget *t)
 {
+	const bool walker = t != nullptr;
+	const double wx = walker ? t->x : 0, wy = walker ? t->y : 0;
 	if (b.place == Place::Grave && (b.state == State::Idle || b.state == State::Wander) && !b.angry) {
 		GraveGhost(b, a, now);
 		return;
@@ -1174,7 +1186,7 @@ void Update(Beast &b, const ThreeDAnimal &a, uint64_t now, bool walker, double w
 			const bool blow = frames ? FrameOf(b, now) >= f->frames * 5 / 8 : now - b.pose_start >= 18;
 			if (!b.struck && blow) {
 				b.struck = true;
-				if (dist_m <= reach_m + 1.0) _damage += BlowOf(a);
+				if (dist_m <= reach_m + 1.0) HurtCreatureTarget(*t, BlowOf(a));
 			}
 			if (PoseDone(b, now)) {
 				b.state = State::Chase;
@@ -1259,6 +1271,7 @@ const ThreeDAnimal *PickKind(const Town *t, TileIndex tile, uint8_t where, std::
 Beast &Put(const ThreeDAnimal &a, Place place, double x, double y, double up, double heading, uint64_t now)
 {
 	Beast &b = _beasts.emplace_back();
+	b.id = ++_last_id;
 	b.kind = a.name;
 	b.place = place;
 	b.x = b.home_x = b.tx = x;
@@ -1795,6 +1808,9 @@ void KeepCarer(bool walker, double wx, double wy, uint64_t now)
 	b.state = State::Follow;
 }
 
+void SpawnAbout(TileIndex middle, bool night, uint64_t now);
+void WriteAnimalsOut(bool all, const std::vector<CreatureTarget> &targets);
+
 /** Every tick: they live on; those left far behind go; now and then one more where a place has fewer than it keeps. */
 const IntervalTimer<TimerGameTick> _animals_timer({TimerGameTick::Priority::None, 1}, [](auto) {
 	const TileIndex middle = _game_mode == GameMode::Normal ? ThreeDLifeMiddle() : INVALID_TILE;
@@ -1810,6 +1826,17 @@ const IntervalTimer<TimerGameTick> _animals_timer({TimerGameTick::Priority::None
 	double wx = 0, wy = 0;
 	const bool walker = FirstPersonWalkerAt(wx, wy);
 	const bool night = IsNightNow();
+	/* A network game: the host runs them about every player's walker (network_creatures.h), the others draw them as
+	 * the host tells them; each player's own dog and nurse its own computer runs. */
+	const bool here = NetworkCreaturesHere();
+	const std::vector<CreatureTarget> targets = CreatureTargets();
+	const CreatureTarget own{ClientID::Invalid, wx, wy};
+	std::vector<TileIndex> middles{middle};
+	for (const CreatureTarget &ct : targets) {
+		if (ct.client == ClientID::Invalid) continue;
+		const TileIndex m = TileVirtXY(static_cast<int>(std::clamp(ct.x, 0.0, (Map::SizeX() - 1.0) * TILE_SIZE)), static_cast<int>(std::clamp(ct.y, 0.0, (Map::SizeY() - 1.0) * TILE_SIZE)));
+		if (std::ranges::none_of(middles, [&](TileIndex o) { return DistanceManhattan(o, m) < 4; })) middles.push_back(m);
+	}
 	if (walker) {
 		if (std::hypot(wx - _walker_last_x, wy - _walker_last_y) > 0.01) _walker_moved = now;
 		_walker_last_x = wx;
@@ -1823,8 +1850,22 @@ const IntervalTimer<TimerGameTick> _animals_timer({TimerGameTick::Priority::None
 	for (auto it = _beasts.begin(); it != _beasts.end();) {
 		Beast &b = *it;
 		const ThreeDAnimal *a = KindOf(b);
+		const bool personal = b.place == Place::Pet || b.place == Place::Carer;
+		/* The host's: only their frames go on here. */
+		if (!here && !personal) {
+			if (a != nullptr) {
+				const int oframe = b.frame;
+				b.frame = FrameOf(b, now);
+				if (b.frame != oframe) MarkDirty(b, *a);
+				b.zf = FirstPersonGroundZ(b.x, b.y) + b.up;
+				b.z = static_cast<int>(std::lround(b.zf));
+			}
+			++it;
+			continue;
+		}
 		const TileIndex at = TileVirtXY(static_cast<int>(std::clamp(b.x, 0.0, (Map::SizeX() - 1.0) * TILE_SIZE)), static_cast<int>(std::clamp(b.y, 0.0, (Map::SizeY() - 1.0) * TILE_SIZE)));
-		const bool gone = a == nullptr || (b.place != Place::Pet && b.place != Place::Carer && DistanceManhattan(at, middle) > GONE) || (b.state == State::Dead && now >= b.until) ||
+		const bool far = std::ranges::all_of(middles, [&](TileIndex m) { return DistanceManhattan(at, m) > GONE; });
+		const bool gone = a == nullptr || (!personal && far) || (b.state == State::Dead && now >= b.until) ||
 				((b.place == Place::Ghost || b.place == Place::Rail || b.place == Place::ForestNight || b.place == Place::Church || b.place == Place::Grave) && !a->OutNow(night)) || (b.place == Place::Seller && now >= b.until && b.state == State::Idle) ||
 				(b.place == Place::Church && !IsChurchNorthTile(b.church)) || (b.place == Place::Grave && GetThreeDLighthouse(b.church) == nullptr) || (b.place == Place::Nurse && b.church != INVALID_TILE && !IsChurchNorthTile(b.church));
 		if (gone) {
@@ -1836,7 +1877,15 @@ const IntervalTimer<TimerGameTick> _animals_timer({TimerGameTick::Priority::None
 		const double ox = b.x, oy = b.y, oh = b.heading;
 		const int oframe = b.frame;
 		const std::string opose = b.pose;
-		Update(b, *a, now, walker, wx, wy);
+		const CreatureTarget *nearest = nullptr;
+		if (personal) {
+			if (walker) nearest = &own;
+		} else {
+			for (const CreatureTarget &ct : targets) {
+				if (nearest == nullptr || std::hypot(ct.x - b.x, ct.y - b.y) < std::hypot(nearest->x - b.x, nearest->y - b.y)) nearest = &ct;
+			}
+		}
+		Update(b, *a, now, nearest);
 		b.frame = FrameOf(b, now);
 		const bool moved = b.x != ox || b.y != oy || b.heading != oh || b.frame != oframe || b.pose != opose;
 		if (moved) MarkDirty(b, *a);
@@ -1846,7 +1895,17 @@ const IntervalTimer<TimerGameTick> _animals_timer({TimerGameTick::Priority::None
 		++it;
 	}
 
-	if (now % 29 != 0) return;
+	/* The others told where they are (network_creatures.h): all of them now and then, the ones that matter often. */
+	if (here && NetworkCreaturesShared() && now % NETWORK_CREATURES_NEAR_TICKS == 0) WriteAnimalsOut(now % NETWORK_CREATURES_ALL_TICKS == 0, targets);
+	if (!here || now % 29 != 0) return;
+	/* About each player's walker in turn (the host's own middle first). */
+	const TileIndex middle_now = middles[(now / (29 * 14)) % middles.size()];
+	SpawnAbout(middle_now, night, now);
+});
+
+/** Now and then one more where a place about a middle has fewer than it keeps. */
+void SpawnAbout(TileIndex middle, bool night, uint64_t now)
+{
 	/* The town nearest the middle, within reach; the ghosts of the railway lines come out of the towns too, with the
 	 * nearest town's land (its kind of towns, its theme). */
 	const Town *t = ClosestTownFromTile(middle, TOWN_REACH);
@@ -1870,7 +1929,7 @@ const IntervalTimer<TimerGameTick> _animals_timer({TimerGameTick::Priority::None
 	const uint kept = w.place == Place::Church ? (night ? ChurchesNear(middle) : 0u) : w.place == Place::Grave ? (night ? GravesNear(middle) : 0u) : w.place == Place::Farm ? static_cast<uint>(FarmsNear(middle).size()) * w.kept :
 			w.place == Place::Pasture ? static_cast<uint>(PasturesNear(middle).size()) * w.kept : w.place == Place::Nurse ? NursesNear(middle) : w.kept;
 	if (Count(w.place) < kept) Spawn(w.place, middle, t != nullptr ? t : any, night, now);
-});
+}
 
 /** The figure of its pose and the frame of it: its pose's, or a passage into it from the one before (with bones, as the dragons'). */
 std::string Figure(const Beast &b, int &frame)
@@ -1896,6 +1955,21 @@ float Facing(const Beast &b)
 bool Hittable(const Beast &b)
 {
 	return b.place != Place::Pet && b.place != Place::Seller && b.place != Place::Nurse && b.place != Place::Carer && !b.inside && b.state != State::Dying && b.state != State::Dead;
+}
+
+void Strike(Beast &b, int damage);
+
+/** One hit by this player: struck here when this computer runs them (or its own dog, nurse), else the host told (HitAnimal). */
+void StrikeOrTell(Beast &b, int damage)
+{
+	if (NetworkCreaturesHere() || b.place == Place::Pet || b.place == Place::Carer) {
+		Strike(b, damage);
+		return;
+	}
+	CreatureWriter w;
+	w.U32(b.id);
+	w.U8(static_cast<uint8_t>(std::clamp(damage, 0, 255)));
+	NetworkSendCreatures(ClientID::Invalid, NetworkCreatureTopic::HitAnimal, w.data);
 }
 
 /** One hit: so much less health; it falls after its last; one provoked fights from now on, a peaceful one runs. */
@@ -1958,7 +2032,158 @@ bool InBody(const Beast &b, const ThreeDAnimal &a, double x, double y, double z,
 	return z >= b.z - (0.3 + more_m) * OBJECT_HEIGHT_PER_METRE && z <= b.z + (a.size[2] * k + more_m) * OBJECT_HEIGHT_PER_METRE;
 }
 
+/** A beast as the others are told of it. */
+void WriteBeast(CreatureWriter &w, const Beast &b, uint64_t now)
+{
+	w.U32(b.id);
+	w.Str(b.kind);
+	w.U8(static_cast<uint8_t>(b.place));
+	w.U8(static_cast<uint8_t>(b.state));
+	w.Str(b.pose);
+	w.U16(static_cast<uint16_t>(std::min<uint64_t>(now - std::min(now, b.pose_start), 65535)));
+	w.U16(static_cast<uint16_t>(std::clamp(b.pace * 100.0, 0.0, 65535.0)));
+	w.Str(b.from_pose);
+	w.U8(static_cast<uint8_t>(std::clamp(b.from_frame, 0, 255)));
+	w.Place(b.x);
+	w.Place(b.y);
+	w.Signed(b.up, 16.0);
+	w.U16(static_cast<uint16_t>(std::lround(std::remainder(b.heading, 2 * M_PI) / (2 * M_PI) * 65536.0) & 0xFFFF));
+	w.U8(static_cast<uint8_t>(std::clamp(b.health, 0, 255)));
+	w.U8((b.inside ? 1 : 0) | (b.angry ? 2 : 0));
+	w.U8(static_cast<uint8_t>(std::min<size_t>(b.offer.size(), 8)));
+	for (size_t i = 0; i < b.offer.size() && i < 8; i++) w.Str(b.offer[i]);
+}
+
+/** A beast as the host told of it; false the message spoilt. */
+bool ReadBeast(CreatureReader &r, Beast &b, uint64_t now)
+{
+	b.id = r.U32();
+	b.kind = r.Str();
+	b.place = static_cast<Place>(r.U8());
+	b.state = static_cast<State>(std::min<uint8_t>(r.U8(), static_cast<uint8_t>(State::Dead)));
+	b.pose = r.Str();
+	const uint age = r.U16();
+	b.pose_start = now - std::min<uint64_t>(now, age);
+	b.pace = r.U16() / 100.0;
+	b.from_pose = r.Str();
+	b.from_frame = r.U8();
+	b.x = r.Place();
+	b.y = r.Place();
+	b.up = r.Signed(16.0);
+	b.heading = static_cast<int16_t>(r.U16()) / 65536.0 * 2 * M_PI;
+	b.health = r.U8();
+	const uint8_t flags = r.U8();
+	b.inside = (flags & 1) != 0;
+	b.angry = (flags & 2) != 0;
+	const uint offers = r.U8();
+	for (uint i = 0; i < offers && r.ok; i++) b.offer.push_back(r.Str());
+	if (!r.ok) return false;
+	b.frame = FrameOf(b, now);
+	b.zf = FirstPersonGroundZ(b.x, b.y) + b.up;
+	b.z = static_cast<int>(std::lround(b.zf));
+	return true;
+}
+
+/**
+ * The beasts to the others (Animals): the two synchronisations of network_creatures.h, in as many parts as they need
+ * (flags: 1 all of them, 2 the first part, 4 the last).
+ */
+void WriteAnimalsOut(bool all, const std::vector<CreatureTarget> &targets)
+{
+	const uint64_t now = TimerGameTick::counter;
+	std::vector<const Beast *> told;
+	for (const Beast &b : _beasts) {
+		if (b.place == Place::Pet || b.place == Place::Carer) continue;
+		const bool matters = b.state == State::Chase || b.state == State::Attack || b.state == State::Flee || b.state == State::Dying || CreatureNearTargets(b.x, b.y, targets);
+		if (all || matters) told.push_back(&b);
+	}
+	if (told.empty() && !all) return;
+	size_t at = 0;
+	bool first = true;
+	do {
+		CreatureWriter body;
+		uint8_t n = 0;
+		while (at < told.size() && n < 255) {
+			CreatureWriter one;
+			WriteBeast(one, *told[at], now);
+			if (body.data.size() + one.data.size() + 3 > NETWORK_CREATURES_MAX_BYTES) break;
+			body.data.insert(body.data.end(), one.data.begin(), one.data.end());
+			at++;
+			n++;
+		}
+		if (n == 0 && at < told.size()) at++; // one too big to tell: left out
+		CreatureWriter w;
+		w.U8((all ? 1 : 0) | (first ? 2 : 0) | (at >= told.size() ? 4 : 0));
+		w.U8(n);
+		w.data.insert(w.data.end(), body.data.begin(), body.data.end());
+		NetworkSendCreatures(ClientID::Invalid, NetworkCreatureTopic::Animals, w.data);
+		first = false;
+	} while (at < told.size());
+}
+
 } // namespace
+
+/** The beasts as the host told them (Animals): the priority ones in the place of theirs, all of them at the last part. */
+void ReadThreeDAnimals(CreatureReader &r)
+{
+	const uint64_t now = TimerGameTick::counter;
+	const uint8_t flags = r.U8();
+	const uint n = r.U8();
+	std::vector<Beast> heard;
+	for (uint i = 0; i < n && r.ok; i++) {
+		Beast b;
+		if (!ReadBeast(r, b, now)) break;
+		if (b.place == Place::Pet || b.place == Place::Carer || KindOf(b) == nullptr) continue;
+		_last_id = std::max(_last_id, b.id);
+		heard.push_back(std::move(b));
+	}
+	if (!r.ok) return;
+	auto mark = [](const Beast &b) {
+		if (const ThreeDAnimal *a = KindOf(b); a != nullptr) MarkDirty(b, *a);
+	};
+	if ((flags & 1) != 0) {
+		if ((flags & 2) != 0) _beasts_heard.clear();
+		for (Beast &b : heard) _beasts_heard.push_back(std::move(b));
+		if ((flags & 4) == 0) return;
+		/* The last part: the host's list as it is, this player's own dog and nurse kept. */
+		for (const Beast &b : _beasts) mark(b);
+		std::erase_if(_beasts, [](const Beast &b) { return b.place != Place::Pet && b.place != Place::Carer; });
+		for (Beast &b : _beasts_heard) _beasts.push_back(std::move(b));
+		_beasts_heard.clear();
+		for (const Beast &b : _beasts) mark(b);
+		return;
+	}
+	for (Beast &h : heard) {
+		auto it = std::ranges::find(_beasts, h.id, &Beast::id);
+		if (it != _beasts.end() && it->place != Place::Pet && it->place != Place::Carer) {
+			mark(*it);
+			*it = std::move(h);
+			mark(*it);
+		} else if (it == _beasts.end()) {
+			_beasts.push_back(std::move(h));
+			mark(_beasts.back());
+		}
+	}
+}
+
+/** The rig ("mptest zvirata"): the beasts as this computer has them, by their numbers. */
+std::string DescribeThreeDAnimalIds()
+{
+	std::vector<const Beast *> sorted;
+	for (const Beast &b : _beasts) sorted.push_back(&b);
+	std::ranges::sort(sorted, {}, &Beast::id);
+	std::string out = fmt::format("{} zvirat", sorted.size());
+	for (const Beast *b : sorted) out += fmt::format("; {} {} {:.1f},{:.1f} z{}", b->id, b->kind, b->x / TILE_SIZE, b->y / TILE_SIZE, b->health);
+	return out;
+}
+
+/** A player hit a beast (HitAnimal): on the host it is struck. */
+void HitThreeDAnimalById(uint32_t id, int damage)
+{
+	for (Beast &b : _beasts) {
+		if (b.id == id && Hittable(b)) Strike(b, std::clamp(damage, 0, 30));
+	}
+}
 
 /**
  * The dogs, the animals and the ghosts on the map, as figures at their "meritko", three times that (the sellers, people,
@@ -2099,7 +2324,7 @@ bool HitThreeDAnimal(double x, double y, double heading, double reach_m, int dam
 		if (gap_m > reach_m) continue;
 		const double off = std::abs(std::remainder(std::atan2(dy, dx) - heading, 2 * M_PI));
 		if (off > 70.0 * M_PI / 180.0) continue;
-		Strike(b, damage);
+		StrikeOrTell(b, damage);
 		return true;
 	}
 	return false;
@@ -2111,7 +2336,7 @@ bool HitThreeDAnimalAt(double x, double y, double z, int damage)
 	for (Beast &b : _beasts) {
 		const ThreeDAnimal *a = KindOf(b);
 		if (a == nullptr || !Hittable(b) || !InBody(b, *a, x, y, z, 0)) continue;
-		Strike(b, damage);
+		StrikeOrTell(b, damage);
 		return true;
 	}
 	return false;
@@ -2124,7 +2349,7 @@ int BlastThreeDAnimals(double x, double y, double z, double radius_m, int damage
 	for (Beast &b : _beasts) {
 		const ThreeDAnimal *a = KindOf(b);
 		if (a == nullptr || !Hittable(b) || !InBody(b, *a, x, y, z, radius_m)) continue;
-		Strike(b, damage);
+		StrikeOrTell(b, damage);
 		struck++;
 	}
 	return struck;

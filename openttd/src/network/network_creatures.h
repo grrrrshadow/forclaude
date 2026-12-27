@@ -101,5 +101,7 @@ void AddThreeDCreatureDamage(uint damage);
 void WriteThreeDWitches(CreatureWriter &w, bool all, const std::vector<CreatureTarget> &targets);
 void ReadThreeDWitches(CreatureReader &r);
 void HitThreeDWitchById(uint32_t id);
+void ReadThreeDAnimals(CreatureReader &r);
+void HitThreeDAnimalById(uint32_t id, int damage);
 
 #endif /* NETWORK_CREATURES_H */
