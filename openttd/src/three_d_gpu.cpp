@@ -159,6 +159,8 @@ static bool _gpu_died_note = false; ///< the player not told of it yet
  * and so for good -- each diary says it again (SHARE_OFF) for the next start. The view from the eyes is read back. */
 static bool _gpu_no_share = false;
 static constexpr std::string_view SHARE_OFF = "sdileni s ovladacem videa vypnuto (pri nem hra jednou spadla)";
+/* The card's context the first one of Windows, not the core of 3.3 (WGL): the start tried so again (GpuThreadMain()). */
+[[maybe_unused]] static bool _gpu_no_core = false;
 
 static std::string DiaryPath(bool last)
 {
@@ -3087,7 +3089,8 @@ bool StartContext(std::string &why)
 	_gpu_rc = first;
 	/* The core of 3.3 where the driver has it (Mesa under Wine gives only 2.1 or 3.0 else); the first context else. */
 	using CreateContextAttribs = HGLRC (WINAPI *)(HDC, HGLRC, const int *);
-	auto create = reinterpret_cast<CreateContextAttribs>(GetGlProc("wglCreateContextAttribsARB"));
+	auto create = _gpu_no_core ? nullptr : reinterpret_cast<CreateContextAttribs>(GetGlProc("wglCreateContextAttribsARB"));
+	if (_gpu_no_core) Diary("kontext bez core 3.3 (prvni kontext Windows)", true);
 	if (create != nullptr) {
 		const int attributes[] = {0x2091 /* WGL_CONTEXT_MAJOR_VERSION_ARB */, 3, 0x2092 /* WGL_CONTEXT_MINOR_VERSION_ARB */, 3,
 				0x9126 /* WGL_CONTEXT_PROFILE_MASK_ARB */, 0x0001 /* WGL_CONTEXT_CORE_PROFILE_BIT_ARB */, 0};
@@ -9133,10 +9136,27 @@ void GpuThreadMain()
 	_diary_tail = 0;
 	_diary_pictures = 0;
 	Diary("OpenTTD Decouple: denik graficke karty (3D obrazky)", true);
-	try {
-		ok = StartCard(why, describe);
-	} catch (...) {
-		why = "failed at the start";
+	/* A card that made the shaders and linked them into no program (Gladio of Winlator, the player's Oppo A18, 27. 12.:
+	 * "attached 0" -- the program had none of them, no error of GL) tried again: its context its own, not sharing the
+	 * video driver's; then the first context of Windows, not the core of 3.3. */
+	for (int attempt = 0;; attempt++) {
+		try {
+			ok = StartCard(why, describe);
+		} catch (...) {
+			why = "failed at the start";
+		}
+		if (ok || _gpu_stop || attempt >= 2 || !why.starts_with("a program not linked")) break;
+		Diary("karta nekresli: " + why, true);
+		Step("konec karty pred dalsim pokusem");
+		EndContext();
+		if (!_gpu_no_share) {
+			_gpu_no_share = true;
+			Diary("dalsi pokus: kontext karty vlastni, nesdileny s ovladacem videa", true);
+		} else {
+			_gpu_no_core = true;
+			Diary("dalsi pokus: prvni kontext, bez core 3.3", true);
+		}
+		why.clear();
 	}
 	{
 		std::lock_guard lock(_gpu_mutex);
