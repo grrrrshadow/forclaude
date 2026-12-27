@@ -54,6 +54,9 @@
 #	define THREE_D_GPU_EGL
 #	include "library_loader.h"
 #endif
+#ifndef _WIN32
+#	include <unistd.h>
+#endif
 
 #include "safeguards.h"
 
@@ -959,6 +962,28 @@ size_t _card_budget = GPU_BYTES_KEPT; ///< over this much the card lets go of wh
 constexpr size_t GPU_BYTES_AT_MOST = 3072u * 1024 * 1024;
 constexpr size_t GPU_BYTES_AT_MOST_SHARED = 1536u * 1024 * 1024;
 size_t _card_at_most = GPU_BYTES_AT_MOST;
+
+/**
+ * The memory of the computer or the phone, bytes; 0 not known. Under Winlator it is the phone's (the player's Oppo A18,
+ * 27. 12.: 4 GB, the game holding 1288 MB and Android ending Winlator for want of memory, "LOW_MEMORY", turning about
+ * from the eyes on the card through zink).
+ */
+static uint64_t SystemMemoryBytes()
+{
+#if defined(THREE_D_GPU_WGL)
+	MEMORYSTATUSEX status{};
+	status.dwLength = sizeof(status);
+	if (GlobalMemoryStatusEx(&status)) return status.ullTotalPhys;
+	return 0;
+#elif defined(_WIN32)
+	return 0;
+#else
+	const long pages = sysconf(_SC_PHYS_PAGES), page = sysconf(_SC_PAGESIZE);
+	return pages > 0 && page > 0 ? static_cast<uint64_t>(pages) * static_cast<uint64_t>(page) : 0;
+#endif
+}
+/** A card whose memory is the system's keeps so many parts of it at most (GPU_BYTES_KEPT_SHARED, GPU_BYTES_AT_MOST_SHARED): a twelfth of a 4 GB phone 340 MB, a sixth 680 MB. */
+static constexpr uint64_t SHARED_KEPT_PART = 12, SHARED_AT_MOST_PART = 6;
 /** Not drawn for so long, a thing may be let go of when the card holds more than _card_budget. */
 constexpr std::chrono::seconds CARD_KEPT_SECONDS{20};
 /** When each value of _card_clock began (TrimCard()), the oldest first: how long ago a thing was drawn last. */
@@ -3721,6 +3746,13 @@ bool StartCard(std::string &why, std::string &describe)
 		if (name.find(shared) != std::string_view::npos) {
 			_card_budget = GPU_BYTES_KEPT_SHARED;
 			_card_at_most = GPU_BYTES_AT_MOST_SHARED;
+			/* As little as the phone's memory asks: the game and its 3D data take the rest of it. */
+			if (const uint64_t memory = SystemMemoryBytes(); memory > 0) {
+				_card_budget = static_cast<size_t>(std::min<uint64_t>(_card_budget, memory / SHARED_KEPT_PART));
+				_card_at_most = static_cast<size_t>(std::min<uint64_t>(_card_at_most, memory / SHARED_AT_MOST_PART));
+			}
+			Diary(fmt::format("karta bez vlastni pameti: pamet systemu {} MB, drzi {} MB, nejvic {} MB", SystemMemoryBytes() >> 20, _card_budget >> 20, _card_at_most >> 20), true);
+			break;
 		}
 	}
 	describe = fmt::format("{}, OpenGL {}, textures up to {}, pictures up to {}, over {} MB lets go of what was not drawn for {} s, holds {} MB at most{}", renderer != nullptr ? renderer : "?", version, _max_texture, _max_target, _card_budget >> 20, CARD_KEPT_SECONDS.count(), _card_at_most >> 20, _frame_programs ? "" : ", the view from the eyes in parts");
