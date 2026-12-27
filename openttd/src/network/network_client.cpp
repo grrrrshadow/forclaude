@@ -11,6 +11,7 @@
 #include "../stdafx.h"
 #include "network_gui.h"
 #include "network_walkers.h"
+#include "network_creatures.h"
 #include "../saveload/saveload.h"
 #include "../saveload/saveload_filter.h"
 #include "../command_func.h"
@@ -1022,6 +1023,31 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerWalker(Packet &p)
 	NetworkWalkerState state;
 	state.Recv(p);
 	NetworkRemoteWalkerHeard(client_id, state);
+	return NetworkRecvStatus::Okay;
+}
+
+/**
+ * A message of the creatures to the server, for one client or everyone (network_creatures.h).
+ * @return The new state the network.
+ */
+NetworkRecvStatus ClientNetworkGameSocketHandler::SendCreatures(ClientID to, NetworkCreatureTopic topic, const std::vector<uint8_t> &data)
+{
+	if (my_client == nullptr || my_client->status != ServerStatus::Active) return NetworkRecvStatus::Okay;
+	auto p = std::make_unique<Packet>(my_client, PacketGameType::ClientCreatures);
+	p->Send_uint32(to_underlying(to));
+	p->Send_uint8(to_underlying(topic));
+	p->Send_buffer(data);
+	my_client->SendPacket(std::move(p));
+	return NetworkRecvStatus::Okay;
+}
+
+NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerCreatures(Packet &p)
+{
+	if (this->status != ServerStatus::Active) return NetworkRecvStatus::Okay;
+	const ClientID from = static_cast<ClientID>(p.Recv_uint32());
+	const uint8_t topic = p.Recv_uint8();
+	const std::vector<uint8_t> data = p.Recv_buffer();
+	if (topic < to_underlying(NetworkCreatureTopic::End)) NetworkCreaturesHeard(from, static_cast<NetworkCreatureTopic>(topic), data);
 	return NetworkRecvStatus::Okay;
 }
 

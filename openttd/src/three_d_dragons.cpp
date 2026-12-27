@@ -28,6 +28,7 @@
 #include "industry.h"
 #include "industry_map.h"
 #include "vehicle_base.h"
+#include "network/network_creatures.h"
 
 #include <cmath>
 #include <algorithm>
@@ -67,6 +68,7 @@ enum class State : uint8_t {
 };
 
 struct Dragon {
+	uint32_t id = 0;       ///< its number, the same on every computer of a network game (network_creatures.h)
 	std::string kind;      ///< the creature of the indices
 	double length_m = 6;   ///< its size, metres
 	double height_m = 5;
@@ -97,6 +99,7 @@ struct Dragon {
 
 std::vector<Dragon> _dragons;
 uint _damage = 0; ///< the health the dragons took from the walker since the view last asked
+uint32_t _last_id = 0; ///< the last dragon's number (Dragon::id)
 
 const ThreeDCreature *Creature(std::string_view name)
 {
@@ -264,8 +267,15 @@ void PickWander(Dragon &d)
 	d.ty = d.y;
 }
 
-void Update(Dragon &d, uint64_t now, bool walker, double wx, double wy)
+/**
+ * A dragon's step: it goes for the walker nearest it, this player's or another's (CreatureTargets()), and hurts that
+ * one (HurtCreatureTarget()).
+ * @param t the walker it goes for, nullptr none out
+ */
+void Update(Dragon &d, uint64_t now, const CreatureTarget *t)
 {
+	const bool walker = t != nullptr;
+	const double wx = walker ? t->x : 0, wy = walker ? t->y : 0;
 	const ThreeDCreature *c = Creature(d.kind);
 	if (c == nullptr) {
 		d.state = State::Dead;
@@ -340,7 +350,7 @@ void Update(Dragon &d, uint64_t now, bool walker, double wx, double wy)
 			const int blow_frame = f != nullptr ? f->frames * 5 / 8 : 0;
 			if (!d.struck && FrameOf(d, now) >= blow_frame) {
 				d.struck = true;
-				if (dist_m <= reach_m + 1.0) _damage += BLOW;
+				if (dist_m <= reach_m + 1.0) HurtCreatureTarget(*t, BLOW);
 			}
 			if (AnimDone(d, now)) {
 				d.state = State::Idle;
@@ -377,7 +387,7 @@ void Update(Dragon &d, uint64_t now, bool walker, double wx, double wy)
 				d.heading = std::atan2(wy - d.y, wx - d.x);
 				want = 3.0;
 				if (dist_m < 5.0 && d.lift < 7.0) {
-					_damage += SWOOP;
+					HurtCreatureTarget(*t, SWOOP);
 					d.swooped = true;
 				}
 			}
@@ -660,17 +670,27 @@ const IntervalTimer<TimerGameTick> _dragons_timer({TimerGameTick::Priority::None
 	const std::vector<ThreeDCreature> &kinds = GetThreeDCreatures();
 	if (kinds.empty()) return;
 	const uint64_t now = TimerGameTick::counter;
-	double wx = 0, wy = 0;
-	const bool walker = FirstPersonWalkerAt(wx, wy);
+	/* Not the host of a network game: only drawn as the host tells them (ReadThreeDDragons()), their frames going on. */
+	if (!NetworkCreaturesHere()) {
+		for (Dragon &d : _dragons) {
+			MarkDirty(d);
+			d.frame = FrameOf(d, now);
+			d.z = static_cast<int>(std::lround(FirstPersonGroundZ(d.x, d.y) + d.lift * OBJECT_HEIGHT_PER_METRE));
+			MarkDirty(d);
+		}
+		return;
+	}
+	const std::vector<CreatureTarget> targets = CreatureTargets();
 
 	if (_dragons.size() < MAX_DRAGONS && InteractiveRandomRange(ARRIVE_ONE_IN) == 0) {
-		/* Anywhere; with the walker out, mostly near it. */
+		/* Anywhere; with a walker out (this player's or another's), mostly near one of them. */
 		const ThreeDCreature &c = kinds[InteractiveRandomRange(static_cast<uint32_t>(kinds.size()))];
 		double x, y;
-		if (walker && InteractiveRandomRange(3) != 0) {
+		if (!targets.empty() && InteractiveRandomRange(3) != 0) {
+			const CreatureTarget &t = targets[InteractiveRandomRange(static_cast<uint32_t>(targets.size()))];
 			const double a = InteractiveRandomRange(360) * M_PI / 180.0, r = (8 + InteractiveRandomRange(8)) * TILE_SIZE;
-			x = wx + std::cos(a) * r;
-			y = wy + std::sin(a) * r;
+			x = t.x + std::cos(a) * r;
+			y = t.y + std::sin(a) * r;
 		} else {
 			x = (1 + InteractiveRandomRange(Map::SizeX() - 2)) * TILE_SIZE;
 			y = (1 + InteractiveRandomRange(Map::SizeY() - 2)) * TILE_SIZE;
@@ -681,7 +701,11 @@ const IntervalTimer<TimerGameTick> _dragons_timer({TimerGameTick::Priority::None
 	for (auto it = _dragons.begin(); it != _dragons.end();) {
 		Dragon &d = *it;
 		MarkDirty(d);
-		Update(d, now, walker, wx, wy);
+		const CreatureTarget *nearest = nullptr;
+		for (const CreatureTarget &t : targets) {
+			if (nearest == nullptr || std::hypot(t.x - d.x, t.y - d.y) < std::hypot(nearest->x - d.x, nearest->y - d.y)) nearest = &t;
+		}
+		Update(d, now, nearest);
 		if (d.state == State::Dead && now >= d.until) {
 			it = _dragons.erase(it);
 			continue;
@@ -690,6 +714,12 @@ const IntervalTimer<TimerGameTick> _dragons_timer({TimerGameTick::Priority::None
 		d.z = static_cast<int>(std::lround(FirstPersonGroundZ(d.x, d.y) + d.lift * OBJECT_HEIGHT_PER_METRE));
 		MarkDirty(d);
 		++it;
+	}
+	/* The others told where they are (network_creatures.h): all of them now and then, the ones that matter often. */
+	if (NetworkCreaturesShared() && now % NETWORK_CREATURES_NEAR_TICKS == 0) {
+		CreatureWriter w;
+		WriteThreeDDragons(w, now % NETWORK_CREATURES_ALL_TICKS == 0, targets);
+		NetworkSendCreatures(ClientID::Invalid, NetworkCreatureTopic::Dragons, w.data);
 	}
 });
 
@@ -761,6 +791,21 @@ bool Hittable(const Dragon &d)
 	return d.state != State::Dying && d.state != State::Dead && d.state != State::Leave;
 }
 
+void Strike(Dragon &d, int damage);
+
+/** A dragon hit by this player: struck here when this computer runs the dragons, else the host told (HitDragon). */
+void StrikeOrTell(Dragon &d, int damage)
+{
+	if (NetworkCreaturesHere()) {
+		Strike(d, damage);
+		return;
+	}
+	CreatureWriter w;
+	w.U32(d.id);
+	w.U8(static_cast<uint8_t>(std::clamp(damage, 0, 255)));
+	NetworkSendCreatures(ClientID::Invalid, NetworkCreatureTopic::HitDragon, w.data);
+}
+
 /** A dragon hit: so much less health; a walking dragon falls after its last, a flying one flies off. */
 void Strike(Dragon &d, int damage)
 {
@@ -796,7 +841,7 @@ bool HitThreeDDragon(double x, double y, double heading, double reach_m, int dam
 		if (gap_m > reach_m) continue;
 		const double off = std::abs(std::remainder(std::atan2(dy, dx) - heading, 2 * M_PI));
 		if (off > 70.0 * M_PI / 180.0) continue;
-		Strike(d, damage);
+		StrikeOrTell(d, damage);
 		return true;
 	}
 	return false;
@@ -817,7 +862,7 @@ bool HitThreeDDragonAt(double x, double y, double z, int damage)
 		const double r = std::max(1.0, d.length_m * 0.3) * OBJECT_UNITS_PER_METRE;
 		if (std::hypot(d.x - x, d.y - y) > r) continue;
 		if (z < d.z - 0.3 * OBJECT_HEIGHT_PER_METRE || z > d.z + d.height_m * OBJECT_HEIGHT_PER_METRE) continue;
-		Strike(d, damage);
+		StrikeOrTell(d, damage);
 		return true;
 	}
 	return false;
@@ -836,7 +881,7 @@ int BlastThreeDDragons(double x, double y, double z, double radius_m, int damage
 		const double r = (std::max(1.0, d.length_m * 0.3) + radius_m) * OBJECT_UNITS_PER_METRE;
 		if (std::hypot(d.x - x, d.y - y) > r) continue;
 		if (z < d.z - radius_m * OBJECT_HEIGHT_PER_METRE || z > d.z + (d.height_m + radius_m) * OBJECT_HEIGHT_PER_METRE) continue;
-		Strike(d, damage);
+		StrikeOrTell(d, damage);
 		struck++;
 	}
 	return struck;
@@ -1004,9 +1049,110 @@ bool SendThreeDDragon(std::string_view kind, double x, double y)
 		SetAnim(d, RestAnim(*c), now);
 	}
 	d.z = static_cast<int>(std::lround(FirstPersonGroundZ(d.x, d.y) + d.lift * OBJECT_HEIGHT_PER_METRE));
+	d.id = ++_last_id;
 	Debug(misc, 1, "3D dragon: {} comes at {:.0f},{:.0f}", d.kind, d.x / TILE_SIZE, d.y / TILE_SIZE);
 	_dragons.push_back(std::move(d));
 	return true;
+}
+
+/** The dragons as they are, for the other players (network_creatures.h): what they are drawn by and hit by. */
+/** Whether the others are told of a dragon often (the priority synchronisation): near a walker, or fighting, falling. */
+static bool DragonMatters(const Dragon &d, const std::vector<CreatureTarget> &targets)
+{
+	return d.state == State::Chase || d.state == State::Attack || d.state == State::Dying || CreatureNearTargets(d.x, d.y, targets);
+}
+
+void WriteThreeDDragons(CreatureWriter &w, bool all, const std::vector<CreatureTarget> &targets)
+{
+	const uint64_t now = TimerGameTick::counter;
+	std::vector<const Dragon *> told;
+	for (const Dragon &d : _dragons) {
+		if (told.size() < 16 && (all || DragonMatters(d, targets))) told.push_back(&d);
+	}
+	w.U8(all ? 1 : 0);
+	w.U8(static_cast<uint8_t>(told.size()));
+	for (const Dragon *dp : told) {
+		const Dragon &d = *dp;
+		w.U32(d.id);
+		w.Str(d.kind);
+		w.U8(static_cast<uint8_t>(d.state));
+		w.Str(d.anim);
+		w.U16(static_cast<uint16_t>(std::min<uint64_t>(now - d.anim_start, 65535)));
+		w.U16(static_cast<uint16_t>(std::clamp(d.pace * 100.0, 0.0, 65535.0)));
+		w.Str(d.from_anim);
+		w.U8(static_cast<uint8_t>(std::clamp(d.from_frame, 0, 255)));
+		w.Place(d.x);
+		w.Place(d.y);
+		w.Signed(d.lift, 100.0);
+		w.U16(static_cast<uint16_t>(std::lround(std::remainder(d.heading, 2 * M_PI) / (2 * M_PI) * 65536.0) & 0xFFFF));
+		w.U8(static_cast<uint8_t>(std::clamp(d.health, 0, 255)));
+		w.U16(static_cast<uint16_t>(std::clamp(d.length_m * 100.0, 0.0, 65535.0)));
+		w.U16(static_cast<uint16_t>(std::clamp(d.height_m * 100.0, 0.0, 65535.0)));
+	}
+}
+
+/** The dragons as the host told them: they take the place of those here (only drawn here, hit through the host). */
+void ReadThreeDDragons(CreatureReader &r)
+{
+	const uint64_t now = TimerGameTick::counter;
+	std::vector<Dragon> heard;
+	const bool all = r.U8() != 0;
+	const uint n = r.U8();
+	for (uint i = 0; i < n && r.ok; i++) {
+		Dragon d;
+		d.id = r.U32();
+		d.kind = r.Str();
+		d.state = static_cast<State>(std::min<uint8_t>(r.U8(), static_cast<uint8_t>(State::Fly)));
+		d.anim = r.Str();
+		const uint age = r.U16();
+		d.anim_start = now - std::min<uint64_t>(now, age);
+		d.pace = r.U16() / 100.0;
+		d.from_anim = r.Str();
+		d.from_frame = r.U8();
+		d.x = r.Place();
+		d.y = r.Place();
+		d.lift = r.Signed(100.0);
+		d.heading = static_cast<int16_t>(r.U16()) / 65536.0 * 2 * M_PI;
+		d.health = r.U8();
+		d.length_m = std::max(1.0, r.U16() / 100.0);
+		d.height_m = std::max(1.0, r.U16() / 100.0);
+		if (!OnMap(d.x, d.y) || Creature(d.kind) == nullptr) continue;
+		d.frame = FrameOf(d, now);
+		d.z = static_cast<int>(std::lround(FirstPersonGroundZ(d.x, d.y) + d.lift * OBJECT_HEIGHT_PER_METRE));
+		_last_id = std::max(_last_id, d.id);
+		heard.push_back(std::move(d));
+	}
+	if (!r.ok) return;
+	for (const Dragon &d : _dragons) MarkDirty(d);
+	if (all) {
+		/* The less important one: the list as it is. */
+		_dragons = std::move(heard);
+	} else {
+		/* The priority one: only those told, the others as they were. */
+		for (Dragon &h : heard) {
+			auto it = std::ranges::find(_dragons, h.id, &Dragon::id);
+			if (it != _dragons.end()) {
+				*it = std::move(h);
+			} else {
+				_dragons.push_back(std::move(h));
+			}
+		}
+	}
+	for (const Dragon &d : _dragons) MarkDirty(d);
+}
+
+/** A player hit a dragon (network_creatures.h, HitDragon): the host strikes it as if this player did. */
+void HitThreeDDragonById(uint32_t id, int damage)
+{
+	for (Dragon &d : _dragons) {
+		if (d.id == id && Hittable(d)) Strike(d, std::clamp(damage, 0, 30));
+	}
+}
+
+/** A creature of the host hurt this player's walker (HurtPlayer): taken as from its own dragons (TakeThreeDDragonDamage()). */
+void AddThreeDCreatureDamage(uint damage)
+{
+	_damage += std::min(damage, 100u);
 }
 
 /** The rig: the dragons, a line each. */

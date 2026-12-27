@@ -11,6 +11,7 @@
 #include "../strings_func.h"
 #include "core/network_game_info.h"
 #include "network_walkers.h"
+#include "network_creatures.h"
 #include <chrono>
 #include "network_admin.h"
 #include "network_server.h"
@@ -1528,6 +1529,52 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientWalker(Packet &p)
 	if (state.x < 0 || state.y < 0 || state.x >= Map::SizeX() * TILE_SIZE || state.y >= Map::SizeY() * TILE_SIZE) return NetworkRecvStatus::Okay;
 	this->walker_heard_ms = now;
 	NetworkServerSendWalker(this->client_id, &state);
+	return NetworkRecvStatus::Okay;
+}
+
+/** A message of the creatures to this client (network_creatures.h). */
+NetworkRecvStatus ServerNetworkGameSocketHandler::SendCreatures(ClientID from, uint8_t topic, std::span<const uint8_t> data)
+{
+	if (this->status != ClientStatus::Active) return NetworkRecvStatus::Okay;
+	auto p = std::make_unique<Packet>(this, PacketGameType::ServerCreatures);
+	p->Send_uint32(to_underlying(from));
+	p->Send_uint8(topic);
+	p->Send_buffer(std::vector<uint8_t>(data.begin(), data.end()));
+	this->SendPacket(std::move(p));
+	return NetworkRecvStatus::Okay;
+}
+
+/**
+ * A message of the creatures from a client (or this server's own player, ClientID::Server) to one client or to
+ * everyone else, and to this computer's player when it plays too.
+ */
+void NetworkServerSendCreatures(ClientID from, ClientID to, NetworkCreatureTopic topic, std::span<const uint8_t> data)
+{
+	for (NetworkClientSocket *cs : NetworkClientSocket::Iterate()) {
+		if (cs->client_id == from) continue;
+		if (to == ClientID::Invalid || to == cs->client_id) cs->SendCreatures(from, to_underlying(topic), data);
+	}
+	if (!_network_dedicated && from != ClientID::Server && (to == ClientID::Invalid || to == ClientID::Server)) NetworkCreaturesHeard(from, topic, data);
+}
+
+/** Messages of the creatures a client may send a second at most (the host some 18 of each kind and the hits). */
+static constexpr uint NETWORK_CREATURES_PER_SECOND = 120;
+
+NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientCreatures(Packet &p)
+{
+	if (this->status != ClientStatus::Active) return NetworkRecvStatus::Okay;
+	const ClientID to = static_cast<ClientID>(p.Recv_uint32());
+	const uint8_t topic = p.Recv_uint8();
+	const std::vector<uint8_t> data = p.Recv_buffer();
+	if (topic >= to_underlying(NetworkCreatureTopic::End) || data.size() > NETWORK_CREATURES_MAX_BYTES) return NetworkRecvStatus::Okay;
+	/* A changed client flooding the others: dropped past so many a second. */
+	const uint64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+	if (now - this->creatures_second_ms >= 1000) {
+		this->creatures_second_ms = now;
+		this->creatures_in_second = 0;
+	}
+	if (++this->creatures_in_second > NETWORK_CREATURES_PER_SECOND) return NetworkRecvStatus::Okay;
+	NetworkServerSendCreatures(this->client_id, to, static_cast<NetworkCreatureTopic>(topic), data);
 	return NetworkRecvStatus::Okay;
 }
 

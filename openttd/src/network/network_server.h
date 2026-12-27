@@ -36,6 +36,7 @@ protected:
 	NetworkRecvStatus ReceiveClientCommand(Packet &p) override;
 	NetworkRecvStatus ReceiveClientChat(Packet &p) override;
 	NetworkRecvStatus ReceiveClientWalker(Packet &p) override;
+	NetworkRecvStatus ReceiveClientCreatures(Packet &p) override;
 	NetworkRecvStatus ReceiveClientSetName(Packet &p) override;
 	NetworkRecvStatus ReceiveClientQuit(Packet &p) override;
 	NetworkRecvStatus ReceiveClientError(Packet &p) override;
@@ -97,6 +98,9 @@ public:
 	NetworkRecvStatus SendError(NetworkErrorCode error, std::string_view reason = {});
 	NetworkRecvStatus SendChat(NetworkAction action, ClientID client_id, bool self_send, std::string_view msg, int64_t data);
 	NetworkRecvStatus SendWalker(ClientID client_id, const struct NetworkWalkerState *state);
+	NetworkRecvStatus SendCreatures(ClientID from, uint8_t topic, std::span<const uint8_t> data);
+	uint64_t creatures_second_ms = 0; ///< the second this client's messages of the creatures are counted in (network_creatures.h)
+	uint creatures_in_second = 0;     ///< and how many of them came in it: more than NETWORK_CREATURES_PER_SECOND are dropped
 	uint64_t walker_hit_ms = 0; ///< when this client last hit another player (CmdHitPlayer()): more often than NETWORK_HIT_MS is dropped
 	uint64_t walker_heard_ms = 0; ///< when this client's walker was last taken (network_walkers.h): more often than half NETWORK_WALKER_SEND_MS is dropped
 	NetworkRecvStatus SendExternalChat(std::string_view source, ExtendedTextColour colour, std::string_view user, std::string_view msg);

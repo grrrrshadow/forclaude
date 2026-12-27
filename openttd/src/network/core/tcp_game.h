@@ -124,6 +124,10 @@ enum class PacketGameType : uint8_t {
 	/* The walkers of the view from the first person (network_walkers.h): outside the state of the game. */
 	ClientWalker, ///< A client tells where its walker is (or that it is gone).
 	ServerWalker, ///< The server tells everyone where a client's walker is (or that it is gone).
+
+	/* The creatures of the view from the first person, run by one player (network_creatures.h): outside the state of the game. */
+	ClientCreatures, ///< A client tells of the creatures, to everyone or to one client.
+	ServerCreatures, ///< The server passes on what a client told of the creatures.
 };
 /** Mark PacketGameType as PacketType. */
 template <> struct IsEnumPacketType<PacketGameType> {
@@ -416,6 +420,26 @@ protected:
 	 * @return The state the network should have.
 	 */
 	virtual NetworkRecvStatus ReceiveServerWalker(Packet &p);
+
+	/**
+	 * A client tells of the creatures (network_creatures.h):
+	 * uint32  ID of the client it is for (ClientID::Invalid: everyone else).
+	 * uint8   What it is of (NetworkCreatureTopic).
+	 * buffer  The message.
+	 * @param p The packet that was just received.
+	 * @return The state the network should have.
+	 */
+	virtual NetworkRecvStatus ReceiveClientCreatures(Packet &p);
+
+	/**
+	 * The server passes on what a client told of the creatures:
+	 * uint32  ID of the client it is from.
+	 * uint8   What it is of (NetworkCreatureTopic).
+	 * buffer  The message.
+	 * @param p The packet that was just received.
+	 * @return The state the network should have.
+	 */
+	virtual NetworkRecvStatus ReceiveServerCreatures(Packet &p);
 
 	/**
 	 * Sends a chat-packet for external source to the client:

@@ -12,6 +12,8 @@
 
 #include "network_internal.h"
 
+enum class NetworkCreatureTopic : uint8_t; ///< network_creatures.h
+
 /** Class for handling the client side of the game connection. */
 class ClientNetworkGameSocketHandler : public NetworkGameSocketHandler {
 private:
@@ -59,6 +61,7 @@ protected:
 	NetworkRecvStatus ReceiveServerCommand(Packet &p) override;
 	NetworkRecvStatus ReceiveServerChat(Packet &p) override;
 	NetworkRecvStatus ReceiveServerWalker(Packet &p) override;
+	NetworkRecvStatus ReceiveServerCreatures(Packet &p) override;
 	NetworkRecvStatus ReceiveServerExternalChat(Packet &p) override;
 	NetworkRecvStatus ReceiveServerQuit(Packet &p) override;
 	NetworkRecvStatus ReceiveServerErrorQuit(Packet &p) override;
@@ -91,6 +94,7 @@ public:
 
 	static NetworkRecvStatus SendChat(NetworkAction action, NetworkChatDestinationType type, int dest, std::string_view msg, int64_t data);
 	static NetworkRecvStatus SendWalker(const struct NetworkWalkerState *state);
+	static NetworkRecvStatus SendCreatures(ClientID to, NetworkCreatureTopic topic, const std::vector<uint8_t> &data);
 	static NetworkRecvStatus SendSetName(const std::string &name);
 	static NetworkRecvStatus SendRCon(std::string_view password, std::string_view command);
 	static NetworkRecvStatus SendMove(CompanyID company);

@@ -63,6 +63,9 @@ void RigFirstPersonFace(double degrees);
 void RigFirstPersonPut(double x, double y);
 std::string RigFirstPersonWeapon(int key, int draw_ms, int steps);
 std::string RigFirstPersonAttack();
+std::string DescribeThreeDDragons();
+bool NetworkCreaturesHere();
+bool SendThreeDDragon(std::string_view kind, double x, double y);
 void RigFirstPersonWalk(int steps, int ahead, int aside, int turn, double pitch);
 
 extern std::string RigFirstPersonToMushroom(bool pick);
@@ -244,6 +247,22 @@ bool ConMpTest(std::span<std::string_view> argv)
 		if (!x.has_value() || !y.has_value()) return false;
 		RigFirstPersonPut(static_cast<double>(*x), static_cast<double>(*y));
 		Say("mptest: misto {},{}", *x, *y);
+		return true;
+	}
+	if (what == "drak" && argv.size() > 4) {
+		/* "mptest drak <druh> <x> <y>": a dragon of that kind comes down at that tile (on the host it lives). */
+		const auto x = number(3), y = number(4);
+		if (!x.has_value() || !y.has_value()) return false;
+		Say("mptest: drak {}", SendThreeDDragon(argv[2], (*x + 0.5) * TILE_SIZE, (*y + 0.5) * TILE_SIZE) ? "poslan" : "neposlan");
+		return true;
+	}
+	if (what == "draci") {
+		/* "mptest draci": the dragons as this computer has them, and whether it runs them (network_creatures.h). */
+		std::string d = DescribeThreeDDragons();
+		std::replace(d.begin(), d.end(), '\n', '|');
+		double wx = 0, wy = 0;
+		const bool walker = FirstPersonWalkerAt(wx, wy);
+		Say("mptest: draci {} chodec {} {:.2f},{:.2f} {}", NetworkCreaturesHere() ? "hostitel" : "jen kresli", walker ? "ano" : "ne", wx / TILE_SIZE, wy / TILE_SIZE, d);
 		return true;
 	}
 	if (what == "mach") {
