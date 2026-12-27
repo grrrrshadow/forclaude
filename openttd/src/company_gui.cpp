@@ -2168,7 +2168,6 @@ struct CompanyWindow : Window
 			}
 			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_MULTIPLAYER)->SetDisplayedPlane(multiplayer_plane);
 			this->SetWidgetDisabledState(WID_C_INVITE, !_networking);
-			this->SetWidgetDisabledState(WID_C_RAIL_SHARING, !_settings_game.economy.rail_sharing);
 
 			this->SetWidgetDisabledState(WID_C_COMPANY_JOIN, c->is_ai);
 

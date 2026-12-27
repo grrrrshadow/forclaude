@@ -89,7 +89,7 @@ struct RailSharingWindow : Window {
 		/* A header and the other companies there are (the window is built again when one comes or goes). */
 		/* Another company's window: one row more, saying only its owner sets it (the player, 26. 12.: clicked in it and
 		 * nothing changed -- he was looking at the other company's window). */
-		const int note = this->Company() != _local_company ? 1 : 0;
+		const int note = (this->Company() != _local_company || !_settings_game.economy.rail_sharing) ? 1 : 0;
 		size.height = WidgetDimensions::scaled.framerect.Vertical() + this->line_height * (1 + note + std::max<int>(1, static_cast<int>(this->Others().size())));
 	}
 
@@ -115,10 +115,9 @@ struct RailSharingWindow : Window {
 		const ::Company *me = ::Company::GetIfValid(this->Company());
 		if (me == nullptr) return;
 
-		if (!_settings_game.economy.rail_sharing) {
-			DrawString(ir.left, ir.right, ir.top + text_dy, STR_RAIL_SHARING_OFF);
-			return;
-		}
+		/* Sharing off: the table all the same, every square red, and the KOTS (the player, 27. 12.: "zobrazuj sdileni
+		 * pořad i když je vypnute, budou čtverečky červene"). */
+		const bool on = _settings_game.economy.rail_sharing;
 
 		/* The header. */
 		const int name_x = this->icon.width + WidgetDimensions::scaled.hsep_wide;
@@ -132,9 +131,9 @@ struct RailSharingWindow : Window {
 		}
 
 		const std::vector<CompanyID> others = this->Others();
-		if (this->Company() != _local_company) {
+		if (!on || this->Company() != _local_company) {
 			const int rows = std::max<int>(1, static_cast<int>(others.size()));
-			DrawString(ir.left, ir.right, ir.top + this->line_height * (1 + rows) + text_dy, STR_RAIL_SHARING_NOT_YOURS, TextColour::Black, AlignmentH::Centre);
+			DrawString(ir.left, ir.right, ir.top + this->line_height * (1 + rows) + text_dy, on ? STR_RAIL_SHARING_NOT_YOURS : STR_RAIL_SHARING_OFF, TextColour::Black, AlignmentH::Centre);
 		}
 		if (others.empty()) {
 			DrawString(ir.left, ir.right, ir.top + this->line_height + text_dy, STR_RAIL_SHARING_NOBODY);
@@ -147,10 +146,10 @@ struct RailSharingWindow : Window {
 			DrawString(ir.Indent(name_x, rtl).WithWidth(this->name_width, rtl).left, ir.Indent(name_x, rtl).WithWidth(this->name_width, rtl).right, y + text_dy,
 					GetString(STR_COMPANY_NAME, other));
 
-			const bool tracks = me->rail_sharing_allowed.Test(other);
-			const bool detach = me->rail_sharing_detach.Test(other);
+			const bool tracks = on && me->rail_sharing_allowed.Test(other);
+			const bool detach = on && me->rail_sharing_detach.Test(other);
 			const ::Company *oc = ::Company::GetIfValid(other);
-			const bool lets_me = oc != nullptr && oc->rail_sharing_allowed.Test(me->index);
+			const bool lets_me = on && oc != nullptr && oc->rail_sharing_allowed.Test(me->index);
 			const bool values[3] = {tracks, detach, lets_me};
 			for (int col = 0; col < 3; col++) {
 				Rect sq = this->Square(ir, row, col);

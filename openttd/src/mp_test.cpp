@@ -56,6 +56,7 @@
 #include "screenshot.h"
 #include "window_func.h"
 #include "gfx_func.h"
+#include "rail_sharing_gui.h"
 #include "safeguards.h"
 
 std::string DescribeChurchNurses();
@@ -256,6 +257,12 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const auto x = number(3), y = number(4);
 		if (!x.has_value() || !y.has_value()) return false;
 		Say("mptest: drak {}", SendThreeDDragon(argv[2], (*x + 0.5) * TILE_SIZE, (*y + 0.5) * TILE_SIZE) ? "poslan" : "neposlan");
+		return true;
+	}
+	if (what == "sdileni") {
+		/* "mptest sdileni": the window of the shared tracks of the own company, for a screenshot. */
+		ShowRailSharingWindow(_local_company);
+		IConsolePrint(CC_DEFAULT, "mptest: sdileni okno, zapnute {}", _settings_game.economy.rail_sharing ? "ano" : "ne");
 		return true;
 	}
 	if (what == "hroby") {
