@@ -90,6 +90,8 @@ NetworkRecvStatus NetworkGameSocketHandler::HandlePacket(Packet &p)
 		case PacketGameType::ServerCommand: return this->ReceiveServerCommand(p);
 		case PacketGameType::ClientChat: return this->ReceiveClientChat(p);
 		case PacketGameType::ServerChat: return this->ReceiveServerChat(p);
+		case PacketGameType::ClientWalker: return this->ReceiveClientWalker(p);
+		case PacketGameType::ServerWalker: return this->ReceiveServerWalker(p);
 		case PacketGameType::ServerExternalChat: return this->ReceiveServerExternalChat(p);
 		case PacketGameType::ClientSetName: return this->ReceiveClientSetName(p);
 		case PacketGameType::ClientQuit: return this->ReceiveClientQuit(p);
@@ -169,6 +171,8 @@ NetworkRecvStatus NetworkGameSocketHandler::ReceiveClientCommand(Packet &) { ret
 NetworkRecvStatus NetworkGameSocketHandler::ReceiveServerCommand(Packet &) { return this->ReceiveInvalidPacket(PacketGameType::ServerCommand); }
 NetworkRecvStatus NetworkGameSocketHandler::ReceiveClientChat(Packet &) { return this->ReceiveInvalidPacket(PacketGameType::ClientChat); }
 NetworkRecvStatus NetworkGameSocketHandler::ReceiveServerChat(Packet &) { return this->ReceiveInvalidPacket(PacketGameType::ServerChat); }
+NetworkRecvStatus NetworkGameSocketHandler::ReceiveClientWalker(Packet &) { return this->ReceiveInvalidPacket(PacketGameType::ClientWalker); }
+NetworkRecvStatus NetworkGameSocketHandler::ReceiveServerWalker(Packet &) { return this->ReceiveInvalidPacket(PacketGameType::ServerWalker); }
 NetworkRecvStatus NetworkGameSocketHandler::ReceiveServerExternalChat(Packet &) { return this->ReceiveInvalidPacket(PacketGameType::ServerExternalChat); }
 NetworkRecvStatus NetworkGameSocketHandler::ReceiveClientSetName(Packet &) { return this->ReceiveInvalidPacket(PacketGameType::ClientSetName); }
 NetworkRecvStatus NetworkGameSocketHandler::ReceiveClientQuit(Packet &) { return this->ReceiveInvalidPacket(PacketGameType::ClientQuit); }

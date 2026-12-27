@@ -10,6 +10,7 @@
 
 #include "../stdafx.h"
 #include "network_gui.h"
+#include "network_walkers.h"
 #include "../saveload/saveload.h"
 #include "../saveload/saveload_filter.h"
 #include "../command_func.h"
@@ -994,6 +995,35 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerCommand(Packet &p
 	return NetworkRecvStatus::Okay;
 }
 
+/**
+ * This player's walker to the server (network_walkers.h).
+ * @param state Where it is; nullptr it is gone.
+ * @return The new state the network.
+ */
+NetworkRecvStatus ClientNetworkGameSocketHandler::SendWalker(const NetworkWalkerState *state)
+{
+	if (my_client == nullptr || my_client->status != ServerStatus::Active) return NetworkRecvStatus::Okay;
+	auto p = std::make_unique<Packet>(my_client, PacketGameType::ClientWalker);
+	p->Send_bool(state != nullptr);
+	if (state != nullptr) state->Send(*p);
+	my_client->SendPacket(std::move(p));
+	return NetworkRecvStatus::Okay;
+}
+
+NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerWalker(Packet &p)
+{
+	if (this->status != ServerStatus::Active) return NetworkRecvStatus::Okay;
+	ClientID client_id = static_cast<ClientID>(p.Recv_uint32());
+	if (!p.Recv_bool()) {
+		NetworkRemoteWalkerGone(client_id);
+		return NetworkRecvStatus::Okay;
+	}
+	NetworkWalkerState state;
+	state.Recv(p);
+	NetworkRemoteWalkerHeard(client_id, state);
+	return NetworkRecvStatus::Okay;
+}
+
 NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerChat(Packet &p)
 {
 	if (this->status != ServerStatus::Active) return NetworkRecvStatus::MalformedPacket;
@@ -1077,6 +1107,7 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerErrorQuit(Packet 
 	ClientID client_id = (ClientID)p.Recv_uint32();
 
 	Debug(net, 9, "Client::ReceiveServerErrorQuit(): client_id={}", client_id);
+	NetworkRemoteWalkerGone(client_id);
 
 	NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(client_id);
 	if (ci != nullptr) {
@@ -1096,6 +1127,7 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerQuit(Packet &p)
 	ClientID client_id = (ClientID)p.Recv_uint32();
 
 	Debug(net, 9, "Client::ReceiveServerQuit(): client_id={}", client_id);
+	NetworkRemoteWalkerGone(client_id);
 
 	NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(client_id);
 	if (ci != nullptr) {

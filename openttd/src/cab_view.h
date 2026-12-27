@@ -260,6 +260,8 @@ struct FirstPersonEye {
 	double tip = 0;       ///< radians its look is tipped down for real (CabEye::sp, cp), 0 level; the walker's pitch shears instead
 };
 bool DrawFirstPersonView(const FirstPersonEye &walker, int width, int height, CabViewCamera &camera, CabViewPicture &out);
+bool FirstPersonPointOnScreen(const FirstPersonEye &walker, const CabViewCamera &camera, int width, int height, double x, double y, double z, double &sx, double &sy);
+double FirstPersonStandDrawnZ(double x, double y, double feet_z);
 double FirstPersonGroundZ(double x, double y);
 std::optional<double> EyeWaterSurfaceZ(double x, double y);
 /**

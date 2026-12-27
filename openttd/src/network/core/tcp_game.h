@@ -120,6 +120,10 @@ enum class PacketGameType : uint8_t {
 	ServerQuit, ///< A server tells that a client has quit.
 	ClientError, ///< A client reports an error to the server.
 	ServerErrorQuit, ///< A server tells that a client has hit an error and did quit.
+
+	/* The walkers of the view from the first person (network_walkers.h): outside the state of the game. */
+	ClientWalker, ///< A client tells where its walker is (or that it is gone).
+	ServerWalker, ///< The server tells everyone where a client's walker is (or that it is gone).
 };
 /** Mark PacketGameType as PacketType. */
 template <> struct IsEnumPacketType<PacketGameType> {
@@ -393,6 +397,25 @@ protected:
 	 * @return The state the network should have.
 	 */
 	virtual NetworkRecvStatus ReceiveServerChat(Packet &p);
+
+	/**
+	 * A client's walker of the view from the first person (network_walkers.h):
+	 * bool    Whether it is there (false: gone, nothing follows).
+	 * ...     Its NetworkWalkerState.
+	 * @param p The packet that was just received.
+	 * @return The state the network should have.
+	 */
+	virtual NetworkRecvStatus ReceiveClientWalker(Packet &p);
+
+	/**
+	 * The server tells everyone where a client's walker is:
+	 * uint32  ID of the client.
+	 * bool    Whether it is there (false: gone, nothing follows).
+	 * ...     Its NetworkWalkerState.
+	 * @param p The packet that was just received.
+	 * @return The state the network should have.
+	 */
+	virtual NetworkRecvStatus ReceiveServerWalker(Packet &p);
 
 	/**
 	 * Sends a chat-packet for external source to the client:

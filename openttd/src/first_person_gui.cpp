@@ -54,6 +54,8 @@
 #include "company_func.h"
 #include "command_func.h"
 #include "walker_cmd.h"
+#include "network/network.h"
+#include "network/network_walkers.h"
 #include "three_d_dragons.h"
 #include "three_d_animals.h"
 #include "timer/timer_game_tick.h"
@@ -822,6 +824,8 @@ static void DiveTowards(const Vehicle *rv, double seconds)
 
 struct FirstPersonWindow : Window {
 	FirstPersonEye walker{};             ///< where the walker is and looks
+	bool told_others = false;            ///< this walker was told to the other players of a network game (TellOthers())
+	double told_x = 0, told_y = 0;       ///< where it was at the last step, whether it walks
 	mutable CabViewCamera camera{};      ///< the eye between frames
 	mutable CabViewPicture picture{};    ///< the last picture
 	mutable bool picture_ok = true;       ///< whether the last picture could be made (32 bpp)
@@ -1637,6 +1641,7 @@ struct FirstPersonWindow : Window {
 			this->Fly(FIRST_PERSON_TICK_MS / 1000.0);
 		}
 		this->SeeBlasts();
+		this->TellOthers(rv != nullptr);
 		if (rv != nullptr) {
 			this->walker.x = rv->x_pos;
 			this->walker.y = rv->y_pos;
@@ -1738,8 +1743,71 @@ struct FirstPersonWindow : Window {
 		this->ToggleFull();
 	}
 
+	/**
+	 * Where this walker is, to the other players of a network game (network_walkers.h): every step, sent at most 8
+	 * times a second. In a vehicle the walker is not seen (the vehicle is): gone from their pictures.
+	 */
+	void TellOthers(bool in_vehicle)
+	{
+		if (!_networking) return;
+		if (in_vehicle || this->walker.fly) {
+			if (this->told_others) NetworkSendOwnWalkerGone();
+			this->told_others = false;
+			return;
+		}
+		NetworkWalkerState st;
+		st.x = this->walker.x; st.y = this->walker.y;
+		st.z = FirstPersonFeetZ(this->walker);
+		st.heading = this->walker.heading;
+		st.pitch = this->walker.pitch;
+		const ThreeDHeldThing &h = this->walker.held;
+		st.held = h.raise > 0.5f ? h.thing : std::string{};
+		st.swing = h.swing;
+		const bool moved = std::hypot(this->walker.x - this->told_x, this->walker.y - this->told_y) > 0.02;
+		this->told_x = this->walker.x; this->told_y = this->walker.y;
+		if (this->walker.swimming) {
+			st.action = NetworkWalkerAction::Swims;
+		} else if (!st.held.empty() && h.hold == ThreeDHold::Swung && h.swing != 0) {
+			st.action = NetworkWalkerAction::Swings;
+		} else if (!st.held.empty() && (h.drawn > 0 || h.hold == ThreeDHold::Crossbow || h.hold == ThreeDHold::Shoulder)) {
+			st.action = NetworkWalkerAction::Aims;
+		} else {
+			st.action = moved ? NetworkWalkerAction::Walks : NetworkWalkerAction::Stands;
+		}
+		NetworkSendOwnWalker(st);
+		this->told_others = true;
+	}
+
+	/**
+	 * The names of the other players over their walkers in the picture (the player, 27. 12.: "nad postavičku ... by sme
+	 * mohli napsat jméno hráče kterého znázorňuje"): a little over the head, as near as NETWORK_NAME_REACH_M; the
+	 * picture's eye as MakePicture() made it.
+	 */
+	void DrawPlayerNames(const Rect &r) const
+	{
+		static constexpr double NETWORK_NAME_REACH_M = 60.0;
+		static constexpr double NETWORK_NAME_OVER_M = 2.0; ///< over the feet (the figures are some 1.6 to 1.8 m)
+		FirstPersonEye eye = this->walker;
+		eye.pitch = std::clamp(eye.pitch + this->look_ahead_pitch, -FIRST_PERSON_PITCH_MAX, FIRST_PERSON_PITCH_MAX);
+		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+			NetworkWalkerState st;
+			if (!NetworkRemoteWalkerNow(rw, st)) continue;
+			if (std::hypot(st.x - eye.x, st.y - eye.y) > NETWORK_NAME_REACH_M * OBJECT_UNITS_PER_METRE) continue;
+			const std::string name = NetworkWalkerName(rw.client_id);
+			if (name.empty()) continue;
+			const double z = FirstPersonStandDrawnZ(st.x, st.y, st.z) + NETWORK_NAME_OVER_M * OBJECT_HEIGHT_PER_METRE;
+			double sx, sy;
+			if (!FirstPersonPointOnScreen(eye, this->camera, r.Width(), r.Height(), st.x, st.y, z, sx, sy)) continue;
+			const int x = r.left + static_cast<int>(sx), y = r.top + static_cast<int>(sy) - GetCharacterHeight(FontSize::Normal);
+			if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+			const int half = GetStringBoundingBox(name).width / 2 + 2;
+			DrawString(x - half, x + half, y, name, TextColour::White, AlignmentH::Centre);
+		}
+	}
+
 	void Close(int data = 0) override
 	{
+		if (this->told_others) NetworkSendOwnWalkerGone();
 		/* Out of the vehicle the walker was in: let go of it, as the cab view closing does. */
 		CabLetGo(this->Riding());
 		DropEyeFrame(&this->camera);
@@ -3037,6 +3105,8 @@ struct FirstPersonWindow : Window {
 				BlitEyePicture(*this, this->picture, r.left, r.top, this->hurt_steps > 0 ? Colour(220, 0, 0, static_cast<uint8_t>(30 + this->hurt_steps * 18)).data : 0);
 				/* In the cab of a train of MSTS its desk over the view (as the cab view's). */
 				if (const Vehicle *rv = this->Riding(); rv != nullptr) this->seat.Draw(rv, this->camera, r.left, r.top, w, h);
+				/* The other players' names over their walkers (network_walkers.h). */
+				if (_networking && this->Riding() == nullptr) this->DrawPlayerNames(r);
 				/* A dot in the middle, where it looks. */
 				const int cx = r.left + w / 2, cy = r.top + h / 2;
 				GfxFillRect(cx - 1, cy - 1, cx + 1, cy + 1, GetColourGradient(Colours::White, Shade::Lightest));

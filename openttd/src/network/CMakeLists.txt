@@ -38,4 +38,6 @@ add_files(
     network_type.h
     network_udp.cpp
     network_udp.h
+    network_walkers.cpp
+    network_walkers.h
 )

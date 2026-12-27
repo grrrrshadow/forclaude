@@ -82,6 +82,7 @@ void NetworkServerHandleInvite(ClientID from, std::string_view msg);
 void NetworkShowInviteMessage(std::string_view text);
 void NetworkRequestInvite();
 void NetworkUseInvite(CompanyID company, std::string_view key);
+void NetworkServerSendWalker(ClientID from_id, const struct NetworkWalkerState *state);
 void NetworkServerSendChat(NetworkAction action, NetworkChatDestinationType type, int dest, std::string_view msg, ClientID from_id, int64_t data = 0, bool from_admin = false);
 void NetworkServerSendExternalChat(std::string_view source, ExtendedTextColour colour, std::string_view user, std::string_view msg);
 

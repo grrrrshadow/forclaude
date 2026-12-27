@@ -31,6 +31,7 @@
 TileIndex ThreeDLifeMiddle();
 void AddThreeDWalkersToViewport(ZoomLevel zoom);
 void AddThreeDWalkersToEye(float scale);
+void AddNetworkWalkersToEye(float scale);
 std::string DescribeThreeDWalkers();
 bool SendThreeDWalker();
 bool SendThreeDVisit();

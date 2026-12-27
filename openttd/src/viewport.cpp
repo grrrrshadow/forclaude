@@ -21415,6 +21415,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	AddThreeDUfosToEye();
 	AddFirstPersonMissilesToEye();
 	AddThreeDWalkersToEye(CAB_FIGURE_SCALE);
+	AddNetworkWalkersToEye(CAB_FIGURE_SCALE);
 	AddThreeDDriversToEye();
 	ForWalkerPlantParts([](std::string_view name, float scale, float stretch, double x, double y, double z, float facing) { AddCabPlant(name, scale, stretch, x, y, z, facing); });
 
@@ -23528,6 +23529,47 @@ bool DrawCabView(const Vehicle *v, int width, int height, CabViewCamera &camera,
 }
 
 /** The view from the eyes of the walker of the view from the first person (first_person_gui.cpp). */
+/**
+ * Where a point of the world is on the picture from the walker's eyes (as DrawFirstPersonView() makes the eye: its
+ * place, its look, its tip): the names over the other players' walkers (first_person_gui.cpp). Not the vehicles' cabs.
+ * @param z the point's height, the game's units of height over the land as the eye has it stretched (EyeStandZ())
+ * @return whether it is ahead of the eye
+ */
+bool FirstPersonPointOnScreen(const FirstPersonEye &walker, const CabViewCamera &camera, int width, int height, double x, double y, double z, double &sx, double &sy)
+{
+	CabEye eye{};
+	eye.fx = std::cos(camera.heading);
+	eye.fy = std::sin(camera.heading);
+	eye.rx = eye.fy;
+	eye.ry = -eye.fx;
+	eye.x = walker.x;
+	eye.y = walker.y;
+	if (walker.fly) {
+		eye.z = walker.eye_z;
+	} else {
+		eye.z = walker.swimming ? EyeLevelZ(FirstPersonFeetZ(walker) + walker.eye_z) : EyeStandZ(walker.x, walker.y, FirstPersonFeetZ(walker)) + walker.eye_z;
+	}
+	eye.focal = (width / 2.0) / CAB_FOV_TAN;
+	eye.cx = width / 2.0;
+	eye.cy = height * 0.5;
+	const double tip = std::clamp(walker.tip - walker.pitch, -M_PI / 2, M_PI / 2);
+	if (tip != 0) {
+		eye.sp = std::sin(tip);
+		eye.cp = std::cos(tip);
+	}
+	const CabPoint c = CabToEye(eye, x, y, z, 0, 0);
+	if (c.f <= _cab_near) return false;
+	sx = eye.cx + c.r * eye.focal / c.f;
+	sy = eye.cy - c.u * eye.focal / c.f;
+	return true;
+}
+
+/** The height a figure standing with its feet at feet_z is drawn at, in the view from the eyes (EyeStandZ()). */
+double FirstPersonStandDrawnZ(double x, double y, double feet_z)
+{
+	return EyeStandZ(x, y, feet_z);
+}
+
 bool DrawFirstPersonView(const FirstPersonEye &walker, int width, int height, CabViewCamera &camera, CabViewPicture &out)
 {
 	return EyeView(nullptr, &walker, width, height, camera, out);

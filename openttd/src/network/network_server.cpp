@@ -10,6 +10,8 @@
 #include "../stdafx.h"
 #include "../strings_func.h"
 #include "core/network_game_info.h"
+#include "network_walkers.h"
+#include <chrono>
 #include "network_admin.h"
 #include "network_server.h"
 #include "network_udp.h"
@@ -1441,6 +1443,61 @@ void NetworkServerSendExternalChat(std::string_view source, ExtendedTextColour c
 		if (cs->status >= ServerNetworkGameSocketHandler::ClientStatus::Authorized) cs->SendExternalChat(source, colour, user, msg);
 	}
 	NetworkTextMessage(NetworkAction::ChatExternal, colour, false, user, msg, source);
+}
+
+/**
+ * A client's walker to this client (network_walkers.h).
+ * @param client_id Whose walker.
+ * @param state Where it is; nullptr it is gone.
+ * @return The new state the network.
+ */
+NetworkRecvStatus ServerNetworkGameSocketHandler::SendWalker(ClientID client_id, const NetworkWalkerState *state)
+{
+	if (this->status != ClientStatus::Active) return NetworkRecvStatus::Okay;
+	auto p = std::make_unique<Packet>(this, PacketGameType::ServerWalker);
+	p->Send_uint32(to_underlying(client_id));
+	p->Send_bool(state != nullptr);
+	if (state != nullptr) state->Send(*p);
+	this->SendPacket(std::move(p));
+	return NetworkRecvStatus::Okay;
+}
+
+/**
+ * A walker to every active client but its own, and to this computer's picture when it plays too.
+ * @param from_id Whose walker.
+ * @param state Where it is; nullptr it is gone.
+ */
+void NetworkServerSendWalker(ClientID from_id, const NetworkWalkerState *state)
+{
+	for (NetworkClientSocket *cs : NetworkClientSocket::Iterate()) {
+		if (cs->client_id != from_id) cs->SendWalker(from_id, state);
+	}
+	if (!_network_dedicated && from_id != ClientID::Server) {
+		if (state != nullptr) {
+			NetworkRemoteWalkerHeard(from_id, *state);
+		} else {
+			NetworkRemoteWalkerGone(from_id);
+		}
+	}
+}
+
+NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientWalker(Packet &p)
+{
+	/* Before it plays (joining, the map on the way) it has no walker to tell of: not an error, it is dropped. */
+	if (this->status != ClientStatus::Active) return NetworkRecvStatus::Okay;
+	if (!p.Recv_bool()) {
+		NetworkServerSendWalker(this->client_id, nullptr);
+		return NetworkRecvStatus::Okay;
+	}
+	NetworkWalkerState state;
+	state.Recv(p);
+	/* Faster than a walker is sent (a changed client flooding the others) or off the map: dropped. */
+	uint64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+	if (now - this->walker_heard_ms < NETWORK_WALKER_SEND_MS / 2) return NetworkRecvStatus::Okay;
+	if (state.x < 0 || state.y < 0 || state.x >= Map::SizeX() * TILE_SIZE || state.y >= Map::SizeY() * TILE_SIZE) return NetworkRecvStatus::Okay;
+	this->walker_heard_ms = now;
+	NetworkServerSendWalker(this->client_id, &state);
+	return NetworkRecvStatus::Okay;
 }
 
 NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientChat(Packet &p)

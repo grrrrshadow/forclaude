@@ -25,6 +25,7 @@
 #include "core/udp.h"
 #include "core/host.h"
 #include "network_gui.h"
+#include "network_walkers.h"
 #include "../console_func.h"
 #include "../3rdparty/md5/md5.h"
 #include "../core/random_func.hpp"
@@ -603,6 +604,7 @@ static void InitializeNetworkPools(bool close_admins = true)
  */
 void NetworkClose(bool close_admins)
 {
+	NetworkClearRemoteWalkers();
 	if (_network_server) {
 		if (close_admins) {
 			for (ServerNetworkAdminSocketHandler *as : ServerNetworkAdminSocketHandler::Iterate()) {

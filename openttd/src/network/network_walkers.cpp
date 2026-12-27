@@ -1,0 +1,150 @@
+/*
+ * This file is part of OpenTTD.
+ * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
+ * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
+ */
+
+/** @file network_walkers.cpp The walkers of the other players in a network game (network_walkers.h). */
+
+#include "../stdafx.h"
+#include "network_walkers.h"
+#include "core/packet.h"
+#include "network.h"
+#include "network_client.h"
+#include "network_server.h"
+#include "network_internal.h"
+#include "network_base.h"
+
+#include <chrono>
+#include <cmath>
+
+#include "../safeguards.h"
+
+static std::vector<NetworkRemoteWalker> _remote_walkers; ///< the other players' walkers heard of
+
+static uint64_t NowMs()
+{
+	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+/*
+ * On the wire: the place in sixteenths of a world unit and of a unit of height (a world unit is 1/16 of a tile), the
+ * look in 65536ths of a turn and ten-thousandths of a radian, the swing in tenths of a degree.
+ */
+void NetworkWalkerState::Send(Packet &p) const
+{
+	p.Send_uint32(static_cast<uint32_t>(std::clamp(this->x * 16.0, 0.0, 4294967295.0)));
+	p.Send_uint32(static_cast<uint32_t>(std::clamp(this->y * 16.0, 0.0, 4294967295.0)));
+	p.Send_uint32(static_cast<uint32_t>(std::clamp(this->z * 16.0, 0.0, 4294967295.0)));
+	double turn = std::remainder(this->heading, 2 * M_PI); if (turn < 0) turn += 2 * M_PI;
+	p.Send_uint16(static_cast<uint16_t>(std::lround(turn / (2 * M_PI) * 65536.0) & 0xFFFF));
+	p.Send_uint16(static_cast<uint16_t>(static_cast<int16_t>(std::clamp(this->pitch * 10000.0, -32000.0, 32000.0))));
+	p.Send_uint8(to_underlying(this->action));
+	p.Send_string(this->held.substr(0, NETWORK_WALKER_HELD_LENGTH));
+	p.Send_uint16(static_cast<uint16_t>(static_cast<int16_t>(std::clamp(this->swing * 10.0f, -32000.0f, 32000.0f))));
+}
+
+void NetworkWalkerState::Recv(Packet &p)
+{
+	this->x = p.Recv_uint32() / 16.0;
+	this->y = p.Recv_uint32() / 16.0;
+	this->z = p.Recv_uint32() / 16.0;
+	this->heading = p.Recv_uint16() / 65536.0 * 2 * M_PI;
+	this->pitch = static_cast<int16_t>(p.Recv_uint16()) / 10000.0;
+	uint8_t a = p.Recv_uint8();
+	this->action = a < to_underlying(NetworkWalkerAction::End) ? static_cast<NetworkWalkerAction>(a) : NetworkWalkerAction::Stands;
+	this->held = p.Recv_string(NETWORK_WALKER_HELD_LENGTH);
+	this->swing = static_cast<int16_t>(p.Recv_uint16()) / 10.0f;
+}
+
+/**
+ * This player's walker as it is now (the view from the first person, every step): out to the others at most every
+ * NETWORK_WALKER_SEND_MS, sooner when what it does changes (a swing begun is seen at once).
+ */
+void NetworkSendOwnWalker(const NetworkWalkerState &state)
+{
+	if (!_networking) return;
+	static uint64_t last_ms = 0;
+	static NetworkWalkerAction last_action = NetworkWalkerAction::End;
+	static std::string last_held;
+	uint64_t now = NowMs();
+	bool changed = state.action != last_action || state.held != last_held;
+	if (!changed && now - last_ms < NETWORK_WALKER_SEND_MS) return;
+	last_ms = now; last_action = state.action; last_held = state.held;
+	if (_network_server) {
+		NetworkServerSendWalker(ClientID::Server, &state);
+	} else {
+		MyClient::SendWalker(&state);
+	}
+}
+
+/** This player's walker gone (the view from the first person closed): the others take it out of their pictures. */
+void NetworkSendOwnWalkerGone()
+{
+	if (!_networking) return;
+	if (_network_server) {
+		NetworkServerSendWalker(ClientID::Server, nullptr);
+	} else {
+		MyClient::SendWalker(nullptr);
+	}
+}
+
+void NetworkRemoteWalkerHeard(ClientID client_id, const NetworkWalkerState &state)
+{
+	if (client_id == _network_own_client_id) return;
+	uint64_t now = NowMs();
+	for (NetworkRemoteWalker &w : _remote_walkers) {
+		if (w.client_id != client_id) continue;
+		w.prev = w.cur; w.prev_ms = w.cur_ms;
+		w.cur = state; w.cur_ms = now;
+		return;
+	}
+	NetworkRemoteWalker &w = _remote_walkers.emplace_back();
+	w.client_id = client_id;
+	w.prev = w.cur = state;
+	w.prev_ms = w.cur_ms = now;
+}
+
+void NetworkRemoteWalkerGone(ClientID client_id)
+{
+	std::erase_if(_remote_walkers, [client_id](const NetworkRemoteWalker &w) { return w.client_id == client_id; });
+}
+
+void NetworkClearRemoteWalkers()
+{
+	_remote_walkers.clear();
+}
+
+/**
+ * Where a walker of another player is to be drawn now: a step behind what was last heard, going from the state
+ * before it to it in the time they came apart (so a figure walks on smoothly between the messages instead of jumping
+ * 8 times a second). False when it has not been heard of for NETWORK_WALKER_GONE_MS.
+ */
+bool NetworkRemoteWalkerNow(const NetworkRemoteWalker &w, NetworkWalkerState &out)
+{
+	uint64_t now = NowMs();
+	if (now - w.cur_ms > NETWORK_WALKER_GONE_MS) return false;
+	out = w.cur;
+	uint64_t span = w.cur_ms - w.prev_ms;
+	if (span == 0 || span > 1000) return true;
+	double t = std::clamp(static_cast<double>(now - w.cur_ms) / span, 0.0, 1.0);
+	out.x = w.prev.x + (w.cur.x - w.prev.x) * t;
+	out.y = w.prev.y + (w.cur.y - w.prev.y) * t;
+	out.z = w.prev.z + (w.cur.z - w.prev.z) * t;
+	out.heading = w.prev.heading + std::remainder(w.cur.heading - w.prev.heading, 2 * M_PI) * t;
+	out.pitch = w.prev.pitch + (w.cur.pitch - w.prev.pitch) * t;
+	return true;
+}
+
+/** The name of a player whose walker it is (over its head), empty when the client is not known. */
+std::string NetworkWalkerName(ClientID client_id)
+{
+	const NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(client_id);
+	return ci == nullptr ? std::string{} : ci->client_name;
+}
+
+const std::vector<NetworkRemoteWalker> &NetworkRemoteWalkers()
+{
+	return _remote_walkers;
+}

@@ -35,6 +35,7 @@ protected:
 	NetworkRecvStatus ReceiveClientAck(Packet &p) override;
 	NetworkRecvStatus ReceiveClientCommand(Packet &p) override;
 	NetworkRecvStatus ReceiveClientChat(Packet &p) override;
+	NetworkRecvStatus ReceiveClientWalker(Packet &p) override;
 	NetworkRecvStatus ReceiveClientSetName(Packet &p) override;
 	NetworkRecvStatus ReceiveClientQuit(Packet &p) override;
 	NetworkRecvStatus ReceiveClientError(Packet &p) override;
@@ -95,6 +96,8 @@ public:
 	NetworkRecvStatus SendClientInfo(NetworkClientInfo *ci);
 	NetworkRecvStatus SendError(NetworkErrorCode error, std::string_view reason = {});
 	NetworkRecvStatus SendChat(NetworkAction action, ClientID client_id, bool self_send, std::string_view msg, int64_t data);
+	NetworkRecvStatus SendWalker(ClientID client_id, const struct NetworkWalkerState *state);
+	uint64_t walker_heard_ms = 0; ///< when this client's walker was last taken (network_walkers.h): more often than half NETWORK_WALKER_SEND_MS is dropped
 	NetworkRecvStatus SendExternalChat(std::string_view source, ExtendedTextColour colour, std::string_view user, std::string_view msg);
 	NetworkRecvStatus SendJoin(ClientID client_id);
 	NetworkRecvStatus SendFrame();

@@ -58,6 +58,7 @@ protected:
 	NetworkRecvStatus ReceiveServerSync(Packet &p) override;
 	NetworkRecvStatus ReceiveServerCommand(Packet &p) override;
 	NetworkRecvStatus ReceiveServerChat(Packet &p) override;
+	NetworkRecvStatus ReceiveServerWalker(Packet &p) override;
 	NetworkRecvStatus ReceiveServerExternalChat(Packet &p) override;
 	NetworkRecvStatus ReceiveServerQuit(Packet &p) override;
 	NetworkRecvStatus ReceiveServerErrorQuit(Packet &p) override;
@@ -89,6 +90,7 @@ public:
 	static NetworkRecvStatus SendAuthResponse();
 
 	static NetworkRecvStatus SendChat(NetworkAction action, NetworkChatDestinationType type, int dest, std::string_view msg, int64_t data);
+	static NetworkRecvStatus SendWalker(const struct NetworkWalkerState *state);
 	static NetworkRecvStatus SendSetName(const std::string &name);
 	static NetworkRecvStatus SendRCon(std::string_view password, std::string_view command);
 	static NetworkRecvStatus SendMove(CompanyID company);

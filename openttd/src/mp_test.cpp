@@ -52,7 +52,14 @@
 
 #include "table/strings.h"
 
+#include "network/network_walkers.h"
+#include "screenshot.h"
+#include "window_func.h"
+#include "gfx_func.h"
 #include "safeguards.h"
+
+void RigFirstPersonFace(double degrees);
+void RigFirstPersonWalk(int steps, int ahead, int aside, int turn, double pitch);
 
 extern std::string RigFirstPersonToMushroom(bool pick);
 extern bool FirstPersonWalkerAt(double &x, double &y);
@@ -203,6 +210,44 @@ bool ConMpTest(std::span<std::string_view> argv)
 		if (!x.has_value() || !y.has_value() || *x >= Map::SizeX() || *y >= Map::SizeY()) return false;
 		ShowFirstPersonWindowAt(TileXY(static_cast<uint>(*x), static_cast<uint>(*y)));
 		Say("mptest: chodec na {},{}", *x, *y);
+		return true;
+	}
+	if (what == "pohled") {
+		/* "mptest pohled <degrees>": the walker looking that way (from the map's x towards its y). */
+		const auto d = number(2);
+		if (!d.has_value()) return false;
+		RigFirstPersonFace(static_cast<double>(*d));
+		Say("mptest: pohled {}", *d);
+		return true;
+	}
+	if (what == "krok") {
+		/* "mptest krok <steps> [ahead]": the walker walks so many steps (40 ms each) ahead, or back with ahead -1. */
+		const auto n = number(2);
+		if (!n.has_value()) return false;
+		RigFirstPersonWalk(static_cast<int>(*n), argv.size() > 3 && argv[3] == "-1" ? -1 : 1, 0, 0, 0.0);
+		Say("mptest: krok {}", *n);
+		return true;
+	}
+	if (what == "hraci") {
+		/* The other players' walkers heard of (network_walkers.h). */
+		std::string list;
+		for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
+			NetworkWalkerState st;
+			const bool seen = NetworkRemoteWalkerNow(w, st);
+			list += fmt::format(" [klient {} {} x {:.1f} y {:.1f} z {:.1f} smer {:.0f} deje {} drzi '{}']", to_underlying(w.client_id), seen ? "videt" : "pryc",
+					st.x, st.y, st.z, st.heading * 180 / M_PI, to_underlying(st.action), st.held);
+		}
+		Say("mptest: hraci {}{}", NetworkRemoteWalkers().size(), list);
+		return true;
+	}
+	if (what == "snimek" && argv.size() >= 3) {
+		/* "mptest snimek <name>": the whole screen with its windows (as 'test3d snimek <name> okna'); the messages
+		 * closed first (the last screenshot's, a slow frame's "connection lost" over the middle). */
+		CloseWindowByClass(WindowClass::ErrorMessage);
+		UndrawMouseCursor();
+		MarkWholeScreenDirty();
+		DrawDirtyBlocks();
+		Say("mptest: snimek {} {}", argv[2], MakeScreenshot(SC_CRASHLOG, std::string(argv[2])) ? "zapsan" : "nezapsan");
 		return true;
 	}
 	if (what == "houba") {

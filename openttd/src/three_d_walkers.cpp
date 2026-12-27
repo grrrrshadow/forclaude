@@ -61,6 +61,9 @@
 #include <map>
 #include <span>
 #include <unordered_map>
+#include <chrono>
+#include "network/network.h"
+#include "network/network_walkers.h"
 
 #include "safeguards.h"
 
@@ -1499,6 +1502,51 @@ void AddThreeDWalkersToEye(float scale)
 {
 	for (const Walker &w : _walkers) AddWalkerToEye(w, scale);
 	for (const Walker &w : _lennies) AddWalkerToEye(w, scale);
+}
+
+/**
+ * The figure the other players' walkers are drawn as (network_walkers.h; the player, 27. 12.: "použivej klidně college
+ * girl misto pata, ta bude v nabidce pro hrače kterou postavu"): a humanoid of the shared skeleton in the motion of what
+ * it does ("<jmeno>/<pohyb>", MakeHumanoidFigures()); Mat when the humanoids are not there.
+ */
+static constexpr std::string_view NETWORK_WALKER_FIGURE = "college_girl";
+
+/** The motion a player's walker is drawn in for what it does. */
+static std::string_view NetworkWalkerMotion(NetworkWalkerAction a)
+{
+	switch (a) {
+		case NetworkWalkerAction::Walks: return "chuze";
+		case NetworkWalkerAction::Swings: return "hazi";
+		case NetworkWalkerAction::Smokes: return "kouri";
+		case NetworkWalkerAction::Waves: return "hazi";
+		default: return "stoji";
+	}
+}
+
+/** The other players' walkers in the view from the eyes (AddCabFigure()), where they are as last heard of. */
+void AddNetworkWalkersToEye(float scale)
+{
+	if (!_networking) return;
+	const uint64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+	for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
+		NetworkWalkerState st;
+		if (!NetworkRemoteWalkerNow(w, st)) continue;
+		std::string name = fmt::format("{}/{}", NETWORK_WALKER_FIGURE, NetworkWalkerMotion(st.action));
+		const ThreeDVehicleObject *fig = GetThreeDFigure(name);
+		if (fig == nullptr) {
+			name = std::string{NETWORK_WALKER_FIGURE};
+			fig = GetThreeDFigure(name);
+		}
+		if (fig == nullptr) {
+			name = std::string{WALKER_FIGURE};
+			fig = GetThreeDFigure(name);
+		}
+		if (fig == nullptr) continue;
+		/* Its frame by the real time (a game tick is 27 ms), each walker a little apart from the others. */
+		int frame = 0;
+		if (fig->frames >= 2) frame = static_cast<int>((now / (27 * std::max(1, fig->frame_ticks)) + static_cast<uint64_t>(w.client_id) * 7) % fig->frames);
+		AddCabFigure(name, scale, st.x, st.y, st.z, static_cast<float>(st.heading * 180.0 / M_PI), frame);
+	}
 }
 
 /** Send a walker out now in the town nearest the middle of the turned view or the walker of the view from the first person (the rig); whether one went. */
