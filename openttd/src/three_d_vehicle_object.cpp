@@ -1670,6 +1670,13 @@ static void ObjectLightsOn(const ThreeDVehicleShape &whole, const ThreeDParts &p
 		cam.Place(px, py, pz, lx, ly, ld);
 		out.push_back({lx / SUPERSAMPLE, ly / SUPERSAMPLE, kind});
 	};
+	/* The light on the way as one cone, from 5 to 11 units on (HeadlightConeLight()). */
+	auto add_cone = [&](float near_x, float far_x, float py) {
+		float nx, ny, fx, fy, ld;
+		cam.Place(near_x, py, 0.0f, nx, ny, ld);
+		cam.Place(far_x, py, 0.0f, fx, fy, ld);
+		out.push_back({nx / SUPERSAMPLE, ny / SUPERSAMPLE, ThreeDPictureLight::Kind::PoolCone, fx / SUPERSAMPLE, fy / SUPERSAMPLE});
+	};
 	if ((lights & LIGHTS_FRONT) != 0 && !whole.front_lights.empty()) {
 		float ahead = -std::numeric_limits<float>::infinity(), mid = 0;
 		size_t n_front = 0;
@@ -1682,8 +1689,7 @@ static void ObjectLightsOn(const ThreeDVehicleShape &whole, const ThreeDParts &p
 		}
 		/* The pool on the way, on the ground before the lamps (not over the bonnet): near, and further on. */
 		if (n_front > 0) {
-			add_light(ahead + 5.0f, mid, 0.0f, ThreeDPictureLight::Kind::PoolNear);
-			add_light(ahead + 11.0f, mid, 0.0f, ThreeDPictureLight::Kind::Pool);
+			add_cone(ahead + 5.0f, ahead + 11.0f, mid);
 		}
 	}
 	if ((lights & LIGHTS_BACK) != 0) {
@@ -1701,8 +1707,7 @@ static void ObjectLightsOn(const ThreeDVehicleShape &whole, const ThreeDParts &p
 			behind = std::min(behind, whole.front_back_lights[i * 3]);
 			mid += whole.front_back_lights[i * 3 + 1] / n;
 		}
-		add_light(behind - 5.0f, mid, 0.0f, ThreeDPictureLight::Kind::PoolNear);
-		add_light(behind - 11.0f, mid, 0.0f, ThreeDPictureLight::Kind::Pool);
+		add_cone(behind - 5.0f, behind - 11.0f, mid);
 	}
 	if ((lights & LIGHTS_BACK_AT_FRONT) != 0) {
 		for (size_t i = 0; i * 3 + 2 < whole.back_front_lights.size(); i++) {
@@ -5369,12 +5374,12 @@ void GetThreeDEyeObjectLights(const ThreeDEyeVehicle &ev, std::vector<ThreeDWorl
 	const double ahead_x = tc * fx + ts * lx, ahead_y = tc * fy + ts * ly;
 	/* Raised up the hill as its model is drawn (CabDrawFigureModel(): turned by its state, sized, pitched, faced). */
 	const double pa = ev.pitch * M_PI / 180.0, pc = std::cos(pa), ps = std::sin(pa);
-	auto add = [&](float ox, float oy, float pz, ThreeDPictureLight::Kind kind, bool turned_round = false) {
+	auto add = [&](float ox, float oy, float pz, ThreeDPictureLight::Kind kind, bool turned_round = false, float size = 1, float power = 1) {
 		const double px = ox * tc - oy * ts, py = ox * ts + oy * tc;
 		const double mx = px * ev.scale * ev.along, mz = pz * ev.scale;
 		const double x = (pc * mx - ps * mz) * UNITS_PER_METRE, y = py * ev.scale * UNITS_PER_METRE, z = (ps * mx + pc * mz) * OBJECT_HEIGHT_PER_METRE;
 		const double way = (kind == ThreeDPictureLight::Kind::Front ? 1.0 : kind == ThreeDPictureLight::Kind::Back ? -1.0 : 0.0) * (turned_round ? -1.0 : 1.0);
-		lights.push_back({ev.x + x * fx + y * lx, ev.y + x * fy + y * ly, ev.z + z, kind, ahead_x * way, ahead_y * way});
+		lights.push_back({ev.x + x * fx + y * lx, ev.y + x * fy + y * ly, ev.z + z, kind, ahead_x * way, ahead_y * way, size, power});
 	};
 	/* The lamps of the parts its state shows only (the cab's on the cab shown). */
 	const ThreeDParts parts = ev.obj->PartsOf(ev.state);
@@ -5390,8 +5395,7 @@ void GetThreeDEyeObjectLights(const ThreeDEyeVehicle &ev, std::vector<ThreeDWorl
 			mid += shape->front_lights[i * 3 + 1] / n;
 		}
 		if (n > 0) {
-			add(ahead + 5.0f, mid, 0.0f, ThreeDPictureLight::Kind::PoolNear);
-			add(ahead + 11.0f, mid, 0.0f, ThreeDPictureLight::Kind::Pool);
+			ForEachHeadlightPool([&](float on, float size, float power) { add(ahead + on, mid, 0.0f, ThreeDPictureLight::Kind::Pool, false, size, power); });
 		}
 	}
 	if ((ev.lights & LIGHTS_BACK) != 0) {
@@ -5408,8 +5412,7 @@ void GetThreeDEyeObjectLights(const ThreeDEyeVehicle &ev, std::vector<ThreeDWorl
 			behind = std::min(behind, shape->front_back_lights[i * 3]);
 			mid += shape->front_back_lights[i * 3 + 1] / n;
 		}
-		add(behind - 5.0f, mid, 0.0f, ThreeDPictureLight::Kind::PoolNear);
-		add(behind - 11.0f, mid, 0.0f, ThreeDPictureLight::Kind::Pool);
+		ForEachHeadlightPool([&](float on, float size, float power) { add(behind - on, mid, 0.0f, ThreeDPictureLight::Kind::Pool, false, size, power); });
 	}
 	if ((ev.lights & LIGHTS_BACK_AT_FRONT) != 0) {
 		for (size_t i = 0; i * 3 + 2 < shape->back_front_lights.size(); i++) {

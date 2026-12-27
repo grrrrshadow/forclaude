@@ -757,6 +757,9 @@ std::optional<std::string_view> OpenGLBackend::Init(const Dimension &screen_res)
 		this->three_d_glow_colour_loc = _glGetUniformLocation(this->three_d_glow_program, "glow");
 		this->three_d_glow_lit_loc = _glGetUniformLocation(this->three_d_glow_program, "lit_at");
 		this->three_d_glow_order_loc = _glGetUniformLocation(this->three_d_glow_program, "order_at");
+		this->three_d_glow_cone_ends_loc = _glGetUniformLocation(this->three_d_glow_program, "cone_ends");
+		this->three_d_glow_cone_size_loc = _glGetUniformLocation(this->three_d_glow_program, "cone_size");
+		this->three_d_glow_cone_box_loc = _glGetUniformLocation(this->three_d_glow_program, "cone_box");
 		_glUseProgram(this->three_d_glow_program);
 		_glUniform1i(_glGetUniformLocation(this->three_d_glow_program, "screen_tex"), 1);   // Texture unit 1.
 		_glUniform1i(_glGetUniformLocation(this->three_d_glow_program, "over_lit_tex"), 3); // Texture unit 3.
@@ -1222,6 +1225,20 @@ void OpenGLBackend::Paint()
 					/* (Its strength negative: shown without a lit pixel near, ThreeDGlow::unseen.) */
 					_glUniform4f(this->three_d_glow_colour_loc, g.r / 255.0f, g.g / 255.0f, g.b / 255.0f, g.unseen ? -g.strength : g.strength);
 					_glUniform4f(this->three_d_glow_order_loc, pic.over_order != 0 ? g.order : 0.0f, g.rx, g.ry, g.order_down);
+					if (g.cone_rx > 0) {
+						/* A cone of headlights on the way: one draw over the box of all of it (the player, 27. 12.: "would one
+						 * cone not be simpler for the GPU than 4 ellipses?"), lit as the processor's (HeadlightConeLight()). */
+						const float squash = g.ry / g.rx, cry = g.cone_rx * squash;
+						const float l = std::min(g.x - g.rx, g.cone_x - g.cone_rx), t = std::min(g.y - g.ry, g.cone_y - cry);
+						const float r = std::max(g.x + g.rx, g.cone_x + g.cone_rx), b = std::max(g.y + g.ry, g.cone_y + cry);
+						_glUniform4f(this->three_d_glow_cone_ends_loc, g.x, g.y, g.cone_x, g.cone_y);
+						_glUniform4f(this->three_d_glow_cone_size_loc, g.rx, g.cone_rx, squash, 1.0f);
+						_glUniform4f(this->three_d_glow_cone_box_loc, l, t, r - l, b - t);
+						_glUniform4f(this->three_d_glow_sprite_loc, l, t, r - l, b - t);
+						_glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+						continue;
+					}
+					_glUniform4f(this->three_d_glow_cone_size_loc, 0.0f, 0.0f, 1.0f, 0.0f);
 					/* Exactly its ellipse: the pixels whose middles are in it, as the processor's (AddNightLight()). */
 					_glUniform4f(this->three_d_glow_sprite_loc, g.x - g.rx, g.y - g.ry, 2.0f * g.rx, 2.0f * g.ry);
 					_glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);

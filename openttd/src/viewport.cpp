@@ -2201,6 +2201,7 @@ struct TurnedCardGlow {
 	float order = 0;    ///< how near its lamp is (TurnedOrder()): not over what stands nearer (VideoDriver::ThreeDGlow::order); 0 over all
 	float order_down = 0; ///< how much less near a pixel lower of it is (VideoDriver::ThreeDGlow::order_down, TurnedGlowOrderDown())
 	bool unseen = false;  ///< shown whether a lit pixel is near its middle or not: the pool of a vehicle's headlights on the ground (VideoDriver::ThreeDGlow::unseen)
+	float cone_x = 0, cone_y = 0, cone_rx = 0; ///< a cone of headlights (VideoDriver::ThreeDGlow::cone_x): its far end and half width there; x, y, rx, ry its near end's; cone_rx 0 not one
 };
 
 static void ParallelRows(int rows, const std::function<void(int, int)> &work, bool worth = true);
@@ -10401,6 +10402,35 @@ static void AddNightLight(uint32_t *dst, int pitch, int w, int h, double cx, dou
 	}
 }
 
+/** The cone of a vehicle's headlights on the way, pixels of what is drawn (HeadlightConeLight()). */
+struct NightCone {
+	float x0, y0, x1, y1; ///< its near end and its far end
+	float r0, r1;         ///< its half widths there
+	float squash;         ///< its height by its width (the map tipped)
+	Colour colour;
+	float strength;
+};
+
+/**
+ * The cone of a vehicle's headlights on the way (HeadlightConeLight()) added to what is there, as AddNightLight().
+ */
+static void AddNightCone(uint32_t *dst, int pitch, int w, int h, const NightCone &c)
+{
+	if (c.r0 < 0.5f || c.squash <= 0) return;
+	const int x0 = std::max(0, static_cast<int>(std::floor(std::min(c.x0 - c.r0, c.x1 - c.r1)))), x1 = std::min(w - 1, static_cast<int>(std::ceil(std::max(c.x0 + c.r0, c.x1 + c.r1))));
+	const int y0 = std::max(0, static_cast<int>(std::floor(std::min(c.y0 - c.r0 * c.squash, c.y1 - c.r1 * c.squash))));
+	const int y1 = std::min(h - 1, static_cast<int>(std::ceil(std::max(c.y0 + c.r0 * c.squash, c.y1 + c.r1 * c.squash))));
+	for (int y = y0; y <= y1; y++) {
+		uint32_t *row = dst + static_cast<size_t>(y) * pitch;
+		for (int x = x0; x <= x1; x++) {
+			const float f = c.strength * HeadlightConeLight(x + 0.5f, y + 0.5f, c.x0, c.y0, c.x1, c.y1, c.r0, c.r1, c.squash);
+			if (f <= 0) continue;
+			Colour p(row[x]);
+			row[x] = Colour(static_cast<uint8_t>(std::min(255.0f, p.r + c.colour.r * f)), static_cast<uint8_t>(std::min(255.0f, p.g + c.colour.g * f)), static_cast<uint8_t>(std::min(255.0f, p.b + c.colour.b * f)), p.a).data;
+		}
+	}
+}
+
 /**
  * A soft spot of light in the view from the eyes (AddNightLight()), but not over what is drawn nearer than its lamp:
  * a lamp seen through a car's window does not spill over the car before it (the player, 23. 10.: "the lights of the
@@ -10485,14 +10515,28 @@ static void TurnedCardGlowsShow(const Viewport &vp)
 	for (const std::vector<TurnedCardGlow> *list : {&card.mover_glows, &card.glows}) {
 		for (const TurnedCardGlow &g : *list) {
 			float x = g.x + ox, y = g.y + oy, rx = g.rx, ry = g.ry;
+			float cx = g.cone_x + ox, cy = g.cone_y + oy, crx = g.cone_rx;
 			if (grown > 1.0f) {
 				x = ax + (x - ax) * grown;
 				y = ay + (y - ay) * grown;
 				rx *= grown;
 				ry *= grown;
+				cx = ax + (cx - ax) * grown;
+				cy = ay + (cy - ay) * grown;
+				crx *= grown;
 			}
-			if (x + rx < vp.left || y + ry < vp.top || x - rx > vp.left + vp.width || y - ry > vp.top + vp.height) continue;
-			glows.push_back({x, y, rx, ry, static_cast<float>(g.colour.r), static_cast<float>(g.colour.g), static_cast<float>(g.colour.b), g.strength, g.order, g.order_down, g.unseen});
+			if (crx > 0) {
+				/* A cone: by all of it. */
+				const float cry = rx > 0 ? crx * ry / rx : 0;
+				if (std::max(x + rx, cx + crx) < vp.left || std::max(y + ry, cy + cry) < vp.top || std::min(x - rx, cx - crx) > vp.left + vp.width || std::min(y - ry, cy - cry) > vp.top + vp.height) continue;
+			} else if (x + rx < vp.left || y + ry < vp.top || x - rx > vp.left + vp.width || y - ry > vp.top + vp.height) {
+				continue;
+			}
+			VideoDriver::ThreeDGlow vg{x, y, rx, ry, static_cast<float>(g.colour.r), static_cast<float>(g.colour.g), static_cast<float>(g.colour.b), g.strength, g.order, g.order_down, g.unseen};
+			vg.cone_x = cx;
+			vg.cone_y = cy;
+			vg.cone_rx = crx;
+			glows.push_back(vg);
 		}
 	}
 	card.glows_told = !glows.empty();
@@ -10604,7 +10648,8 @@ void SmoothZoomStep()
 }
 
 static void NightMoverLights(ZoomLevel zoom, bool turned, int w, int h, double unit, const std::function<void(double, double, double, double &, double &)> &project,
-		const std::function<void(double, double, double, double, Colour, double)> &shine, const std::function<void(double, double, double, double, Colour, double)> &spill);
+		const std::function<void(double, double, double, double, Colour, double)> &shine, const std::function<void(double, double, double, double, Colour, double)> &spill,
+		const std::function<void(const NightCone &)> &cone);
 
 /**
  * Whether the lights of what moves on the turned main view are the card's, told once a frame with its moving layer
@@ -10643,7 +10688,17 @@ static void TurnedMoverGlows(const Viewport &vp)
 		};
 		NightMoverLights(dpi.zoom, true, w, h, 2 * ZOOM_BASE * scale, project,
 				[&](double px, double py, double rx, double ry, Colour colour, double strength) { glow(px, py, rx, ry, colour, strength, false); },
-				[&](double px, double py, double rx, double ry, Colour colour, double strength) { glow(px, py, rx, ry, colour, strength, true); });
+				[&](double px, double py, double rx, double ry, Colour colour, double strength) { glow(px, py, rx, ry, colour, strength, true); },
+				[&](const NightCone &c) {
+					/* One glow of the card (one draw), not a pool after a pool. */
+					if (std::min(c.x0 - c.r0, c.x1 - c.r1) >= w || std::max(c.x0 + c.r0, c.x1 + c.r1) < 0) return;
+					if (std::min(c.y0 - c.r0 * c.squash, c.y1 - c.r1 * c.squash) >= h || std::max(c.y0 + c.r0 * c.squash, c.y1 + c.r1 * c.squash) < 0) return;
+					TurnedCardGlow g{static_cast<float>(bl + c.x0), static_cast<float>(bt + c.y0), c.r0, c.r0 * c.squash, c.colour, c.strength, false, 0, 0, true};
+					g.cone_x = static_cast<float>(bl + c.x1);
+					g.cone_y = static_cast<float>(bt + c.y1);
+					g.cone_rx = c.r1;
+					card.mover_glows.push_back(g);
+				});
 	}
 	TurnedCardGlowsShow(vp);
 }
@@ -10708,7 +10763,8 @@ static TurnedCardGlow TurnedHouseGlow(const std::array<double, 4> &g, ZoomLevel 
  * @param spill a light shown whatever is there (a pool on the ground)
  */
 static void NightMoverLights(ZoomLevel zoom, bool turned, int w, int h, double unit, const std::function<void(double, double, double, double &, double &)> &project,
-		const std::function<void(double, double, double, double, Colour, double)> &shine, const std::function<void(double, double, double, double, Colour, double)> &spill)
+		const std::function<void(double, double, double, double, Colour, double)> &shine, const std::function<void(double, double, double, double, Colour, double)> &spill,
+		const std::function<void(const NightCone &)> &cone)
 {
 	/* The pools of light on the ground as round as the map tipped shows them (half as high as wide at 30 degrees). */
 	double ground, height;
@@ -10736,6 +10792,11 @@ static void NightMoverLights(ZoomLevel zoom, bool turned, int w, int h, double u
 				break;
 			case ThreeDPictureLight::Kind::Pool:
 				spill(px, py, 8 * unit, 4 * unit * ground, pool, 0.4);
+				break;
+			case ThreeDPictureLight::Kind::PoolCone:
+				/* One cone, as bright as the two pools of before where they lay together. */
+				cone({static_cast<float>(px), static_cast<float>(py), static_cast<float>(hx + l.ex), static_cast<float>(hy + l.ey), static_cast<float>(4 * unit),
+						static_cast<float>(8 * unit), static_cast<float>(0.5 * ground), pool, 0.55f});
 				break;
 		}
 	};
@@ -10950,7 +11011,8 @@ static void DrawNight(bool turned)
 	if (!(turned && _night_card_lit && TurnedMoverGlowsOn())) {
 		NightMoverLights(dpi.zoom, turned, w, h, unit, project,
 				[&](double px, double py, double rx, double ry, Colour colour, double strength) { lit_glow(px, py, rx, ry, colour, strength); },
-				[&](double px, double py, double rx, double ry, Colour colour, double strength) { AddNightLight(dst, dpi.pitch, w, h, px, py, rx, ry, colour, strength); });
+				[&](double px, double py, double rx, double ry, Colour colour, double strength) { AddNightLight(dst, dpi.pitch, w, h, px, py, rx, ry, colour, strength); },
+				[&](const NightCone &c) { AddNightCone(dst, dpi.pitch, w, h, c); });
 	}
 	/* The witches flying (three_d_witches.h; the player: "light all round the lantern, and from the hand torch a
 	 * beam"), where they are drawn: the flame and the light all round it -- over her and what is near --, the beam of
@@ -19591,7 +19653,7 @@ static std::vector<EyeGlow> CollectEyeNightGlows(const CabEye &eye, const Vehicl
 					}
 					break;
 				case ThreeDPictureLight::Kind::PoolNear: glow_eye(l.x, l.y, ez, 3, pool, 0.3, 0.4, false, 0); break;
-				case ThreeDPictureLight::Kind::Pool: glow_eye(l.x, l.y, ez, 6, pool, 0.3, 0.4, false, 0); break;
+				case ThreeDPictureLight::Kind::Pool: glow_eye(l.x, l.y, ez, 6 * l.size, pool, 0.3 * l.power, 0.4, false, 0); break;
 			}
 		}
 	};

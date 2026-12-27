@@ -149,6 +149,8 @@ public:
 		float order = 0; ///< how near its lamp is, as the order of over's pixels (over_order of ShowThreeDPicture()): not over a pixel nearer; 0 over all
 		float order_down = 0; ///< how much less near a pixel lower of it is: the glow a disc standing upright at its lamp
 		bool unseen = false;  ///< shown whether the picture has a lit pixel near its middle or not (the pool of headlights on the ground)
+		float cone_x = 0, cone_y = 0; ///< a cone of a vehicle's headlights on the way (HeadlightConeLight()): its far end, x, y its near end
+		float cone_rx = 0;            ///< and its half width at its far end, rx at its near end, its height by its width ry / rx; 0 not a cone
 	};
 
 	/**

@@ -108,6 +108,9 @@ private:
 	GLint  three_d_glow_colour_loc = -1; ///< Uniform location for its colour and strength.
 	GLint  three_d_glow_lit_loc = -1;    ///< Uniform location for its middle in the lit pixels and a pixel of them.
 	GLint  three_d_glow_order_loc = -1;  ///< Uniform location for how near its lamp is and its half size (VideoDriver::ThreeDGlow::order).
+	GLint  three_d_glow_cone_ends_loc = -1; ///< Uniform location for a cone of headlights' ends (VideoDriver::ThreeDGlow::cone_x), pixels of the screen.
+	GLint  three_d_glow_cone_size_loc = -1; ///< Uniform location for its half widths at its ends, its height by its width, and whether it is one.
+	GLint  three_d_glow_cone_box_loc = -1;  ///< Uniform location for the box it is drawn in, pixels of the screen.
 
 	OpenGLBackend();
 	~OpenGLBackend() override;

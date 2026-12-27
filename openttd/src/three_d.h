@@ -94,16 +94,68 @@ struct ThreeDPictureLight {
 		Back,  ///< a red light at the back
 		PoolNear, ///< the pool of the headlights' light on the way, near
 		Pool,     ///< and further on, on the ground
+		PoolCone, ///< the headlights' light on the way as one cone, from x, y (its near end) to ex, ey (its far end): on the map
 	};
 	float x = 0, y = 0;
 	Kind kind = Kind::Front;
+	float ex = 0, ey = 0; ///< a PoolCone's far end
 };
+
+/**
+ * How bright the cone of the headlights' light on the way is at t of its length from its near end (0) to its far end
+ * (1), times its strength (HeadlightConeLight(); the player, 27. 12.: "the light of the cars on the road is of two
+ * circles ... can you join them into a cone?"; "would one cone not be simpler for the GPU than 4 ellipses?"): brightest
+ * two fifths of the way on, fading towards its wide far end. The card's (_frag_shader_three_d_glow) the same.
+ */
+inline float HeadlightConeAlong(float t)
+{
+	return 0.73f + 0.9f * t - 1.1f * t * t;
+}
+
+/**
+ * The light of a cone of the headlights at a point (its distance from the axis by the radius there, the ellipse of the
+ * map tipped made round: y divided by squash), 0 outside it.
+ * @param px,py the point; x0, y0, x1, y1 the ends of its axis; r0, r1 its half widths there (x); squash its height by
+ *        its width
+ */
+inline float HeadlightConeLight(float px, float py, float x0, float y0, float x1, float y1, float r0, float r1, float squash)
+{
+	const float ay = y0 / squash, by = y1 / squash, qy = py / squash;
+	const float dx = x1 - x0, dy = by - ay;
+	const float len2 = dx * dx + dy * dy;
+	const float t = len2 > 0 ? std::clamp(((px - x0) * dx + (qy - ay) * dy) / len2, 0.0f, 1.0f) : 0.0f;
+	const float r = r0 + (r1 - r0) * t;
+	const float ox = px - (x0 + dx * t), oy = qy - (ay + dy * t);
+	const float d2 = (ox * ox + oy * oy) / (r * r);
+	if (d2 >= 1.0f) return 0.0f;
+	return HeadlightConeAlong(t) * (1.0f - d2) * (1.0f - d2);
+}
+
+/**
+ * The headlights' light on the way from the eyes, a cone from the lamps on (the player, 27. 12.: "the light of the cars
+ * on the road is of two circles, a small one nearer the car, a big one further on; can you join them into a cone?"):
+ * the card draws the glows of the view from the eyes at once, so pools along it (on the map one cone, PoolCone), from 5 to 11 units before the lamps, each bigger and brighter than the one before -- laid one over another their
+ * light is one patch, brightest a third of the way on, widening and fading. Through each pool at so far, its size and
+ * its brightness.
+ */
+template <typename F>
+inline void ForEachHeadlightPool(F &&pool)
+{
+	static constexpr int POOLS = 4;
+	/* Each pool's brightness by its size ^ 1.5, together as bright as the two of before where they lay together. */
+	static constexpr float POWER[POOLS] = {0.22f, 0.33f, 0.47f, 0.61f};
+	for (int i = 0; i < POOLS; i++) {
+		const float t = i / static_cast<float>(POOLS - 1);
+		pool(5.0f + 6.0f * t, 0.5f + 0.5f * t, POWER[i]);
+	}
+}
 
 /** A light of a vehicle's model in the world (the view from the eyes): world units. */
 struct ThreeDWorldLight {
 	double x = 0, y = 0, z = 0;
 	ThreeDPictureLight::Kind kind = ThreeDPictureLight::Kind::Front;
 	double fx = 0, fy = 0; ///< the way its lamp shines in the world (a headlight ahead, a red light back), 0, 0 all round
+	float size = 1, power = 1; ///< a pool's (ThreeDPictureLight::size, power)
 };
 
 /** A picture of the turned view at an angle and a zoom: a vehicle or a figure drawn from its object, the preview of an industry. */
