@@ -22,7 +22,9 @@ jobs:
     env:
       CISLO: ${{ inputs.cislo }}
       SHA: ${{ inputs.sha }}
-      GH_TOKEN: ${{ github.token }}
+      # forclaude je soukromé: vydání jde do veřejného repa cota, odkud ho server stáhne bez přihlášení (hra-stahni).
+      # COTA_TOKEN = klíč s právem zápisu obsahu jen do grrrrshadow/cota (Settings > Secrets and variables > Actions).
+      GH_TOKEN: ${{ secrets.COTA_TOKEN }}
     steps:
     - name: Kontrola zadání
       run: |
@@ -51,9 +53,10 @@ jobs:
         sha256sum server-linux.tar.zst > server-linux.tar.zst.sha256
         ls -l server-linux.tar.zst
 
-    - name: Vydání server-<číslo>
+    - name: Vydání server-<číslo> v cota
       run: |
-        gh release delete "server-$CISLO" --yes --cleanup-tag 2>/dev/null || true
-        gh release create "server-$CISLO" server-linux.tar.zst server-linux.tar.zst.sha256 \
-          --target "$SHA" --prerelease --latest=false --title "Linux server #$CISLO" \
-          --notes "Jen pro náš multiplayer server, stejný commit jako Windows build #$CISLO. Hráči tohle nestahují."
+        [ -n "$GH_TOKEN" ] || { echo "::error::Chybí secret COTA_TOKEN (zápis do grrrrshadow/cota)"; exit 1; }
+        gh release delete "server-$CISLO" --repo grrrrshadow/cota --yes --cleanup-tag 2>/dev/null || true
+        gh release create "server-$CISLO" server-linux.tar.zst server-linux.tar.zst.sha256 --repo grrrrshadow/cota \
+          --prerelease --latest=false --title "Linux server #$CISLO" \
+          --notes "Jen pro náš multiplayer server, stejný commit ($SHA) jako Windows build #$CISLO. Hráči tohle nestahují."

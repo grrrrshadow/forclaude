@@ -1,3 +1,4 @@
+# NEPLATNÉ: forclaude je soukromé, server tohle nestáhne. Řízení serveru je v grrrrshadow/cota: server/rizeni.txt.
 # Řízení veřejného serveru hry: čte ho hlídač na serveru (server/hlidac-instaluj.sh) každých 5 minut.
 # Jen tyto klíče, hodnoty se přísně kontrolují; nic tajného sem nepatří (repo je veřejné).
 # build/sha: Windows build, který mají hráči, a jeho celé SHA (server se přeloží sám, nic se nezveřejňuje).
