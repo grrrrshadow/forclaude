@@ -1523,6 +1523,35 @@ static std::string_view NetworkWalkerMotion(NetworkWalkerAction a)
 	}
 }
 
+/**
+ * The thing in a player's walker's hand, as the others see it (the player, 27. 12.: "musi být vidět co má pat v ruce, že
+ * vytáhl zbraň"): held by its grip ("uchyt") in the right hand before the body -- a swung one (the hammer) upright and
+ * swung as its player swings it, an aimed one (the bow, the crossbow) at the chest along the look.
+ */
+static void AddNetworkWalkerHeld(const NetworkWalkerState &st, float scale)
+{
+	const ThreeDVehicleObject *thing = GetThreeDFigure(st.held);
+	if (thing == nullptr) return;
+	const std::string_view base = std::string_view(st.held).substr(0, std::string_view(st.held).find('/'));
+	const std::array<float, 3> grip = GetThreeDThingPlace(base, "uchyt").value_or(std::array<float, 3>{0, 0, 0.22f});
+	const bool aimed = st.action == NetworkWalkerAction::Aims;
+	/* The hand: to the right of the body and a little before it, low at the side or up at the chest aiming. */
+	const double right_m = aimed ? 0.12 : 0.24, ahead_m = aimed ? 0.35 : 0.12, up_m = aimed ? 1.30 : 0.85;
+	/* Swung: raised back (below 0) to struck forward and down; aimed: lying along the look. */
+	const double pitch = aimed ? 0.0 : std::clamp<double>(-st.swing, -150.0, 150.0);
+	const double fx = std::cos(st.heading), fy = std::sin(st.heading), rx = fy, ry = -fx;
+	/* The grip turned as the thing is (its pitch about its y, then its heading), so the hand holds it there. */
+	const double p = pitch * M_PI / 180.0;
+	const double gx = grip[0] * std::cos(p) - grip[2] * std::sin(p), gz = grip[0] * std::sin(p) + grip[2] * std::cos(p), gy = grip[1];
+	const double hx = st.x + (fx * ahead_m + rx * right_m) * OBJECT_UNITS_PER_METRE * scale;
+	const double hy = st.y + (fy * ahead_m + ry * right_m) * OBJECT_UNITS_PER_METRE * scale;
+	const double hz = st.z + up_m * OBJECT_HEIGHT_PER_METRE * scale;
+	const double ox = hx - (fx * gx - fy * gy) * OBJECT_UNITS_PER_METRE * scale;
+	const double oy = hy - (fy * gx + fx * gy) * OBJECT_UNITS_PER_METRE * scale;
+	const double oz = hz - gz * OBJECT_HEIGHT_PER_METRE * scale;
+	AddCabTumbler(st.held, scale, ox, oy, oz, static_cast<float>(st.heading * 180.0 / M_PI), 0, static_cast<float>(pitch), 0.0f);
+}
+
 /** The other players' walkers in the view from the eyes (AddCabFigure()), where they are as last heard of. */
 void AddNetworkWalkersToEye(float scale)
 {
@@ -1546,6 +1575,7 @@ void AddNetworkWalkersToEye(float scale)
 		int frame = 0;
 		if (fig->frames >= 2) frame = static_cast<int>((now / (27 * std::max(1, fig->frame_ticks)) + static_cast<uint64_t>(w.client_id) * 7) % fig->frames);
 		AddCabFigure(name, scale, st.x, st.y, st.z, static_cast<float>(st.heading * 180.0 / M_PI), frame);
+		if (!st.held.empty()) AddNetworkWalkerHeld(st, scale);
 	}
 }
 

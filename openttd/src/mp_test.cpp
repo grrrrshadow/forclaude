@@ -59,6 +59,8 @@
 #include "safeguards.h"
 
 void RigFirstPersonFace(double degrees);
+void RigFirstPersonPut(double x, double y);
+std::string RigFirstPersonWeapon(int key, int draw_ms, int steps);
 void RigFirstPersonWalk(int steps, int ahead, int aside, int turn, double pitch);
 
 extern std::string RigFirstPersonToMushroom(bool pick);
@@ -226,6 +228,21 @@ bool ConMpTest(std::span<std::string_view> argv)
 		if (!n.has_value()) return false;
 		RigFirstPersonWalk(static_cast<int>(*n), argv.size() > 3 && argv[3] == "-1" ? -1 : 1, 0, 0, 0.0);
 		Say("mptest: krok {}", *n);
+		return true;
+	}
+	if (what == "misto") {
+		/* "mptest misto <x> <y>": the walker put there, world units. */
+		const auto x = number(2), y = number(3);
+		if (!x.has_value() || !y.has_value()) return false;
+		RigFirstPersonPut(static_cast<double>(*x), static_cast<double>(*y));
+		Say("mptest: misto {},{}", *x, *y);
+		return true;
+	}
+	if (what == "zbran") {
+		/* "mptest zbran <key> [ms]": the walker takes the weapon under that quick key out (and draws a bow so long). */
+		const auto k = number(2);
+		if (!k.has_value()) return false;
+		Say("mptest: zbran {}", RigFirstPersonWeapon(static_cast<int>(*k), static_cast<int>(number(3).value_or(0)), 10));
 		return true;
 	}
 	if (what == "hraci") {

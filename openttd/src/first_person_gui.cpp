@@ -4328,6 +4328,16 @@ void RigFirstPersonWalkTo(double x, double y, int steps)
 			FirstPersonFeetZ(w->walker), FirstPersonGroundZ(w->walker.x, w->walker.y));
 }
 
+/** The rig (mptest misto): the walker put where it is given, world units, whatever stands between. */
+void RigFirstPersonPut(double x, double y)
+{
+	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	if (w == nullptr) return;
+	w->walker.x = x;
+	w->walker.y = y;
+	FirstPersonSettle(w->walker);
+}
+
 void RigFirstPersonWalk(int steps, int ahead, int aside, int turn, double pitch)
 {
 	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
