@@ -3374,6 +3374,27 @@ static bool EyeRoadTile(int x, int y)
 }
 
 /**
+ * Whether the ground of a tile in the view from the eyes is a clay town's ash that DrawEyeRoad() smooths as a road's
+ * surface, without marks (the player, 27. 12.: "the black ground around the clay towns, smear it a little like the
+ * road so it is not chequered; the surface is like the old 8bpp graphics, of big pixels"; "there is no grass, it is a
+ * volcanic surface with mushrooms"): bare, grass and rough land and the ground under its trees (the mushrooms), drawn
+ * in PALETTE_CRASH (DrawThemedGround() of clear_cmd.cpp); with the roads, as the player chose (gui.eye_roads).
+ */
+static bool EyeAshTile(int x, int y)
+{
+	if (!_settings_client.gui.eye_roads || !IsInsideBS(x, 0, Map::SizeX()) || !IsInsideBS(y, 0, Map::SizeY())) return false;
+	const TileIndex tile = TileXY(x, y);
+	if (IsTileType(tile, TileType::Clear)) {
+		if (!IsClearGround(tile, ClearGround::Grass) && !IsClearGround(tile, ClearGround::Rough)) return false;
+	} else if (IsTileType(tile, TileType::Trees)) {
+		if (GetTreeGround(tile) != TreeGround::Grass && GetTreeGround(tile) != TreeGround::Rough) return false;
+	} else {
+		return false;
+	}
+	return GetThemedLand(tile) == ThemedLand::Ash;
+}
+
+/**
  * The ground of a road tile drawn into the ground of the view from the eyes (the player, 3. 11.: "the roads, I have
  * CZTR now and we will try the original too: smooth the blocks and at once keep the sharp lines of the white stripes
  * ... smear the road and sharpen the edges of the white places"): its sprites as the game draws them, whatever set
@@ -3396,8 +3417,9 @@ static bool EyeRoadTile(int x, int y)
  * @param marks its straight marks added to it
  * @param smooth the surface smoothed here: the processor draws (no card)
  * @param grass its verges our grass (OurGrassOn(); GrassVergeKinds(), marked THREE_D_GPU_GRASS as DrawOurGrassVerges())
+ * @param no_marks its light pixels not marks: the surface alone (a clay town's ash, EyeAshTile())
  */
-static void DrawEyeRoad(std::span<const EyeRoadSprite> sprites, int tile_x, int tile_y, int base_z, Slope slope, std::vector<EyeRoadMark> &marks, bool smooth, bool grass)
+static void DrawEyeRoad(std::span<const EyeRoadSprite> sprites, int tile_x, int tile_y, int base_z, Slope slope, std::vector<EyeRoadMark> &marks, bool smooth, bool grass, bool no_marks = false)
 {
 	const DrawPixelInfo *d = _cur_dpi;
 	if (d == nullptr || sprites.empty()) return;
@@ -3471,7 +3493,7 @@ static void DrawEyeRoad(std::span<const EyeRoadSprite> sprites, int tile_x, int 
 	}
 	int asphalt = 0;
 	for (uint32_t seen = 0; asphalt < 255 && (seen += counts[asphalt]) * 2 < greys; asphalt++) {}
-	const int bright = std::max(160, asphalt + 60);
+	const int bright = no_marks ? 256 : std::max(160, asphalt + 60);
 	/* The light ones, and how many of the pixels about each are light (sums over the rect up to each pixel). */
 	static constexpr int R = 3; // pixels each way about a pixel: a window of seven
 	auto at = [&](int i, int j) { return static_cast<size_t>(j) * tw + i; };
@@ -4133,11 +4155,12 @@ static void UpdateTurnedGround(TurnedGround &g, std::span<const TurnedTile> tile
 			AutoRestoreBackup anim_backup(_screen_disable_anim, true);
 			for (const TurnedGroundTile *rec : tiles_in(r)) {
 				if (!rec->area.Meets(r)) continue;
-				if (roads && EyeRoadTile(rec->tile_x, rec->tile_y)) {
+				if (roads && (EyeRoadTile(rec->tile_x, rec->tile_y) || EyeAshTile(rec->tile_x, rec->tile_y))) {
 					std::vector<EyeRoadSprite> road;
 					for (const TurnedGroundSprite &gs : rec->sprites) road.push_back({gs.image, gs.pal, gs.x, gs.y, gs.has_sub ? &gs.sub : nullptr});
 					rec->road_marks.clear();
-					DrawEyeRoad(road, rec->tile_x, rec->tile_y, rec->base_z, rec->slope, rec->road_marks, !card_roads, grass);
+					const bool ash = !EyeRoadTile(rec->tile_x, rec->tile_y);
+					DrawEyeRoad(road, rec->tile_x, rec->tile_y, rec->base_z, rec->slope, rec->road_marks, !card_roads, grass && !ash, ash);
 					if (rec->round != INVALID_TILE) round.push_back(rec->round);
 					continue;
 				}
@@ -21447,13 +21470,14 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 			for (const CabTile &t : tiles) if (t.levelled) in_order.push_back(&t);
 			for (const CabTile *tp : in_order) {
 				const CabTile &t = *tp;
-				if (EyeRoadTile(t.x, t.y)) {
+				if (EyeRoadTile(t.x, t.y) || EyeAshTile(t.x, t.y)) {
 					std::vector<EyeRoadSprite> road;
 					for (size_t i = t.first; i < t.end; i++) {
 						const TileSpriteToDraw &ts = _vd.tile_sprites_to_draw[i];
 						road.push_back({ts.image, ts.pal, ts.x, ts.y, ts.sub});
 					}
-					DrawEyeRoad(road, t.x, t.y, t.z, t.slope, frame_marks, true, grass);
+					const bool ash = !EyeRoadTile(t.x, t.y);
+					DrawEyeRoad(road, t.x, t.y, t.z, t.slope, frame_marks, true, grass && !ash, ash);
 					continue;
 				}
 				if (grass && VergeTile(t.x, t.y)) {
