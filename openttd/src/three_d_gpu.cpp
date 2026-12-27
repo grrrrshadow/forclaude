@@ -1056,7 +1056,9 @@ GLuint _g_move_fbo[2] = {0, 0}; ///< the kept picture of the ground moved on the
 /* The roads of the ground of the view from the eyes smoothed on the card (SmoothGroundRoads()). */
 static constexpr int ROAD_SMOOTH_PIECE = 1024; ///< the rect smoothed by pieces so big at most
 GpuProgram _road_smooth_program;
-GLuint _road_smooth_vao = 0, _road_smooth_fbo = 0, _road_smooth_piece = 0;
+GLuint _road_smooth_vao = 0, _road_smooth_fbo = 0, _road_smooth_piece = 0, _road_smooth_src = 0;
+/** How far about a texel the smoothing reads (ROAD_SMOOTH_FRAGMENT: seven by seven). */
+static constexpr int ROAD_SMOOTH_REACH = 3;
 std::atomic<int> _road_smooth_state = 0; ///< 0 not tried, 1 ready, -1 the card cannot (read by the game's thread too)
 int _gfbo_w = 0, _gfbo_h = 0;
 GLuint _ground_vao = 0, _ground_vbo = 0;
@@ -3827,6 +3829,7 @@ void EndCard()
 		if (_g_move_fbo[0] != 0) gl.glDeleteFramebuffers(2, _g_move_fbo);
 		if (_road_smooth_fbo != 0) gl.glDeleteFramebuffers(1, &_road_smooth_fbo);
 		if (_road_smooth_piece != 0) gl.glDeleteTextures(1, &_road_smooth_piece);
+		if (_road_smooth_src != 0) gl.glDeleteTextures(1, &_road_smooth_src);
 		if (_road_smooth_vao != 0) gl.glDeleteVertexArrays(1, &_road_smooth_vao);
 		if (_road_smooth_program.program != 0) gl.glDeleteProgram(_road_smooth_program.program);
 		for (ViewPictures &v : _views) {
@@ -5135,14 +5138,15 @@ void main()
 }
 )";
 const char *const ROAD_SMOOTH_FRAGMENT = R"(#version 330 core
-uniform sampler2D u_ground;
-uniform ivec2 u_at;
+uniform sampler2D u_ground; // the texels as the processor drew them, not smoothed: the piece and ROAD_SMOOTH_REACH about it
+uniform ivec2 u_at;         // the piece's first texel in it
+uniform ivec2 u_size;       // how much of it there is
 layout(location = 0) out vec4 o_colour;
 float Light(vec3 c) { return floor((c.r * 77.0 + c.g * 150.0 + c.b * 29.0) / 256.0); }
 void main()
 {
 	ivec2 p = u_at + ivec2(gl_FragCoord.xy);
-	ivec2 size = textureSize(u_ground, 0);
+	ivec2 size = u_size;
 	vec4 t = texelFetch(u_ground, p, 0);
 	int ta = int(t.a * 255.0 + 0.5);
 	if (ta != 253 && ta != 251) {
@@ -5169,7 +5173,7 @@ void main()
 )";
 
 /** The roads' surface of a rect of a texture of the ground smoothed on the card (ROAD_SMOOTH_FRAGMENT). */
-void SmoothGroundRoads(const GroundTextureOnCard &g, int x, int y, int w, int h)
+void SmoothGroundRoads(const GroundTextureOnCard &g, const ThreeDGpuGroundTexture &t, int x, int y, int w, int h)
 {
 	if (_road_smooth_state == 0) {
 		std::string why;
@@ -5181,12 +5185,18 @@ void SmoothGroundRoads(const GroundTextureOnCard &g, int x, int y, int w, int h)
 		gl.glGenVertexArrays(1, &_road_smooth_vao);
 		gl.glGenFramebuffers(1, &_road_smooth_fbo);
 		_road_smooth_piece = NewGroundTexture(ROAD_SMOOTH_PIECE, ROAD_SMOOTH_PIECE);
+		_road_smooth_src = NewGroundTexture(ROAD_SMOOTH_PIECE + 2 * ROAD_SMOOTH_REACH, ROAD_SMOOTH_PIECE + 2 * ROAD_SMOOTH_REACH);
 		gl.glBindTexture(GL_TEXTURE_2D, 0);
 		_road_smooth_state = 1;
 	}
 	if (_road_smooth_state < 0) return;
-	x = std::max(0, x);
-	y = std::max(0, y);
+	/* The texels about the rect smoothed again too: they read some of it. */
+	x -= ROAD_SMOOTH_REACH;
+	y -= ROAD_SMOOTH_REACH;
+	w += 2 * ROAD_SMOOTH_REACH;
+	h += 2 * ROAD_SMOOTH_REACH;
+	if (x < 0) { w += x; x = 0; }
+	if (y < 0) { h += y; y = 0; }
 	w = std::min(w, g.w - x);
 	h = std::min(h, g.h - y);
 	if (w <= 0 || h <= 0) return;
@@ -5197,18 +5207,27 @@ void SmoothGroundRoads(const GroundTextureOnCard &g, int x, int y, int w, int h)
 	gl.glUseProgram(_road_smooth_program.program);
 	gl.glUniform1i(gl.glGetUniformLocation(_road_smooth_program.program, "u_ground"), 0);
 	const GLint at = gl.glGetUniformLocation(_road_smooth_program.program, "u_at");
+	const GLint size_at = gl.glGetUniformLocation(_road_smooth_program.program, "u_size");
 	gl.glBindVertexArray(_road_smooth_vao);
 	for (int py = y; py < y + h; py += ROAD_SMOOTH_PIECE) {
 		for (int px = x; px < x + w; px += ROAD_SMOOTH_PIECE) {
 			const int pw = std::min(ROAD_SMOOTH_PIECE, x + w - px), ph = std::min(ROAD_SMOOTH_PIECE, y + h - py);
-			/* Into the piece's picture, the texture read as it is. */
+			/* What it reads: the texels as the processor drew them, sent again, never the texture -- a piece or a rect
+			 * before smoothed it already about its edges, and each of the two kept grounds of the view from the eyes,
+			 * smoothed by other pieces and rects, came out another: the asphalt in the distance flickered between them
+			 * frame by frame (the player, 27. 12.: "silnice blika ... je to jak vodni hladina"). */
+			const int sx = std::max(0, px - ROAD_SMOOTH_REACH), sy = std::max(0, py - ROAD_SMOOTH_REACH);
+			const int sw = std::min(g.w, px + pw + ROAD_SMOOTH_REACH) - sx, sh = std::min(g.h, py + ph + ROAD_SMOOTH_REACH) - sy;
+			gl.glActiveTexture(GL_TEXTURE0);
+			gl.glBindTexture(GL_TEXTURE_2D, _road_smooth_src);
+			SendGroundRect(t, sx, sy, sw, sh, -sx, -sy);
+			/* Into the piece's picture. */
 			gl.glBindFramebuffer(GL_FRAMEBUFFER, _road_smooth_fbo);
 			gl.glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, _road_smooth_piece, 0);
 			gl.glDrawBuffers(1, colour_only);
 			gl.glViewport(0, 0, pw, ph);
-			gl.glActiveTexture(GL_TEXTURE0);
-			gl.glBindTexture(GL_TEXTURE_2D, g.name);
-			gl.glUniform2i(at, px, py);
+			gl.glUniform2i(at, px - sx, py - sy);
+			gl.glUniform2i(size_at, sw, sh);
 			gl.glDrawArrays(GL_TRIANGLES, 0, 3);
 			gl.glBindTexture(GL_TEXTURE_2D, 0);
 			/* Laid back into the texture. */
@@ -5279,7 +5298,7 @@ const GroundTextureOnCard *GroundTextureOf(const ThreeDGpuGroundTexture &t)
 		SendGroundRect(t, 0, 0, t.width, t.height, 0, 0);
 		g.generation = t.generation;
 		gl.glBindTexture(GL_TEXTURE_2D, 0);
-		if (t.smooth_roads) SmoothGroundRoads(g, 0, 0, t.width, t.height);
+		if (t.smooth_roads) SmoothGroundRoads(g, t, 0, 0, t.width, t.height);
 	} else {
 		for (const auto &[x, y, w, h] : t.changed) {
 			if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > t.width || y + h > t.height) continue;
@@ -5289,7 +5308,7 @@ const GroundTextureOnCard *GroundTextureOf(const ThreeDGpuGroundTexture &t)
 		if (t.smooth_roads) {
 			for (const auto &[x, y, w, h] : t.changed) {
 				if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > t.width || y + h > t.height) continue;
-				SmoothGroundRoads(g, x, y, w, h);
+				SmoothGroundRoads(g, t, x, y, w, h);
 			}
 		}
 	}

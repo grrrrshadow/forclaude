@@ -28,6 +28,8 @@
 #include "train_cmd.h"
 #include "road_cmd.h"
 #include "road_map.h"
+
+bool FirstPersonWalkerAt(double &x, double &y);
 #include "depot_map.h"
 #include "engine_base.h"
 #include "engine_func.h"
@@ -242,6 +244,39 @@ bool ConMpTest(std::span<std::string_view> argv)
 		if (!n.has_value()) return false;
 		RigFirstPersonWalk(static_cast<int>(*n), argv.size() > 3 && argv[3] == "-1" ? -1 : 1, 0, 0, 0.0);
 		Say("mptest: krok {}", *n);
+		return true;
+	}
+	if (what == "silnice") {
+		/* "mptest silnice": the walker on the nearest straight road of five tiles along x or y, at its start looking
+		 * along it, on its verge (a road's edge seen far off, the player's flicker, 27. 12.). */
+		double wx, wy;
+		if (!FirstPersonWalkerAt(wx, wy)) return false;
+		const int cx = static_cast<int>(wx / TILE_SIZE), cy = static_cast<int>(wy / TILE_SIZE);
+		auto straight = [](int x, int y, bool along_x) {
+			if (x < 1 || y < 1 || x >= static_cast<int>(Map::MaxX()) || y >= static_cast<int>(Map::MaxY())) return false;
+			const TileIndex t = TileXY(x, y);
+			if (!IsTileType(t, TileType::Road) || !IsNormalRoad(t) || GetTileSlope(t) != SLOPE_FLAT) return false;
+			const RoadBits bits = GetAllRoadBits(t);
+			return along_x ? bits.All({RoadBit::NE, RoadBit::SW}) : bits.All({RoadBit::NW, RoadBit::SE});
+		};
+		for (int r = 0; r < 60; r++) {
+			for (int y = cy - r; y <= cy + r; y++) {
+				for (int x = cx - r; x <= cx + r; x++) {
+					if (std::max(std::abs(x - cx), std::abs(y - cy)) != r) continue;
+					for (bool ax : {true, false}) {
+						int n = 0;
+						while (n < 5 && straight(ax ? x + n : x, ax ? y : y + n, ax)) n++;
+						if (n < 5) continue;
+						ShowFirstPersonWindowAt(TileXY(x, y));
+						RigFirstPersonPut((x + (ax ? 0.3 : 0.2)) * TILE_SIZE, (y + (ax ? 0.2 : 0.3)) * TILE_SIZE);
+						RigFirstPersonFace(ax ? 0.0 : 90.0);
+						Say("mptest: silnice {},{} podel {}", x, y, ax ? "x" : "y");
+						return true;
+					}
+				}
+			}
+		}
+		Say("mptest: silnice zadna");
 		return true;
 	}
 	if (what == "misto") {
