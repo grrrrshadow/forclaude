@@ -35,6 +35,7 @@
 #include "bridge_map.h"
 #include "clear_map.h"
 #include "news_func.h"
+#include "error.h"
 #include "rail_sharing.h"
 #include "core/backup_type.hpp"
 #include "strings_func.h"
@@ -491,6 +492,39 @@ CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapo
 }
 
 void ShowWalkerMeetWindow(ClientID other);
+
+/**
+ * The walker gives a thing of its inventory to another player's walker (the player, 27. 12.: "dát věc: ano"): only as near
+ * as WALKER_GIVE_REACH_M, as the server last heard of both (network_server.cpp); as much as the other can carry.
+ * @param flags operation to perform
+ * @param other the other player's client
+ * @param item what
+ * @param count how many
+ * @return nothing, or an error: no such walkers, not carried, the other can carry no more
+ */
+CommandCost CmdGiveWalkerItem(DoCommandFlags flags, uint32_t other, WalkerItem item, uint16_t count)
+{
+	const ClientID me = CurrentCommandClient(), them = static_cast<ClientID>(other);
+	PlayerWalker *w = CommandWalker(), *t = WalkerOfClient(them);
+	if (w == nullptr || t == nullptr || me == them || item >= WalkerItem::End || count == 0) return CMD_ERROR;
+	if (w->walker_health == 0 || t->walker_health == 0) return CMD_ERROR;
+	uint16_t &mine = w->walker_items[to_underlying(item)];
+	uint16_t &theirs = t->walker_items[to_underlying(item)];
+	const uint16_t n = std::min<uint16_t>({count, mine, static_cast<uint16_t>(WALKER_ITEM_MAX - std::min(theirs, WALKER_ITEM_MAX))});
+	if (mine == 0) return CMD_ERROR;
+	if (n == 0) return CommandCost(STR_ERROR_WALKER_GIVE_FULL);
+	if (flags.Test(DoCommandFlag::Execute)) {
+		mine -= n;
+		theirs += n;
+		if (them == OwnClientID()) {
+			ShowErrorMessage(GetEncodedString(STR_WALKER_GIVEN_TO_YOU, w->name, GetWalkerItemSpec(item).name, n), {}, WarningLevel::Info);
+			Debug(misc, 1, "A thing given to this player by {}: {} x{}", w->name, to_underlying(item), n);
+		}
+		InvalidateWindowData(WindowClass::FirstPerson, 0);
+		InvalidateWindowData(WindowClass::WalkerInventory, 0);
+	}
+	return CommandCost();
+}
 
 /**
  * Two players' walkers met (the player, 27. 12.: "vyzva k souboji je když hrač do druheho vrazí, když projde skrz něj, když

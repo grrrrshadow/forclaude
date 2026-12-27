@@ -1200,6 +1200,17 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientCommand(Packet &p
 		this->walker_hit_ms = now_ms;
 	}
 
+	/* A thing given to another player (CmdGiveWalkerItem()): only as near as WALKER_GIVE_REACH_M, as the server last heard of both. */
+	if (cp.cmd == Commands::GiveWalkerItem) {
+		const auto [target, item, count] = EndianBufferReader::ToValue<CommandTraits<Commands::GiveWalkerItem>::Args>(cp.data);
+		const auto from = _server_seen_walkers.find(ci->client_id), to = _server_seen_walkers.find(static_cast<ClientID>(target));
+		if (from == _server_seen_walkers.end() || to == _server_seen_walkers.end() ||
+				std::hypot(from->second.x - to->second.x, from->second.y - to->second.y) > (WALKER_GIVE_REACH_M + 1.0) * OBJECT_UNITS_PER_METRE) {
+			Debug(net, 1, "Dropping a thing given by client #{} to #{}: too far or not seen", ci->client_id, target);
+			return NetworkRecvStatus::Okay;
+		}
+	}
+
 	/* A player plays only its own walker, by its own name (PlayerWalker): another's is dropped. */
 	if (cp.cmd == Commands::ClaimWalker && std::get<0>(EndianBufferReader::ToValue<CommandTraits<Commands::ClaimWalker>::Args>(cp.data)) != ci->client_name) {
 		IConsolePrint(CC_WARNING, "Dropping walker of another name of client #{}.", ci->client_id);

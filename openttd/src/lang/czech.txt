@@ -2520,6 +2520,11 @@ STR_WALKER_GESTURE_WAVE                                         :Mávat
 STR_WALKER_GESTURE_HANDSHAKE                                    :Podat ruku
 STR_WALKER_GESTURE_DO                                           :[udělat]
 STR_WALKER_GESTURE_ON                                           :[právě]
+STR_WALKER_GIVE_TO                                              :Dát hráči {STRING}:
+STR_WALKER_GIVE                                                 :[dát ×{NUM}]
+STR_WALKER_GIVEN_TO_YOU                                         :{STRING} ti dal: {STRING} ×{NUM}
+STR_ERROR_WALKER_CAN_T_GIVE                                     :Nelze dát
+STR_ERROR_WALKER_GIVE_FULL                                      :Druhý hráč už víc neunese
 STR_WALKER_MEET_CAPTION                                         :Setkání: {STRING}
 STR_WALKER_MEET_TEXT                                            :Vrazili jste do sebe. Co teď? (pravé tlačítko: nic)
 STR_WALKER_MEET_HANDSHAKE                                       :Podat ruku

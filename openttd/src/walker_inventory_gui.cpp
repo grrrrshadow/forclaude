@@ -27,6 +27,7 @@
 #include "three_d_walkers.h"
 #include "three_d_objects.h"
 #include "network/network_walkers.h"
+#include "network/network.h"
 #include "town.h"
 #include "tile_map.h"
 #include "timer/timer_game_economy.h"
@@ -104,6 +105,7 @@ struct WalkerInventoryWindow : Window {
 		Pitch, ///< pitch a tent on the tile in front of the walker
 		HoubaCoin, ///< draw the Houba coin into a wallet, or show the drawing waiting (houba_coin.h)
 		Gesture, ///< make a gesture, or end it (the others see it)
+		Give, ///< give it to the other player near (CmdGiveWalkerItem())
 	};
 	/** A line of the list a click acts on. */
 	struct Line {
@@ -124,6 +126,25 @@ struct WalkerInventoryWindow : Window {
 	mutable bool mat = false;        ///< Mat near the walker, as last seen (he sells marijuana)
 	mutable bool nurse = false;      ///< a nurse of a church near the walker, as last seen (she sells the health insurance)
 	mutable std::vector<std::string> dogs; ///< and the dogs it sells
+	mutable ClientID near_player = ClientID::Invalid; ///< another player's walker near, things to give it; as last seen
+
+	/** The other player's walker nearest within WALKER_GIVE_REACH_M now; whether that changed. */
+	bool SeeNearPlayer() const
+	{
+		ClientID best = ClientID::Invalid;
+		double x = 0, y = 0, best_d = WALKER_GIVE_REACH_M * OBJECT_UNITS_PER_METRE;
+		if (_networking && FirstPersonWalkerAt(x, y) && LocalWalker() != nullptr) {
+			for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+				NetworkWalkerState st;
+				if (!NetworkRemoteWalkerNow(rw, st) || WalkerOfClient(rw.client_id) == nullptr) continue;
+				const double d = std::hypot(st.x - x, st.y - y);
+				if (d < best_d) { best_d = d; best = rw.client_id; }
+			}
+		}
+		if (best == this->near_player) return false;
+		this->near_player = best;
+		return true;
+	}
 
 	/** Whether Mat walks near the walker now; whether that changed. */
 	bool SeeMat() const
@@ -174,7 +195,7 @@ struct WalkerInventoryWindow : Window {
 		TileIndex now = FirstPersonShopNearby();
 		const WalkerItem hand = FirstPersonWeaponInHand();
 		std::string where = WalkerWhere();
-		if (this->SeeSeller() || this->SeeMat() || this->SeeNurse() || now != this->shop || hand != this->in_hand || where != this->where) {
+		if (this->SeeSeller() || this->SeeMat() || this->SeeNurse() || this->SeeNearPlayer() || now != this->shop || hand != this->in_hand || where != this->where) {
 			this->shop = now;
 			this->in_hand = hand;
 			this->where = std::move(where);
@@ -396,6 +417,24 @@ struct WalkerInventoryWindow : Window {
 	{
 		if (!FirstPersonOpen()) return;
 		const int lh = GetCharacterHeight(FontSize::Normal) + 3;
+		/* Things to give another player near (the player, 27. 12.: "dát věc"): a pack of ammunition, else one. */
+		this->SeeNearPlayer();
+		const PlayerWalker *pw = LocalWalker();
+		if (this->near_player != ClientID::Invalid && pw != nullptr) {
+			y += 4;
+			DrawString(ir.left, ir.right, y, GetString(STR_WALKER_GIVE_TO, NetworkWalkerName(this->near_player)), TextColour::Yellow);
+			y += lh;
+			for (uint8_t i = 0; i < to_underlying(WalkerItem::End); i++) {
+				const WalkerItem item = static_cast<WalkerItem>(i);
+				const uint count = pw->walker_items[i];
+				if (count == 0) continue;
+				const uint n = std::min<uint>(count, GetWalkerItemSpec(item).kind == WalkerItemKind::Ammunition ? WalkerItemPack(item) : 1);
+				DrawString(ir.left + 8, ir.right, y, GetString(STR_WALKER_ITEM_COUNT, GetWalkerItemSpec(item).name, count), TextColour::White);
+				DrawString(ir.left, ir.right, y, GetString(STR_WALKER_GIVE, n), TextColour::Orange, AlignmentH::End);
+				this->lines.push_back({y, y + lh, item, LineDoes::Give});
+				y += lh;
+			}
+		}
 		y += 4;
 		DrawString(ir.left, ir.right, y, STR_WALKER_GESTURES, TextColour::Yellow);
 		y += lh;
@@ -502,6 +541,14 @@ struct WalkerInventoryWindow : Window {
 					if (!FirstPersonWalkerAt(x, y)) break;
 					const auto [tile, facing] = WalkerTentPlace(x, y, FirstPersonWalkerHeading());
 					Command<Commands::PitchWalkerTent>::Post(STR_ERROR_WALKER_CAN_T_PITCH, tile, l.item, facing, static_cast<uint8_t>(InteractiveRandomRange(256)));
+					break;
+				}
+				case LineDoes::Give: {
+					const PlayerWalker *pw = LocalWalker();
+					if (pw == nullptr || this->near_player == ClientID::Invalid) break;
+					const uint count = pw->walker_items[to_underlying(l.item)];
+					const uint n = std::min<uint>(count, GetWalkerItemSpec(l.item).kind == WalkerItemKind::Ammunition ? WalkerItemPack(l.item) : 1);
+					if (n > 0) Command<Commands::GiveWalkerItem>::Post(STR_ERROR_WALKER_CAN_T_GIVE, static_cast<uint32_t>(to_underlying(this->near_player)), l.item, static_cast<uint16_t>(n));
 					break;
 				}
 				case LineDoes::Gesture:

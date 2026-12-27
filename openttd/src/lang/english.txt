@@ -2412,6 +2412,11 @@ STR_WALKER_GESTURE_WAVE                                         :Wave
 STR_WALKER_GESTURE_HANDSHAKE                                    :Hold out your hand
 STR_WALKER_GESTURE_DO                                           :[make]
 STR_WALKER_GESTURE_ON                                           :[making it]
+STR_WALKER_GIVE_TO                                              :Give to {RAW_STRING}:
+STR_WALKER_GIVE                                                 :[give ×{NUM}]
+STR_WALKER_GIVEN_TO_YOU                                         :{RAW_STRING} gave you: {STRING} ×{NUM}
+STR_ERROR_WALKER_CAN_T_GIVE                                     :Can't give it
+STR_ERROR_WALKER_GIVE_FULL                                      :The other player can carry no more of it
 STR_WALKER_MEET_CAPTION                                         :Meeting: {RAW_STRING}
 STR_WALKER_MEET_TEXT                                            :You bumped into each other. What now? (right click: nothing)
 STR_WALKER_MEET_HANDSHAKE                                       :Shake hands

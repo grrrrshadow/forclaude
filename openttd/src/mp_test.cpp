@@ -33,6 +33,8 @@ bool FirstPersonWalkerAt(double &x, double &y);
 enum class NetworkWalkerAction : uint8_t;
 void FirstPersonGesture(NetworkWalkerAction g);
 std::string RigWalkerMeetClick(ClientID other, std::string_view what);
+void ShowWalkerInventoryWindow();
+std::string RigWalkerInventoryScroll(int pos);
 #include "depot_map.h"
 #include "engine_base.h"
 #include "engine_func.h"
@@ -403,6 +405,23 @@ bool ConMpTest(std::span<std::string_view> argv)
 			}
 		}
 		Say("mptest: setkani {} okno {} {}{} sdileni{} (nastaveni {} boj {})", argv.size() >= 3 ? std::string(argv[2]) : std::string("-"), FindWindowByClass(WindowClass::WalkerMeet) != nullptr ? "ano" : "ne", done, list, share, _settings_game.economy.rail_sharing, _settings_game.economy.walker_combat);
+		return true;
+	}
+	if (what == "dej" && argv.size() >= 4) {
+		/* "mptest dej <cislo veci> <kolik>": gives so many of a thing to the first other player (GiveWalkerItem). */
+		const auto item = number(2), n = number(3);
+		if (!item.has_value() || !n.has_value() || NetworkRemoteWalkers().empty()) return false;
+		const ClientID to = NetworkRemoteWalkers().front().client_id;
+		const CommandCost test = Command<Commands::GiveWalkerItem>::Do({}, static_cast<uint32_t>(to_underlying(to)), static_cast<WalkerItem>(*item), static_cast<uint16_t>(*n));
+		const bool sent = Command<Commands::GiveWalkerItem>::Post(static_cast<uint32_t>(to_underlying(to)), static_cast<WalkerItem>(*item), static_cast<uint16_t>(*n));
+		Say("mptest: dej {} {} klientovi {} zkouska {} poslano {}", *item, *n, to_underlying(to), test.Succeeded() ? "ano" : "ne", sent ? "ano" : "ne");
+		return true;
+	}
+	if (what == "inventar") {
+		/* "mptest inventar [rolovat]": the walker's inventory opened, scrolled to its end with the word. */
+		ShowWalkerInventoryWindow();
+		if (argv.size() >= 3) RigWalkerInventoryScroll(9999);
+		Say("mptest: inventar");
 		return true;
 	}
 	if (what == "pojisteni") {

@@ -41,6 +41,7 @@ CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name);
 CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapon, uint8_t share);
 CommandCost CmdLeaveGrave(DoCommandFlags flags, int32_t x, int32_t y);
 CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice);
+CommandCost CmdGiveWalkerItem(DoCommandFlags flags, uint32_t other, WalkerItem item, uint16_t count);
 uint PlayerHitDamage(WalkerItem weapon);
 double PlayerHitReachM(WalkerItem weapon);
 void HurtLocalSpectator(uint damage);
@@ -83,5 +84,9 @@ DEF_CMD_TRAIT(Commands::ClaimWalker, CmdClaimWalker, {}, CommandType::OtherManag
 DEF_CMD_TRAIT(Commands::HitPlayer, CmdHitPlayer, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::LeaveGrave, CmdLeaveGrave, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::WalkerMeet, CmdWalkerMeet, {}, CommandType::OtherManagement)
+DEF_CMD_TRAIT(Commands::GiveWalkerItem, CmdGiveWalkerItem, {}, CommandType::OtherManagement)
+
+/** How near another player's walker must be to give it a thing, metres (the server checks it, network_server.cpp). */
+static constexpr double WALKER_GIVE_REACH_M = 3.0;
 
 #endif /* WALKER_CMD_H */
