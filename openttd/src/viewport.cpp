@@ -3468,7 +3468,16 @@ static void DrawEyeRoad(std::span<const EyeRoadSprite> sprites, int tile_x, int 
 	const int dw = d->width / s, dh = d->height / s;
 	auto put = [&](int i, int j, uint32_t c) {
 		const int x = px0 + i, y = py0 + j;
-		if (x >= 0 && y >= 0 && x < dw && y < dh) dst[static_cast<size_t>(y) * d->pitch + x] = c;
+		if (x < 0 || y < 0 || x >= dw || y >= dh) return;
+		if (no_marks && (c >> 24) != 0) {
+			/* A clay town's ash brown by its lightness, its mark (alpha) kept: smoothed grey it was the asphalt of a road
+			 * (the player, 27. 12.: "the volcanic ground looks like a road now, we must give it another colour, into
+			 * brown"). After the smoothing: that goes among the greys. */
+			const Colour g(c);
+			const int l = (g.r * 77 + g.g * 150 + g.b * 29) >> 8;
+			c = Colour(static_cast<uint8_t>(std::min(255, l * 128 / 100)), static_cast<uint8_t>(std::min(255, l * 94 / 100)), static_cast<uint8_t>(std::min(255, l * 68 / 100)), g.a).data;
+		}
+		dst[static_cast<size_t>(y) * d->pitch + x] = c;
 	};
 	/* Its greys and their lightness; the asphalt's, the middle one of them. */
 	const size_t n = own.size();
