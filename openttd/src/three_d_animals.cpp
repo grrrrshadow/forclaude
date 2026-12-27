@@ -48,6 +48,7 @@
 #include "company_func.h"
 #include "walker_cmd.h"
 #include "network/network_creatures.h"
+#include "network/network_walkers.h"
 #include "core/random_func.hpp"
 #include "timer/timer.h"
 #include "timer/timer_game_tick.h"
@@ -2214,6 +2215,26 @@ void AddThreeDAnimalsToEye()
 		/* Where it is and on the slope's plane, not at whole units: by them the dog went up a hill on big stairs, in the
 		 * air and in the ground by turns (the player, test4). */
 		AddCabFigure(figure, EyeScaleOf(*a), b.x, b.y, b.zf, Facing(b), frame);
+	}
+}
+
+/**
+ * The walker's own dog and nurse as the others in a network game draw them (NetworkWalkerState::companions): its pose's
+ * figure and frame, not the passage between two poses (the others go on by time, a passage would not).
+ */
+void OwnCompanionsForNetwork(std::vector<NetworkWalkerCompanion> &out)
+{
+	out.clear();
+	for (const Beast &b : _beasts) {
+		if (b.place != Place::Pet && b.place != Place::Carer) continue;
+		const ThreeDAnimal *a = KindOf(b);
+		if (a == nullptr || b.inside || out.size() >= NETWORK_WALKER_COMPANIONS) continue;
+		NetworkWalkerCompanion &c = out.emplace_back();
+		c.figure = FigureIn(b, b.pose);
+		c.scale = EyeScaleOf(*a);
+		c.x = b.x; c.y = b.y; c.z = b.zf;
+		c.facing = Facing(b);
+		c.frame = static_cast<uint16_t>(std::max(0, b.frame));
 	}
 }
 

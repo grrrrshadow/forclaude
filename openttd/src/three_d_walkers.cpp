@@ -1627,6 +1627,15 @@ void AddNetworkWalkersToEye(float scale)
 		}
 		AddCabFigure(name, scale, st.x, st.y, st.z, static_cast<float>(st.heading * 180.0 / M_PI), frame);
 		if (!st.held.empty()) AddNetworkWalkerHeld(st, scale);
+		/* Its dog and nurse, going on from the frame sent by the real time (8 states a second would jerk). */
+		for (const NetworkWalkerCompanion &c : st.companions) {
+			const ThreeDVehicleObject *cf = GetThreeDFigure(c.figure);
+			if (cf == nullptr) continue;
+			int cframe = 0;
+			if (cf->frames >= 2) cframe = static_cast<int>((c.frame + (now - w.cur_ms) / (27 * std::max(1, cf->frame_ticks))) % cf->frames);
+			if (cf->TryGetShape(cframe) == nullptr) cframe = 0;
+			AddCabFigure(c.figure, c.scale, c.x, c.y, c.z, c.facing, cframe);
+		}
 	}
 	/* The graves of the players' walkers that died (PlayerGrave): the name over each the view writes (first_person_gui.cpp). */
 	for (const PlayerGrave &g : _player_graves) {

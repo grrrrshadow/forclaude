@@ -348,7 +348,7 @@ bool ConMpTest(std::span<std::string_view> argv)
 		/* The players' own walkers (PlayerWalker): whose, of which company, who plays it, its health, its mushrooms. */
 		std::string list;
 		for (const PlayerWalker &w : _player_walkers) {
-			list += fmt::format(" [{} firma {} klient {} zdravi {} houby {} rakety {}]", w.name, w.company.base(), to_underlying(w.client), w.walker_health, w.walker_items[to_underlying(WalkerItem::Mushrooms)], w.walker_items[to_underlying(WalkerItem::Rockets)]);
+			list += fmt::format(" [{} firma {} klient {} zdravi {} houby {} rakety {} pes {}]", w.name, w.company.base(), to_underlying(w.client), w.walker_health, w.walker_items[to_underlying(WalkerItem::Mushrooms)], w.walker_items[to_underlying(WalkerItem::Rockets)], w.walker_pet.empty() ? std::string("-") : w.walker_pet);
 		}
 		const PlayerWalker *own = LocalWalker();
 		Say("mptest: chodci {} muj {} firma {}{}", _player_walkers.size(), own == nullptr ? std::string("-") : own->name, _local_company.base(), list);
@@ -367,6 +367,20 @@ bool ConMpTest(std::span<std::string_view> argv)
 		Say("mptest: sestricky{}", DescribeChurchNurses());
 		return true;
 	}
+	if (what == "pes" && argv.size() >= 3) {
+		/* "mptest pes <jmeno>": buys the walker's dog (BuyWalkerPet), says whether it would go and why not. */
+		const CommandCost test = Command<Commands::BuyWalkerPet>::Do({}, std::string(argv[2]));
+		const bool sent = Command<Commands::BuyWalkerPet>::Post(std::string(argv[2]));
+		Say("mptest: pes {} zkouska {} chyba {} poslano {}", argv[2], test.Succeeded() ? "ano" : "ne", test.Succeeded() ? 0 : static_cast<int>(test.GetErrorMessage()), sent ? "ano" : "ne");
+		return true;
+	}
+	if (what == "pojisteni") {
+		/* "mptest pojisteni": a month of the walker's health insurance (BuyWalkerNurse), its nurse walks with it. */
+		const CommandCost test = Command<Commands::BuyWalkerNurse>::Do({}, 1);
+		const bool sent = Command<Commands::BuyWalkerNurse>::Post(1);
+		Say("mptest: pojisteni zkouska {} chyba {} poslano {}", test.Succeeded() ? "ano" : "ne", test.Succeeded() ? 0 : static_cast<int>(test.GetErrorMessage()), sent ? "ano" : "ne");
+		return true;
+	}
 	if (what == "hraci") {
 		/* The other players' walkers heard of (network_walkers.h). */
 		std::string list;
@@ -375,6 +389,7 @@ bool ConMpTest(std::span<std::string_view> argv)
 			const bool seen = NetworkRemoteWalkerNow(w, st);
 			list += fmt::format(" [klient {} {} x {:.1f} y {:.1f} z {:.1f} smer {:.0f} deje {} drzi '{}']", to_underlying(w.client_id), seen ? "videt" : "pryc",
 					st.x, st.y, st.z, st.heading * 180 / M_PI, to_underlying(st.action), st.held);
+			for (const NetworkWalkerCompanion &c : st.companions) list += fmt::format(" (s nim {} x {:.1f} y {:.1f} snimek {})", c.figure, c.x, c.y, c.frame);
 		}
 		Say("mptest: hraci {}{}", NetworkRemoteWalkers().size(), list);
 		return true;

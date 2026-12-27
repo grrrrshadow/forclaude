@@ -22,6 +22,8 @@
 
 void AddThreeDAnimalsToViewport(ZoomLevel zoom);
 void AddThreeDAnimalsToEye();
+struct NetworkWalkerCompanion;
+void OwnCompanionsForNetwork(std::vector<NetworkWalkerCompanion> &out);
 bool HitThreeDAnimal(double x, double y, double heading, double reach_m, int damage);
 bool HitThreeDAnimalAt(double x, double y, double z, int damage);
 int BlastThreeDAnimals(double x, double y, double z, double radius_m, int damage);

@@ -1900,6 +1900,7 @@ struct FirstPersonWindow : Window {
 		st.shot_x = this->shot.x; st.shot_y = this->shot.y; st.shot_z = this->shot.z;
 		st.shot_vx = this->shot.vx; st.shot_vy = this->shot.vy; st.shot_vz = this->shot.vz;
 		st.shot_rocket = this->shot.rocket;
+		OwnCompanionsForNetwork(st.companions);
 		const bool moved = std::hypot(this->walker.x - this->told_x, this->walker.y - this->told_y) > 0.02;
 		this->told_x = this->walker.x; this->told_y = this->walker.y;
 		if (this->walker.swimming) {

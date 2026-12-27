@@ -36,6 +36,20 @@ enum class NetworkWalkerAction : uint8_t {
 	End,
 };
 
+/**
+ * One walking with a walker: its dog, its nurse (the player, 27. 12.: "Vlastního psa a ošetřovatelku ostatní hráči zatím
+ * nevidí"). The others draw it as the walker's own computer moves it; nothing of it is in the state of the game.
+ */
+struct NetworkWalkerCompanion {
+	std::string figure;    ///< its figure and pose, as the indices name it ("pes_jezevcik/chuze")
+	float scale = 1;       ///< as big as it is drawn in the eyes
+	double x = 0, y = 0;   ///< world units
+	double z = 0;          ///< units of height
+	float facing = 0;      ///< degrees, as the figures count it
+	uint16_t frame = 0;    ///< its frame when sent (the others go on by time)
+};
+static constexpr size_t NETWORK_WALKER_COMPANIONS = 2; ///< the most sent with a walker (the dog and the nurse)
+
 /** A walker as it is sent: where it stands, where it looks, what it does and holds. */
 struct NetworkWalkerState {
 	double x = 0, y = 0;   ///< where it stands, world units
@@ -52,6 +66,7 @@ struct NetworkWalkerState {
 	double shot_x = 0, shot_y = 0, shot_z = 0;    ///< where it left, world units and units of height
 	double shot_vx = 0, shot_vy = 0, shot_vz = 0; ///< how fast, metres a second
 	bool shot_rocket = false; ///< a rocket: straight on, a blast where it ends
+	std::vector<NetworkWalkerCompanion> companions; ///< its dog, its nurse
 
 	void Send(Packet &p) const;
 	void Recv(Packet &p);

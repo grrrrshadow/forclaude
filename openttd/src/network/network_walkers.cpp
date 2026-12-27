@@ -50,6 +50,19 @@ void NetworkWalkerState::Send(Packet &p) const
 	p.Send_uint32(static_cast<uint32_t>(std::clamp(this->shot_z * 16.0, 0.0, 4294967295.0)));
 	for (double v : {this->shot_vx, this->shot_vy, this->shot_vz}) p.Send_uint16(static_cast<uint16_t>(static_cast<int16_t>(std::clamp(v * 50.0, -32000.0, 32000.0))));
 	p.Send_bool(this->shot_rocket);
+	const size_t n = std::min(this->companions.size(), NETWORK_WALKER_COMPANIONS);
+	p.Send_uint8(static_cast<uint8_t>(n));
+	for (size_t i = 0; i < n; i++) {
+		const NetworkWalkerCompanion &c = this->companions[i];
+		p.Send_string(c.figure.substr(0, NETWORK_WALKER_HELD_LENGTH));
+		p.Send_uint16(static_cast<uint16_t>(std::clamp(c.scale * 1000.0f, 0.0f, 65535.0f)));
+		p.Send_uint32(static_cast<uint32_t>(std::clamp(c.x * 16.0, 0.0, 4294967295.0)));
+		p.Send_uint32(static_cast<uint32_t>(std::clamp(c.y * 16.0, 0.0, 4294967295.0)));
+		p.Send_uint32(static_cast<uint32_t>(std::clamp(c.z * 16.0, 0.0, 4294967295.0)));
+		float turn = std::remainder(c.facing, 360.0f); if (turn < 0) turn += 360.0f;
+		p.Send_uint16(static_cast<uint16_t>(std::lround(turn * 100.0f) % 36000));
+		p.Send_uint16(c.frame);
+	}
 }
 
 void NetworkWalkerState::Recv(Packet &p)
@@ -72,6 +85,18 @@ void NetworkWalkerState::Recv(Packet &p)
 	this->shot_vy = static_cast<int16_t>(p.Recv_uint16()) / 50.0;
 	this->shot_vz = static_cast<int16_t>(p.Recv_uint16()) / 50.0;
 	this->shot_rocket = p.Recv_bool();
+	this->companions.clear();
+	const size_t n = std::min<size_t>(p.Recv_uint8(), NETWORK_WALKER_COMPANIONS);
+	for (size_t i = 0; i < n; i++) {
+		NetworkWalkerCompanion &c = this->companions.emplace_back();
+		c.figure = p.Recv_string(NETWORK_WALKER_HELD_LENGTH);
+		c.scale = std::max(0.01f, p.Recv_uint16() / 1000.0f);
+		c.x = p.Recv_uint32() / 16.0;
+		c.y = p.Recv_uint32() / 16.0;
+		c.z = p.Recv_uint32() / 16.0;
+		c.facing = p.Recv_uint16() / 100.0f;
+		c.frame = p.Recv_uint16();
+	}
 }
 
 /**
@@ -151,6 +176,15 @@ bool NetworkRemoteWalkerNow(const NetworkRemoteWalker &w, NetworkWalkerState &ou
 	out.z = w.prev.z + (w.cur.z - w.prev.z) * t;
 	out.heading = w.prev.heading + std::remainder(w.cur.heading - w.prev.heading, 2 * M_PI) * t;
 	out.pitch = w.prev.pitch + (w.cur.pitch - w.prev.pitch) * t;
+	/* Its dog and nurse too, each that was there the time before (in the same place of the list). */
+	for (size_t i = 0; i < out.companions.size() && i < w.prev.companions.size(); i++) {
+		NetworkWalkerCompanion &c = out.companions[i];
+		const NetworkWalkerCompanion &p = w.prev.companions[i];
+		if (std::hypot(c.x - p.x, c.y - p.y) > 16 * 8) continue; // jumped (put by the walker anew)
+		c.x = p.x + (c.x - p.x) * t;
+		c.y = p.y + (c.y - p.y) * t;
+		c.z = p.z + (c.z - p.z) * t;
+	}
 	return true;
 }
 
