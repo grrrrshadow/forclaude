@@ -65,6 +65,7 @@ std::string RigFirstPersonWeapon(int key, int draw_ms, int steps);
 std::string RigFirstPersonAttack();
 std::string DescribeThreeDDragons();
 bool NetworkCreaturesHere();
+std::string DescribeThreeDWitches();
 bool SendThreeDDragon(std::string_view kind, double x, double y);
 void RigFirstPersonWalk(int steps, int ahead, int aside, int turn, double pitch);
 
@@ -254,6 +255,13 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const auto x = number(3), y = number(4);
 		if (!x.has_value() || !y.has_value()) return false;
 		Say("mptest: drak {}", SendThreeDDragon(argv[2], (*x + 0.5) * TILE_SIZE, (*y + 0.5) * TILE_SIZE) ? "poslan" : "neposlan");
+		return true;
+	}
+	if (what == "strasidla") {
+		/* "mptest strasidla": the witches as this computer has them. */
+		std::string d = DescribeThreeDWitches();
+		std::replace(d.begin(), d.end(), '\n', '|');
+		Say("mptest: strasidla {} {}", NetworkCreaturesHere() ? "hostitel" : "jen kresli", d);
 		return true;
 	}
 	if (what == "draci") {

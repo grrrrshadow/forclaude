@@ -11,6 +11,7 @@
 
 #include "stdafx.h"
 #include "three_d_witches.h"
+#include "network/network_creatures.h"
 #include "three_d_ufo.h"
 #include "three_d_objects.h"
 #include "three_d_vehicle_object.h"
@@ -55,6 +56,7 @@ constexpr float FACING_STEP = 10.0f;      ///< her pictures every so many degree
 constexpr float EYE_OF_MAP = 2.0f;
 
 struct Witch {
+	uint32_t id = 0;       ///< her number, the same on every computer of a network game (network_creatures.h)
 	std::string kind;      ///< the witch of the indices
 	float scale = 2;       ///< her size on the map ("meritko")
 	double x = 0, y = 0;   ///< world units
@@ -73,6 +75,7 @@ struct Witch {
 
 std::vector<Witch> _witches;
 uint64_t _last_came = 0;
+uint32_t _last_id = 0; ///< the last witch's number (Witch::id)
 
 const ThreeDWitch *Kind(std::string_view name)
 {
@@ -346,12 +349,26 @@ const IntervalTimer<TimerGameTick> _witches_timer({TimerGameTick::Priority::None
 		return;
 	}
 	const uint64_t now = TimerGameTick::counter;
+	/* Not the host of a network game: only drawn as the host tells them (ReadThreeDWitches()), their frames going on. */
+	if (!NetworkCreaturesHere()) {
+		for (Witch &w : _witches) {
+			const ThreeDWitch *c = Kind(w.kind);
+			if (c == nullptr) continue;
+			MarkDirty(w, *c);
+			const ThreeDVehicleObject *f = Flying(*c);
+			w.frame = f != nullptr ? f->FrameAt(now, w.phase) : 0;
+			w.z = static_cast<int>(std::lround(FirstPersonGroundZ(w.x, w.y) + std::max(0.0, w.lift) * OBJECT_HEIGHT_PER_METRE));
+			MarkDirty(w, *c);
+		}
+		return;
+	}
+	const std::vector<CreatureTarget> targets = CreatureTargets();
 	if (_witches.size() < Wanted() && (_witches.empty() || now - _last_came >= NEXT_TICKS)) {
 		const std::vector<ThreeDWitch> &kinds = GetThreeDWitches();
 		const ThreeDWitch &c = kinds[InteractiveRandomRange(static_cast<uint32_t>(kinds.size()))];
-		/* With the walker out, mostly to its town (the player, 22. 10.: the ghost and the witches were never met). */
-		double wx = 0, wy = 0;
-		const Town *near = FirstPersonWalkerAt(wx, wy) && InteractiveRandomRange(3) != 0 ? ClosestTownFromTile(TileVirtXY(static_cast<int>(wx), static_cast<int>(wy)), WALKER_TOWN_TILES) : nullptr;
+		/* With a walker out (any player's), mostly to its town (the player, 22. 10.: the ghost and the witches were never met). */
+		const CreatureTarget *t = targets.empty() ? nullptr : &targets[InteractiveRandomRange(static_cast<uint32_t>(targets.size()))];
+		const Town *near = t != nullptr && InteractiveRandomRange(3) != 0 ? ClosestTownFromTile(TileVirtXY(static_cast<int>(t->x), static_cast<int>(t->y)), WALKER_TOWN_TILES) : nullptr;
 		if (const Town *t = near != nullptr ? near : PickTown(TownID::Invalid()); t != nullptr) {
 			/* From some way off a town, towards it. */
 			double mx, my;
@@ -379,7 +396,25 @@ const IntervalTimer<TimerGameTick> _witches_timer({TimerGameTick::Priority::None
 		}
 		++it;
 	}
+	/* The others told where they are (network_creatures.h): all of them now and then, the ones that matter often. */
+	if (NetworkCreaturesShared() && now % NETWORK_CREATURES_NEAR_TICKS == 0) {
+		CreatureWriter w;
+		WriteThreeDWitches(w, now % NETWORK_CREATURES_ALL_TICKS == 0, targets);
+		NetworkSendCreatures(ClientID::Invalid, NetworkCreatureTopic::Witches, w.data);
+	}
 });
+
+/** A witch shot down by this player: she falls here when this computer runs them, else the host told (HitWitch). */
+void Fell(Witch &w)
+{
+	if (NetworkCreaturesHere()) {
+		w.falling = true;
+		return;
+	}
+	CreatureWriter m;
+	m.U32(w.id);
+	NetworkSendCreatures(ClientID::Invalid, NetworkCreatureTopic::HitWitch, m.data);
+}
 
 /**
  * Whether a point is in a witch's body as the eyes see it (her size there, EYE_OF_MAP): about her middle, where her
@@ -406,7 +441,7 @@ bool HitThreeDWitchAt(double x, double y, double z)
 	for (Witch &w : _witches) {
 		const ThreeDWitch *c = Kind(w.kind);
 		if (w.falling || c == nullptr || !InBody(w, *c, x, y, z, 0)) continue;
-		w.falling = true;
+		Fell(w);
 		return true;
 	}
 	return false;
@@ -422,7 +457,7 @@ int BlastThreeDWitches(double x, double y, double z, double radius_m)
 	for (Witch &w : _witches) {
 		const ThreeDWitch *c = Kind(w.kind);
 		if (w.falling || c == nullptr || !InBody(w, *c, x, y, z, radius_m)) continue;
-		w.falling = true;
+		Fell(w);
 		fell++;
 	}
 	return fell;
@@ -481,6 +516,7 @@ bool SendThreeDWitch(std::string_view kind, double x, double y, double heading)
 	w.frame = f != nullptr ? f->FrameAt(TimerGameTick::counter, w.phase) : 0;
 	Debug(misc, 1, "3D witch: {} comes at {:.0f},{:.0f}", w.kind, x / TILE_SIZE, y / TILE_SIZE);
 	MarkDirty(w, *c);
+	w.id = ++_last_id;
 	_witches.push_back(std::move(w));
 	return true;
 }
@@ -522,6 +558,86 @@ std::vector<ThreeDWitchLight> GetThreeDWitchLights(bool eye)
 	/* And the lighthouses' beams (AddThreeDLighthouseLights()). */
 	AddThreeDLighthouseLights(eye, out);
 	return out;
+}
+
+/** The witches as they are, for the other players (network_creatures.h). */
+void WriteThreeDWitches(CreatureWriter &m, bool all, const std::vector<CreatureTarget> &targets)
+{
+	std::vector<const Witch *> told;
+	for (const Witch &w : _witches) {
+		if (told.size() < 24 && (all || w.falling || CreatureNearTargets(w.x, w.y, targets))) told.push_back(&w);
+	}
+	m.U8(all ? 1 : 0);
+	m.U8(static_cast<uint8_t>(told.size()));
+	for (const Witch *wp : told) {
+		const Witch &w = *wp;
+		m.U32(w.id);
+		m.Str(w.kind);
+		m.U16(static_cast<uint16_t>(std::clamp(w.scale * 100.0f, 0.0f, 65535.0f)));
+		m.Place(w.x);
+		m.Place(w.y);
+		m.Signed(w.lift, 100.0);
+		m.U16(static_cast<uint16_t>(std::lround(std::remainder(w.heading, 2 * M_PI) / (2 * M_PI) * 65536.0) & 0xFFFF));
+		m.U32(w.phase);
+		m.U8(w.falling ? 1 : 0);
+		m.Signed(w.fall_ms, 100.0);
+	}
+}
+
+/** The witches as the host told them: the priority ones in the place of theirs here, all of them now and then. */
+void ReadThreeDWitches(CreatureReader &r)
+{
+	const uint64_t now = TimerGameTick::counter;
+	const bool all = r.U8() != 0;
+	const uint n = r.U8();
+	std::vector<Witch> heard;
+	for (uint i = 0; i < n && r.ok; i++) {
+		Witch w;
+		w.id = r.U32();
+		w.kind = r.Str();
+		w.scale = r.U16() / 100.0f;
+		w.x = r.Place();
+		w.y = r.Place();
+		w.lift = r.Signed(100.0);
+		w.heading = static_cast<int16_t>(r.U16()) / 65536.0 * 2 * M_PI;
+		w.phase = r.U32();
+		w.falling = r.U8() != 0;
+		w.fall_ms = r.Signed(100.0);
+		const ThreeDWitch *c = Kind(w.kind);
+		if (c == nullptr || !OnMap(w.x, w.y)) continue;
+		const ThreeDVehicleObject *f = Flying(*c);
+		w.frame = f != nullptr ? f->FrameAt(now, w.phase) : 0;
+		w.z = static_cast<int>(std::lround(FirstPersonGroundZ(w.x, w.y) + std::max(0.0, w.lift) * OBJECT_HEIGHT_PER_METRE));
+		_last_id = std::max(_last_id, w.id);
+		heard.push_back(std::move(w));
+	}
+	if (!r.ok) return;
+	for (const Witch &w : _witches) {
+		if (const ThreeDWitch *c = Kind(w.kind); c != nullptr) MarkDirty(w, *c);
+	}
+	if (all) {
+		_witches = std::move(heard);
+	} else {
+		for (Witch &h : heard) {
+			auto it = std::ranges::find(_witches, h.id, &Witch::id);
+			if (it != _witches.end()) {
+				*it = std::move(h);
+			} else {
+				_witches.push_back(std::move(h));
+			}
+		}
+	}
+	for (const Witch &w : _witches) {
+		if (const ThreeDWitch *c = Kind(w.kind); c != nullptr) MarkDirty(w, *c);
+	}
+}
+
+/** A player shot a witch down (HitWitch): on the host she falls. */
+void HitThreeDWitchById(uint32_t id)
+{
+	for (Witch &w : _witches) {
+		if (w.id == id) w.falling = true;
+	}
 }
 
 /** The rig ('test3d carodejnice'): the witches flying, a line each. */

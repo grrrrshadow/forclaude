@@ -99,6 +99,14 @@ void NetworkCreaturesHeard(ClientID from, NetworkCreatureTopic topic, std::span<
 			if (r.ok && NetworkCreaturesHere()) HitThreeDDragonById(id, damage);
 			break;
 		}
+		case NetworkCreatureTopic::Witches:
+			if (!NetworkCreaturesHere()) ReadThreeDWitches(r);
+			break;
+		case NetworkCreatureTopic::HitWitch: {
+			const uint32_t id = r.U32();
+			if (r.ok && NetworkCreaturesHere()) HitThreeDWitchById(id);
+			break;
+		}
 		case NetworkCreatureTopic::HurtPlayer: {
 			const uint damage = r.U8();
 			if (r.ok && !NetworkCreaturesHere()) AddThreeDCreatureDamage(damage);

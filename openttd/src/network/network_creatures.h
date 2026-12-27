@@ -98,5 +98,8 @@ void WriteThreeDDragons(CreatureWriter &w, bool all, const std::vector<CreatureT
 void ReadThreeDDragons(CreatureReader &r);
 void HitThreeDDragonById(uint32_t id, int damage);
 void AddThreeDCreatureDamage(uint damage);
+void WriteThreeDWitches(CreatureWriter &w, bool all, const std::vector<CreatureTarget> &targets);
+void ReadThreeDWitches(CreatureReader &r);
+void HitThreeDWitchById(uint32_t id);
 
 #endif /* NETWORK_CREATURES_H */
