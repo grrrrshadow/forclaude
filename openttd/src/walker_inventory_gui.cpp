@@ -26,6 +26,7 @@
 #include "three_d_animals.h"
 #include "three_d_walkers.h"
 #include "three_d_objects.h"
+#include "network/network_walkers.h"
 #include "town.h"
 #include "tile_map.h"
 #include "timer/timer_game_economy.h"
@@ -47,6 +48,9 @@ bool FirstPersonOpen();
 /** The light in the left hand of the walker (first_person_gui.cpp): the one there, one taken or put out. */
 WalkerItem FirstPersonLightInHand();
 void FirstPersonTakeLight(WalkerItem item);
+/** A gesture made by the walker, or ended; the one it makes now (first_person_gui.cpp). */
+void FirstPersonGesture(NetworkWalkerAction g);
+NetworkWalkerAction FirstPersonGestureNow();
 /** A quick key of the walker pressed in the view from the first person (first_person_gui.cpp). */
 void FirstPersonQuickKey(int key);
 /** Where the walker of the view from the first person stands, world units; false when the view is not open. */
@@ -99,6 +103,7 @@ struct WalkerInventoryWindow : Window {
 		BuyNurse, ///< buy a month of the health insurance of a nurse before a church
 		Pitch, ///< pitch a tent on the tile in front of the walker
 		HoubaCoin, ///< draw the Houba coin into a wallet, or show the drawing waiting (houba_coin.h)
+		Gesture, ///< make a gesture, or end it (the others see it)
 	};
 	/** A line of the list a click acts on. */
 	struct Line {
@@ -106,6 +111,7 @@ struct WalkerInventoryWindow : Window {
 		WalkerItem item;
 		LineDoes does;
 		std::string dog = {}; ///< the dog a line buys
+		NetworkWalkerAction gesture = NetworkWalkerAction::Stands; ///< the gesture a line makes
 	};
 	mutable std::vector<Line> lines; ///< where the clickable lines were drawn
 	mutable int list_top = 0;        ///< where the list starts in the window, as last drawn
@@ -357,6 +363,7 @@ struct WalkerInventoryWindow : Window {
 		const StringID place = WalkerShopName(this->shop);
 		if (place == INVALID_STRING_ID) {
 			if (seller == nullptr && !this->mat && !this->nurse) y = DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, STR_WALKER_NOTHING_FOR_SALE, TextColour::Silver);
+			this->DrawGestures(ir, y);
 			return;
 		}
 		auto sale = [&](WalkerItem item) {
@@ -377,6 +384,32 @@ struct WalkerInventoryWindow : Window {
 			DrawString(ir.left, ir.right, y, STR_WALKER_MATYLDA_SELLS, TextColour::Yellow);
 			y += lh;
 			sale(WalkerItem::Seedling);
+		}
+		this->DrawGestures(ir, y);
+	}
+
+	/**
+	 * The gestures, at the end of the list (the player: "gesta na konci inventáře: kouření, mávání, podání ruky"): with
+	 * the view from the first person open; the others see them (network_walkers.h).
+	 */
+	void DrawGestures(const Rect &ir, int &y) const
+	{
+		if (!FirstPersonOpen()) return;
+		const int lh = GetCharacterHeight(FontSize::Normal) + 3;
+		y += 4;
+		DrawString(ir.left, ir.right, y, STR_WALKER_GESTURES, TextColour::Yellow);
+		y += lh;
+		const NetworkWalkerAction now = FirstPersonGestureNow();
+		const std::pair<NetworkWalkerAction, StringID> gestures[] = {
+			{NetworkWalkerAction::Smokes, STR_WALKER_GESTURE_SMOKE},
+			{NetworkWalkerAction::Waves, STR_WALKER_GESTURE_WAVE},
+			{NetworkWalkerAction::Handshake, STR_WALKER_GESTURE_HANDSHAKE},
+		};
+		for (const auto &[g, name] : gestures) {
+			DrawString(ir.left + 8, ir.right, y, name, g == now ? TextColour::Yellow : TextColour::White);
+			DrawString(ir.left, ir.right, y, g == now ? STR_WALKER_GESTURE_ON : STR_WALKER_GESTURE_DO, g == now ? TextColour::Green : TextColour::Orange, AlignmentH::End);
+			this->lines.push_back({y, y + lh, WalkerItem::End, LineDoes::Gesture, {}, g});
+			y += lh;
 		}
 	}
 
@@ -471,6 +504,10 @@ struct WalkerInventoryWindow : Window {
 					Command<Commands::PitchWalkerTent>::Post(STR_ERROR_WALKER_CAN_T_PITCH, tile, l.item, facing, static_cast<uint8_t>(InteractiveRandomRange(256)));
 					break;
 				}
+				case LineDoes::Gesture:
+					FirstPersonGesture(l.gesture);
+					this->SetWidgetDirty(WID_WI_LIST);
+					break;
 				case LineDoes::HoubaCoin: {
 					/* A drawing waiting is shown again, the same code: no new one, nothing given back. */
 					const Company *c = Company::GetIfValid(_local_company);

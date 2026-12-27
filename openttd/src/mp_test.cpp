@@ -30,6 +30,8 @@
 #include "road_map.h"
 
 bool FirstPersonWalkerAt(double &x, double &y);
+enum class NetworkWalkerAction : uint8_t;
+void FirstPersonGesture(NetworkWalkerAction g);
 #include "depot_map.h"
 #include "engine_base.h"
 #include "engine_func.h"
@@ -372,6 +374,13 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const CommandCost test = Command<Commands::BuyWalkerPet>::Do({}, std::string(argv[2]));
 		const bool sent = Command<Commands::BuyWalkerPet>::Post(std::string(argv[2]));
 		Say("mptest: pes {} zkouska {} chyba {} poslano {}", argv[2], test.Succeeded() ? "ano" : "ne", test.Succeeded() ? 0 : static_cast<int>(test.GetErrorMessage()), sent ? "ano" : "ne");
+		return true;
+	}
+	if (what == "gesto" && argv.size() >= 3) {
+		/* "mptest gesto <kouri|mava|ruka>": the walker makes a gesture of the inventory (FirstPersonGesture()). */
+		const NetworkWalkerAction g = argv[2] == "kouri" ? NetworkWalkerAction::Smokes : argv[2] == "mava" ? NetworkWalkerAction::Waves : NetworkWalkerAction::Handshake;
+		FirstPersonGesture(g);
+		Say("mptest: gesto {}", argv[2]);
 		return true;
 	}
 	if (what == "pojisteni") {

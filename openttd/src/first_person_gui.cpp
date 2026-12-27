@@ -908,6 +908,10 @@ struct FirstPersonWindow : Window {
 	std::map<ClientID, uint8_t> heard_shots; ///< the others' last shots flown here already
 	uint last_health = WALKER_HEALTH_MAX; ///< the health at the last step: less now, it was hit (hit_time)
 	double hit_time = 0;                 ///< seconds more it raises its hands, hit with nothing in them (the others see it)
+	/* A gesture of the inventory (the player: "gesta na konci inventáře: kouření, mávání, podání ruky"): the others see
+	 * it while the walker stands with nothing in its hands; a step or a weapon taken ends it. */
+	NetworkWalkerAction gesture = NetworkWalkerAction::Stands;
+	double gesture_time = 0;             ///< seconds more of it
 	double told_x = 0, told_y = 0;       ///< where it was at the last step, whether it walks
 	mutable CabViewCamera camera{};      ///< the eye between frames
 	mutable CabViewPicture picture{};    ///< the last picture
@@ -1777,6 +1781,13 @@ struct FirstPersonWindow : Window {
 		}
 		this->last_health = health;
 		this->hit_time = std::max(0.0, this->hit_time - FIRST_PERSON_TICK_MS / 1000.0);
+		if (this->gesture_time > 0) {
+			this->gesture_time -= FIRST_PERSON_TICK_MS / 1000.0;
+			if (this->gesture_time <= 0) {
+				this->gesture = NetworkWalkerAction::Stands;
+				InvalidateWindowData(WindowClass::WalkerInventory, 0);
+			}
+		}
 		this->FlyOthersShots();
 		/* The blows of the dragons and the animals since the last step (three_d_dragons.h, three_d_animals.h): the health
 		 * through the command, the picture red a moment; in a vehicle its breakdown first (CmdHurtWalker()). A
@@ -1911,7 +1922,14 @@ struct FirstPersonWindow : Window {
 			st.action = NetworkWalkerAction::Aims;
 		} else if (this->hit_time > 0 && st.held.empty()) {
 			st.action = NetworkWalkerAction::Hit;
+		} else if (this->gesture_time > 0 && st.held.empty() && !moved) {
+			st.action = this->gesture;
 		} else {
+			if (this->gesture_time > 0 && moved) {
+				this->gesture_time = 0; // a step: the gesture is over (a weapon still being put away only waits)
+				this->gesture = NetworkWalkerAction::Stands;
+				InvalidateWindowData(WindowClass::WalkerInventory, 0);
+			}
 			st.action = moved ? NetworkWalkerAction::Walks : NetworkWalkerAction::Stands;
 		}
 		NetworkSendOwnWalker(st);
@@ -2981,6 +2999,8 @@ struct FirstPersonWindow : Window {
 	/** A weapon by its key, out in the hand (another put away first), when the walker carries it. */
 	void Choose(int k)
 	{
+		this->gesture_time = 0; // a weapon taken: no gesture
+		this->gesture = NetworkWalkerAction::Stands;
 		if (k < 0 || k >= static_cast<int>(std::size(_first_person_weapons)) || Carried(_first_person_weapons[k].item) == 0) return;
 		this->wanted = k;
 		this->weapon_out = true;
@@ -4304,6 +4324,35 @@ WalkerItem FirstPersonWeaponInHand()
  * A weapon clicked in the inventory (walker_inventory_gui.cpp; the player, 17. 10.: "a click on a thing in the inventory
  * does not use it, I want to take the bow in my hand"): into the hand, as its key does; the one in the hand put away.
  */
+/** How long each gesture lasts, seconds. */
+static double GestureSeconds(NetworkWalkerAction g)
+{
+	return g == NetworkWalkerAction::Smokes ? 8.0 : 3.0;
+}
+
+/** A gesture of the inventory made by the walker of the view from the first person, or ended when it makes it already. */
+void FirstPersonGesture(NetworkWalkerAction g)
+{
+	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	if (w == nullptr) return;
+	if (w->gesture == g && w->gesture_time > 0) {
+		w->gesture_time = 0;
+		w->gesture = NetworkWalkerAction::Stands;
+	} else {
+		w->weapon_out = false; // the hands free
+		w->gesture = g;
+		w->gesture_time = GestureSeconds(g);
+	}
+	InvalidateWindowData(WindowClass::WalkerInventory, 0);
+}
+
+/** The gesture the walker of the view from the first person makes now, Stands none. */
+NetworkWalkerAction FirstPersonGestureNow()
+{
+	const FirstPersonWindow *w = static_cast<const FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	return w != nullptr && w->gesture_time > 0 ? w->gesture : NetworkWalkerAction::Stands;
+}
+
 void FirstPersonTakeWeapon(WalkerItem item)
 {
 	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));

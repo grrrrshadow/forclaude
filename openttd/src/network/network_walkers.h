@@ -33,6 +33,7 @@ enum class NetworkWalkerAction : uint8_t {
 	Smokes,  ///< smokes (a gesture)
 	Waves,   ///< raises its hand and waves (a gesture)
 	Hit,     ///< just hit, with nothing in its hands: raises its hands
+	Handshake, ///< holds out its hand to shake (a gesture)
 	End,
 };
 

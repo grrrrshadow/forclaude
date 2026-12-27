@@ -2514,6 +2514,12 @@ STR_WALKER_USE                                                  :[použít, +{NU
 STR_WALKER_TAKE                                                 :[vzít do ruky]
 STR_WALKER_IN_HAND                                              :[v ruce, schovat]
 STR_WALKER_TAKE_LIGHT                                           :[vzít do levé ruky]
+STR_WALKER_GESTURES                                             :Gesta:
+STR_WALKER_GESTURE_SMOKE                                        :Kouřit
+STR_WALKER_GESTURE_WAVE                                         :Mávat
+STR_WALKER_GESTURE_HANDSHAKE                                    :Podat ruku
+STR_WALKER_GESTURE_DO                                           :[udělat]
+STR_WALKER_GESTURE_ON                                           :[právě]
 STR_WALKER_LIGHT_IN_HAND                                        :[v levé ruce, zhasnout]
 STR_WALKER_FOR_SALE                                             :Tady se prodává ({STRING}):
 STR_WALKER_NOTHING_FOR_SALE                                     :Tady se nic neprodává. Dojdi do hospody, k automatu, do hulírny nebo do obchodu ve městě.
