@@ -1723,7 +1723,7 @@ uint Count(Place place)
 /** The walker's dog, the company's (CompanyProperties::walker_pet); empty none. */
 std::string_view PetName()
 {
-	const Company *c = Company::GetIfValid(_local_company);
+	const PlayerWalker *c = LocalWalker();
 	return c != nullptr ? std::string_view(c->walker_pet) : std::string_view();
 }
 
@@ -1758,7 +1758,7 @@ const ThreeDAnimal *CarerKind()
 void KeepCarer(bool walker, double wx, double wy, uint64_t now)
 {
 	auto it = std::ranges::find(_beasts, Place::Carer, &Beast::place);
-	const Company *c = Company::GetIfValid(_local_company);
+	const PlayerWalker *c = LocalWalker();
 	const ThreeDAnimal *a = c != nullptr && WalkerInsured(*c) ? CarerKind() : nullptr;
 	if (!walker || a == nullptr) {
 		if (it != _beasts.end()) {
@@ -2203,7 +2203,7 @@ bool ThreeDAnimalOfPlace(std::string_view place, double &x, double &y)
 std::string DescribeThreeDAnimals()
 {
 	static const char *const STATES[] = {"stoji", "chodi", "honi", "utoci", "utika", "jde za chodcem", "pada", "lezi"};
-	const Company *c = Company::GetIfValid(_local_company);
+	const PlayerWalker *c = LocalWalker();
 	const std::string insured = c != nullptr && WalkerInsured(*c) ? fmt::format("do {}", c->walker_nurse_until.base()) : std::string("-");
 	std::string out = fmt::format("{} zvirat (druhu v indexech {}), pes chodce: {}, pojisteni chodce: {}", _beasts.size(), GetThreeDAnimals().size(), PetName().empty() ? std::string_view("-") : PetName(), insured);
 	for (const Beast &b : _beasts) {

@@ -125,6 +125,56 @@ struct WMSHChunkHandler : ChunkHandler {
 	}
 };
 
+static std::vector<uint16_t> _player_walker_items_sl;
+
+static const SaveLoad _player_walker_desc[] = {
+	SLE_SSTR(PlayerWalker, name, VarTypes::STR),
+	SLE_VAR(PlayerWalker, company, VarTypes::U8),
+	SLE_VAR(PlayerWalker, client, VarTypes::U32),
+	SLEG_VECTOR("walker_items", _player_walker_items_sl, VarTypes::U16),
+	SLE_VAR(PlayerWalker, walker_health, VarTypes::U8),
+	SLE_SSTR(PlayerWalker, walker_pet, VarTypes::STR),
+	SLE_VAR(PlayerWalker, walker_nurse_until, VarTypes::I32),
+	SLE_ARR(PlayerWalker, walker_quick, VarTypes::U8, WALKER_QUICK_KEYS),
+};
+
+/**
+ * The players' own walkers (PlayerWalker): a client joining a network game gets them with the map, who plays which
+ * too; a game loaded anew forgets who played them (ForgetWalkerClients()), its players take theirs again by their
+ * names. A game saved before has none: the first player of a company gets its company's walker.
+ */
+struct WPLRChunkHandler : ChunkHandler {
+	WPLRChunkHandler() : ChunkHandler('WPLR', ChunkType::Table) {}
+
+	void Save() const override
+	{
+		SlTableHeader(_player_walker_desc);
+		int index = 0;
+		for (PlayerWalker &w : _player_walkers) {
+			_player_walker_items_sl.assign(w.walker_items.begin(), w.walker_items.end());
+			SlSetArrayIndex(index++);
+			SlObject(&w, _player_walker_desc);
+		}
+		_player_walker_items_sl.clear();
+	}
+
+	void Load() const override
+	{
+		const std::vector<SaveLoad> slt = SlTableHeader(_player_walker_desc);
+		_player_walkers.clear();
+		while (SlIterateArray() != -1) {
+			PlayerWalker &w = _player_walkers.emplace_back();
+			_player_walker_items_sl.clear();
+			SlObject(&w, slt);
+			/* The places saved; those it had not yet, as a new walker has them (WalkerStartItems()). */
+			std::copy_n(_player_walker_items_sl.begin(), std::min(_player_walker_items_sl.size(), w.walker_items.size()), w.walker_items.begin());
+		}
+		_player_walker_items_sl.clear();
+		ForgetWalkerClients();
+	}
+};
+
+static const WPLRChunkHandler WPLR;
 static const WPLTChunkHandler WPLT;
 static const WTNTChunkHandler WTNT;
 static const WMSHChunkHandler WMSH;
@@ -132,6 +182,7 @@ static const ChunkHandlerRef walker_chunk_handlers[] = {
 	WPLT,
 	WTNT,
 	WMSH,
+	WPLR,
 };
 
 extern const ChunkHandlerTable _walker_chunk_handlers(walker_chunk_handlers);

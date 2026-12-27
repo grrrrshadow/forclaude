@@ -260,6 +260,28 @@ void NetworkSyncCommandQueue(NetworkClientSocket *cs)
 /**
  * Execute all commands on the local command queue that ought to be executed this frame.
  */
+/** The client whose command of the network is being executed (CommandPacket::client); invalid none of them. */
+static ClientID _current_command_client = ClientID::Invalid;
+
+/**
+ * This player's client: ClientID::Server in a game of one player (and on the server), as the server tells the commands
+ * of its own player.
+ */
+ClientID OwnClientID()
+{
+	return _networking ? _network_own_client_id : ClientID::Server;
+}
+
+/**
+ * The player whose command is being executed (PlayerWalker): the client the server says it came from, the same on
+ * every machine; out of the commands of the network (a game of one player, testing a command before it is sent) this
+ * player's own.
+ */
+ClientID CurrentCommandClient()
+{
+	return _current_command_client != ClientID::Invalid ? _current_command_client : OwnClientID();
+}
+
 void NetworkExecuteLocalCommandQueue()
 {
 	assert(IsLocalCompany());
@@ -280,12 +302,14 @@ void NetworkExecuteLocalCommandQueue()
 
 		/* We can execute this command */
 		_current_company = cp->company;
+		_current_command_client = cp->client;
 		size_t cb_index = FindCallbackIndex(cp->callback);
 		assert(cb_index < _callback_tuple_size);
 		assert(_cmd_dispatch[cp->cmd].Unpack[cb_index] != nullptr);
 		_cmd_dispatch[cp->cmd].Unpack[cb_index](*cp);
 	}
 	queue.erase(queue.begin(), cp);
+	_current_command_client = ClientID::Invalid;
 
 	/* Local company may have changed, so we should not restore the old value */
 	_current_company = _local_company;
@@ -309,6 +333,7 @@ static void DistributeCommandPacket(CommandPacket &cp, const NetworkClientSocket
 {
 	CommandCallback *callback = cp.callback;
 	cp.frame = _frame_counter_max + 1;
+	cp.client = owner != nullptr ? owner->client_id : ClientID::Server;
 
 	for (NetworkClientSocket *cs : NetworkClientSocket::Iterate()) {
 		if (cs->status >= NetworkClientSocket::ClientStatus::Map) {

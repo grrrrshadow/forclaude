@@ -27,9 +27,13 @@
 #include "economy_type.h"
 #include "strings_type.h"
 #include "tile_type.h"
+#include "company_type.h"
+#include "network/network_type.h"
+#include "timer/timer_game_economy.h"
 
 #include <array>
 #include <functional>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -248,6 +252,32 @@ TileIndex WalkerTentFireNear(double x, double y, double reach);
 bool WalkerTentFireAt(TileIndex tile, double &x, double &y);
 StringID WalkerTentGroundError(TileIndex tile);
 std::pair<TileIndex, uint16_t> WalkerTentPlace(double x, double y, double heading);
+
+/**
+ * A player's own walker of the view from the first person (the player, 27. 12.: "každy hrač vlastni zdravi a vlastni
+ * inventař"): its health, what it carries, its dog, its nurse and its quick keys -- the player's, not its company's,
+ * so that two players of one company each have their own, and may fight each other. Known by its player's name, saved
+ * with the game ('WPLR'); the client playing it now is only of this game (none after it is loaded anew). The first
+ * walker of a company gets what its company's walker had before (CompanyProperties::walker_items and so on).
+ */
+struct PlayerWalker {
+	std::string name; ///< its player's name (the client's name; in a game of one player that of the settings)
+	CompanyID company = CompanyID::Invalid(); ///< the company it was made in
+	ClientID client = ClientID::Invalid; ///< the client playing it now (CmdClaimWalker()); invalid none
+	std::array<uint16_t, WALKER_ITEM_SLOTS> walker_items = WalkerStartItems(); ///< how many of each WalkerItem it carries
+	uint8_t walker_health = WALKER_HEALTH_MAX; ///< its health, 0 to WALKER_HEALTH_MAX
+	std::string walker_pet; ///< its dog (a ThreeDAnimal "prodej"); empty none
+	TimerGameEconomy::Date walker_nurse_until{}; ///< its health insurance runs till this day (CmdBuyWalkerNurse())
+	std::array<uint8_t, WALKER_QUICK_KEYS> walker_quick = WalkerNoQuickKeys(); ///< the WalkerItem under each quick key, WalkerItem::End none
+};
+
+extern std::vector<PlayerWalker> _player_walkers;
+PlayerWalker *WalkerOfClient(ClientID client);
+PlayerWalker *CommandWalker();
+PlayerWalker *LocalWalker();
+std::string LocalWalkerName();
+void ClaimLocalWalker();
+void ForgetWalkerClients();
 
 /** How far the walker reaches the entrance of a tent to fold it (E), metres. */
 static constexpr double WALKER_TENT_REACH_M = 1.8;

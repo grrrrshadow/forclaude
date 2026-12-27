@@ -15,6 +15,9 @@
 #include "company_base.h"
 #include "company_func.h"
 #include "network/network.h"
+#include "network/network_base.h"
+#include "network/network_func.h"
+#include "settings_type.h"
 #include "economy_func.h"
 #include "window_func.h"
 #include "tile_map.h"
@@ -160,12 +163,13 @@ CommandCost CmdBuyWalkerItem(DoCommandFlags flags, TileIndex tile, WalkerItem it
 {
 	if (item >= WalkerItem::End) return CMD_ERROR;
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr) return CMD_ERROR;
 	if (!IsWalkerItemSoldAt(item, tile)) return CommandCost(STR_ERROR_WALKER_NOT_SOLD_HERE);
-	if (c->walker_items[to_underlying(item)] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
+	if (w->walker_items[to_underlying(item)] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
 	CommandCost cost(ExpensesType::Other, WalkerItemPrice(item));
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_items[to_underlying(item)]++;
+		w->walker_items[to_underlying(item)]++;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
@@ -182,13 +186,14 @@ CommandCost CmdUseWalkerItem(DoCommandFlags flags, WalkerItem item)
 {
 	if (item >= WalkerItem::End) return CMD_ERROR;
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr) return CMD_ERROR;
 	const WalkerItemSpec &spec = GetWalkerItemSpec(item);
 	if (spec.heal == 0) return CommandCost(STR_ERROR_WALKER_CANNOT_USE);
-	if (c->walker_items[to_underlying(item)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
+	if (w->walker_items[to_underlying(item)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_items[to_underlying(item)]--;
-		c->walker_health = static_cast<uint8_t>(std::min<uint>(WALKER_HEALTH_MAX, c->walker_health + spec.heal));
+		w->walker_items[to_underlying(item)]--;
+		w->walker_health = static_cast<uint8_t>(std::min<uint>(WALKER_HEALTH_MAX, w->walker_health + spec.heal));
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
@@ -205,10 +210,11 @@ CommandCost CmdShootWalkerItem(DoCommandFlags flags, WalkerItem item)
 {
 	if (item >= WalkerItem::End || GetWalkerItemSpec(item).kind != WalkerItemKind::Ammunition) return CMD_ERROR;
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr) return CMD_ERROR;
-	if (c->walker_items[to_underlying(item)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr) return CMD_ERROR;
+	if (w->walker_items[to_underlying(item)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_items[to_underlying(item)]--;
+		w->walker_items[to_underlying(item)]--;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
@@ -226,10 +232,11 @@ CommandCost CmdFeedWalkerItem(DoCommandFlags flags, WalkerItem item)
 {
 	if (item != WalkerItem::Beer && item != WalkerItem::Marijuana && item != WalkerItem::Hay) return CMD_ERROR;
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr) return CMD_ERROR;
-	if (c->walker_items[to_underlying(item)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr) return CMD_ERROR;
+	if (w->walker_items[to_underlying(item)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_items[to_underlying(item)]--;
+		w->walker_items[to_underlying(item)]--;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 		InvalidateWindowData(WindowClass::DragonFeed, 0);
@@ -250,7 +257,8 @@ CommandCost CmdFeedWalkerItem(DoCommandFlags flags, WalkerItem item)
 CommandCost CmdHurtWalker(DoCommandFlags flags, uint8_t damage, VehicleID riding)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr) return CMD_ERROR;
 	Vehicle *v = Vehicle::GetIfValid(riding);
 	if (v != nullptr) v = v->First();
 	if (v != nullptr && v->breakdown_ctr == 0 && !v->vehstatus.Test(VehState::Crashed) &&
@@ -264,7 +272,98 @@ CommandCost CmdHurtWalker(DoCommandFlags flags, uint8_t damage, VehicleID riding
 		return CommandCost();
 	}
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_health = static_cast<uint8_t>(c->walker_health > damage ? c->walker_health - damage : 0);
+		w->walker_health = static_cast<uint8_t>(w->walker_health > damage ? w->walker_health - damage : 0);
+		InvalidateWindowData(WindowClass::FirstPerson, 0);
+		InvalidateWindowData(WindowClass::WalkerInventory, 0);
+	}
+	return CommandCost();
+}
+
+std::vector<PlayerWalker> _player_walkers;
+
+/** The walker a client plays (PlayerWalker::client); nullptr none. */
+PlayerWalker *WalkerOfClient(ClientID client)
+{
+	if (client == ClientID::Invalid) return nullptr;
+	auto it = std::ranges::find(_player_walkers, client, &PlayerWalker::client);
+	return it != _player_walkers.end() ? &*it : nullptr;
+}
+
+/** The walker of the player whose command is being executed (CurrentCommandClient()); nullptr it has none yet. */
+PlayerWalker *CommandWalker()
+{
+	return WalkerOfClient(CurrentCommandClient());
+}
+
+/** This player's own walker, as it is drawn and shown (OwnClientID()); nullptr it has not taken it yet. */
+PlayerWalker *LocalWalker()
+{
+	return WalkerOfClient(OwnClientID());
+}
+
+/** This player's name its walker is known by: the client's name in a network game, that of the settings out of it. */
+std::string LocalWalkerName()
+{
+	if (_networking) {
+		if (const NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(_network_own_client_id); ci != nullptr) return ci->client_name;
+	}
+	return _settings_client.network.client_name.empty() ? std::string("hrac") : _settings_client.network.client_name;
+}
+
+/** This player takes its own walker (CmdClaimWalker()), when it has not yet or it changed its name. */
+void ClaimLocalWalker()
+{
+	if (!Company::IsValidID(_local_company)) return;
+	/* Not before the server has this client in its company (a command of another company would get it kicked). */
+	if (_networking) {
+		const NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(_network_own_client_id);
+		if (ci == nullptr || ci->client_playas != _local_company) return;
+	}
+	const std::string name = LocalWalkerName();
+	const PlayerWalker *w = LocalWalker();
+	if (w != nullptr && w->name == name) return;
+	Command<Commands::ClaimWalker>::Post(name);
+}
+
+/** A game loaded anew: nobody plays the walkers yet, its players take theirs again by their names (not as a client joining it). */
+void ForgetWalkerClients()
+{
+	if (_networking && !_network_server) return;
+	for (PlayerWalker &w : _player_walkers) w.client = ClientID::Invalid;
+}
+
+/**
+ * The player plays its own walker, the one of its name (PlayerWalker): a new one the first time, the first of its company
+ * with what its company's walker had. The server lets a client take only the walker of its own name.
+ * @param flags operation to perform
+ * @param name the player's name
+ * @return nothing, or an error with no name
+ */
+CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name)
+{
+	const Company *c = Company::GetIfValid(_current_company);
+	if (c == nullptr || name.empty() || name.size() >= NETWORK_CLIENT_NAME_LENGTH) return CMD_ERROR;
+	if (flags.Test(DoCommandFlag::Execute)) {
+		const ClientID client = CurrentCommandClient();
+		for (PlayerWalker &w : _player_walkers) {
+			if (w.client == client) w.client = ClientID::Invalid;
+		}
+		auto it = std::ranges::find(_player_walkers, name, &PlayerWalker::name);
+		if (it == _player_walkers.end()) {
+			const bool first = std::ranges::none_of(_player_walkers, [&](const PlayerWalker &w) { return w.company == c->index; });
+			PlayerWalker &w = _player_walkers.emplace_back();
+			w.name = name;
+			w.company = c->index;
+			if (first) {
+				w.walker_items = c->walker_items;
+				w.walker_health = c->walker_health;
+				w.walker_pet = c->walker_pet;
+				w.walker_nurse_until = c->walker_nurse_until;
+				w.walker_quick = c->walker_quick;
+			}
+			it = std::prev(_player_walkers.end());
+		}
+		it->client = client;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
@@ -280,9 +379,10 @@ CommandCost CmdHurtWalker(DoCommandFlags flags, uint8_t damage, VehicleID riding
 CommandCost CmdReviveWalker(DoCommandFlags flags, uint8_t health)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr || c->walker_health != 0 || health == 0) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr || w->walker_health != 0 || health == 0) return CMD_ERROR;
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_health = std::min<uint8_t>(health, WALKER_HEALTH_MAX);
+		w->walker_health = std::min<uint8_t>(health, WALKER_HEALTH_MAX);
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
@@ -320,18 +420,19 @@ uint16_t WalkerCheatCount(WalkerItem item, uint16_t carried, uint16_t quiver)
 CommandCost CmdWalkerCheat(DoCommandFlags flags, uint16_t quiver)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr || quiver > WALKER_ITEM_MAX) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr || quiver > WALKER_ITEM_MAX) return CMD_ERROR;
 	/* A cheat of a single player game (iddqd): in a network game refused by the command itself, on every computer
 	 * the same, not only by the console of the one who asks -- a changed client could send it all the same. */
 	if (_networking) return CMD_ERROR;
 	if (flags.Test(DoCommandFlag::Execute)) {
 		for (uint8_t i = 0; i < to_underlying(WalkerItem::End); i++) {
-			c->walker_items[i] = WalkerCheatCount(static_cast<WalkerItem>(i), c->walker_items[i], quiver);
+			w->walker_items[i] = WalkerCheatCount(static_cast<WalkerItem>(i), w->walker_items[i], quiver);
 		}
 		/* A tent of each kind, when it has none and none of its is pitched (the player: "iddqd fills them up"). */
 		for (WalkerItem tent : {WalkerItem::CelticTent, WalkerItem::CampingTent}) {
 			const bool pitched = std::ranges::any_of(_walker_tents, [&](const WalkerTent &t) { return t.owner == c->index.base() && t.item == to_underlying(tent); });
-			if (!pitched && c->walker_items[to_underlying(tent)] == 0) c->walker_items[to_underlying(tent)] = 1;
+			if (!pitched && w->walker_items[to_underlying(tent)] == 0) w->walker_items[to_underlying(tent)] = 1;
 		}
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
@@ -358,16 +459,17 @@ Money WalkerPetPrice(std::string_view name)
 CommandCost CmdBuyWalkerPet(DoCommandFlags flags, const std::string &name)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr) return CMD_ERROR;
 	CommandCost cost(ExpensesType::Other);
 	if (!name.empty()) {
 		const Money price = WalkerPetPrice(name);
 		if (price <= 0) return CommandCost(STR_ERROR_WALKER_NOT_SOLD_HERE);
-		if (name == c->walker_pet) return CommandCost(STR_ERROR_WALKER_HAS_THIS_DOG);
+		if (name == w->walker_pet) return CommandCost(STR_ERROR_WALKER_HAS_THIS_DOG);
 		cost.AddCost(price);
 	}
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_pet = name;
+		w->walker_pet = name;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
@@ -381,9 +483,9 @@ Money WalkerNursePrice()
 }
 
 /** Whether the walker is insured today: a nurse of a church walks with it and heals it. */
-bool WalkerInsured(const CompanyProperties &c)
+bool WalkerInsured(const PlayerWalker &w)
 {
-	return c.walker_nurse_until >= TimerGameEconomy::date;
+	return w.walker_nurse_until >= TimerGameEconomy::date;
 }
 
 /**
@@ -398,12 +500,13 @@ bool WalkerInsured(const CompanyProperties &c)
 CommandCost CmdBuyWalkerNurse(DoCommandFlags flags, uint8_t months)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr || months == 0 || months > 12) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr || months == 0 || months > 12) return CMD_ERROR;
 	CommandCost cost(ExpensesType::Other);
 	cost.AddCost(WalkerNursePrice() * months);
 	if (flags.Test(DoCommandFlag::Execute)) {
-		const TimerGameEconomy::Date from = WalkerInsured(*c) ? c->walker_nurse_until : TimerGameEconomy::date;
-		c->walker_nurse_until = from + WALKER_NURSE_DAYS * months;
+		const TimerGameEconomy::Date from = WalkerInsured(*w) ? w->walker_nurse_until : TimerGameEconomy::date;
+		w->walker_nurse_until = from + WALKER_NURSE_DAYS * months;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
@@ -420,9 +523,10 @@ CommandCost CmdBuyWalkerNurse(DoCommandFlags flags, uint8_t months)
 CommandCost CmdHealWalkerByNurse(DoCommandFlags flags, uint8_t health)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr || health == 0 || !WalkerInsured(*c) || c->walker_health == 0 || c->walker_health >= WALKER_HEALTH_MAX) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr || health == 0 || !WalkerInsured(*w) || w->walker_health == 0 || w->walker_health >= WALKER_HEALTH_MAX) return CMD_ERROR;
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_health = static_cast<uint8_t>(std::min<uint>(WALKER_HEALTH_MAX, c->walker_health + std::min(health, WALKER_NURSE_HEAL)));
+		w->walker_health = static_cast<uint8_t>(std::min<uint>(WALKER_HEALTH_MAX, w->walker_health + std::min(health, WALKER_NURSE_HEAL)));
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
@@ -444,10 +548,11 @@ CommandCost CmdPickWalkerItem(DoCommandFlags flags, WalkerItem item)
 	 * CmdPickWalkerMushroom(), so that it is gone for the others too. */
 	if (item == WalkerItem::Mushrooms && _networking) return CMD_ERROR;
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr) return CMD_ERROR;
-	if (c->walker_items[to_underlying(item)] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr) return CMD_ERROR;
+	if (w->walker_items[to_underlying(item)] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_items[to_underlying(item)]++;
+		w->walker_items[to_underlying(item)]++;
 		/* Each mushroom picked is one more Houba coin to be drawn; bought, sold or eaten ones leave it be
 		 * (grrrrf hra/3d/HOUBA-COIN-PRO-HRU.md, step 1). Stops at the top. */
 		if (item == WalkerItem::Mushrooms && c->houba_coin_k_vyberu < UINT32_MAX) c->houba_coin_k_vyberu++;
@@ -468,11 +573,12 @@ CommandCost CmdPickWalkerItem(DoCommandFlags flags, WalkerItem item)
 CommandCost CmdPickWalkerMushroom(DoCommandFlags flags, uint64_t key)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr || !ThreeDMushroomGrows(key)) return CMD_ERROR;
-	if (c->walker_items[to_underlying(WalkerItem::Mushrooms)] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr || !ThreeDMushroomGrows(key)) return CMD_ERROR;
+	if (w->walker_items[to_underlying(WalkerItem::Mushrooms)] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
 	if (flags.Test(DoCommandFlag::Execute)) {
 		PickThreeDMushroom(key);
-		c->walker_items[to_underlying(WalkerItem::Mushrooms)]++;
+		w->walker_items[to_underlying(WalkerItem::Mushrooms)]++;
 		/* Each mushroom picked is one more Houba coin to be drawn (grrrrf hra/3d/HOUBA-COIN-PRO-HRU.md, step 1). */
 		if (c->houba_coin_k_vyberu < UINT32_MAX) c->houba_coin_k_vyberu++;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
@@ -491,12 +597,13 @@ CommandCost CmdSetWalkerQuickKey(DoCommandFlags flags, uint8_t key, WalkerItem i
 {
 	if (key >= WALKER_QUICK_KEYS || item > WalkerItem::End) return CMD_ERROR;
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr) return CMD_ERROR;
 	if (flags.Test(DoCommandFlag::Execute)) {
-		for (uint8_t &k : c->walker_quick) {
+		for (uint8_t &k : w->walker_quick) {
 			if (k == to_underlying(item)) k = to_underlying(WalkerItem::End);
 		}
-		c->walker_quick[key] = to_underlying(item);
+		w->walker_quick[key] = to_underlying(item);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
 	return CommandCost();
@@ -556,14 +663,15 @@ static constexpr size_t WALKER_PLANTS_MAX = 64;
 CommandCost CmdPlantWalkerSeedling(DoCommandFlags flags, int32_t x, int32_t y)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr || x < 0 || y < 0) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr || x < 0 || y < 0) return CMD_ERROR;
 	const TileIndex tile = TileVirtXY(x, y);
 	if (!IsValidTile(tile) || x >= static_cast<int32_t>(Map::SizeX() * TILE_SIZE) || y >= static_cast<int32_t>(Map::SizeY() * TILE_SIZE)) return CMD_ERROR;
 	if (IsTileType(tile, TileType::Water)) return CommandCost(STR_ERROR_WALKER_CANNOT_PLANT_HERE);
-	if (c->walker_items[to_underlying(WalkerItem::Seedling)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
+	if (w->walker_items[to_underlying(WalkerItem::Seedling)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
 	if (std::ranges::count_if(_walker_plants, [&](const WalkerPlant &p) { return p.owner == c->index.base(); }) >= static_cast<ptrdiff_t>(WALKER_PLANTS_MAX)) return CommandCost(STR_ERROR_WALKER_TOO_MANY_PLANTS);
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_items[to_underlying(WalkerItem::Seedling)]--;
+		w->walker_items[to_underlying(WalkerItem::Seedling)]--;
 		WalkerPlant &p = _walker_plants.emplace_back();
 		p.x = x;
 		p.y = y;
@@ -586,16 +694,17 @@ CommandCost CmdPlantWalkerSeedling(DoCommandFlags flags, int32_t x, int32_t y)
 CommandCost CmdHarvestWalkerPlant(DoCommandFlags flags, int32_t x, int32_t y)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr) return CMD_ERROR;
 	auto it = std::ranges::find_if(_walker_plants, [&](const WalkerPlant &p) { return p.x == x && p.y == y; });
 	if (it == _walker_plants.end()) return CMD_ERROR;
 	const WalkerPlantStage stage = GetWalkerPlantStage(*it);
 	if (stage != WalkerPlantStage::Ripe && stage != WalkerPlantStage::Hay) return CommandCost(STR_ERROR_WALKER_PLANT_NOT_RIPE);
 	const WalkerItem item = stage == WalkerPlantStage::Ripe ? WalkerItem::Marijuana : WalkerItem::Hay;
 	const uint16_t count = stage == WalkerPlantStage::Ripe ? WALKER_PLANT_HARVEST : 1;
-	if (c->walker_items[to_underlying(item)] + count > WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
+	if (w->walker_items[to_underlying(item)] + count > WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_items[to_underlying(item)] += count;
+		w->walker_items[to_underlying(item)] += count;
 		MarkWalkerPlantDirty(*it);
 		_walker_plants.erase(it);
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
@@ -904,12 +1013,13 @@ static void MarkWalkerTentDirty(const WalkerTent &t)
 CommandCost CmdPitchWalkerTent(DoCommandFlags flags, TileIndex tile, WalkerItem item, uint16_t facing, uint8_t colour)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr || !IsWalkerTentItem(item) || facing >= 360) return CMD_ERROR;
-	if (c->walker_items[to_underlying(item)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr || !IsWalkerTentItem(item) || facing >= 360) return CMD_ERROR;
+	if (w->walker_items[to_underlying(item)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
 	if (const StringID why = WalkerTentGroundError(tile); why != INVALID_STRING_ID) return CommandCost(why);
 	if (WalkerTentAt(tile) != nullptr) return CommandCost(STR_ERROR_WALKER_TENT_ALREADY);
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_items[to_underlying(item)]--;
+		w->walker_items[to_underlying(item)]--;
 		WalkerTent &t = _walker_tents.emplace_back();
 		t.tile = tile.base();
 		t.facing = facing;
@@ -932,12 +1042,13 @@ CommandCost CmdPitchWalkerTent(DoCommandFlags flags, TileIndex tile, WalkerItem 
 CommandCost CmdStrikeWalkerTent(DoCommandFlags flags, TileIndex tile)
 {
 	Company *c = Company::GetIfValid(_current_company);
-	if (c == nullptr) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (c == nullptr || w == nullptr) return CMD_ERROR;
 	auto it = std::ranges::find_if(_walker_tents, [&](const WalkerTent &t) { return t.tile == tile.base(); });
 	if (it == _walker_tents.end() || it->owner != c->index.base()) return CMD_ERROR;
-	if (c->walker_items[it->item] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
+	if (w->walker_items[it->item] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
 	if (flags.Test(DoCommandFlag::Execute)) {
-		c->walker_items[it->item]++;
+		w->walker_items[it->item]++;
 		SetThreeDForestGrill(tile, -1);
 		MarkWalkerTentDirty(*it);
 		_walker_tents.erase(it);

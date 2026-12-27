@@ -36,7 +36,8 @@ CommandCost CmdStrikeWalkerTent(DoCommandFlags flags, TileIndex tile);
 Money WalkerPetPrice(std::string_view name);
 Money WalkerNursePrice();
 struct CompanyProperties;
-bool WalkerInsured(const CompanyProperties &c);
+bool WalkerInsured(const PlayerWalker &w);
+CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name);
 
 /* The walker's health insurance (the player, 28. and 31. 10.: "the nurses will sell a monthly health insurance before
  * the church"; the price "is all the same to me"; "+10 every 3 s, yes"). */
@@ -62,5 +63,6 @@ DEF_CMD_TRAIT(Commands::BuyWalkerNurse, CmdBuyWalkerNurse, {}, CommandType::Othe
 DEF_CMD_TRAIT(Commands::HealWalkerByNurse, CmdHealWalkerByNurse, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::PitchWalkerTent, CmdPitchWalkerTent, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::StrikeWalkerTent, CmdStrikeWalkerTent, {}, CommandType::OtherManagement)
+DEF_CMD_TRAIT(Commands::ClaimWalker, CmdClaimWalker, {}, CommandType::OtherManagement)
 
 #endif /* WALKER_CMD_H */

@@ -14,6 +14,7 @@
 #include <chrono>
 #include "network_admin.h"
 #include "network_server.h"
+#include "../walker_cmd.h"
 #include "network_udp.h"
 #include "network_base.h"
 #include "../console_func.h"
@@ -706,6 +707,7 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::SendCommand(const CommandPacke
 	this->NetworkGameSocketHandler::SendCommand(*p, cp);
 	p->Send_uint32(cp.frame);
 	p->Send_bool  (cp.my_cmd);
+	p->Send_uint32(to_underlying(cp.client));
 
 	this->SendPacket(std::move(p));
 	return NetworkRecvStatus::Okay;
@@ -1178,6 +1180,12 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientCommand(Packet &p
 			NetworkServerSendChat(NetworkAction::ServerMessage, NetworkChatDestinationType::Client, to_underlying(ci->client_id), "cannot create new company, server full", ClientID::Server);
 			return NetworkRecvStatus::Okay;
 		}
+	}
+
+	/* A player plays only its own walker, by its own name (PlayerWalker): another's is dropped. */
+	if (cp.cmd == Commands::ClaimWalker && std::get<0>(EndianBufferReader::ToValue<CommandTraits<Commands::ClaimWalker>::Args>(cp.data)) != ci->client_name) {
+		IConsolePrint(CC_WARNING, "Dropping walker of another name of client #{}.", ci->client_id);
+		return NetworkRecvStatus::Okay;
 	}
 
 	if (cp.cmd == Commands::CompanyAllowListControl) {

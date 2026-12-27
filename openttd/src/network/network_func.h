@@ -26,6 +26,8 @@
 #include "../string_type.h"
 
 extern ClientID _network_own_client_id;
+ClientID OwnClientID();
+ClientID CurrentCommandClient();
 extern ClientID _redirect_console_to_client;
 extern uint8_t _network_reconnect;
 extern StringList _network_bind_list;

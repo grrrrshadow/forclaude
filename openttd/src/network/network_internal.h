@@ -95,6 +95,7 @@ struct CommandPacket {
 	CompanyID company = CompanyID::Invalid(); ///< company that is executing the command
 	uint32_t frame = 0; ///< the frame in which this packet is executed
 	bool my_cmd = false; ///< did the command originate from "me"
+	ClientID client = ClientID::Invalid; ///< the client it came from (the server tells; PlayerWalker, CurrentCommandClient())
 
 	Commands cmd{}; ///< command being executed.
 	StringID err_msg{}; ///< string ID of error message to use.

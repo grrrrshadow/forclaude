@@ -106,9 +106,15 @@ std::string StateFingerprint()
 		}
 	}
 	for (const Company *c : Company::Iterate()) {
-		add(c->index); add(c->money); add(c->walker_health); add(c->houba_coin_k_vyberu);
-		md5.Append(c->walker_items.data(), sizeof(c->walker_items));
+		add(c->index); add(c->money); add(c->houba_coin_k_vyberu);
 	}
+	/* The players' own walkers (PlayerWalker), who plays which too. */
+	for (const PlayerWalker &w : _player_walkers) {
+		md5.Append(w.name.data(), w.name.size());
+		add(w.walker_health); add(to_underlying(w.client));
+		md5.Append(w.walker_items.data(), sizeof(w.walker_items));
+	}
+
 	for (const auto &[key, tick] : ThreeDMushroomsPicked()) { add(key); add(tick); }
 	for (const WalkerPlant &p : _walker_plants) { add(p.x); add(p.y); add(p.planted_tick); }
 	for (const WalkerTent &t : _walker_tents) { add(t.tile); add(t.facing); add(t.item); }
@@ -203,7 +209,7 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const Company *c = Company::GetIfValid(_local_company);
 		const size_t tents = c == nullptr ? 0 : std::ranges::count_if(_walker_tents, [&](const WalkerTent &t) { return t.owner == c->index.base(); });
 		Say("mptest: otisk {}; firma {}: hub {}, k vyberu {}, vyber '{}', stanu {}, utrzenych hub ve hre {}", StateFingerprint(),
-				c == nullptr ? -1 : static_cast<int>(c->index.base()), c == nullptr ? 0 : c->walker_items[to_underlying(WalkerItem::Mushrooms)],
+				c == nullptr ? -1 : static_cast<int>(c->index.base()), LocalWalker() == nullptr ? 0 : LocalWalker()->walker_items[to_underlying(WalkerItem::Mushrooms)],
 				c == nullptr ? 0 : c->houba_coin_k_vyberu, c == nullptr ? std::string() : c->houba_coin_vyber_id, tents, ThreeDMushroomsPicked().size());
 		return true;
 	}
@@ -243,6 +249,24 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const auto k = number(2);
 		if (!k.has_value()) return false;
 		Say("mptest: zbran {}", RigFirstPersonWeapon(static_cast<int>(*k), static_cast<int>(number(3).value_or(0)), 10));
+		return true;
+	}
+	if (what == "chodci") {
+		/* The players' own walkers (PlayerWalker): whose, of which company, who plays it, its health, its mushrooms. */
+		std::string list;
+		for (const PlayerWalker &w : _player_walkers) {
+			list += fmt::format(" [{} firma {} klient {} zdravi {} houby {}]", w.name, w.company.base(), to_underlying(w.client), w.walker_health, w.walker_items[to_underlying(WalkerItem::Mushrooms)]);
+		}
+		const PlayerWalker *own = LocalWalker();
+		Say("mptest: chodci {} muj {} firma {}{}", _player_walkers.size(), own == nullptr ? std::string("-") : own->name, _local_company.base(), list);
+		return true;
+	}
+	if (what == "zran") {
+		/* "mptest zran <health>": this player's walker hurt so much (as a dragon's blow). */
+		const auto d = number(2);
+		if (!d.has_value()) return false;
+		Command<Commands::HurtWalker>::Post(TileIndex{}, static_cast<uint8_t>(*d), VehicleID::Invalid());
+		Say("mptest: zran {}", *d);
 		return true;
 	}
 	if (what == "hraci") {

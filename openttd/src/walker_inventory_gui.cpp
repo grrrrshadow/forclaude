@@ -222,17 +222,18 @@ struct WalkerInventoryWindow : Window {
 	{
 		const int lh = GetCharacterHeight(FontSize::Normal) + 3;
 		const Company *c = Company::GetIfValid(_local_company);
-		if (c == nullptr) {
+		const PlayerWalker *pw = LocalWalker();
+		if (c == nullptr || pw == nullptr) {
 			DrawString(ir.left, ir.right, y, STR_WALKER_NO_COMPANY, TextColour::White);
 			y += lh;
 			return;
 		}
 
 		/* The health, and a bar of it. */
-		DrawString(ir.left, ir.right, y, GetString(STR_WALKER_HEALTH, c->walker_health, WALKER_HEALTH_MAX), TextColour::White);
+		DrawString(ir.left, ir.right, y, GetString(STR_WALKER_HEALTH, pw->walker_health, WALKER_HEALTH_MAX), TextColour::White);
 		const int bar_left = ir.left + ir.Width() / 2, bar_top = y + 3, bar_bottom = y + lh - 4;
 		GfxFillRect(bar_left, bar_top, ir.right, bar_bottom, GetColourGradient(Colours::Grey, Shade::Darkest));
-		GfxFillRect(bar_left, bar_top, bar_left + (ir.right - bar_left) * c->walker_health / WALKER_HEALTH_MAX, bar_bottom, GetColourGradient(Colours::Red, Shade::Light));
+		GfxFillRect(bar_left, bar_top, bar_left + (ir.right - bar_left) * pw->walker_health / WALKER_HEALTH_MAX, bar_bottom, GetColourGradient(Colours::Red, Shade::Light));
 		y += lh;
 		/* Where the walker is. */
 		this->where = WalkerWhere();
@@ -253,12 +254,12 @@ struct WalkerInventoryWindow : Window {
 		const WalkerItem hand = FirstPersonWeaponInHand();
 		for (uint8_t i = 0; i < to_underlying(WalkerItem::End); i++) {
 			const WalkerItem item = static_cast<WalkerItem>(i);
-			const uint count = c->walker_items[i];
+			const uint count = pw->walker_items[i];
 			if (count == 0) continue;
 			const WalkerItemSpec &spec = GetWalkerItemSpec(item);
 			/* Its quick key before it, when the player put it under one. */
-			const auto quick = std::ranges::find(c->walker_quick, i);
-			const std::string name = quick != c->walker_quick.end() ? GetString(STR_WALKER_ITEM_COUNT_KEY, quick - c->walker_quick.begin() + 1, spec.name, count) : GetString(STR_WALKER_ITEM_COUNT, spec.name, count);
+			const auto quick = std::ranges::find(pw->walker_quick, i);
+			const std::string name = quick != pw->walker_quick.end() ? GetString(STR_WALKER_ITEM_COUNT_KEY, quick - pw->walker_quick.begin() + 1, spec.name, count) : GetString(STR_WALKER_ITEM_COUNT, spec.name, count);
 			DrawString(ir.left + 8, ir.right, y, name, item == hand ? TextColour::Yellow : TextColour::White);
 			const int key = FirstPersonWeaponKey(item);
 			if (spec.heal != 0) {
@@ -281,15 +282,15 @@ struct WalkerInventoryWindow : Window {
 			y += lh;
 		}
 		/* The walker's dog, let go with a click. */
-		if (const ThreeDAnimal *dog = c->walker_pet.empty() ? nullptr : GetThreeDAnimal(c->walker_pet); dog != nullptr) {
+		if (const ThreeDAnimal *dog = pw->walker_pet.empty() ? nullptr : GetThreeDAnimal(pw->walker_pet); dog != nullptr) {
 			DrawString(ir.left + 8, ir.right, y, GetString(STR_WALKER_YOUR_DOG, dog->Title()), TextColour::White);
 			DrawString(ir.left, ir.right, y, STR_WALKER_LET_DOG_GO, TextColour::Orange, AlignmentH::End);
 			this->lines.push_back({y, y + lh, WalkerItem::End, LineDoes::LetDogGo});
 			y += lh;
 		}
 		/* The walker's health insurance, so many days of it left (CmdBuyWalkerNurse()). */
-		if (WalkerInsured(*c)) {
-			DrawString(ir.left + 8, ir.right, y, GetString(STR_WALKER_INSURED, (c->walker_nurse_until - TimerGameEconomy::date).base()), TextColour::White);
+		if (WalkerInsured(*pw)) {
+			DrawString(ir.left + 8, ir.right, y, GetString(STR_WALKER_INSURED, (pw->walker_nurse_until - TimerGameEconomy::date).base()), TextColour::White);
 			y += lh;
 		}
 		/* The Houba coin: one for each mushroom picked, drawn into a wallet by a QR code (houba_coin.h). The button
@@ -322,7 +323,7 @@ struct WalkerInventoryWindow : Window {
 			for (const std::string &name : this->dogs) {
 				const ThreeDAnimal *dog = GetThreeDAnimal(name);
 				if (dog == nullptr) continue;
-				DrawString(ir.left + 8, ir.right, y, GetString(STR_WALKER_DOG, dog->Title()), name == c->walker_pet ? TextColour::Yellow : TextColour::White);
+				DrawString(ir.left + 8, ir.right, y, GetString(STR_WALKER_DOG, dog->Title()), name == pw->walker_pet ? TextColour::Yellow : TextColour::White);
 				DrawString(ir.left, ir.right, y, GetString(STR_WALKER_BUY, WalkerPetPrice(name)), TextColour::Green, AlignmentH::End);
 				this->lines.push_back({y, y + lh, WalkerItem::End, LineDoes::BuyDog, name});
 				y += lh;
@@ -492,6 +493,7 @@ static WindowDesc _walker_inventory_desc(
 /** Open the walker's inventory, or bring it to the front. */
 void ShowWalkerInventoryWindow()
 {
+	ClaimLocalWalker();
 	AllocateWindowDescFront<WalkerInventoryWindow>(_walker_inventory_desc, 0);
 }
 
@@ -530,7 +532,7 @@ std::string RigWalkerInventoryQuickKey(WalkerItem item, int key)
 		w->vscroll->ScrollTowards(l.top);
 		w->OnMouseOver({w->width / 2, w->list_top + l.top - w->vscroll->GetPosition() + 1}, WID_WI_LIST);
 		w->OnKeyPress(static_cast<char32_t>('0' + key), 0);
-		const Company *c = Company::GetIfValid(_local_company);
+		const PlayerWalker *c = LocalWalker();
 		std::string s;
 		if (c != nullptr) {
 			for (uint8_t k : c->walker_quick) s += fmt::format(" {}", k);

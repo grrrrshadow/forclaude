@@ -1681,7 +1681,7 @@ struct FirstPersonWindow : Window {
 		changed |= this->GetWidget<NWidgetStacked>(WID_FP_CONTROLS_SEL)->SetDisplayedPlane(IsDeskTrain(rv) ? 0 : SZSP_NONE);
 		if (changed || drop_resized) this->ReInit();
 		/* No health left: the walker is gone, back to the map (the player, 15. 10.). */
-		const Company *c = Company::GetIfValid(_local_company);
+		const PlayerWalker *c = LocalWalker();
 		if (c != nullptr && c->walker_health == 0) {
 			this->Close();
 			return;
@@ -1732,6 +1732,8 @@ struct FirstPersonWindow : Window {
 
 	FirstPersonWindow(WindowDesc &desc, WindowNumber number) : Window(desc)
 	{
+		/* This player's own walker (PlayerWalker), taken the first time (or after it changed its name). */
+		ClaimLocalWalker();
 		this->CreateNestedTree();
 		this->GetWidget<NWidgetStacked>(WID_FP_CONTROLS_SEL)->SetDisplayedPlane(SZSP_NONE);
 		this->FinishInitNested(number);
@@ -2023,7 +2025,7 @@ struct FirstPersonWindow : Window {
 	/** How many of a thing the walker carries. */
 	static uint Carried(WalkerItem item)
 	{
-		const Company *c = Company::GetIfValid(_local_company);
+		const PlayerWalker *c = LocalWalker();
 		return c != nullptr && item < WalkerItem::End ? c->walker_items[to_underlying(item)] : 0;
 	}
 
@@ -2762,7 +2764,7 @@ struct FirstPersonWindow : Window {
 	 */
 	void QuickKey(int k)
 	{
-		const Company *c = Company::GetIfValid(_local_company);
+		const PlayerWalker *c = LocalWalker();
 		if (c == nullptr || k < 0 || k >= static_cast<int>(WALKER_QUICK_KEYS)) return;
 		const WalkerItem item = static_cast<WalkerItem>(c->walker_quick[k]);
 		if (item >= WalkerItem::End || Carried(item) == 0) return;
@@ -2990,7 +2992,7 @@ struct FirstPersonWindow : Window {
 	void OnInvalidateData([[maybe_unused]] int data = 0, bool gui_scope = true) override
 	{
 		if (!gui_scope) return;
-		const Company *c = Company::GetIfValid(_local_company);
+		const PlayerWalker *c = LocalWalker();
 		if (c != nullptr && c->walker_health == 0) this->Close();
 	}
 
@@ -3126,7 +3128,7 @@ struct FirstPersonWindow : Window {
 				 * the town it is near, and what can be done where it stands -- in a vehicle which and how fast; else E's use
 				 * here or I at a shop, in yellow. */
 				const int left = r.left + WidgetDimensions::scaled.framerect.left * 2, right = r.right - WidgetDimensions::scaled.framerect.right * 2;
-				const Company *c = Company::GetIfValid(_local_company);
+				const PlayerWalker *c = LocalWalker();
 				const Town *town = ClosestTownFromTile(TileVirtXY(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y)), UINT_MAX);
 				std::string text;
 				if (c != nullptr && town != nullptr) {
@@ -3317,7 +3319,7 @@ static WindowDesc _first_person_desc(
 void ShowFirstPersonWindow()
 {
 	/* After the walker had no health left, it comes back whole. */
-	const Company *c = Company::GetIfValid(_local_company);
+	const PlayerWalker *c = LocalWalker();
 	if (c != nullptr && c->walker_health == 0) Command<Commands::ReviveWalker>::Post(TileIndex{}, WALKER_HEALTH_MAX);
 	AllocateWindowDescFront<FirstPersonWindow>(_first_person_desc, 0);
 }
@@ -4007,7 +4009,7 @@ std::string RigFirstPersonFish(std::string_view what, int steps)
 	}
 	if (w->rod_fish >= 0) out += fmt::format(", ryba {} stav {}", _first_person_rod_fish[w->rod_fish].figure, w->rod_fish_colour);
 	if (w->fish_say_left > 0) out += ", hlaska: " + w->fish_say;
-	if (const Company *c = Company::GetIfValid(_local_company); c != nullptr) {
+	if (const PlayerWalker *c = LocalWalker(); c != nullptr) {
 		out += fmt::format("; inventar prut {}, okoun {}, tercovec {}, zavojnatka {}", c->walker_items[to_underlying(WalkerItem::FishingRod)], c->walker_items[to_underlying(WalkerItem::Perch)],
 				c->walker_items[to_underlying(WalkerItem::Discus)], c->walker_items[to_underlying(WalkerItem::Goldfish)]);
 	}
