@@ -61,6 +61,7 @@
 #include "timer/timer_game_economy.h"
 
 #include "rail_sharing.h"
+#include "walker_inventory.h"
 
 #include "table/strings.h"
 #include "table/pricebase.h"
@@ -332,6 +333,7 @@ void ChangeOwnershipOfCompanyItems(Owner old_owner, Owner new_owner)
 	AutoRestoreBackup cur_company(_current_company, old_owner);
 	/* The tracks shared: the trains of others on its tracks, before the tracks go or change hands (rail_sharing.h). */
 	RailSharingCompanyGone(old_owner, new_owner);
+	WalkerKotsCompanyGone(old_owner);
 	/* In all cases, make spectators of clients connected to that company */
 	if (_networking) NetworkClientsToSpectators(old_owner);
 	if (old_owner == _local_company) {

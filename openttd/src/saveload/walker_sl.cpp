@@ -174,6 +174,68 @@ struct WPLRChunkHandler : ChunkHandler {
 	}
 };
 
+static const SaveLoad _player_grave_desc[] = {
+	SLE_SSTR(PlayerGrave, name, VarTypes::STR),
+	SLE_VAR(PlayerGrave, company, VarTypes::U8),
+	SLE_VAR(PlayerGrave, x, VarTypes::I32),
+	SLE_VAR(PlayerGrave, y, VarTypes::I32),
+	SLE_VAR(PlayerGrave, date, VarTypes::I32),
+};
+
+/** The graves of the players' walkers that died (PlayerGrave); a game saved before has none. */
+struct WGRVChunkHandler : ChunkHandler {
+	WGRVChunkHandler() : ChunkHandler('WGRV', ChunkType::Table) {}
+
+	void Save() const override
+	{
+		SlTableHeader(_player_grave_desc);
+		int index = 0;
+		for (PlayerGrave &g : _player_graves) {
+			SlSetArrayIndex(index++);
+			SlObject(&g, _player_grave_desc);
+		}
+	}
+
+	void Load() const override
+	{
+		const std::vector<SaveLoad> slt = SlTableHeader(_player_grave_desc);
+		_player_graves.clear();
+		while (SlIterateArray() != -1) SlObject(&_player_graves.emplace_back(), slt);
+	}
+};
+
+static const SaveLoad _walker_kots_desc[] = {
+	SLE_ARR(WalkerKots, killed, VarTypes::U16, MAX_COMPANIES),
+};
+
+/** KOTS (WalkerKots): a row of each company, how many of each it killed; a game saved before has none. */
+struct WKOTChunkHandler : ChunkHandler {
+	WKOTChunkHandler() : ChunkHandler('WKOT', ChunkType::Table) {}
+
+	void Save() const override
+	{
+		SlTableHeader(_walker_kots_desc);
+		for (int i = 0; i < MAX_COMPANIES; i++) {
+			SlSetArrayIndex(i);
+			SlObject(&_walker_kots[i], _walker_kots_desc);
+		}
+	}
+
+	void Load() const override
+	{
+		const std::vector<SaveLoad> slt = SlTableHeader(_walker_kots_desc);
+		_walker_kots = {};
+		int index;
+		while ((index = SlIterateArray()) != -1) {
+			WalkerKots k;
+			SlObject(&k, slt);
+			if (index < MAX_COMPANIES) _walker_kots[index] = k;
+		}
+	}
+};
+
+static const WGRVChunkHandler WGRV;
+static const WKOTChunkHandler WKOT;
 static const WPLRChunkHandler WPLR;
 static const WPLTChunkHandler WPLT;
 static const WTNTChunkHandler WTNT;
@@ -183,6 +245,8 @@ static const ChunkHandlerRef walker_chunk_handlers[] = {
 	WTNT,
 	WMSH,
 	WPLR,
+	WGRV,
+	WKOT,
 };
 
 extern const ChunkHandlerTable _walker_chunk_handlers(walker_chunk_handlers);

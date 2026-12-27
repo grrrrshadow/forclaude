@@ -1942,10 +1942,26 @@ struct FirstPersonWindow : Window {
 			const int half = GetStringBoundingBox(name).width / 2 + 2;
 			DrawString(x - half, x + half, y, name, TextColour::White, AlignmentH::Centre);
 		}
+		/* The names over the graves of the players' walkers that died (PlayerGrave), over the headstone. */
+		static constexpr double GRAVE_NAME_OVER_M = 1.5;
+		for (const PlayerGrave &g : _player_graves) {
+			if (std::hypot(g.x - eye.x, g.y - eye.y) > NETWORK_NAME_REACH_M * OBJECT_UNITS_PER_METRE) continue;
+			const double z = FirstPersonStandDrawnZ(g.x, g.y, FirstPersonGroundZ(g.x, g.y)) + GRAVE_NAME_OVER_M * OBJECT_HEIGHT_PER_METRE;
+			double sx, sy;
+			if (!FirstPersonPointOnScreen(eye, this->camera, r.Width(), r.Height(), g.x, g.y, z, sx, sy)) continue;
+			const int x = r.left + static_cast<int>(sx), y = r.top + static_cast<int>(sy) - GetCharacterHeight(FontSize::Normal);
+			if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+			const int half = GetStringBoundingBox(g.name).width / 2 + 2;
+			DrawString(x - half, x + half, y, g.name, TextColour::LightBlue, AlignmentH::Centre);
+		}
 	}
 
 	void Close(int data = 0) override
 	{
+		/* Died in a network game: its grave where it fell, its name over it (CmdLeaveGrave()); a spectator leaves none. */
+		if (const PlayerWalker *c = LocalWalker(); _networking && c != nullptr && c->walker_health == 0) {
+			Command<Commands::LeaveGrave>::Post(static_cast<int32_t>(std::lround(this->walker.x)), static_cast<int32_t>(std::lround(this->walker.y)));
+		}
 		if (this->told_others) NetworkSendOwnWalkerGone();
 		/* Out of the vehicle the walker was in: let go of it, as the cab view closing does. */
 		CabLetGo(this->Riding());

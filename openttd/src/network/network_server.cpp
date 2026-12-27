@@ -1194,6 +1194,7 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientCommand(Packet &p
 		const uint64_t now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 		if (from == _server_seen_walkers.end() || to == _server_seen_walkers.end() || now_ms - this->walker_hit_ms < NETWORK_HIT_MS ||
 				std::hypot(from->second.x - to->second.x, from->second.y - to->second.y) > PlayerHitReachM(weapon) * OBJECT_UNITS_PER_METRE) {
+			Debug(net, 1, "Dropping a hit of client #{} on #{}: {}", ci->client_id, target, from == _server_seen_walkers.end() ? "the hitter not seen" : to == _server_seen_walkers.end() ? "the hit one not seen" : now_ms - this->walker_hit_ms < NETWORK_HIT_MS ? "too fast" : "too far");
 			return NetworkRecvStatus::Okay;
 		}
 		this->walker_hit_ms = now_ms;

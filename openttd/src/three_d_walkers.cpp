@@ -55,6 +55,8 @@
 #include "roadveh.h"
 #include "vehicle_base.h"
 #include "bridge_map.h"
+#include "walker_inventory.h"
+#include "cab_view.h"
 
 #include <cmath>
 #include <functional>
@@ -1577,6 +1579,9 @@ static void AddNetworkWalkerHeld(const NetworkWalkerState &st, float scale)
 	AddCabTumbler(st.held, scale, ox, oy, oz, static_cast<float>(st.heading * 180.0 / M_PI), 0, static_cast<float>(pitch), 0.0f);
 }
 
+/** The grave of a player's walker that died (grrrrf predmety/hroby_kolegu.py). */
+static constexpr std::string_view PLAYER_GRAVE_FIGURE = "hrob_hrac";
+
 /** The other players' walkers in the view from the eyes (AddCabFigure()), where they are as last heard of. */
 void AddNetworkWalkersToEye(float scale)
 {
@@ -1622,6 +1627,11 @@ void AddNetworkWalkersToEye(float scale)
 		}
 		AddCabFigure(name, scale, st.x, st.y, st.z, static_cast<float>(st.heading * 180.0 / M_PI), frame);
 		if (!st.held.empty()) AddNetworkWalkerHeld(st, scale);
+	}
+	/* The graves of the players' walkers that died (PlayerGrave): the name over each the view writes (first_person_gui.cpp). */
+	for (const PlayerGrave &g : _player_graves) {
+		if (GetThreeDFigure(PLAYER_GRAVE_FIGURE) == nullptr) break;
+		AddCabFigure(PLAYER_GRAVE_FIGURE, scale, g.x, g.y, FirstPersonGroundZ(g.x, g.y), 0.0f, 0);
 	}
 }
 

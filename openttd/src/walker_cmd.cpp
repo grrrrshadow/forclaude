@@ -280,6 +280,16 @@ CommandCost CmdHurtWalker(DoCommandFlags flags, uint8_t damage, VehicleID riding
 }
 
 std::vector<PlayerWalker> _player_walkers;
+std::vector<PlayerGrave> _player_graves;
+std::array<WalkerKots, MAX_COMPANIES> _walker_kots{};
+
+/** A company gone: its KOTS forgotten, both ways (ChangeOwnershipOfCompanyItems()). */
+void WalkerKotsCompanyGone(CompanyID company)
+{
+	if (company >= MAX_COMPANIES) return;
+	_walker_kots[company.base()] = WalkerKots{};
+	for (WalkerKots &k : _walker_kots) k.killed[company.base()] = 0;
+}
 
 /** The walker a client plays (PlayerWalker::client); nullptr none. */
 PlayerWalker *WalkerOfClient(ClientID client)
@@ -423,12 +433,46 @@ CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapo
 	if (damage == 0 || to == CurrentCommandClient() || to == ClientID::Invalid) return CMD_ERROR;
 	if (flags.Test(DoCommandFlag::Execute)) {
 		if (PlayerWalker *t = WalkerOfClient(to); t != nullptr) {
+			const bool alive = t->walker_health > 0;
 			t->walker_health = static_cast<uint8_t>(t->walker_health > damage ? t->walker_health - damage : 0);
+			/* Killed: counted for the killer's company against the killed one's, not one's own (KOTS). */
+			if (alive && t->walker_health == 0 && w->company != t->company && w->company < MAX_COMPANIES && t->company < MAX_COMPANIES) {
+				uint16_t &n = _walker_kots[w->company.base()].killed[t->company.base()];
+				if (n < UINT16_MAX) n++;
+				InvalidateWindowClassesData(WindowClass::RailSharing);
+			}
 			InvalidateWindowData(WindowClass::FirstPerson, 0);
 			InvalidateWindowData(WindowClass::WalkerInventory, 0);
 		} else if (to == OwnClientID()) {
 			HurtLocalSpectator(damage);
 		}
+	}
+	return CommandCost();
+}
+
+/**
+ * The walker that died in a network game leaves its grave where it fell (PlayerGrave), its name over it; the player
+ * is back on the map. Once a day for a name (the command of a view that closed twice).
+ * @param flags operation to perform
+ * @param x where, world units
+ * @param y where, world units
+ * @return nothing, or an error: not a network game, the walker alive, its grave of today there already
+ */
+CommandCost CmdLeaveGrave(DoCommandFlags flags, int32_t x, int32_t y)
+{
+	PlayerWalker *w = CommandWalker();
+	if (!_networking || w == nullptr || w->walker_health != 0) return CMD_ERROR;
+	const int32_t today = TimerGameEconomy::date.base();
+	if (std::ranges::any_of(_player_graves, [&](const PlayerGrave &g) { return g.name == w->name && g.date == today; })) return CMD_ERROR;
+	if (flags.Test(DoCommandFlag::Execute)) {
+		if (_player_graves.size() >= PLAYER_GRAVES_KEPT) _player_graves.erase(_player_graves.begin());
+		PlayerGrave &g = _player_graves.emplace_back();
+		g.name = w->name;
+		g.company = w->company;
+		g.x = std::clamp<int32_t>(x, 0, static_cast<int32_t>((Map::SizeX() - 1) * TILE_SIZE));
+		g.y = std::clamp<int32_t>(y, 0, static_cast<int32_t>((Map::SizeY() - 1) * TILE_SIZE));
+		g.date = today;
+		MarkWholeScreenDirty();
 	}
 	return CommandCost();
 }

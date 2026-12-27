@@ -3175,11 +3175,13 @@ STR_COMPANY_VIEW_INVITE_CAPTION                                 :{WHITE}Pozvánk
 STR_COMPANY_VIEW_RAIL_SHARING_BUTTON                            :{BLACK}Sdílené koleje
 STR_COMPANY_VIEW_RAIL_SHARING_TOOLTIP                           :{BLACK}Které společnosti smí jezdit po kolejích této společnosti a odpojovat vagony v jejích stanicích
 STR_RAIL_SHARING_CAPTION                                        :{WHITE}Sdílené koleje – {COMPANY}
-STR_RAIL_SHARING_TOOLTIP                                        :{BLACK}Klikni na čtvereček: zelená pustí společnost na tvé koleje (a odpojovat vagony v tvých stanicích), červená ne. Poslední sloupec: jestli ona pustí tebe
+STR_RAIL_SHARING_TOOLTIP                                        :{BLACK}Klikni na čtvereček: zelená pustí společnost na tvé koleje (a odpojovat vagony v tvých stanicích), červená ne. Třetí sloupec: jestli ona pustí tebe. KOTS: kolik jejích hráčů zabila tvoje společnost : kolik tvých ona
 STR_RAIL_SHARING_COMPANY                                        :{BLACK}Společnost
 STR_RAIL_SHARING_TRACKS                                         :{BLACK}Moje koleje
 STR_RAIL_SHARING_DETACH                                         :{BLACK}Odpojovat
 STR_RAIL_SHARING_LETS_ME                                        :{BLACK}Pustí mě?
+STR_RAIL_SHARING_KOTS                                           :{BLACK}KOTS
+STR_RAIL_SHARING_KOTS_VALUE                                     :{BLACK}{NUM} : {NUM}
 STR_RAIL_SHARING_OFF                                            :{BLACK}Sdílené koleje jsou v nastavení vypnuté
 STR_RAIL_SHARING_NOBODY                                         :{BLACK}Žádná jiná společnost
 STR_RAIL_SHARING_NOT_YOURS                                      :{ORANGE}Jen ke čtení – nastavuje majitel

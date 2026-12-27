@@ -272,6 +272,32 @@ struct PlayerWalker {
 };
 
 extern std::vector<PlayerWalker> _player_walkers;
+
+/**
+ * The grave of a player's walker that died in a network game (the player, 26. 12.: "ubitý: hrobeček se jménem, hráč
+ * vyhozen do pohledu shora"): where it fell, its name written over it (the model hrob_hrac, grrrrf predmety/hroby_kolegu.py).
+ * Game state: made by a command (CmdLeaveGrave()), saved (the WGRV chunk).
+ */
+struct PlayerGrave {
+	std::string name; ///< the walker's player's name
+	CompanyID company = CompanyID::Invalid(); ///< its company
+	int32_t x = 0; ///< where, world units
+	int32_t y = 0; ///< where, world units
+	int32_t date = 0; ///< the day it died (TimerGameEconomy::Date)
+};
+extern std::vector<PlayerGrave> _player_graves;
+/** The graves kept: the oldest goes for a new one past so many. */
+static constexpr size_t PLAYER_GRAVES_KEPT = 64;
+
+/**
+ * KOTS: how many players' walkers of one company those of another killed (the player: "počítání KOTS, za čtverečky
+ * v okně sdílení"; those of its own company not counted). [killer][killed]; game state, saved (the WKOT chunk).
+ */
+struct WalkerKots {
+	std::array<uint16_t, MAX_COMPANIES> killed{}; ///< of each company
+};
+extern std::array<WalkerKots, MAX_COMPANIES> _walker_kots;
+void WalkerKotsCompanyGone(CompanyID company);
 PlayerWalker *WalkerOfClient(ClientID client);
 PlayerWalker *CommandWalker();
 PlayerWalker *LocalWalker();

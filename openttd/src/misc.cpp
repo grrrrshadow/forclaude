@@ -177,6 +177,8 @@ void InitializeGame(uint size_x, uint size_y, bool reset_date, bool reset_settin
 	_walker_plants.clear();
 	_walker_tents.clear();
 	_player_walkers.clear();
+	_player_graves.clear();
+	_walker_kots = {};
 	ThreeDMushroomsPicked().clear();
 
 	InitializeEconomy();

@@ -258,6 +258,18 @@ bool ConMpTest(std::span<std::string_view> argv)
 		Say("mptest: drak {}", SendThreeDDragon(argv[2], (*x + 0.5) * TILE_SIZE, (*y + 0.5) * TILE_SIZE) ? "poslan" : "neposlan");
 		return true;
 	}
+	if (what == "hroby") {
+		/* "mptest hroby": the graves of the players' walkers (PlayerGrave) and KOTS of the companies that killed. */
+		std::string list;
+		for (const PlayerGrave &g : _player_graves) list += fmt::format(" [{} firma {} {:.2f},{:.2f} den {}]", g.name, g.company.base(), g.x / 16.0, g.y / 16.0, g.date);
+		for (uint i = 0; i < MAX_COMPANIES; i++) {
+			for (uint j = 0; j < MAX_COMPANIES; j++) {
+				if (_walker_kots[i].killed[j] != 0) list += fmt::format(" kots {}>{} {}", i, j, _walker_kots[i].killed[j]);
+			}
+		}
+		Say("mptest: hroby {}{}", _player_graves.size(), list);
+		return true;
+	}
 	if (what == "zvirata") {
 		Say("mptest: zvirata {} {}", NetworkCreaturesHere() ? "hostitel" : "jen kresli", DescribeThreeDAnimalIds());
 		return true;

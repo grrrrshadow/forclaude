@@ -39,6 +39,7 @@ struct CompanyProperties;
 bool WalkerInsured(const PlayerWalker &w);
 CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name);
 CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapon, uint8_t share);
+CommandCost CmdLeaveGrave(DoCommandFlags flags, int32_t x, int32_t y);
 uint PlayerHitDamage(WalkerItem weapon);
 double PlayerHitReachM(WalkerItem weapon);
 void HurtLocalSpectator(uint damage);
@@ -79,5 +80,6 @@ DEF_CMD_TRAIT(Commands::PitchWalkerTent, CmdPitchWalkerTent, {}, CommandType::Ot
 DEF_CMD_TRAIT(Commands::StrikeWalkerTent, CmdStrikeWalkerTent, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::ClaimWalker, CmdClaimWalker, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::HitPlayer, CmdHitPlayer, {}, CommandType::OtherManagement)
+DEF_CMD_TRAIT(Commands::LeaveGrave, CmdLeaveGrave, {}, CommandType::OtherManagement)
 
 #endif /* WALKER_CMD_H */

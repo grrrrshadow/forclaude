@@ -24,6 +24,7 @@
 #include "strings_func.h"
 #include "window_func.h"
 #include "window_gui.h"
+#include "walker_inventory.h"
 
 #include "table/strings.h"
 #include "table/sprites.h"
@@ -81,9 +82,10 @@ struct RailSharingWindow : Window {
 		for (StringID s : {STR_RAIL_SHARING_TRACKS, STR_RAIL_SHARING_DETACH, STR_RAIL_SHARING_LETS_ME}) {
 			this->column_width = std::max<int>(this->column_width, GetStringBoundingBox(s).width);
 		}
+		this->column_width = std::max<int>(this->column_width, GetStringBoundingBox(GetString(STR_RAIL_SHARING_KOTS_VALUE, 9999, 9999)).width);
 		this->column_width += WidgetDimensions::scaled.hsep_wide * 2;
 		size.width = WidgetDimensions::scaled.framerect.Horizontal() + this->icon.width + WidgetDimensions::scaled.hsep_wide +
-				this->name_width + WidgetDimensions::scaled.hsep_wide + this->column_width * 3;
+				this->name_width + WidgetDimensions::scaled.hsep_wide + this->column_width * 4;
 		/* A header and the other companies there are (the window is built again when one comes or goes). */
 		/* Another company's window: one row more, saying only its owner sets it (the player, 26. 12.: clicked in it and
 		 * nothing changed -- he was looking at the other company's window). */
@@ -122,7 +124,7 @@ struct RailSharingWindow : Window {
 		const int name_x = this->icon.width + WidgetDimensions::scaled.hsep_wide;
 		DrawString(ir.Indent(name_x, rtl).WithWidth(this->name_width, rtl).left, ir.Indent(name_x, rtl).WithWidth(this->name_width, rtl).right, ir.top + text_dy, STR_RAIL_SHARING_COMPANY);
 		int column = 0;
-		for (StringID s : {STR_RAIL_SHARING_TRACKS, STR_RAIL_SHARING_DETACH, STR_RAIL_SHARING_LETS_ME}) {
+		for (StringID s : {STR_RAIL_SHARING_TRACKS, STR_RAIL_SHARING_DETACH, STR_RAIL_SHARING_LETS_ME, STR_RAIL_SHARING_KOTS}) {
 			const int x = name_x + this->name_width + WidgetDimensions::scaled.hsep_wide + column * this->column_width;
 			Rect cell = ir.Indent(x, rtl).WithWidth(this->column_width, rtl);
 			DrawString(cell.left, cell.right, ir.top + text_dy, s, TextColour::Black, AlignmentH::Centre);
@@ -156,6 +158,13 @@ struct RailSharingWindow : Window {
 				const bool dim = col == 1 && !tracks;
 				GfxFillRect(sq, PC_BLACK);
 				GfxFillRect(sq.Shrink(WidgetDimensions::scaled.bevel), dim ? PC_GREY : (values[col] ? PC_GREEN : PC_RED));
+			}
+			/* KOTS after the squares: how many of the other's players this company's killed, and the other of its. */
+			{
+				const int x = name_x + this->name_width + WidgetDimensions::scaled.hsep_wide + 3 * this->column_width;
+				const Rect cell = ir.Indent(x, rtl).WithWidth(this->column_width, rtl);
+				const uint mine = _walker_kots[me->index.base()].killed[other.base()], theirs = _walker_kots[other.base()].killed[me->index.base()];
+				DrawString(cell.left, cell.right, y + text_dy, GetString(STR_RAIL_SHARING_KOTS_VALUE, mine, theirs), TextColour::Black, AlignmentH::Centre);
 			}
 			row++;
 		}
