@@ -1908,7 +1908,7 @@ struct FirstPersonWindow : Window {
 			st.action = NetworkWalkerAction::Swings;
 		} else if (!st.held.empty() && (h.drawn > 0 || h.hold == ThreeDHold::Crossbow || h.hold == ThreeDHold::Shoulder)) {
 			st.action = NetworkWalkerAction::Aims;
-		} else if (this->hit_time > 0) {
+		} else if (this->hit_time > 0 && st.held.empty()) {
 			st.action = NetworkWalkerAction::Hit;
 		} else {
 			st.action = moved ? NetworkWalkerAction::Walks : NetworkWalkerAction::Stands;
@@ -4121,6 +4121,15 @@ std::string RigFirstPersonLight()
 	w->walker.left.raise = w->light >= 0 ? 1.0f : 0.0f;
 	w->HoldLight(0);
 	return w->walker.left.thing.empty() ? std::string("nic") : fmt::format("{} snimek {} uchyt {:.2f},{:.2f},{:.2f} barva {:06X} dosah {:.1f} m", w->walker.left.thing, w->walker.left.frame, w->walker.left.grip[0], w->walker.left.grip[1], w->walker.left.grip[2], w->walker.light_colour, w->walker.light_reach_m);
+}
+
+/** The rig ("mptest mach"): the walker attacks with what it holds out, as at a click; it goes on by the time. */
+std::string RigFirstPersonAttack()
+{
+	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	if (w == nullptr) return "zadny chodec";
+	w->Attack(false);
+	return fmt::format("mach {:.2f}", w->swing_time);
 }
 
 std::string RigFirstPersonWeapon(int key, int draw_ms, int steps)

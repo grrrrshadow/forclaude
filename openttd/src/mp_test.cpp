@@ -62,6 +62,7 @@ std::string DescribeChurchNurses();
 void RigFirstPersonFace(double degrees);
 void RigFirstPersonPut(double x, double y);
 std::string RigFirstPersonWeapon(int key, int draw_ms, int steps);
+std::string RigFirstPersonAttack();
 void RigFirstPersonWalk(int steps, int ahead, int aside, int turn, double pitch);
 
 extern std::string RigFirstPersonToMushroom(bool pick);
@@ -243,6 +244,11 @@ bool ConMpTest(std::span<std::string_view> argv)
 		if (!x.has_value() || !y.has_value()) return false;
 		RigFirstPersonPut(static_cast<double>(*x), static_cast<double>(*y));
 		Say("mptest: misto {},{}", *x, *y);
+		return true;
+	}
+	if (what == "mach") {
+		/* "mptest mach": the walker swings or shoots what it holds out, as at a click, and the swing goes on by the time. */
+		Say("mptest: mach {}", RigFirstPersonAttack());
 		return true;
 	}
 	if (what == "zbran") {

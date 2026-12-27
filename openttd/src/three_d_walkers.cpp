@@ -1516,11 +1516,26 @@ static std::string_view NetworkWalkerMotion(NetworkWalkerAction a)
 {
 	switch (a) {
 		case NetworkWalkerAction::Walks: return "chuze";
-		case NetworkWalkerAction::Swings: return "hazi";
+		case NetworkWalkerAction::Swings: return "mlati";
 		case NetworkWalkerAction::Smokes: return "kouri";
-		case NetworkWalkerAction::Waves: return "hazi";
+		case NetworkWalkerAction::Waves: return "ruce_nahoru";
+		case NetworkWalkerAction::Hit: return "ruce_nahoru";
 		default: return "stoji";
 	}
+}
+
+/* The two-handed blow from above (postavy/kostra_boj.py, motion "mlati"; the player, 27. 12.: "druhý hráč uvidí že
+ * držim kladivo oběma rukama a kladivo se bude pohybovat od shora dolů i s rukama"): the right wrist on an arc about the
+ * middle of the shoulders, its keys by how far the blow is -- the same numbers as there. */
+static constexpr double SWING_SHOULDERS_AHEAD_M = -0.1134, SWING_SHOULDERS_UP_M = 1.3098; ///< the middle of the shoulders
+static constexpr double SWING_RADIUS_M = 0.37;      ///< the right wrist from it
+static constexpr double SWING_TOP = 115.0, SWING_BOTTOM = -40.0, SWING_BACK = 25.0; ///< the arc's ends, the handle back at the top
+static constexpr double SWING_WRIST_RIGHT_M = 0.03; ///< the right wrist off the middle
+
+/** How far a blow is (0 the hands up, 1 down) by the swing heard of (SwingAngle(): -40 raised back, 70 struck). */
+static double SwingPart(float swing)
+{
+	return std::clamp((swing + 40.0) / 110.0, 0.0, 1.0);
 }
 
 /**
@@ -1535,10 +1550,20 @@ static void AddNetworkWalkerHeld(const NetworkWalkerState &st, float scale)
 	const std::string_view base = std::string_view(st.held).substr(0, std::string_view(st.held).find('/'));
 	const std::array<float, 3> grip = GetThreeDThingPlace(base, "uchyt").value_or(std::array<float, 3>{0, 0, 0.22f});
 	const bool aimed = st.action == NetworkWalkerAction::Aims;
-	/* The hand: to the right of the body and a little before it, low at the side or up at the chest aiming. */
-	const double right_m = aimed ? 0.12 : 0.24, ahead_m = aimed ? 0.35 : 0.12, up_m = aimed ? 1.30 : 0.85;
-	/* Swung: raised back (below 0) to struck forward and down; aimed: lying along the look. */
-	const double pitch = aimed ? 0.0 : std::clamp<double>(-st.swing, -150.0, 150.0);
+	const bool swung = st.action == NetworkWalkerAction::Swings;
+	/* The hand: to the right of the body and a little before it, low at the side or up at the chest aiming; swung, the
+	 * right wrist of the motion "mlati", both hands on the handle. */
+	double right_m = aimed ? 0.12 : 0.24, ahead_m = aimed ? 0.35 : 0.12, up_m = aimed ? 1.30 : 0.85;
+	/* Aimed: lying along the look; else upright, swung: along the handle of the motion (its angle above ahead). */
+	double pitch = 0.0;
+	if (swung) {
+		const double u = SwingPart(st.swing);
+		const double th = SWING_TOP + (SWING_BOTTOM - SWING_TOP) * u, handle = th + SWING_BACK * (1 - u);
+		ahead_m = SWING_SHOULDERS_AHEAD_M + SWING_RADIUS_M * std::cos(th * M_PI / 180.0);
+		up_m = SWING_SHOULDERS_UP_M + SWING_RADIUS_M * std::sin(th * M_PI / 180.0);
+		right_m = SWING_WRIST_RIGHT_M;
+		pitch = handle - 90.0;
+	}
 	const double fx = std::cos(st.heading), fy = std::sin(st.heading), rx = fy, ry = -fx;
 	/* The grip turned as the thing is (its pitch about its y, then its heading), so the hand holds it there. */
 	const double p = pitch * M_PI / 180.0;
@@ -1560,6 +1585,15 @@ void AddNetworkWalkersToEye(float scale)
 	for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
 		NetworkWalkerState st;
 		if (!NetworkRemoteWalkerNow(w, st)) continue;
+		/* The frames of the motions it may go into at once (a blow lasts 0.6 s, a hit a second) asked for ahead: they are
+		 * made in the background the first time (ThreeDLoadInBackground()), the body was not there a whole first blow. */
+		for (const NetworkWalkerAction soon : {NetworkWalkerAction::Swings, NetworkWalkerAction::Hit}) {
+			if (soon == NetworkWalkerAction::Swings && st.held.empty()) continue;
+			const ThreeDVehicleObject *ahead = GetThreeDFigure(fmt::format("{}/{}", NETWORK_WALKER_FIGURE, NetworkWalkerMotion(soon)));
+			if (ahead != nullptr) {
+				for (int k = 0; k < std::max(1, ahead->frames); k++) ahead->TryGetShape(k);
+			}
+		}
 		std::string name = fmt::format("{}/{}", NETWORK_WALKER_FIGURE, NetworkWalkerMotion(st.action));
 		const ThreeDVehicleObject *fig = GetThreeDFigure(name);
 		if (fig == nullptr) {
@@ -1573,7 +1607,19 @@ void AddNetworkWalkersToEye(float scale)
 		if (fig == nullptr) continue;
 		/* Its frame by the real time (a game tick is 27 ms), each walker a little apart from the others. */
 		int frame = 0;
-		if (fig->frames >= 2) frame = static_cast<int>((now / (27 * std::max(1, fig->frame_ticks)) + static_cast<uint64_t>(w.client_id) * 7) % fig->frames);
+		if (fig->frames >= 2 && st.action == NetworkWalkerAction::Swings && name.ends_with("/mlati")) {
+			/* The blow's keys by how far it is, not by time (postavy/kostra_boj.py). */
+			frame = static_cast<int>(std::lround(SwingPart(st.swing) * (fig->frames - 1)));
+		} else if (fig->frames >= 2) {
+			frame = static_cast<int>((now / (27 * std::max(1, fig->frame_ticks)) + static_cast<uint64_t>(w.client_id) * 7) % fig->frames);
+		}
+		/* Its frame not made yet (in the background): standing meanwhile, not nothing. */
+		if (fig->TryGetShape(frame) == nullptr && name != NETWORK_WALKER_FIGURE) {
+			if (const ThreeDVehicleObject *standing = GetThreeDFigure(NETWORK_WALKER_FIGURE); standing != nullptr) {
+				name = std::string{NETWORK_WALKER_FIGURE};
+				frame = 0;
+			}
+		}
 		AddCabFigure(name, scale, st.x, st.y, st.z, static_cast<float>(st.heading * 180.0 / M_PI), frame);
 		if (!st.held.empty()) AddNetworkWalkerHeld(st, scale);
 	}

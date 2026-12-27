@@ -269,7 +269,7 @@
   "pohyby": {
    "stoji": {
     "kotva": "chodidla",
-    "popis": "stojí, ruce podél těla"
+    "popis": "stojí, ruce podél těla, trochu od něj (13°)"
    },
    "sedi": {
     "kotva": "sed",
@@ -349,6 +349,20 @@
    "oprena_o_pult": {
     "kotva": "chodidla",
     "popis": "stojí opřená o pult: předklon 35°, kolena mírně pokrčená, dlaně na pultu 0,95 m vysoko, hlava zvednutá (kouká dopředu z okna); řidička lokomotivy jako college_girl_ridicka (Sergej)"
+   },
+   "mlati": {
+    "kotva": "chodidla",
+    "snimku": 12,
+    "popis": "úder kladivem oběma rukama shora dolů; klíče ne podle času, ale podle toho, jak daleko úder je (0 ruce nahoře nad hlavou, poslední dole před ní): pravé zápěstí na oblouku o poloměru 0.37 m kolem středu ramen [-0.1134, 1.3098, -0.0], úhel nad dopředem 115.0° až -40.0°, násada o 25.0° víc dozadu nahoře (dole podél oblouku), levé zápěstí 0.1 m níž na násadě; hra drží zbraň v pravé ruce stejně",
+    "stred_ramen": [
+     -0.1134,
+     1.3098,
+     -0.0
+    ]
+   },
+   "ruce_nahoru": {
+    "kotva": "chodidla",
+    "popis": "zasažená bez zbraně zvedne ruce: nadloktí do stran, předloktí nahoru, dlaně u hlavy (bez míče)"
    }
   },
   "autor": "grrrrf: postavy/kostra_pozy.py (pózy a chůze udělané na College Girl)",
