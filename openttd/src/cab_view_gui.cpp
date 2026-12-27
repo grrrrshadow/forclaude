@@ -68,6 +68,8 @@
 #include <cmath>
 #include <ctime>
 
+#include "network/network_walkers.h"
+
 #include "safeguards.h"
 
 /**
@@ -279,6 +281,9 @@ bool CabFire(const Vehicle *v)
 void CabLetGo(const Vehicle *v)
 {
 	if (_game_mode != GameMode::Normal || _exit_game || _switch_mode != SwitchMode::None || v == nullptr || v->owner != _local_company) return;
+	/* Another player of the company still in it (svézt), who may drive it: its steering stays theirs (a passenger getting
+	 * out let go of the driver's). One of another company cannot drive it: let go. */
+	if (_networking && NetworkVehicleRiddenByOthers(v->First()->index.base(), v->owner)) return;
 	/* Held to no speed any more, whatever it is: the arrows' slowest step stayed on a train its driver got out of (the
 	 * player, 17. 11.: "I stopped the Sergej and got out, sent it to the depot from its window: it goes 5 km/h"). */
 	if (v->cab_speed_limit != 0) {

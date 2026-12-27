@@ -34,6 +34,9 @@ enum class NetworkWalkerAction : uint8_t;
 void FirstPersonGesture(NetworkWalkerAction g);
 std::string RigWalkerMeetClick(ClientID other, std::string_view what);
 void ShowWalkerInventoryWindow();
+std::string RigRide(const Vehicle *v);
+std::string RigRideOut();
+const Vehicle *RigRiding();
 std::string RigWalkerInventoryScroll(int pos);
 #include "depot_map.h"
 #include "engine_base.h"
@@ -415,6 +418,34 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const CommandCost test = Command<Commands::GiveWalkerItem>::Do({}, static_cast<uint32_t>(to_underlying(to)), static_cast<WalkerItem>(*item), static_cast<uint16_t>(*n));
 		const bool sent = Command<Commands::GiveWalkerItem>::Post(static_cast<uint32_t>(to_underlying(to)), static_cast<WalkerItem>(*item), static_cast<uint16_t>(*n));
 		Say("mptest: dej {} {} klientovi {} zkouska {} poslano {}", *item, *n, to_underlying(to), test.Succeeded() ? "ano" : "ne", sent ? "ano" : "ne");
+		return true;
+	}
+	if (what == "jed") {
+		/* "mptest jed": into the first road vehicle of company 1 (else any), the same on every client; "mptest jed ven": out. */
+		if (argv.size() >= 3 && argv[2] == "ven") {
+			Say("mptest: jed ven {}", RigRideOut());
+			return true;
+		}
+		const Vehicle *pick = nullptr;
+		for (const Vehicle *v : Vehicle::Iterate()) {
+			if ((v->type != VehicleType::Road && v->type != VehicleType::Train && v->type != VehicleType::Ship) || !v->IsPrimaryVehicle() || v->vehstatus.Test(VehState::Crashed)) continue;
+			const auto rank = [](const Vehicle *u) { return (u->owner == CompanyID{1} ? 2 : 0) + (u->vehstatus.Test(VehState::Hidden) ? 0 : 1); };
+			if (pick == nullptr || rank(v) > rank(pick)) pick = v;
+		}
+		Say("mptest: jed {} vozidlo {} firmy {}", RigRide(pick), pick != nullptr ? pick->index.base() : 0, pick != nullptr ? pick->owner.base() : 0);
+		return true;
+	}
+	if (what == "jezdci") {
+		/* "mptest jezdci": the other players, in which vehicle, seen walking or not. */
+		std::string list;
+		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+			uint32_t v = UINT32_MAX;
+			NetworkWalkerState st;
+			const bool riding = NetworkRemoteWalkerRiding(rw, v);
+			list += fmt::format(" [{} vozidlo {} viditelny {}]", to_underlying(rw.client_id), riding ? fmt::format("{}", v) : std::string("-"), NetworkRemoteWalkerNow(rw, st) ? "ano" : "ne");
+		}
+		const Vehicle *mine = RigRiding();
+		Say("mptest: jezdci ja {}{}", mine != nullptr ? fmt::format("{}", mine->index.base()) : std::string("-"), list);
 		return true;
 	}
 	if (what == "inventar") {

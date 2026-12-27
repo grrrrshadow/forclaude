@@ -18,6 +18,7 @@
 #define NETWORK_WALKERS_H
 
 #include "network_type.h"
+#include "../company_type.h"
 struct Packet;
 
 #include <string>
@@ -69,6 +70,9 @@ struct NetworkWalkerState {
 	double shot_vx = 0, shot_vy = 0, shot_vz = 0; ///< how fast, metres a second
 	bool shot_rocket = false; ///< a rocket: straight on, a blast where it ends
 	std::vector<NetworkWalkerCompanion> companions; ///< its dog, its nurse
+	/* In a vehicle (the player, 27. 12.: "svézt: ano"), a passenger or its driver: not drawn, hit, bumped into; its name
+	 * over the vehicle; its getting out does not let go of the vehicle's steering for the one who drives (CabLetGo()). */
+	uint32_t riding = UINT32_MAX; ///< the vehicle's front (VehicleID), UINT32_MAX walking
 
 	void Send(Packet &p) const;
 	void Recv(Packet &p);
@@ -91,6 +95,8 @@ void NetworkRemoteWalkerHeard(ClientID client_id, const NetworkWalkerState &stat
 void NetworkRemoteWalkerGone(ClientID client_id);
 void NetworkClearRemoteWalkers();
 bool NetworkRemoteWalkerNow(const NetworkRemoteWalker &w, NetworkWalkerState &out);
+bool NetworkRemoteWalkerRiding(const NetworkRemoteWalker &w, uint32_t &vehicle);
+bool NetworkVehicleRiddenByOthers(uint32_t vehicle, CompanyID company);
 const std::vector<NetworkRemoteWalker> &NetworkRemoteWalkers();
 std::string NetworkWalkerName(ClientID client_id);
 

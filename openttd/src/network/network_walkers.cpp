@@ -15,6 +15,7 @@
 #include "network_server.h"
 #include "network_internal.h"
 #include "network_base.h"
+#include "../walker_inventory.h"
 
 #include <chrono>
 #include <cmath>
@@ -50,6 +51,7 @@ void NetworkWalkerState::Send(Packet &p) const
 	p.Send_uint32(static_cast<uint32_t>(std::clamp(this->shot_z * 16.0, 0.0, 4294967295.0)));
 	for (double v : {this->shot_vx, this->shot_vy, this->shot_vz}) p.Send_uint16(static_cast<uint16_t>(static_cast<int16_t>(std::clamp(v * 50.0, -32000.0, 32000.0))));
 	p.Send_bool(this->shot_rocket);
+	p.Send_uint32(this->riding);
 	const size_t n = std::min(this->companions.size(), NETWORK_WALKER_COMPANIONS);
 	p.Send_uint8(static_cast<uint8_t>(n));
 	for (size_t i = 0; i < n; i++) {
@@ -85,6 +87,7 @@ void NetworkWalkerState::Recv(Packet &p)
 	this->shot_vy = static_cast<int16_t>(p.Recv_uint16()) / 50.0;
 	this->shot_vz = static_cast<int16_t>(p.Recv_uint16()) / 50.0;
 	this->shot_rocket = p.Recv_bool();
+	this->riding = p.Recv_uint32();
 	this->companions.clear();
 	const size_t n = std::min<size_t>(p.Recv_uint8(), NETWORK_WALKER_COMPANIONS);
 	for (size_t i = 0; i < n; i++) {
@@ -167,6 +170,7 @@ bool NetworkRemoteWalkerNow(const NetworkRemoteWalker &w, NetworkWalkerState &ou
 {
 	uint64_t now = NowMs();
 	if (now - w.cur_ms > NETWORK_WALKER_GONE_MS) return false;
+	if (w.cur.riding != UINT32_MAX) return false; // in a vehicle: no walker to see (NetworkRemoteWalkerRiding())
 	out = w.cur;
 	uint64_t span = w.cur_ms - w.prev_ms;
 	if (span == 0 || span > 1000) return true;
@@ -186,6 +190,25 @@ bool NetworkRemoteWalkerNow(const NetworkRemoteWalker &w, NetworkWalkerState &ou
 		c.z = p.z + (c.z - p.z) * t;
 	}
 	return true;
+}
+
+/** Whether another player is in a vehicle now, and which (its front). */
+bool NetworkRemoteWalkerRiding(const NetworkRemoteWalker &w, uint32_t &vehicle)
+{
+	if (NowMs() - w.cur_ms > NETWORK_WALKER_GONE_MS || w.cur.riding == UINT32_MAX) return false;
+	vehicle = w.cur.riding;
+	return true;
+}
+
+/** Whether another player of a company is in this vehicle now (its front): getting out, this one leaves its steering to them. */
+bool NetworkVehicleRiddenByOthers(uint32_t vehicle, CompanyID company)
+{
+	for (const NetworkRemoteWalker &w : _remote_walkers) {
+		uint32_t v;
+		const PlayerWalker *pw = WalkerOfClient(w.client_id);
+		if (NetworkRemoteWalkerRiding(w, v) && v == vehicle && pw != nullptr && pw->company == company) return true;
+	}
+	return false;
 }
 
 /** The name of a player whose walker it is (over its head), empty when the client is not known. */

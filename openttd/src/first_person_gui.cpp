@@ -1897,12 +1897,22 @@ struct FirstPersonWindow : Window {
 	void TellOthers(bool in_vehicle)
 	{
 		if (!_networking) return;
-		if (in_vehicle || this->walker.fly) {
+		if (this->walker.fly) {
 			if (this->told_others) NetworkSendOwnWalkerGone();
 			this->told_others = false;
 			return;
 		}
 		NetworkWalkerState st;
+		if (in_vehicle) {
+			/* In a vehicle: only which (the others write the name over it; svézt). */
+			if (const Vehicle *rv = this->Riding(); rv != nullptr) {
+				st.x = rv->x_pos; st.y = rv->y_pos; st.z = rv->z_pos;
+				st.riding = rv->First()->index.base();
+				NetworkSendOwnWalker(st);
+				this->told_others = true;
+			}
+			return;
+		}
 		st.x = this->walker.x; st.y = this->walker.y;
 		st.z = FirstPersonFeetZ(this->walker);
 		st.heading = this->walker.heading;
@@ -1977,6 +1987,7 @@ struct FirstPersonWindow : Window {
 	{
 		static constexpr double NETWORK_NAME_REACH_M = 60.0;
 		static constexpr double NETWORK_NAME_OVER_M = 2.0; ///< over the feet (the figures are some 1.6 to 1.8 m)
+		static constexpr double NETWORK_RIDER_NAME_OVER_M = 4.5; ///< over a vehicle's bottom, those in it
 		FirstPersonEye eye = this->walker;
 		eye.pitch = std::clamp(eye.pitch + this->look_ahead_pitch, -FIRST_PERSON_PITCH_MAX, FIRST_PERSON_PITCH_MAX);
 		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
@@ -1989,6 +2000,24 @@ struct FirstPersonWindow : Window {
 			double sx, sy;
 			if (!FirstPersonPointOnScreen(eye, this->camera, r.Width(), r.Height(), st.x, st.y, z, sx, sy)) continue;
 			const int x = r.left + static_cast<int>(sx), y = r.top + static_cast<int>(sy) - GetCharacterHeight(FontSize::Normal);
+			if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+			const int half = GetStringBoundingBox(name).width / 2 + 2;
+			DrawString(x - half, x + half, y, name, TextColour::White, AlignmentH::Centre);
+		}
+		/* Those in a vehicle over it (svézt), one over another. */
+		std::map<uint32_t, int> in_one;
+		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+			uint32_t vid;
+			if (!NetworkRemoteWalkerRiding(rw, vid)) continue;
+			const Vehicle *v = Vehicle::GetIfValid(VehicleID{vid});
+			if (v == nullptr || v == this->Riding()) continue;
+			if (std::hypot(v->x_pos - eye.x, v->y_pos - eye.y) > NETWORK_NAME_REACH_M * OBJECT_UNITS_PER_METRE) continue;
+			const std::string name = NetworkWalkerName(rw.client_id);
+			if (name.empty()) continue;
+			const double z = v->z_pos + NETWORK_RIDER_NAME_OVER_M * OBJECT_HEIGHT_PER_METRE;
+			double sx, sy;
+			if (!FirstPersonPointOnScreen(eye, this->camera, r.Width(), r.Height(), v->x_pos, v->y_pos, z, sx, sy)) continue;
+			const int x = r.left + static_cast<int>(sx), y = r.top + static_cast<int>(sy) - GetCharacterHeight(FontSize::Normal) * (1 + in_one[vid]++);
 			if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
 			const int half = GetStringBoundingBox(name).width / 2 + 2;
 			DrawString(x - half, x + half, y, name, TextColour::White, AlignmentH::Centre);
