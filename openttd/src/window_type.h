@@ -369,6 +369,12 @@ enum class WindowClass : uint16_t {
 	WalkerInventory,
 
 	/**
+	 * Two walkers met: shake hands, fight, or nothing (walker_meet_gui.cpp); %Window numbers:
+	 *   - the other player's client
+	 */
+	WalkerMeet,
+
+	/**
 	 * The Houba coin: what it is and the QR code of its drawing (houba_coin_gui.cpp); %Window numbers:
 	 *   - 0 = #HoubaCoinWidgets
 	 */

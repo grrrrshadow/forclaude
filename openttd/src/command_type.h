@@ -270,6 +270,7 @@ enum class Commands : uint8_t {
 	ClaimWalker, ///< the player plays its own walker, by its name (PlayerWalker, walker_inventory.h)
 	HitPlayer, ///< the walker hits another player's walker (walker_cmd.h)
 	LeaveGrave, ///< the walker that died leaves its grave where it fell (PlayerGrave, walker_inventory.h)
+	WalkerMeet, ///< two walkers met: the offer opened, a choice of it (shake hands, fight), or closed (WalkerMeeting)
 	HoubaCoinStartDrawing, ///< begin a drawing of the company's Houba coin into a wallet (houba_coin.h)
 	HoubaCoinDone, ///< the drawing of the Houba coin collected (houba_coin.h)
 	ConfigureVehicle, ///< choose one of the details a vehicle's set offers -- who pulls the hand cart, pushed or pulled, a stripe, a colour (vehicle_config.h)

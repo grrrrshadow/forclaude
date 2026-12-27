@@ -40,6 +40,7 @@ bool WalkerInsured(const PlayerWalker &w);
 CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name);
 CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapon, uint8_t share);
 CommandCost CmdLeaveGrave(DoCommandFlags flags, int32_t x, int32_t y);
+CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice);
 uint PlayerHitDamage(WalkerItem weapon);
 double PlayerHitReachM(WalkerItem weapon);
 void HurtLocalSpectator(uint damage);
@@ -50,7 +51,7 @@ static constexpr uint64_t NETWORK_HIT_MS = 150;
 /** The setting of fights between the players (economy.walker_combat). */
 enum WalkerCombat : uint8_t {
 	WALKER_COMBAT_FORBIDDEN = 0, ///< never
-	WALKER_COMBAT_CHALLENGE = 1, ///< only after a challenge (not yet: as forbidden)
+	WALKER_COMBAT_CHALLENGE = 1, ///< only after a challenge: two walkers bumped into each other and both chose to fight (CmdWalkerMeet())
 	WALKER_COMBAT_ANYTIME = 2,   ///< any time
 };
 
@@ -81,5 +82,6 @@ DEF_CMD_TRAIT(Commands::StrikeWalkerTent, CmdStrikeWalkerTent, {}, CommandType::
 DEF_CMD_TRAIT(Commands::ClaimWalker, CmdClaimWalker, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::HitPlayer, CmdHitPlayer, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::LeaveGrave, CmdLeaveGrave, {}, CommandType::OtherManagement)
+DEF_CMD_TRAIT(Commands::WalkerMeet, CmdWalkerMeet, {}, CommandType::OtherManagement)
 
 #endif /* WALKER_CMD_H */

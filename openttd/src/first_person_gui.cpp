@@ -431,6 +431,8 @@ void HurtLocalSpectator(uint damage)
 
 /** The size of a player's walker as it is drawn (a girl of the indices, THREE_D_EYE_PEOPLE_SCALE): a missile within it hits. */
 static constexpr double PLAYER_BODY_RADIUS_M = 0.4 * THREE_D_EYE_PEOPLE_SCALE;
+static constexpr double FIRST_PERSON_BUMP_M = 2 * PLAYER_BODY_RADIUS_M + 0.3; ///< two walkers so near touched, bumped into each other (a meeting, CmdWalkerMeet()): their bodies, and a little
+static constexpr double FIRST_PERSON_BUMP_APART_M = 2.0; ///< and apart again, metres: they may bump again
 static constexpr double PLAYER_BODY_HEIGHT_M = 1.62 * THREE_D_EYE_PEOPLE_SCALE;
 
 /**
@@ -912,6 +914,7 @@ struct FirstPersonWindow : Window {
 	 * it while the walker stands with nothing in its hands; a step or a weapon taken ends it. */
 	NetworkWalkerAction gesture = NetworkWalkerAction::Stands;
 	double gesture_time = 0;             ///< seconds more of it
+	std::map<ClientID, bool> bump_armed; ///< whether bumping into each other player would offer a meeting now (BumpOthers())
 	double told_x = 0, told_y = 0;       ///< where it was at the last step, whether it walks
 	mutable CabViewCamera camera{};      ///< the eye between frames
 	mutable CabViewPicture picture{};    ///< the last picture
@@ -1934,6 +1937,33 @@ struct FirstPersonWindow : Window {
 		}
 		NetworkSendOwnWalker(st);
 		this->told_others = true;
+		this->BumpOthers();
+	}
+
+	/**
+	 * Bumped into another player's walker, through it, touched it (the player, 27. 12.: "přijde moc blizko a naruši
+	 * osobni prostor"): the offer to both (CmdWalkerMeet()). Once till they are apart again: cancelled, they must bump
+	 * again.
+	 */
+	void BumpOthers()
+	{
+		if (LocalWalker() == nullptr || LocalWalker()->walker_health == 0) return;
+		const ClientID me = OwnClientID();
+		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+			NetworkWalkerState st;
+			if (!NetworkRemoteWalkerNow(rw, st) || WalkerOfClient(rw.client_id) == nullptr) continue;
+			const double d = std::hypot(st.x - this->walker.x, st.y - this->walker.y) / OBJECT_UNITS_PER_METRE;
+			const double dz = std::abs(st.z - FirstPersonFeetZ(this->walker)) / OBJECT_HEIGHT_PER_METRE;
+			bool &armed = this->bump_armed[rw.client_id];
+			if (FindWalkerMeeting(me, rw.client_id, false) != nullptr) {
+				armed = false;
+			} else if (d > FIRST_PERSON_BUMP_APART_M) {
+				armed = true;
+			} else if (armed && d < FIRST_PERSON_BUMP_M && dz < 1.0) {
+				armed = false;
+				Command<Commands::WalkerMeet>::Post(static_cast<uint32_t>(to_underlying(rw.client_id)), static_cast<uint8_t>(WALKER_MEET_OPEN));
+			}
+		}
 	}
 
 	/**

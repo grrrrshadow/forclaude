@@ -2412,6 +2412,17 @@ STR_WALKER_GESTURE_WAVE                                         :Wave
 STR_WALKER_GESTURE_HANDSHAKE                                    :Hold out your hand
 STR_WALKER_GESTURE_DO                                           :[make]
 STR_WALKER_GESTURE_ON                                           :[making it]
+STR_WALKER_MEET_CAPTION                                         :Meeting: {RAW_STRING}
+STR_WALKER_MEET_TEXT                                            :You bumped into each other. What now? (right click: nothing)
+STR_WALKER_MEET_HANDSHAKE                                       :Shake hands
+STR_WALKER_MEET_HANDSHAKE_THEIRS                                :{GREEN}Shake hands
+STR_WALKER_MEET_HANDSHAKE_TOOLTIP                               :Both shake hands: your companies share their tracks
+STR_WALKER_MEET_DUEL                                            :Fight
+STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Fight
+STR_WALKER_MEET_DUEL_TOOLTIP                                    :Both choose to fight: you may hit each other till one falls
+STR_WALKER_MEET_CANCEL                                          :Nothing
+STR_WALKER_MEET_CANCEL_TOOLTIP                                  :Closes the offer for the other player too
+STR_ERROR_WALKER_MEET_CANT                                      :Can't do that
 STR_WALKER_LIGHT_IN_HAND                                        :[in the left hand, put out]
 STR_WALKER_FOR_SALE                                             :For sale here ({STRING}):
 STR_WALKER_NOTHING_FOR_SALE                                     :Nothing for sale here. Walk to a pub, a vending machine, a coffeeshop or a shop of a town.

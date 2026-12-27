@@ -234,7 +234,39 @@ struct WKOTChunkHandler : ChunkHandler {
 	}
 };
 
+static const SaveLoad _walker_meeting_desc[] = {
+	SLE_VAR(WalkerMeeting, a, VarTypes::U32),
+	SLE_VAR(WalkerMeeting, b, VarTypes::U32),
+	SLE_VAR(WalkerMeeting, choice_a, VarTypes::U8),
+	SLE_VAR(WalkerMeeting, choice_b, VarTypes::U8),
+	SLE_VAR(WalkerMeeting, duel, VarTypes::BOOL),
+};
+
+/** The offers of walkers that met and the duels agreed (WalkerMeeting), for a client joining; a game saved before has none. */
+struct WMETChunkHandler : ChunkHandler {
+	WMETChunkHandler() : ChunkHandler('WMET', ChunkType::Table) {}
+
+	void Save() const override
+	{
+		SlTableHeader(_walker_meeting_desc);
+		int index = 0;
+		for (WalkerMeeting &m : _walker_meetings) {
+			SlSetArrayIndex(index++);
+			SlObject(&m, _walker_meeting_desc);
+		}
+	}
+
+	void Load() const override
+	{
+		const std::vector<SaveLoad> slt = SlTableHeader(_walker_meeting_desc);
+		_walker_meetings.clear();
+		while (SlIterateArray() != -1) SlObject(&_walker_meetings.emplace_back(), slt);
+		ForgetWalkerClients(); // of the clients of another game (WPLR may be loaded before or after)
+	}
+};
+
 static const WGRVChunkHandler WGRV;
+static const WMETChunkHandler WMET;
 static const WKOTChunkHandler WKOT;
 static const WPLRChunkHandler WPLR;
 static const WPLTChunkHandler WPLT;
@@ -247,6 +279,7 @@ static const ChunkHandlerRef walker_chunk_handlers[] = {
 	WPLR,
 	WGRV,
 	WKOT,
+	WMET,
 };
 
 extern const ChunkHandlerTable _walker_chunk_handlers(walker_chunk_handlers);

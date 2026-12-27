@@ -298,6 +298,33 @@ struct WalkerKots {
 	std::array<uint16_t, MAX_COMPANIES> killed{}; ///< of each company
 };
 extern std::array<WalkerKots, MAX_COMPANIES> _walker_kots;
+
+/**
+ * What a player chose when two walkers met (the player, 27. 12.: "vyzva k souboji je když hrač do druheho vrazí ... vyskoči
+ * nabidka podat ruku, souboj, cancel").
+ */
+enum WalkerMeetChoice : uint8_t {
+	WALKER_MEET_OPEN = 0,      ///< bumped into the other: the offer opens (nothing chosen yet)
+	WALKER_MEET_HANDSHAKE = 1, ///< shake hands: both, and their companies share their tracks
+	WALKER_MEET_DUEL = 2,      ///< fight: both, and they may hit each other (combat on a challenge)
+	WALKER_MEET_CANCEL = 3,    ///< nothing: the offer closes for both; they must bump again
+	WALKER_MEET_END,
+};
+
+/**
+ * Two players' walkers that bumped into each other, or that agreed to fight (duel): game state, made and ended by the
+ * command WalkerMeet (CmdWalkerMeet()), saved (the WMET chunk) for a client joining.
+ */
+struct WalkerMeeting {
+	ClientID a = ClientID::Invalid; ///< the one player (the lower number)
+	ClientID b = ClientID::Invalid; ///< the other
+	uint8_t choice_a = WALKER_MEET_OPEN; ///< what a chose (WalkerMeetChoice)
+	uint8_t choice_b = WALKER_MEET_OPEN; ///< what b chose
+	bool duel = false; ///< not an offer: they agreed to fight, till one of them falls
+};
+extern std::vector<WalkerMeeting> _walker_meetings;
+const WalkerMeeting *FindWalkerMeeting(ClientID x, ClientID y, bool duel);
+bool WalkersInDuel(ClientID x, ClientID y);
 void WalkerKotsCompanyGone(CompanyID company);
 PlayerWalker *WalkerOfClient(ClientID client);
 PlayerWalker *CommandWalker();

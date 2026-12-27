@@ -32,6 +32,7 @@
 bool FirstPersonWalkerAt(double &x, double &y);
 enum class NetworkWalkerAction : uint8_t;
 void FirstPersonGesture(NetworkWalkerAction g);
+std::string RigWalkerMeetClick(ClientID other, std::string_view what);
 #include "depot_map.h"
 #include "engine_base.h"
 #include "engine_func.h"
@@ -381,6 +382,27 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const NetworkWalkerAction g = argv[2] == "kouri" ? NetworkWalkerAction::Smokes : argv[2] == "mava" ? NetworkWalkerAction::Waves : NetworkWalkerAction::Handshake;
 		FirstPersonGesture(g);
 		Say("mptest: gesto {}", argv[2]);
+		return true;
+	}
+	if (what == "setkani") {
+		/* "mptest setkani [ruka|souboj|nic|prave]": the offers and duels of the game, the sharing of the own company;
+		 * with a word that click in the offer with the first other player (RigWalkerMeetClick()). */
+		std::string done;
+		if (argv.size() >= 3) {
+			for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+				done = RigWalkerMeetClick(rw.client_id, argv[2]);
+				break;
+			}
+		}
+		std::string list;
+		for (const WalkerMeeting &m : _walker_meetings) list += fmt::format(" [{} {} volby {} {}{}]", to_underlying(m.a), to_underlying(m.b), m.choice_a, m.choice_b, m.duel ? " souboj" : "");
+		std::string share;
+		if (const Company *c = Company::GetIfValid(_local_company); c != nullptr) {
+			for (const Company *o : Company::Iterate()) {
+				if (o != c) share += fmt::format(" firma{}:{}{}", o->index.base(), c->rail_sharing_allowed.Test(o->index) ? "pusti" : "ne", o->rail_sharing_allowed.Test(c->index) ? "/pusten" : "/nepusten");
+			}
+		}
+		Say("mptest: setkani {} okno {} {}{} sdileni{} (nastaveni {} boj {})", argv.size() >= 3 ? std::string(argv[2]) : std::string("-"), FindWindowByClass(WindowClass::WalkerMeet) != nullptr ? "ano" : "ne", done, list, share, _settings_game.economy.rail_sharing, _settings_game.economy.walker_combat);
 		return true;
 	}
 	if (what == "pojisteni") {

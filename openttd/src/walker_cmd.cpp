@@ -35,6 +35,8 @@
 #include "bridge_map.h"
 #include "clear_map.h"
 #include "news_func.h"
+#include "rail_sharing.h"
+#include "core/backup_type.hpp"
 #include "strings_func.h"
 #include "timer/timer.h"
 #include "timer/timer_game_economy.h"
@@ -299,6 +301,23 @@ CommandCost CmdHurtWalker(DoCommandFlags flags, uint8_t damage, VehicleID riding
 std::vector<PlayerWalker> _player_walkers;
 std::vector<PlayerGrave> _player_graves;
 std::array<WalkerKots, MAX_COMPANIES> _walker_kots{};
+std::vector<WalkerMeeting> _walker_meetings;
+
+/** The offer (or the duel) of two players, nullptr none; either order. */
+const WalkerMeeting *FindWalkerMeeting(ClientID x, ClientID y, bool duel)
+{
+	const ClientID a = std::min(x, y), b = std::max(x, y);
+	for (const WalkerMeeting &m : _walker_meetings) {
+		if (m.a == a && m.b == b && m.duel == duel) return &m;
+	}
+	return nullptr;
+}
+
+/** Whether two players agreed to fight (combat on a challenge). */
+bool WalkersInDuel(ClientID x, ClientID y)
+{
+	return FindWalkerMeeting(x, y, true) != nullptr;
+}
 
 /** A company gone: its KOTS forgotten, both ways (ChangeOwnershipOfCompanyItems()). */
 void WalkerKotsCompanyGone(CompanyID company)
@@ -357,6 +376,7 @@ void ForgetWalkerClients()
 {
 	if (_networking && !_network_server) return;
 	for (PlayerWalker &w : _player_walkers) w.client = ClientID::Invalid;
+	_walker_meetings.clear(); // of clients no more
 }
 
 /**
@@ -442,11 +462,12 @@ double PlayerHitReachM(WalkerItem weapon)
  */
 CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapon, uint8_t share)
 {
-	if (_settings_game.economy.walker_combat != WALKER_COMBAT_ANYTIME) return CMD_ERROR;
+	const ClientID to = static_cast<ClientID>(target);
+	/* On a challenge: only the two that agreed to fight (CmdWalkerMeet()). */
+	if (_settings_game.economy.walker_combat != WALKER_COMBAT_ANYTIME && !(_settings_game.economy.walker_combat == WALKER_COMBAT_CHALLENGE && WalkersInDuel(CurrentCommandClient(), to))) return CMD_ERROR;
 	PlayerWalker *w = CommandWalker();
 	if (w == nullptr || weapon >= WalkerItem::End || w->walker_health == 0 || w->walker_items[to_underlying(weapon)] == 0) return CMD_ERROR;
 	const uint damage = PlayerHitDamage(weapon) * std::min<uint>(share, 100) / 100;
-	const ClientID to = static_cast<ClientID>(target);
 	if (damage == 0 || to == CurrentCommandClient() || to == ClientID::Invalid) return CMD_ERROR;
 	if (flags.Test(DoCommandFlag::Execute)) {
 		if (PlayerWalker *t = WalkerOfClient(to); t != nullptr) {
@@ -458,12 +479,82 @@ CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapo
 				if (n < UINT16_MAX) n++;
 				InvalidateWindowClassesData(WindowClass::RailSharing);
 			}
+			/* Fallen: its duels are over (to fight again they must bump again). */
+			if (alive && t->walker_health == 0) std::erase_if(_walker_meetings, [&](const WalkerMeeting &m) { return m.duel && (m.a == to || m.b == to); });
 			InvalidateWindowData(WindowClass::FirstPerson, 0);
 			InvalidateWindowData(WindowClass::WalkerInventory, 0);
 		} else if (to == OwnClientID()) {
 			HurtLocalSpectator(damage);
 		}
 	}
+	return CommandCost();
+}
+
+void ShowWalkerMeetWindow(ClientID other);
+
+/**
+ * Two players' walkers met (the player, 27. 12.: "vyzva k souboji je když hrač do druheho vrazí, když projde skrz něj, když
+ * se dotknou, bez gesta ... vyskoči nabidka podat ruku, souboj, cancel nic ... co už kliknul druhy hrač to zezelena. cancel
+ * zavře okno i druhemu hrači a musi do sebe vrazit znovu"): the offer opens for both, each chooses; both the same,
+ * it is done -- shaking hands their companies share their tracks both ways (rail_sharing.h), fighting they may hit each
+ * other till one falls (combat on a challenge); nothing closes it for both.
+ * @param flags operation to perform
+ * @param other the other player's client
+ * @param choice WalkerMeetChoice
+ * @return nothing, or an error: no such walkers, no offer open, the choice not possible now
+ */
+CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
+{
+	const ClientID me = CurrentCommandClient(), them = static_cast<ClientID>(other);
+	PlayerWalker *w = CommandWalker(), *t = WalkerOfClient(them);
+	if (w == nullptr || t == nullptr || me == them || choice >= WALKER_MEET_END) return CMD_ERROR;
+	const ClientID a = std::min(me, them), b = std::max(me, them);
+	auto it = std::ranges::find_if(_walker_meetings, [&](const WalkerMeeting &m) { return m.a == a && m.b == b && !m.duel; });
+	switch (choice) {
+		case WALKER_MEET_OPEN:
+			if (it != _walker_meetings.end()) return CommandCost(); // both bumped at once: one offer
+			if (w->walker_health == 0 || t->walker_health == 0) return CMD_ERROR;
+			break;
+		case WALKER_MEET_CANCEL:
+			if (it == _walker_meetings.end()) return CommandCost();
+			break;
+		case WALKER_MEET_HANDSHAKE:
+			if (it == _walker_meetings.end() || !_settings_game.economy.rail_sharing || w->company == t->company || !Company::IsValidID(w->company) || !Company::IsValidID(t->company)) return CMD_ERROR;
+			break;
+		case WALKER_MEET_DUEL:
+			if (it == _walker_meetings.end() || _settings_game.economy.walker_combat != WALKER_COMBAT_CHALLENGE) return CMD_ERROR;
+			break;
+	}
+	if (!flags.Test(DoCommandFlag::Execute)) return CommandCost();
+
+	const bool mine = me == OwnClientID() || them == OwnClientID();
+	switch (choice) {
+		case WALKER_MEET_OPEN:
+			_walker_meetings.push_back({a, b});
+			if (mine) ShowWalkerMeetWindow(me == OwnClientID() ? them : me);
+			break;
+		case WALKER_MEET_CANCEL:
+			_walker_meetings.erase(it);
+			break;
+		default: {
+			(me == a ? it->choice_a : it->choice_b) = choice;
+			if (it->choice_a != it->choice_b) break;
+			_walker_meetings.erase(it);
+			if (choice == WALKER_MEET_DUEL) {
+				if (!WalkersInDuel(a, b)) _walker_meetings.push_back({a, b, WALKER_MEET_DUEL, WALKER_MEET_DUEL, true});
+			} else {
+				/* Each company lets the other on its tracks (its detaching as it was). */
+				for (const auto &[from, to] : {std::pair{w->company, t->company}, std::pair{t->company, w->company}}) {
+					Backup<CompanyID> cur_company(_current_company, from);
+					const Company *c = Company::Get(from);
+					Command<Commands::SetRailSharing>::Do(DoCommandFlag::Execute, to, true, c->rail_sharing_detach.Test(to));
+					cur_company.Restore();
+				}
+			}
+			break;
+		}
+	}
+	InvalidateWindowClassesData(WindowClass::WalkerMeet);
 	return CommandCost();
 }
 

@@ -2520,6 +2520,17 @@ STR_WALKER_GESTURE_WAVE                                         :Mávat
 STR_WALKER_GESTURE_HANDSHAKE                                    :Podat ruku
 STR_WALKER_GESTURE_DO                                           :[udělat]
 STR_WALKER_GESTURE_ON                                           :[právě]
+STR_WALKER_MEET_CAPTION                                         :Setkání: {STRING}
+STR_WALKER_MEET_TEXT                                            :Vrazili jste do sebe. Co teď? (pravé tlačítko: nic)
+STR_WALKER_MEET_HANDSHAKE                                       :Podat ruku
+STR_WALKER_MEET_HANDSHAKE_THEIRS                                :{GREEN}Podat ruku
+STR_WALKER_MEET_HANDSHAKE_TOOLTIP                               :Oba podáte ruku: vaše firmy budou sdílet koleje
+STR_WALKER_MEET_DUEL                                            :Souboj
+STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Souboj
+STR_WALKER_MEET_DUEL_TOOLTIP                                    :Oba zvolíte souboj: můžete se mlátit, dokud jeden nepadne
+STR_WALKER_MEET_CANCEL                                          :Nic
+STR_WALKER_MEET_CANCEL_TOOLTIP                                  :Zavře nabídku i druhému hráči
+STR_ERROR_WALKER_MEET_CANT                                      :To nejde
 STR_WALKER_LIGHT_IN_HAND                                        :[v levé ruce, zhasnout]
 STR_WALKER_FOR_SALE                                             :Tady se prodává ({STRING}):
 STR_WALKER_NOTHING_FOR_SALE                                     :Tady se nic neprodává. Dojdi do hospody, k automatu, do hulírny nebo do obchodu ve městě.
@@ -3217,7 +3228,7 @@ STR_SERVER_ADMIN_LIST_EMPTY                                     :Tady se ukážo
 STR_SERVER_ADMIN_LISTING                                        :Čekám na seznam ze serveru… (když nepřijde, server tě ještě nepovolil jako admina)
 STR_SERVER_ADMIN_NOBODY                                         :Žádný jiný hráč není připojený
 STR_SERVER_ADMIN_LOAD_CAPTION                                   :Nahrát hru na serveru
-STR_SERVER_ADMIN_LOAD_QUESTION                                  :Nahrát {RAW_STRING}? Všichni hráči se odpojí a připojí znovu.
+STR_SERVER_ADMIN_LOAD_QUESTION                                  :Nahrát {STRING}? Všichni hráči se odpojí a připojí znovu.
 STR_ERROR_RAIL_SHARING_CANT                                     :{WHITE}Sdílení kolejí nejde změnit...
 
 # Network chat
