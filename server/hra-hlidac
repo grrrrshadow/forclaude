@@ -9,7 +9,10 @@ VETEV=https://raw.githubusercontent.com/grrrrshadow/forclaude/claude/github-conn
 D=/srv/ottd; DATA=$D/data; STAV=$D/hlidac.stav; ZAMEK=$D/hlidac.prekladam;
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 
-curl -fsSL --max-time 30 --max-filesize 4096 "$VETEV/rizeni.txt" -o "$T/rizeni" || { echo "rizeni.txt se nestáhl"; exit 0; }
+# forclaude je soukromé: klíč serveru jen ke čtení (hlidac-instaluj.sh), hlavička ze souboru, ne v příkazové řádce.
+KLIC=/etc/hra-hlidac/github-hlavicka
+[ -r $KLIC ] || { echo "chybí klíč $KLIC (hlidac-instaluj.sh)"; exit 0; }
+curl -fsSL --max-time 30 --max-filesize 4096 -H @$KLIC "$VETEV/rizeni.txt" -o "$T/rizeni" || { echo "rizeni.txt se nestáhl"; exit 0; }
 hodnota() { sed -n "s/^$1=//p" "$T/rizeni" | head -1 | tr -d '\r'; }
 SHA=$(hodnota sha); BUILD=$(hodnota build); JMENO=$(hodnota server_name); TYP=$(hodnota game_type);
 

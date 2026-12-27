@@ -1,6 +1,6 @@
 #!/bin/bash
 # Instalace ovladače serveru pro Clauda (spouští root, dá se pustit znovu):
-#   curl -fsSL https://raw.githubusercontent.com/grrrrshadow/forclaude/claude/github-connection-check-m6m898/server/ovladac-instaluj.sh | bash
+#   (forclaude je soukromé: až po hlidac-instaluj.sh, který uloží klíč) curl -fsSL -H @/etc/hra-hlidac/github-hlavicka https://raw.githubusercontent.com/grrrrshadow/forclaude/claude/github-connection-check-m6m898/server/ovladac-instaluj.sh | bash
 # Co udělá: HTTPS na portu 443 (Caddy, certifikát Let's Encrypt pro 188-40-178-5.sslip.io),
 # za ním ovladač server/hra-ovladac (heslo, běží jako ottd), a zapne API hry na 127.0.0.1:3990.
 # Na konci vypíše heslo: vlož ho do formuláře, který ti Claude ukáže (ne do chatu).
@@ -15,7 +15,7 @@ apt-get -o DPkg::Lock::Timeout=300 update -qq
 apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends caddy python3 sudo openssl >/dev/null
 
 echo "== ovladač"
-T=$(mktemp); curl -fsSL "$VETEV/hra-ovladac" -o "$T"
+T=$(mktemp); curl -fsSL -H @/etc/hra-hlidac/github-hlavicka "$VETEV/hra-ovladac" -o "$T"
 head -1 "$T" | grep -q '^#!/usr/bin/env python3' && python3 -m py_compile "$T" || { echo "CHYBA: stažený ovladač je poškozený."; exit 1; }
 install -m 755 "$T" /usr/local/sbin/hra-ovladac; rm -f "$T"
 
