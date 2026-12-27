@@ -58,6 +58,7 @@
 #include "gfx_func.h"
 #include "safeguards.h"
 
+std::string DescribeChurchNurses();
 void RigFirstPersonFace(double degrees);
 void RigFirstPersonPut(double x, double y);
 std::string RigFirstPersonWeapon(int key, int draw_ms, int steps);
@@ -267,6 +268,11 @@ bool ConMpTest(std::span<std::string_view> argv)
 		if (!d.has_value()) return false;
 		Command<Commands::HurtWalker>::Post(TileIndex{}, static_cast<uint8_t>(*d), VehicleID::Invalid());
 		Say("mptest: zran {}", *d);
+		return true;
+	}
+	if (what == "sestricky") {
+		/* The nurses at the churches (three_d_animals.cpp), where each stands and how far from the next. */
+		Say("mptest: sestricky{}", DescribeChurchNurses());
 		return true;
 	}
 	if (what == "hraci") {

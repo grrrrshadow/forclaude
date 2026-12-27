@@ -121,6 +121,7 @@ constexpr double NEAR_REST_M = 10.0;       ///< resting, it stays where it is th
  * out"; "+10 every 3 s, yes"). */
 constexpr double NURSE_SIDE_M = 1.8;       ///< those of a church stand so far either side of its door ...
 constexpr double NURSE_OUT_M = 1.0;        ///< ... and so much further out before it, metres
+constexpr double NURSE_APART_M = 1.2;      ///< two nurses of a church never stand nearer each other, metres
 constexpr double CARER_BEHIND_M = 2.0;     ///< the walker's nurse walks so far behind it ...
 constexpr double CARER_SIDE_M = 1.0;       ///< ... and so far beside it, metres
 constexpr double CARER_HEALS_M = 15.0;     ///< and heals it this near, metres
@@ -1666,15 +1667,35 @@ bool Spawn(Place place, TileIndex middle, const Town *t, bool night, uint64_t no
 						if (std::ranges::any_of(_beasts, [&](const Beast &o) { return o.place == Place::Nurse && o.church == church && o.kind == a.name; })) continue;
 						double dx, dy, out;
 						ChurchFront(church, dx, dy, out);
-						/* The first on the left of the door, the next on the right, then further out each. */
-						const double side = (k % 2 == 0 ? -1.0 : 1.0) * NURSE_SIDE_M * OBJECT_UNITS_PER_METRE, ahead = (NURSE_OUT_M + (k / 2) * 1.2) * OBJECT_UNITS_PER_METRE;
-						x = dx + std::cos(out) * ahead - std::sin(out) * side;
-						y = dy + std::sin(out) * ahead + std::cos(out) * side;
-						/* Where the walker can stand (the steps, the pavement), else at the door itself: not to the
-						 * middle of the next tile, as the way finding would put her (NavNearestWalkable()). */
-						if (!OnMap(x, y) || !FirstPersonGroundWalkable(x, y)) {
-							x = dx;
-							y = dy;
+						/* The first on the left of the door, the next on the right, then further out each -- where the
+						 * walker can stand (the steps, the pavement) and not in another nurse of the church: else nearer
+						 * the door on her side, then on the other side or further aside (the player, 27. 12.: "před
+						 * kostelem stojí sestřičky moc blízko u sebe" -- a pool before the door sent them both into the
+						 * door itself). Not to the middle of the next tile, as the way finding would (NavNearestWalkable()). */
+						const double own = k % 2 == 0 ? -1.0 : 1.0;
+						auto free_spot = [&](double px, double py) {
+							if (!OnMap(px, py) || !FirstPersonGroundWalkable(px, py)) return false;
+							return std::ranges::none_of(_beasts, [&](const Beast &o) {
+								return o.place == Place::Nurse && o.church == church && std::hypot(o.x - px, o.y - py) < NURSE_APART_M * OBJECT_UNITS_PER_METRE;
+							});
+						};
+						bool found = false;
+						for (const double along : {NURSE_OUT_M + (k / 2) * 1.2, NURSE_OUT_M * 0.5, 0.0}) {
+							for (const double aside : {own, -own, own * 2.0, -own * 2.0}) {
+								const double side = aside * NURSE_SIDE_M * OBJECT_UNITS_PER_METRE, ahead = along * OBJECT_UNITS_PER_METRE;
+								x = dx + std::cos(out) * ahead - std::sin(out) * side;
+								y = dy + std::sin(out) * ahead + std::cos(out) * side;
+								if (free_spot(x, y)) {
+									found = true;
+									break;
+								}
+							}
+							if (found) break;
+						}
+						/* Nowhere to stand: at the door, she on her side of it (never two in one place). */
+						if (!found) {
+							x = dx - std::sin(out) * own * NURSE_SIDE_M * OBJECT_UNITS_PER_METRE * (1 + k / 2);
+							y = dy + std::cos(out) * own * NURSE_SIDE_M * OBJECT_UNITS_PER_METRE * (1 + k / 2);
 						}
 						if (!OnMap(x, y)) continue;
 						Beast &b = Put(a, place, x, y, 0, out, now);
@@ -2186,6 +2207,21 @@ bool SendThreeDAnimal(std::string_view name, double x, double y)
 
 /** The names of the places (Place), to the rig. */
 static const char *const PLACES[] = {"ulice", "dvere", "strecha", "okoli", "strasidlo", "koleje", "prodavac", "pes chodce", "les", "les v noci", "kostel", "farma", "pastvina", "sestricka u kostela", "sestricka chodce"};
+
+/** The rig (mptest sestricky): where the nurses of the churches stand, in tiles, and how far from each other. */
+std::string DescribeChurchNurses()
+{
+	std::string out;
+	for (const Beast &b : _beasts) {
+		if (b.place != Place::Nurse) continue;
+		double nearest = 1e9;
+		for (const Beast &o : _beasts) {
+			if (&o != &b && o.place == Place::Nurse && o.church == b.church) nearest = std::min(nearest, std::hypot(o.x - b.x, o.y - b.y) / OBJECT_UNITS_PER_METRE);
+		}
+		out += fmt::format(" [{} kostel {},{} na {:.2f},{:.2f} nejblizsi {:.1f} m]", b.kind, TileX(b.church), TileY(b.church), b.x / TILE_SIZE, b.y / TILE_SIZE, nearest);
+	}
+	return out;
+}
 
 /** The rig: where the first of a place (its name, PLACES) is, world units; false none. */
 bool ThreeDAnimalOfPlace(std::string_view place, double &x, double &y)
