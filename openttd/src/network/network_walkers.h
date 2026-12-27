@@ -32,6 +32,7 @@ enum class NetworkWalkerAction : uint8_t {
 	Aims,    ///< aims the thing in its hands (the bow, the crossbow)
 	Smokes,  ///< smokes (a gesture)
 	Waves,   ///< raises its hand and waves (a gesture)
+	Hit,     ///< just hit, with nothing in its hands: raises its hands
 	End,
 };
 
@@ -44,6 +45,13 @@ struct NetworkWalkerState {
 	NetworkWalkerAction action = NetworkWalkerAction::Stands;
 	std::string held;      ///< the thing in its hands ("kladivo", "luk/napnuto"), empty for none
 	float swing = 0;       ///< how far that thing is swung, degrees (ThreeDHeldThing::swing)
+	/* Its last shot (the player, 27. 12.: "muže ta střela z raketometu vyetět a letět?"): the others fly it in their
+	 * pictures too, harmless there -- the shooter's own decides what it hits (CmdHitPlayer()). */
+	uint8_t shot_seq = 0;  ///< counts its shots; a new one when it changes
+	std::string shot_thing; ///< the missile's thing of the indices ("sip", "raketa")
+	double shot_x = 0, shot_y = 0, shot_z = 0;    ///< where it left, world units and units of height
+	double shot_vx = 0, shot_vy = 0, shot_vz = 0; ///< how fast, metres a second
+	bool shot_rocket = false; ///< a rocket: straight on, a blast where it ends
 
 	void Send(Packet &p) const;
 	void Recv(Packet &p);

@@ -47,6 +47,9 @@
 
 #include "../safeguards.h"
 
+/** The walkers as the server last heard of them (network_walkers.h), to check a hit between players by (CmdHitPlayer()). */
+static std::map<ClientID, NetworkWalkerState> _server_seen_walkers;
+
 
 /* This file handles all the server-commands */
 
@@ -1182,6 +1185,19 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientCommand(Packet &p
 		}
 	}
 
+	/* A hit of another player (CmdHitPlayer()): only as near as the weapon reaches, as the server last heard of both
+	 * walkers, and not faster than NETWORK_HIT_MS -- a changed client hitting from afar or a hundred times is dropped. */
+	if (cp.cmd == Commands::HitPlayer) {
+		const auto [target, weapon, share] = EndianBufferReader::ToValue<CommandTraits<Commands::HitPlayer>::Args>(cp.data);
+		const auto from = _server_seen_walkers.find(ci->client_id), to = _server_seen_walkers.find(static_cast<ClientID>(target));
+		const uint64_t now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+		if (from == _server_seen_walkers.end() || to == _server_seen_walkers.end() || now_ms - this->walker_hit_ms < NETWORK_HIT_MS ||
+				std::hypot(from->second.x - to->second.x, from->second.y - to->second.y) > PlayerHitReachM(weapon) * OBJECT_UNITS_PER_METRE) {
+			return NetworkRecvStatus::Okay;
+		}
+		this->walker_hit_ms = now_ms;
+	}
+
 	/* A player plays only its own walker, by its own name (PlayerWalker): another's is dropped. */
 	if (cp.cmd == Commands::ClaimWalker && std::get<0>(EndianBufferReader::ToValue<CommandTraits<Commands::ClaimWalker>::Args>(cp.data)) != ci->client_name) {
 		IConsolePrint(CC_WARNING, "Dropping walker of another name of client #{}.", ci->client_id);
@@ -1477,6 +1493,11 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::SendWalker(ClientID client_id,
  */
 void NetworkServerSendWalker(ClientID from_id, const NetworkWalkerState *state)
 {
+	if (state != nullptr) {
+		_server_seen_walkers[from_id] = *state;
+	} else {
+		_server_seen_walkers.erase(from_id);
+	}
 	for (NetworkClientSocket *cs : NetworkClientSocket::Iterate()) {
 		if (cs->client_id != from_id) cs->SendWalker(from_id, state);
 	}
@@ -1501,7 +1522,9 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientWalker(Packet &p)
 	state.Recv(p);
 	/* Faster than a walker is sent (a changed client flooding the others) or off the map: dropped. */
 	uint64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-	if (now - this->walker_heard_ms < NETWORK_WALKER_SEND_MS / 2) return NetworkRecvStatus::Okay;
+	const auto seen = _server_seen_walkers.find(this->client_id);
+	const bool shot = seen == _server_seen_walkers.end() || seen->second.shot_seq != state.shot_seq;
+	if (now - this->walker_heard_ms < NETWORK_WALKER_SEND_MS / 4 || (!shot && now - this->walker_heard_ms < NETWORK_WALKER_SEND_MS / 2)) return NetworkRecvStatus::Okay;
 	if (state.x < 0 || state.y < 0 || state.x >= Map::SizeX() * TILE_SIZE || state.y >= Map::SizeY() * TILE_SIZE) return NetworkRecvStatus::Okay;
 	this->walker_heard_ms = now;
 	NetworkServerSendWalker(this->client_id, &state);

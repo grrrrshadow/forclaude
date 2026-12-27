@@ -444,6 +444,8 @@ enum class SaveLoadVersion : uint16_t {
 	HoubaCoin, ///< Saveload version: 389\n The Houba coin to be drawn and the drawing begun (CompanyProperties::houba_coin_k_vyberu, houba_coin_vyber_id, houba_coin_vyber_n).
 	RailSharing, ///< Saveload version: 390\n Tracks shared between companies: who may on the company's tracks, who may detach wagons at its stations, when it was taken back (CompanyProperties::rail_sharing_*, economy.rail_sharing).
 
+	WalkerCombat, ///< Saveload version: 391\n Fights between the players' walkers: forbidden, on a challenge, or any time (economy.walker_combat).
+
 	MaxVersion, ///< Highest possible saveload version.
 };
 

@@ -43,6 +43,13 @@ void NetworkWalkerState::Send(Packet &p) const
 	p.Send_uint8(to_underlying(this->action));
 	p.Send_string(this->held.substr(0, NETWORK_WALKER_HELD_LENGTH));
 	p.Send_uint16(static_cast<uint16_t>(static_cast<int16_t>(std::clamp(this->swing * 10.0f, -32000.0f, 32000.0f))));
+	p.Send_uint8(this->shot_seq);
+	p.Send_string(this->shot_thing.substr(0, NETWORK_WALKER_HELD_LENGTH));
+	p.Send_uint32(static_cast<uint32_t>(std::clamp(this->shot_x * 16.0, 0.0, 4294967295.0)));
+	p.Send_uint32(static_cast<uint32_t>(std::clamp(this->shot_y * 16.0, 0.0, 4294967295.0)));
+	p.Send_uint32(static_cast<uint32_t>(std::clamp(this->shot_z * 16.0, 0.0, 4294967295.0)));
+	for (double v : {this->shot_vx, this->shot_vy, this->shot_vz}) p.Send_uint16(static_cast<uint16_t>(static_cast<int16_t>(std::clamp(v * 50.0, -32000.0, 32000.0))));
+	p.Send_bool(this->shot_rocket);
 }
 
 void NetworkWalkerState::Recv(Packet &p)
@@ -56,6 +63,15 @@ void NetworkWalkerState::Recv(Packet &p)
 	this->action = a < to_underlying(NetworkWalkerAction::End) ? static_cast<NetworkWalkerAction>(a) : NetworkWalkerAction::Stands;
 	this->held = p.Recv_string(NETWORK_WALKER_HELD_LENGTH);
 	this->swing = static_cast<int16_t>(p.Recv_uint16()) / 10.0f;
+	this->shot_seq = p.Recv_uint8();
+	this->shot_thing = p.Recv_string(NETWORK_WALKER_HELD_LENGTH);
+	this->shot_x = p.Recv_uint32() / 16.0;
+	this->shot_y = p.Recv_uint32() / 16.0;
+	this->shot_z = p.Recv_uint32() / 16.0;
+	this->shot_vx = static_cast<int16_t>(p.Recv_uint16()) / 50.0;
+	this->shot_vy = static_cast<int16_t>(p.Recv_uint16()) / 50.0;
+	this->shot_vz = static_cast<int16_t>(p.Recv_uint16()) / 50.0;
+	this->shot_rocket = p.Recv_bool();
 }
 
 /**
@@ -68,10 +84,11 @@ void NetworkSendOwnWalker(const NetworkWalkerState &state)
 	static uint64_t last_ms = 0;
 	static NetworkWalkerAction last_action = NetworkWalkerAction::End;
 	static std::string last_held;
+	static uint8_t last_shot = 0;
 	uint64_t now = NowMs();
-	bool changed = state.action != last_action || state.held != last_held;
+	bool changed = state.action != last_action || state.held != last_held || state.shot_seq != last_shot;
 	if (!changed && now - last_ms < NETWORK_WALKER_SEND_MS) return;
-	last_ms = now; last_action = state.action; last_held = state.held;
+	last_ms = now; last_action = state.action; last_held = state.held; last_shot = state.shot_seq;
 	if (_network_server) {
 		NetworkServerSendWalker(ClientID::Server, &state);
 	} else {

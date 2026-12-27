@@ -54,6 +54,7 @@
 #include "company_func.h"
 #include "command_func.h"
 #include "walker_cmd.h"
+#include <map>
 #include "network/network.h"
 #include "network/network_walkers.h"
 #include "three_d_dragons.h"
@@ -89,8 +90,12 @@
 
 #include "safeguards.h"
 
-/** The walker's eyes over the ground, metres (a girl of the indices is 1.62 m tall). */
-static constexpr double FIRST_PERSON_EYES_M = 1.55;
+/**
+ * The walker's eyes over the ground, metres: where a girl of the indices has hers as she is drawn -- 1.62 m tall by
+ * THREE_D_EYE_PEOPLE_SCALE, her eyes at 0.935 of it (the player, 27. 12.: "posuň moji hlavu ještě o kousek víš ať jsem
+ * stejně vysoký jako kolege girl. abych jí koukal do očí"); 1.55 before, under her chin.
+ */
+static constexpr double FIRST_PERSON_EYES_M = 1.62 * 0.935 * THREE_D_EYE_PEOPLE_SCALE;
 /** How fast it walks and runs, metres a second. */
 static constexpr double FIRST_PERSON_WALK_MS = 3.0;
 static constexpr double FIRST_PERSON_RUN_MS = 8.5;
@@ -394,7 +399,80 @@ struct FirstPersonMissile {
 	float pitch = 0;        ///< degrees its tip is raised
 	bool rocket = false;    ///< a rocket: straight on, smoke behind it, a blast where it hits (Explode())
 	double smoke_time = 0;  ///< a rocket: seconds till its next puff of smoke
+	WalkerItem weapon = WalkerItem::End; ///< what shot it (CmdHitPlayer())
+	bool remote = false;    ///< another player's (NetworkWalkerState::shot_seq): only seen, it hits nothing here
 };
+
+/** How long a walker hit raises its hands, seconds (NetworkWalkerAction::Hit). */
+static constexpr double FIRST_PERSON_HIT_RAISE_S = 0.9;
+
+/**
+ * A spectator's health: it has no walker of the game (PlayerWalker), only this, of its own computer (the player, 27.
+ * 12.: "pozorovatel bude bez zbraně a bude možné ho zabít, bez hrobečku, když ho ubijou tak jen z first person view
+ * vyskočí do pohledu shora bez zápisu do kots").
+ */
+static uint _spectator_health = WALKER_HEALTH_MAX;
+
+uint LocalSpectatorHealth()
+{
+	return _spectator_health;
+}
+
+/** The spectator hit (a dragon, another player, CmdHitPlayer()): with no health left, back to the map, whole again. */
+void HurtLocalSpectator(uint damage)
+{
+	_spectator_health = _spectator_health > damage ? _spectator_health - damage : 0;
+	if (_spectator_health == 0) {
+		_spectator_health = WALKER_HEALTH_MAX;
+		CloseWindowById(WindowClass::FirstPerson, 0);
+	}
+	InvalidateWindowData(WindowClass::FirstPerson, 0);
+}
+
+/** The size of a player's walker as it is drawn (a girl of the indices, THREE_D_EYE_PEOPLE_SCALE): a missile within it hits. */
+static constexpr double PLAYER_BODY_RADIUS_M = 0.4 * THREE_D_EYE_PEOPLE_SCALE;
+static constexpr double PLAYER_BODY_HEIGHT_M = 1.62 * THREE_D_EYE_PEOPLE_SCALE;
+
+/**
+ * The other player a blow before the walker strikes (the player, 27. 12.: "mlatěj se navzajem kladivem"): the nearest
+ * within its reach and some 50 degrees of where it looks, as the others are seen here; ClientID::Invalid none.
+ */
+static ClientID PlayerStruck(double x, double y, double heading, double reach_m)
+{
+	ClientID best = ClientID::Invalid;
+	double nearest = (reach_m + PLAYER_BODY_RADIUS_M) * OBJECT_UNITS_PER_METRE;
+	for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+		NetworkWalkerState st;
+		if (!NetworkRemoteWalkerNow(rw, st)) continue;
+		const double dx = st.x - x, dy = st.y - y, d = std::hypot(dx, dy);
+		if (d > nearest) continue;
+		double off = std::remainder(std::atan2(dy, dx) - heading, 2 * M_PI);
+		if (std::abs(off) > 50.0 * M_PI / 180.0 && d > PLAYER_BODY_RADIUS_M * OBJECT_UNITS_PER_METRE) continue;
+		nearest = d;
+		best = rw.client_id;
+	}
+	return best;
+}
+
+/** The other player a missile's tip is in, as the others are seen here; ClientID::Invalid none. */
+static ClientID PlayerAt(double x, double y, double z)
+{
+	for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+		NetworkWalkerState st;
+		if (!NetworkRemoteWalkerNow(rw, st)) continue;
+		if (std::hypot(st.x - x, st.y - y) > PLAYER_BODY_RADIUS_M * OBJECT_UNITS_PER_METRE) continue;
+		if (z < st.z || z > st.z + PLAYER_BODY_HEIGHT_M * OBJECT_HEIGHT_PER_METRE) continue;
+		return rw.client_id;
+	}
+	return ClientID::Invalid;
+}
+
+/** This player's walker hits another (CmdHitPlayer()), so much of its weapon's damage. */
+static void HitPlayer(ClientID whom, WalkerItem weapon, uint share = 100)
+{
+	if (whom == ClientID::Invalid || weapon >= WalkerItem::End) return;
+	Command<Commands::HitPlayer>::Post(static_cast<uint32_t>(to_underlying(whom)), weapon, static_cast<uint8_t>(std::min(share, 100u)));
+}
 
 /** A puff of a rocket's smoke, or its blast: only the screen, never saved. */
 struct FirstPersonBlast {
@@ -825,6 +903,11 @@ static void DiveTowards(const Vehicle *rv, double seconds)
 struct FirstPersonWindow : Window {
 	FirstPersonEye walker{};             ///< where the walker is and looks
 	bool told_others = false;            ///< this walker was told to the other players of a network game (TellOthers())
+	uint8_t shot_seq = 0;                ///< counts this walker's shots, for the others (NetworkWalkerState::shot_seq)
+	FirstPersonMissile shot;             ///< its last shot as it left
+	std::map<ClientID, uint8_t> heard_shots; ///< the others' last shots flown here already
+	uint last_health = WALKER_HEALTH_MAX; ///< the health at the last step: less now, it was hit (hit_time)
+	double hit_time = 0;                 ///< seconds more it raises its hands, hit with nothing in them (the others see it)
 	double told_x = 0, told_y = 0;       ///< where it was at the last step, whether it walks
 	mutable CabViewCamera camera{};      ///< the eye between frames
 	mutable CabViewPicture picture{};    ///< the last picture
@@ -1686,9 +1769,23 @@ struct FirstPersonWindow : Window {
 			this->Close();
 			return;
 		}
+		/* Hit (less health than a step ago): the picture red a moment, the hands raised for the others to see. */
+		const uint health = c != nullptr ? c->walker_health : LocalSpectatorHealth();
+		if (health < this->last_health) {
+			this->hit_time = FIRST_PERSON_HIT_RAISE_S;
+			this->hurt_steps = 6;
+		}
+		this->last_health = health;
+		this->hit_time = std::max(0.0, this->hit_time - FIRST_PERSON_TICK_MS / 1000.0);
+		this->FlyOthersShots();
 		/* The blows of the dragons and the animals since the last step (three_d_dragons.h, three_d_animals.h): the health
-		 * through the command, the picture red a moment; in a vehicle its breakdown first (CmdHurtWalker()). */
+		 * through the command, the picture red a moment; in a vehicle its breakdown first (CmdHurtWalker()). A
+		 * spectator has no walker of the game: its own health only here (HurtLocalSpectator()). */
 		const uint damage = TakeThreeDDragonDamage() + TakeThreeDAnimalDamage();
+		if (damage > 0 && c == nullptr && !Company::IsValidID(_local_company)) {
+			HurtLocalSpectator(damage);
+			return;
+		}
 		if (damage > 0 && c != nullptr) {
 			const bool broken = rv == nullptr || rv->First()->breakdown_ctr != 0;
 			Command<Commands::HurtWalker>::Post(TileIndex{}, static_cast<uint8_t>(std::min(damage, 255u)), rv != nullptr ? rv->First()->index : VehicleID::Invalid());
@@ -1749,6 +1846,39 @@ struct FirstPersonWindow : Window {
 	 * Where this walker is, to the other players of a network game (network_walkers.h): every step, sent at most 8
 	 * times a second. In a vehicle the walker is not seen (the vehicle is): gone from their pictures.
 	 */
+	/**
+	 * The others' shots, flown here too (the player, 27. 12.: "z pohledu druhého hráče jen zmizí střela z raketometu"):
+	 * each new one of a walker heard of, harmless here; the first state heard of a walker only tells where its count is.
+	 */
+	void FlyOthersShots()
+	{
+		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+			const NetworkWalkerState &st = rw.cur;
+			auto [it, first] = this->heard_shots.try_emplace(rw.client_id, st.shot_seq);
+			if (first || it->second == st.shot_seq) continue;
+			it->second = st.shot_seq;
+			if (st.shot_thing.empty()) continue;
+			FirstPersonMissile m;
+			m.remote = true;
+			m.damage = 0;
+			/* Its thing as the shooter's (a view of the name heard of, kept while the indices are). */
+			for (const FirstPersonWeapon &w : _first_person_weapons) {
+				if (w.missile == st.shot_thing) m.thing = w.missile;
+			}
+			if (m.thing.empty()) continue;
+			const ThreeDVehicleObject *fig = GetThreeDFigure(m.thing);
+			const ThreeDVehicleShape *shape = fig != nullptr ? fig->GetShape(0) : nullptr;
+			if (shape != nullptr) m.length_m = shape->x1;
+			m.x = st.shot_x; m.y = st.shot_y; m.z = st.shot_z;
+			m.vx = st.shot_vx; m.vy = st.shot_vy; m.vz = st.shot_vz;
+			m.facing = static_cast<float>(std::atan2(m.vy, m.vx) * 180.0 / M_PI);
+			m.pitch = static_cast<float>(std::atan2(m.vz, std::hypot(m.vx, m.vy)) * 180.0 / M_PI);
+			m.rocket = st.shot_rocket;
+			this->missiles.push_back(m);
+			if (this->missiles.size() > FIRST_PERSON_MISSILES) this->missiles.erase(this->missiles.begin());
+		}
+	}
+
 	void TellOthers(bool in_vehicle)
 	{
 		if (!_networking) return;
@@ -1765,6 +1895,11 @@ struct FirstPersonWindow : Window {
 		const ThreeDHeldThing &h = this->walker.held;
 		st.held = h.raise > 0.5f ? h.thing : std::string{};
 		st.swing = h.swing;
+		st.shot_seq = this->shot_seq;
+		st.shot_thing = std::string(this->shot.thing);
+		st.shot_x = this->shot.x; st.shot_y = this->shot.y; st.shot_z = this->shot.z;
+		st.shot_vx = this->shot.vx; st.shot_vy = this->shot.vy; st.shot_vz = this->shot.vz;
+		st.shot_rocket = this->shot.rocket;
 		const bool moved = std::hypot(this->walker.x - this->told_x, this->walker.y - this->told_y) > 0.02;
 		this->told_x = this->walker.x; this->told_y = this->walker.y;
 		if (this->walker.swimming) {
@@ -1773,6 +1908,8 @@ struct FirstPersonWindow : Window {
 			st.action = NetworkWalkerAction::Swings;
 		} else if (!st.held.empty() && (h.drawn > 0 || h.hold == ThreeDHold::Crossbow || h.hold == ThreeDHold::Shoulder)) {
 			st.action = NetworkWalkerAction::Aims;
+		} else if (this->hit_time > 0) {
+			st.action = NetworkWalkerAction::Hit;
 		} else {
 			st.action = moved ? NetworkWalkerAction::Walks : NetworkWalkerAction::Stands;
 		}
@@ -2059,9 +2196,15 @@ struct FirstPersonWindow : Window {
 				 * hammer blow up"), whatever is there. */
 				const double ahead = FIRST_PERSON_MINE_AHEAD_M * OBJECT_UNITS_PER_METRE;
 				this->Explode(this->walker.x + std::cos(this->walker.heading) * ahead, this->walker.y + std::sin(this->walker.heading) * ahead,
-						FirstPersonFeetZ(this->walker) + FIRST_PERSON_MINE_UP_M * OBJECT_HEIGHT_PER_METRE, w.damage);
-			} else if (before && this->swing_time >= FIRST_PERSON_BLOW_S && !HitThreeDDragon(this->walker.x, this->walker.y, this->walker.heading, w.reach_m, w.damage)) {
-				HitThreeDAnimal(this->walker.x, this->walker.y, this->walker.heading, w.reach_m, w.damage);
+						FirstPersonFeetZ(this->walker) + FIRST_PERSON_MINE_UP_M * OBJECT_HEIGHT_PER_METRE, w.damage, w.item);
+			} else if (before && this->swing_time >= FIRST_PERSON_BLOW_S) {
+				/* Another player before it first, then a dragon, then an animal. */
+				const ClientID struck = PlayerStruck(this->walker.x, this->walker.y, this->walker.heading, w.reach_m);
+				if (struck != ClientID::Invalid) {
+					HitPlayer(struck, w.item);
+				} else if (!HitThreeDDragon(this->walker.x, this->walker.y, this->walker.heading, w.reach_m, w.damage)) {
+					HitThreeDAnimal(this->walker.x, this->walker.y, this->walker.heading, w.reach_m, w.damage);
+				}
 			}
 			held.swing = SwingAngle(this->swing_time);
 			if (this->swing_time >= FIRST_PERSON_SWING_S) {
@@ -2500,7 +2643,11 @@ struct FirstPersonWindow : Window {
 		m.facing = static_cast<float>(h * 180.0 / M_PI);
 		m.pitch = static_cast<float>(p * 180.0 / M_PI);
 		m.rocket = w.use == WeaponUse::Rocket;
+		m.weapon = w.item;
 		this->missiles.push_back(m);
+		/* The others see it fly too (TellOthers()). */
+		this->shot_seq++;
+		this->shot = m;
 		if (this->missiles.size() > FIRST_PERSON_MISSILES) this->missiles.erase(this->missiles.begin());
 		this->kick = 1.0f;
 		if (auto sound = GetThreeDThingSound(w.thing, "vystrel"); sound.has_value()) SndPlayFx(*sound);
@@ -2560,9 +2707,26 @@ struct FirstPersonWindow : Window {
 					m.gone = true;
 					continue;
 				}
-				if (HitThreeDDragonAt(tx, ty, tz, m.damage) || HitThreeDWitchAt(tx, ty, tz) || HitThreeDAnimalAt(tx, ty, tz, m.damage)) {
+				/* Another player's missile only flies here: it ends in a player, or a blast in one, as it seems,
+				 * hitting nothing (its shooter's computer tells what it hit). */
+				const ClientID player = PlayerAt(tx, ty, tz);
+				if (m.remote) {
+					if (player != ClientID::Invalid && player != OwnClientID()) {
+						m.gone = true;
+						if (m.rocket) this->Explode(tx, ty, tz, 0, WalkerItem::End);
+						continue;
+					}
+				} else if (player != ClientID::Invalid) {
 					m.gone = true;
-					if (m.rocket) this->Explode(tx, ty, tz, m.damage);
+					if (m.rocket) {
+						this->Explode(tx, ty, tz, m.damage, m.weapon);
+					} else {
+						HitPlayer(player, m.weapon);
+					}
+					continue;
+				} else if (HitThreeDDragonAt(tx, ty, tz, m.damage) || HitThreeDWitchAt(tx, ty, tz) || HitThreeDAnimalAt(tx, ty, tz, m.damage)) {
+					m.gone = true;
+					if (m.rocket) this->Explode(tx, ty, tz, m.damage, m.weapon);
 					continue;
 				}
 				const double ground = FirstPersonGroundZ(tx, ty);
@@ -2591,7 +2755,7 @@ struct FirstPersonWindow : Window {
 			/* A rocket where it hit the ground or a wall: its blast, nothing of it left. */
 			if (m.rocket && m.stuck) {
 				m.gone = true;
-				this->Explode(m.x, m.y, m.z, m.damage);
+				this->Explode(m.x, m.y, m.z, m.remote ? 0 : m.damage, m.remote ? WalkerItem::End : m.weapon);
 			}
 		}
 		std::erase_if(this->missiles, [](const FirstPersonMissile &m) {
@@ -2604,11 +2768,22 @@ struct FirstPersonWindow : Window {
 	 * dragon, a witch and the ghost"): every dragon within it struck, every witch and ghost falls; seen as a ball of fire
 	 * (ThreeDBlast), lighting about it at night.
 	 */
-	void Explode(double x, double y, double z, int damage)
+	void Explode(double x, double y, double z, int damage, WalkerItem weapon)
 	{
-		BlastThreeDDragons(x, y, z, FIRST_PERSON_BLAST_M, damage);
-		BlastThreeDWitches(x, y, z, FIRST_PERSON_BLAST_M);
-		BlastThreeDAnimals(x, y, z, FIRST_PERSON_BLAST_M, damage);
+		/* Another player's (no weapon): only seen. */
+		if (weapon < WalkerItem::End) {
+			BlastThreeDDragons(x, y, z, FIRST_PERSON_BLAST_M, damage);
+			BlastThreeDWitches(x, y, z, FIRST_PERSON_BLAST_M);
+			BlastThreeDAnimals(x, y, z, FIRST_PERSON_BLAST_M, damage);
+			/* The players within it, the nearer the middle the harder (the player, 27. 12.: "raketomet taky neublížil"). */
+			for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+				NetworkWalkerState st;
+				if (!NetworkRemoteWalkerNow(rw, st)) continue;
+				const double body = st.z + PLAYER_BODY_HEIGHT_M * OBJECT_HEIGHT_PER_METRE / 2;
+				const double d = std::hypot(std::hypot(st.x - x, st.y - y) / OBJECT_UNITS_PER_METRE, (body - z) / OBJECT_HEIGHT_PER_METRE);
+				if (d < FIRST_PERSON_BLAST_M + PLAYER_BODY_RADIUS_M) HitPlayer(rw.client_id, weapon, static_cast<uint>(100 * std::clamp(1.0 - d / (FIRST_PERSON_BLAST_M + PLAYER_BODY_RADIUS_M) * 0.6, 0.4, 1.0)));
+			}
+		}
 		this->blasts.push_back({x, y, z, 0, false});
 		/* The cloud it leaves: a puff in its middle and round it, a little higher. */
 		const double m = OBJECT_UNITS_PER_METRE, up = OBJECT_HEIGHT_PER_METRE;
@@ -3131,10 +3306,13 @@ struct FirstPersonWindow : Window {
 				const PlayerWalker *c = LocalWalker();
 				const Town *town = ClosestTownFromTile(TileVirtXY(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y)), UINT_MAX);
 				std::string text;
-				if (c != nullptr && town != nullptr) {
-					text = GetString(STR_FIRST_PERSON_LINE, c->walker_health, WALKER_HEALTH_MAX, town->index);
-				} else if (c != nullptr) {
-					text = GetString(STR_WALKER_HEALTH, c->walker_health, WALKER_HEALTH_MAX);
+				/* A spectator's health is of this computer (HurtLocalSpectator()). */
+				const bool spectator = c == nullptr && !Company::IsValidID(_local_company);
+				const uint health = c != nullptr ? c->walker_health : LocalSpectatorHealth();
+				if ((c != nullptr || spectator) && town != nullptr) {
+					text = GetString(STR_FIRST_PERSON_LINE, health, WALKER_HEALTH_MAX, town->index);
+				} else if (c != nullptr || spectator) {
+					text = GetString(STR_WALKER_HEALTH, health, WALKER_HEALTH_MAX);
 				} else if (town != nullptr) {
 					text = GetString(STR_FIRST_PERSON_NEAR_TOWN, town->index);
 				}

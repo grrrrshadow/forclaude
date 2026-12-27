@@ -1720,6 +1720,11 @@ STR_CONFIG_SETTING_ALLOW_GIVE_MONEY_HELPTEXT                    :Umožňuje daro
 STR_CONFIG_SETTING_RAIL_SHARING                                 :Sdílené koleje: {STRING}
 STR_CONFIG_SETTING_RAIL_SHARING_HELPTEXT                        :Vlaky smí na koleje společností, které je pustí (v seznamu společností). Nejde vypnout, dokud je nějaký vlak na cizích kolejích
 STR_CONFIG_SETTING_RAIL_SHARING_TRAINS_ON_OTHERS                :{WHITE}Některé vlaky jsou na kolejích cizí společnosti
+STR_CONFIG_SETTING_WALKER_COMBAT                                :Souboje hráčů: {STRING}
+STR_CONFIG_SETTING_WALKER_COMBAT_HELPTEXT                       :Zda si chodci hráčů v pohledu z první osoby můžou ubližovat: nikdy, po vyzvání, nebo kdykoli. Správce serveru to může měnit za chodu hry
+STR_CONFIG_SETTING_WALKER_COMBAT_FORBIDDEN                      :zakázané
+STR_CONFIG_SETTING_WALKER_COMBAT_CHALLENGE                      :na vyzvání
+STR_CONFIG_SETTING_WALKER_COMBAT_ANYTIME                        :kdykoli
 STR_ERROR_RAIL_SHARING_FOREIGN_WAGONS                           :{WHITE}... tyto vagony patří jiné společnosti
 STR_ERROR_RAIL_SHARING_NO_DETACH                                :{WHITE}... majitel těchto kolejí ti tu nedovolil odpojovat vagony
 STR_NEWS_RAIL_SHARING_TRAIN_SOLD                                :{BIG_FONT}{BLACK}Vlak {COMMA} prodán: tři měsíce na kolejích {COMPANY} bez povolení

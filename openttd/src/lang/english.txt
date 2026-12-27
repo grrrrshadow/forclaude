@@ -1612,6 +1612,11 @@ STR_CONFIG_SETTING_ALLOW_GIVE_MONEY_HELPTEXT                    :Allow transfer 
 STR_CONFIG_SETTING_RAIL_SHARING                                 :Shared tracks: {STRING2}
 STR_CONFIG_SETTING_RAIL_SHARING_HELPTEXT                        :Trains may run on the tracks of the companies that let them, in the company list. Cannot be turned off while a train is on another company's tracks
 STR_CONFIG_SETTING_RAIL_SHARING_TRAINS_ON_OTHERS                :{WHITE}Some trains are on other companies' tracks
+STR_CONFIG_SETTING_WALKER_COMBAT                                :Fights between players: {STRING2}
+STR_CONFIG_SETTING_WALKER_COMBAT_HELPTEXT                       :Whether the players' walkers in the view from the first person may hurt each other: never, after a challenge, or any time. The server's administrator may change it while the game runs
+STR_CONFIG_SETTING_WALKER_COMBAT_FORBIDDEN                      :Forbidden
+STR_CONFIG_SETTING_WALKER_COMBAT_CHALLENGE                      :On a challenge
+STR_CONFIG_SETTING_WALKER_COMBAT_ANYTIME                        :Any time
 STR_ERROR_RAIL_SHARING_FOREIGN_WAGONS                           :{WHITE}... these wagons belong to another company
 STR_ERROR_RAIL_SHARING_NO_DETACH                                :{WHITE}... the owner of these tracks does not let you detach wagons here
 STR_NEWS_RAIL_SHARING_TRAIN_SOLD                                :{BIG_FONT}{BLACK}Train {COMMA} sold: three months on the tracks of {COMPANY} without leave

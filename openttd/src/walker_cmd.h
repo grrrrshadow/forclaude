@@ -38,6 +38,20 @@ Money WalkerNursePrice();
 struct CompanyProperties;
 bool WalkerInsured(const PlayerWalker &w);
 CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name);
+CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapon, uint8_t share);
+uint PlayerHitDamage(WalkerItem weapon);
+double PlayerHitReachM(WalkerItem weapon);
+void HurtLocalSpectator(uint damage);
+
+/** How often a client may hit another player at most, milliseconds (the server drops faster ones). */
+static constexpr uint64_t NETWORK_HIT_MS = 150;
+
+/** The setting of fights between the players (economy.walker_combat). */
+enum WalkerCombat : uint8_t {
+	WALKER_COMBAT_FORBIDDEN = 0, ///< never
+	WALKER_COMBAT_CHALLENGE = 1, ///< only after a challenge (not yet: as forbidden)
+	WALKER_COMBAT_ANYTIME = 2,   ///< any time
+};
 
 /* The walker's health insurance (the player, 28. and 31. 10.: "the nurses will sell a monthly health insurance before
  * the church"; the price "is all the same to me"; "+10 every 3 s, yes"). */
@@ -64,5 +78,6 @@ DEF_CMD_TRAIT(Commands::HealWalkerByNurse, CmdHealWalkerByNurse, {}, CommandType
 DEF_CMD_TRAIT(Commands::PitchWalkerTent, CmdPitchWalkerTent, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::StrikeWalkerTent, CmdStrikeWalkerTent, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::ClaimWalker, CmdClaimWalker, {}, CommandType::OtherManagement)
+DEF_CMD_TRAIT(Commands::HitPlayer, CmdHitPlayer, {}, CommandType::OtherManagement)
 
 #endif /* WALKER_CMD_H */

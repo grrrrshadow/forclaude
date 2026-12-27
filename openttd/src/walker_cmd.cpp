@@ -370,6 +370,69 @@ CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name)
 	return CommandCost();
 }
 
+/** How much health a blow or a hit of a weapon takes of another player's walker (of WALKER_HEALTH_MAX); 0 not a weapon. */
+uint PlayerHitDamage(WalkerItem weapon)
+{
+	switch (weapon) {
+		case WalkerItem::Hammer: return 10;
+		case WalkerItem::Sword: return 15;
+		case WalkerItem::TwoHandedSword: return 20;
+		case WalkerItem::WarHammer: return 20;
+		case WalkerItem::Pitchfork: return 12;
+		case WalkerItem::MineHammer: return 40;
+		case WalkerItem::Bow: return 20;
+		case WalkerItem::Crossbow: return 30;
+		case WalkerItem::MachineGun: return 8;
+		case WalkerItem::RocketLauncher: return 70;
+		default: return 0;
+	}
+}
+
+/** How far a weapon reaches another player at most, metres, as the server checks it (the walkers as last heard of, so some more). */
+double PlayerHitReachM(WalkerItem weapon)
+{
+	switch (weapon) {
+		case WalkerItem::Hammer: case WalkerItem::Sword: case WalkerItem::TwoHandedSword:
+		case WalkerItem::WarHammer: case WalkerItem::Pitchfork: case WalkerItem::MineHammer: return 6.0;
+		case WalkerItem::Bow: case WalkerItem::Crossbow: return 250.0;
+		case WalkerItem::MachineGun: return 300.0;
+		case WalkerItem::RocketLauncher: return 400.0;
+		default: return 0.0;
+	}
+}
+
+/**
+ * The walker hits another player's walker (the player, 27. 12.: "mlatěj se navzajem kladivem dlouho, furt maj 100%
+ * života"): the shooter's or the swinger's own picture tells whom it hit, the server lets it through only as near as
+ * the weapon reaches (network_server.cpp), the damage is the weapon's (PlayerHitDamage()). Players of one company too
+ * (the player: "můžou se mlátit i hráči jedné firmy"). A spectator hit has no walker of the game: its own computer
+ * takes the health of it (HurtLocalSpectator()); killed it is only back on the map, no grave, not counted.
+ * @param flags operation to perform
+ * @param target the client hit
+ * @param weapon what hit it
+ * @param share of the weapon's damage, percent (a rocket's blast further from its middle less)
+ * @return nothing, or an error: fights forbidden, no such weapon carried, itself
+ */
+CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapon, uint8_t share)
+{
+	if (_settings_game.economy.walker_combat != WALKER_COMBAT_ANYTIME) return CMD_ERROR;
+	PlayerWalker *w = CommandWalker();
+	if (w == nullptr || weapon >= WalkerItem::End || w->walker_health == 0 || w->walker_items[to_underlying(weapon)] == 0) return CMD_ERROR;
+	const uint damage = PlayerHitDamage(weapon) * std::min<uint>(share, 100) / 100;
+	const ClientID to = static_cast<ClientID>(target);
+	if (damage == 0 || to == CurrentCommandClient() || to == ClientID::Invalid) return CMD_ERROR;
+	if (flags.Test(DoCommandFlag::Execute)) {
+		if (PlayerWalker *t = WalkerOfClient(to); t != nullptr) {
+			t->walker_health = static_cast<uint8_t>(t->walker_health > damage ? t->walker_health - damage : 0);
+			InvalidateWindowData(WindowClass::FirstPerson, 0);
+			InvalidateWindowData(WindowClass::WalkerInventory, 0);
+		} else if (to == OwnClientID()) {
+			HurtLocalSpectator(damage);
+		}
+	}
+	return CommandCost();
+}
+
 /**
  * The walker of the view from the first person back, after it had no health left: the view opened again.
  * @param flags operation to perform

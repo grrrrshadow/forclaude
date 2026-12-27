@@ -978,6 +978,7 @@ SettingsContainer &GetSettingsTree()
 			vehicles->Add(new SettingEntry("vehicle.object_original_size"));
 			/* Shared tracks between companies: with the vehicles, not the AI (the player, 26. 12.: "dej to k dopravním prostředkum"). */
 			vehicles->Add(new SettingEntry("economy.rail_sharing"));
+			vehicles->Add(new SettingEntry("economy.walker_combat"));
 			SettingsPage *physics = vehicles->Add(new SettingsPage(STR_CONFIG_SETTING_VEHICLES_PHYSICS));
 			{
 				physics->Add(new SettingEntry("vehicle.train_acceleration_model"));
