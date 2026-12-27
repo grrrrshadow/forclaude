@@ -733,6 +733,8 @@ struct EconomySettings {
 	bool give_money; ///< allow giving other companies money
 	bool rail_sharing; ///< trains may on the tracks of the companies that let them (rail_sharing.h)
 	uint8_t walker_combat; ///< whether the players' walkers may fight each other (WalkerCombat, walker_inventory.h)
+	bool cheat_iddqd; ///< a network game: the cheat iddqd allowed by the administrator (a single player game always)
+	bool cheat_miluju_karla; ///< a network game: the cheat "miluju karla" allowed by the administrator (a single player game always)
 	bool mod_road_rebuild; ///< roadworks remove unnecessary RoadBits
 	bool multiple_industry_per_town; ///< allow many industries of the same type per town
 	uint8_t town_growth_rate; ///< town growth rate

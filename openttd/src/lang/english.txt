@@ -1617,6 +1617,10 @@ STR_CONFIG_SETTING_WALKER_COMBAT_HELPTEXT                       :Whether the pla
 STR_CONFIG_SETTING_WALKER_COMBAT_FORBIDDEN                      :Forbidden
 STR_CONFIG_SETTING_WALKER_COMBAT_CHALLENGE                      :On a challenge
 STR_CONFIG_SETTING_WALKER_COMBAT_ANYTIME                        :Any time
+STR_CONFIG_SETTING_CHEAT_IDDQD                                  :Cheat iddqd in a network game: {STRING2}
+STR_CONFIG_SETTING_CHEAT_IDDQD_HELPTEXT                         :Whether the players may type iddqd at the console in a network game: every weapon and full ammunition for their walker. In a single player game always. The server's administrator may change it while the game runs
+STR_CONFIG_SETTING_CHEAT_MILUJU_KARLA                           :Cheat "miluju karla" in a network game: {STRING2}
+STR_CONFIG_SETTING_CHEAT_MILUJU_KARLA_HELPTEXT                  :Whether the players may type "miluju karla" at the console in a network game: the state of the industries' buildings and the aircraft's weapons. In a single player game always. Switched off, it goes off for everybody
 STR_ERROR_RAIL_SHARING_FOREIGN_WAGONS                           :{WHITE}... these wagons belong to another company
 STR_ERROR_RAIL_SHARING_NO_DETACH                                :{WHITE}... the owner of these tracks does not let you detach wagons here
 STR_NEWS_RAIL_SHARING_TRAIN_SOLD                                :{BIG_FONT}{BLACK}Train {COMMA} sold: three months on the tracks of {COMPANY} without leave

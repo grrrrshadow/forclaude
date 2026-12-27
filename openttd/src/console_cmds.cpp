@@ -2933,6 +2933,16 @@ static bool ConTestSmoke(std::span<std::string_view> argv)
  * seeing exactly what they saw.
  * @copydoc IConsoleCmdProc
  */
+static void IndustryHealthShown();
+
+/** The administrator changed economy.cheat_miluju_karla: forbidden in a network game, it goes off for everybody. */
+void CheatMilujuKarlaChanged()
+{
+	if (!_networking || _settings_game.economy.cheat_miluju_karla || !_show_industry_health) return;
+	_show_industry_health = false;
+	IndustryHealthShown();
+}
+
 static bool ConIndustryHealth(std::span<std::string_view> argv)
 {
 	if (argv.empty()) return true;
@@ -2943,6 +2953,11 @@ static bool ConIndustryHealth(std::span<std::string_view> argv)
 		return true;
 	}
 
+	/* A network game: as the server's administrator allows it (economy.cheat_miluju_karla). */
+	if (_networking && !_settings_game.economy.cheat_miluju_karla) {
+		IConsolePrint(CC_ERROR, "miluju karla: in a network game only when the server's administrator allows it (settings: Cheat \"miluju karla\" in a network game).");
+		return true;
+	}
 	/* The switch itself follows the name: "miluju karla on". */
 	if (argv.size() > first) {
 		if (argv[first] == "on" || argv[first] == "1") {
@@ -2955,7 +2970,14 @@ static bool ConIndustryHealth(std::span<std::string_view> argv)
 	} else {
 		_show_industry_health = !_show_industry_health;
 	}
+	IndustryHealthShown();
+	IConsolePrint(CC_DEFAULT, "Stav budovy prumyslu je ted {}.", _show_industry_health ? "videt" : "schovany");
+	return true;
+}
 
+/** The windows and the aircraft as _show_industry_health says now. */
+static void IndustryHealthShown()
+{
 	/* The industry windows that are already open pick it up on their next
 	 * painting: the panel measures what it drew and grows or shrinks by
 	 * itself. */
@@ -2970,9 +2992,6 @@ static bool ConIndustryHealth(std::span<std::string_view> argv)
 	extern void RefreshAircraftLooks();
 	RefreshAircraftLooks();
 	MarkWholeScreenDirty();
-
-	IConsolePrint(CC_DEFAULT, "Stav budovy prumyslu je ted {}.", _show_industry_health ? "videt" : "schovany");
-	return true;
 }
 
 /**
@@ -7239,14 +7258,19 @@ static bool ConIddqd(std::span<std::string_view> argv)
 		IConsolePrint(CC_ERROR, "iddqd: only in a game, as a company.");
 		return true;
 	}
-	if (_networking) {
-		IConsolePrint(CC_ERROR, "iddqd: only in a single player game.");
+	if (_networking && !_settings_game.economy.cheat_iddqd) {
+		IConsolePrint(CC_ERROR, "iddqd: in a network game only when the server's administrator allows it (settings: Cheat iddqd in a network game).");
+		return true;
+	}
+	const PlayerWalker *w = LocalWalker();
+	if (w == nullptr) {
+		IConsolePrint(CC_ERROR, "iddqd: no walker of yours yet.");
 		return true;
 	}
 	std::string given;
 	for (uint8_t i = 0; i < to_underlying(WalkerItem::End); i++) {
 		const WalkerItem item = static_cast<WalkerItem>(i);
-		const uint16_t now = c->walker_items[i], after = WalkerCheatCount(item, now, WALKER_AMMUNITION_FULL);
+		const uint16_t now = w->walker_items[i], after = WalkerCheatCount(item, now, WALKER_AMMUNITION_FULL);
 		if (after > now) given += fmt::format("{}{} +{}", given.empty() ? "" : ", ", GetString(GetWalkerItemSpec(item).name), after - now);
 	}
 	if (given.empty()) {
@@ -21210,7 +21234,8 @@ void IConsoleStdLibRegister()
 	for (auto &[name, cmd] : IConsole::Commands()) {
 		/* 'teststav' only reads and says: allowed in a network game too (the server's console, through its interface). */
 		if (name == "teststav" || name == "testadmin") continue; // testadmin: the admin window exists only in a network game
-		const bool rig = name.starts_with("test") || name == "mmm" || name == "cztr_test" || name == "legacyimport" || name == "iddqd";
+		/* iddqd: in a network game as the administrator allows it (economy.cheat_iddqd, ConIddqd()). */
+		const bool rig = name.starts_with("test") || name == "mmm" || name == "cztr_test" || name == "legacyimport";
 		if (rig && cmd.hook == nullptr) cmd.hook = ConHookNoNetwork;
 	}
 	/* The test of a network game: by the commands of the network only, as the player's clicks (mp_test.cpp). */

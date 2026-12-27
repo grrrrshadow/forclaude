@@ -159,7 +159,7 @@ constexpr bool IsWalkerFishItem(WalkerItem item)
 /** What a thing of the inventory is. */
 struct WalkerItemSpec {
 	StringID name;    ///< its name
-	int64_t price;    ///< what it costs, base currency before inflation; 0 not sold
+	int64_t price;    ///< what it costs (a pack of WalkerItemPack()), base currency before inflation; 0 not sold
 	uint8_t heal;     ///< the health it gives used, 0 not usable
 	WalkerItemKind kind; ///< a weapon, ammunition or a thing
 	CargoLabel cargo{};  ///< the cargo of the game it is too (the player, 21. 10.: "use the cargo codes in the inventory if it is a cargo"; not shown), none 0
@@ -168,6 +168,7 @@ struct WalkerItemSpec {
 const WalkerItemSpec &GetWalkerItemSpec(WalkerItem item);
 bool IsWalkerItemSoldAt(WalkerItem item, TileIndex tile);
 Money WalkerItemPrice(WalkerItem item);
+uint16_t WalkerItemPack(WalkerItem item);
 StringID WalkerShopName(TileIndex tile);
 uint16_t WalkerCheatCount(WalkerItem item, uint16_t carried, uint16_t quiver);
 

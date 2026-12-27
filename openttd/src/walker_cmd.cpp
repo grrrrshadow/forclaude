@@ -54,17 +54,17 @@ static const WalkerItemSpec _walker_items[] = {
 	{STR_WALKER_ITEM_MARIJUANA, 15, 25, WalkerItemKind::Thing, CT_MARIJUANA},
 	{STR_WALKER_ITEM_GOODS, 40, 0, WalkerItemKind::Thing, CT_GOODS},
 	{STR_WALKER_ITEM_BOW, 0, 0, WalkerItemKind::Weapon},
-	{STR_WALKER_ITEM_ARROWS, 0, 0, WalkerItemKind::Ammunition},
+	{STR_WALKER_ITEM_ARROWS, 10, 0, WalkerItemKind::Ammunition},
 	{STR_WALKER_ITEM_CROSSBOW, 0, 0, WalkerItemKind::Weapon},
-	{STR_WALKER_ITEM_BOLTS, 0, 0, WalkerItemKind::Ammunition},
+	{STR_WALKER_ITEM_BOLTS, 10, 0, WalkerItemKind::Ammunition},
 	{STR_WALKER_ITEM_SWORD, 0, 0, WalkerItemKind::Weapon},
 	{STR_WALKER_ITEM_TWO_HANDED_SWORD, 0, 0, WalkerItemKind::Weapon},
 	{STR_WALKER_ITEM_TORCH, 2, 0, WalkerItemKind::Light},
 	{STR_WALKER_ITEM_LANTERN, 12, 0, WalkerItemKind::Light},
 	{STR_WALKER_ITEM_MACHINE_GUN, 0, 0, WalkerItemKind::Weapon},
-	{STR_WALKER_ITEM_BULLETS, 0, 0, WalkerItemKind::Ammunition},
+	{STR_WALKER_ITEM_BULLETS, 10, 0, WalkerItemKind::Ammunition},
 	{STR_WALKER_ITEM_ROCKET_LAUNCHER, 0, 0, WalkerItemKind::Weapon},
-	{STR_WALKER_ITEM_ROCKETS, 0, 0, WalkerItemKind::Ammunition},
+	{STR_WALKER_ITEM_ROCKETS, 40, 0, WalkerItemKind::Ammunition},
 	{STR_WALKER_ITEM_MUSHROOMS, 0, 8, WalkerItemKind::Thing, CargoLabel{'MUSH'}},
 	{STR_WALKER_ITEM_SEEDLING, 8, 0, WalkerItemKind::Thing},
 	{STR_WALKER_ITEM_HAY, 0, 0, WalkerItemKind::Thing, CT_HEMP_FIBRE},
@@ -89,6 +89,17 @@ const WalkerItemSpec &GetWalkerItemSpec(WalkerItem item)
 {
 	assert(item < WalkerItem::End);
 	return _walker_items[to_underlying(item)];
+}
+
+/** How many of a thing one buys at once (WalkerItemSpec::price is theirs): the arrows and the bolts by ten, the bullets by fifty. */
+uint16_t WalkerItemPack(WalkerItem item)
+{
+	switch (item) {
+		case WalkerItem::Arrows:
+		case WalkerItem::Bolts: return 10;
+		case WalkerItem::Bullets: return 50;
+		default: return 1;
+	}
 }
 
 /** What a thing costs now: its price, with the inflation of the game. */
@@ -135,7 +146,12 @@ bool IsWalkerItemSoldAt(WalkerItem item, TileIndex tile)
 		case WalkerItem::Torch:
 		case WalkerItem::Lantern:
 		case WalkerItem::PaperLantern:
-		case WalkerItem::IronLantern: return IsShopHouse(tile);
+		case WalkerItem::IronLantern:
+		/* The ammunition too (the player, 27. 12.: "prodej v obchodě ano" -- no rockets left in a network game). */
+		case WalkerItem::Arrows:
+		case WalkerItem::Bolts:
+		case WalkerItem::Bullets:
+		case WalkerItem::Rockets: return IsShopHouse(tile);
 		default: return false;
 	}
 }
@@ -169,7 +185,8 @@ CommandCost CmdBuyWalkerItem(DoCommandFlags flags, TileIndex tile, WalkerItem it
 	if (w->walker_items[to_underlying(item)] >= WALKER_ITEM_MAX) return CommandCost(STR_ERROR_WALKER_CARRIES_TOO_MANY);
 	CommandCost cost(ExpensesType::Other, WalkerItemPrice(item));
 	if (flags.Test(DoCommandFlag::Execute)) {
-		w->walker_items[to_underlying(item)]++;
+		uint16_t &n = w->walker_items[to_underlying(item)];
+		n = static_cast<uint16_t>(std::min<uint>(WALKER_ITEM_MAX, n + WalkerItemPack(item)));
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
 	}
@@ -531,7 +548,7 @@ CommandCost CmdWalkerCheat(DoCommandFlags flags, uint16_t quiver)
 	if (c == nullptr || w == nullptr || quiver > WALKER_ITEM_MAX) return CMD_ERROR;
 	/* A cheat of a single player game (iddqd): in a network game refused by the command itself, on every computer
 	 * the same, not only by the console of the one who asks -- a changed client could send it all the same. */
-	if (_networking) return CMD_ERROR;
+	if (_networking && !_settings_game.economy.cheat_iddqd) return CMD_ERROR;
 	if (flags.Test(DoCommandFlag::Execute)) {
 		for (uint8_t i = 0; i < to_underlying(WalkerItem::End); i++) {
 			w->walker_items[i] = WalkerCheatCount(static_cast<WalkerItem>(i), w->walker_items[i], quiver);

@@ -1725,6 +1725,10 @@ STR_CONFIG_SETTING_WALKER_COMBAT_HELPTEXT                       :Zda si chodci h
 STR_CONFIG_SETTING_WALKER_COMBAT_FORBIDDEN                      :zakázané
 STR_CONFIG_SETTING_WALKER_COMBAT_CHALLENGE                      :na vyzvání
 STR_CONFIG_SETTING_WALKER_COMBAT_ANYTIME                        :kdykoli
+STR_CONFIG_SETTING_CHEAT_IDDQD                                  :Cheat iddqd ve hře po síti: {STRING}
+STR_CONFIG_SETTING_CHEAT_IDDQD_HELPTEXT                         :Zda hráči smějí ve hře po síti napsat do konzole iddqd: všechny zbraně a plné náboje pro svého chodce. Ve hře jednoho hráče vždy. Správce serveru to může měnit za chodu hry
+STR_CONFIG_SETTING_CHEAT_MILUJU_KARLA                           :Cheat „miluju karla“ ve hře po síti: {STRING}
+STR_CONFIG_SETTING_CHEAT_MILUJU_KARLA_HELPTEXT                  :Zda hráči smějí ve hře po síti napsat do konzole „miluju karla“: stav budov průmyslu a zbraně letadel. Ve hře jednoho hráče vždy. Vypnutím zmizí všem
 STR_ERROR_RAIL_SHARING_FOREIGN_WAGONS                           :{WHITE}... tyto vagony patří jiné společnosti
 STR_ERROR_RAIL_SHARING_NO_DETACH                                :{WHITE}... majitel těchto kolejí ti tu nedovolil odpojovat vagony
 STR_NEWS_RAIL_SHARING_TRAIN_SOLD                                :{BIG_FONT}{BLACK}Vlak {COMMA} prodán: tři měsíce na kolejích {COMPANY} bez povolení

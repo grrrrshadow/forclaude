@@ -360,7 +360,8 @@ struct WalkerInventoryWindow : Window {
 			return;
 		}
 		auto sale = [&](WalkerItem item) {
-			DrawString(ir.left + 8, ir.right, y, GetWalkerItemSpec(item).name, TextColour::White);
+			const uint16_t pack = WalkerItemPack(item);
+			DrawString(ir.left + 8, ir.right, y, pack > 1 ? fmt::format("{} ×{}", GetString(GetWalkerItemSpec(item).name), pack) : GetString(GetWalkerItemSpec(item).name), TextColour::White);
 			DrawString(ir.left, ir.right, y, GetString(STR_WALKER_BUY, WalkerItemPrice(item)), TextColour::Green, AlignmentH::End);
 			this->lines.push_back({y, y + lh, item, LineDoes::Buy});
 			y += lh;

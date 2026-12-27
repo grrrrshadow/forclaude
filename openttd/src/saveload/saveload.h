@@ -445,6 +445,7 @@ enum class SaveLoadVersion : uint16_t {
 	RailSharing, ///< Saveload version: 390\n Tracks shared between companies: who may on the company's tracks, who may detach wagons at its stations, when it was taken back (CompanyProperties::rail_sharing_*, economy.rail_sharing).
 
 	WalkerCombat, ///< Saveload version: 391\n Fights between the players' walkers: forbidden, on a challenge, or any time (economy.walker_combat).
+	WalkerCheats, ///< Saveload version: 392\n The cheats a network game's administrator allows: iddqd and "miluju karla" (economy.cheat_iddqd, economy.cheat_miluju_karla).
 
 	MaxVersion, ///< Highest possible saveload version.
 };

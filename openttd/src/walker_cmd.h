@@ -67,7 +67,7 @@ DEF_CMD_TRAIT(Commands::ShootWalkerItem, CmdShootWalkerItem, {}, CommandType::Ot
 DEF_CMD_TRAIT(Commands::FeedWalkerItem, CmdFeedWalkerItem, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::HurtWalker, CmdHurtWalker, CommandFlag::Location, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::ReviveWalker, CmdReviveWalker, CommandFlag::Location, CommandType::OtherManagement)
-DEF_CMD_TRAIT(Commands::WalkerCheat, CmdWalkerCheat, CommandFlag::Offline, CommandType::Cheat)
+DEF_CMD_TRAIT(Commands::WalkerCheat, CmdWalkerCheat, {}, CommandType::Cheat)
 DEF_CMD_TRAIT(Commands::BuyWalkerPet, CmdBuyWalkerPet, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::PickWalkerItem, CmdPickWalkerItem, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::PickWalkerMushroom, CmdPickWalkerMushroom, {}, CommandType::OtherManagement)

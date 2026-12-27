@@ -306,7 +306,7 @@ bool ConMpTest(std::span<std::string_view> argv)
 		/* The players' own walkers (PlayerWalker): whose, of which company, who plays it, its health, its mushrooms. */
 		std::string list;
 		for (const PlayerWalker &w : _player_walkers) {
-			list += fmt::format(" [{} firma {} klient {} zdravi {} houby {}]", w.name, w.company.base(), to_underlying(w.client), w.walker_health, w.walker_items[to_underlying(WalkerItem::Mushrooms)]);
+			list += fmt::format(" [{} firma {} klient {} zdravi {} houby {} rakety {}]", w.name, w.company.base(), to_underlying(w.client), w.walker_health, w.walker_items[to_underlying(WalkerItem::Mushrooms)], w.walker_items[to_underlying(WalkerItem::Rockets)]);
 		}
 		const PlayerWalker *own = LocalWalker();
 		Say("mptest: chodci {} muj {} firma {}{}", _player_walkers.size(), own == nullptr ? std::string("-") : own->name, _local_company.base(), list);
