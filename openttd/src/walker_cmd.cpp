@@ -587,6 +587,9 @@ CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
 					Command<Commands::SetRailSharing>::Do(DoCommandFlag::Execute, to, true, c->rail_sharing_detach.Test(to));
 					cur_company.Restore();
 				}
+				/* The red window as always (the player, 28. 12.: "po podání ruky zobrazime zprávu \"sdílení kolejí
+				 * zapnuto\" muže to být to červené okno"). */
+				if (mine) ShowErrorMessage(GetEncodedString(STR_WALKER_MEET_SHARING_ON), {}, WarningLevel::Info);
 			}
 			break;
 		}

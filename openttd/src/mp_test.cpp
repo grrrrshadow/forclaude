@@ -407,7 +407,7 @@ bool ConMpTest(std::span<std::string_view> argv)
 				if (o != c) share += fmt::format(" firma{}:{}{}", o->index.base(), c->rail_sharing_allowed.Test(o->index) ? "pusti" : "ne", o->rail_sharing_allowed.Test(c->index) ? "/pusten" : "/nepusten");
 			}
 		}
-		Say("mptest: setkani {} okno {} {}{} sdileni{} (nastaveni {} boj {})", argv.size() >= 3 ? std::string(argv[2]) : std::string("-"), FindWindowByClass(WindowClass::WalkerMeet) != nullptr ? "ano" : "ne", done, list, share, _settings_game.economy.rail_sharing, _settings_game.economy.walker_combat);
+		Say("mptest: setkani {} okno {} {}{} sdileni{} (nastaveni {} boj {}) zprava {}", argv.size() >= 3 ? std::string(argv[2]) : std::string("-"), FindWindowByClass(WindowClass::WalkerMeet) != nullptr ? "ano" : "ne", done, list, share, _settings_game.economy.rail_sharing, _settings_game.economy.walker_combat, FindWindowByClass(WindowClass::ErrorMessage) != nullptr ? "ano" : "ne");
 		return true;
 	}
 	if (what == "dej" && argv.size() >= 4) {
