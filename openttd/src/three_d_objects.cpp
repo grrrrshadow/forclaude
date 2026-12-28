@@ -15270,10 +15270,9 @@ bool ThreeDGroupShown(ThreeDGroup group)
  */
 const ThreeDObject *GetThreeDHouseObject(HouseID north_house, uint colour_slot, uint8_t theme)
 {
-	/* Kept as the first 3D of this game drew it, the boxes of its hand table, in memory of it (the player, 14. 10.:
-	 * "I am nostalgic, the white house of many storeys, tall, I would keep"): the tall office block. */
-	static constexpr HouseID KEPT_AS_HAND_TABLE[] = {0x1c};
-	if (std::ranges::find(KEPT_AS_HAND_TABLE, north_house) != std::end(KEPT_AS_HAND_TABLE)) return nullptr;
+	/* The tall office block 0x1C was kept as the boxes of its hand table in memory of the first 3D (the player, 14. 10.:
+	 * "I am nostalgic, the white house of many storeys, tall, I would keep") till 28. 12.: now our own towers (the
+	 * player: "tyto domy už mužem nahradit 3D domama"). */
 	/* The original houses of OpenTTD wanted instead, there (ThreeDGroupShown()): no house is a 3D object. */
 	if (!ThreeDGroupShown(ThreeDGroup::Houses)) return nullptr;
 	if (!_three_d_objects_read) ReadThreeDObjects();
