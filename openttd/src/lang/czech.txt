@@ -2532,7 +2532,7 @@ STR_COMPANY_VIEW_WALKER_FIGURE_TOOLTIP                          :{BLACK}Jak tvou
 STR_ERROR_WALKER_CAN_T_GIVE                                     :Nelze dát
 STR_ERROR_WALKER_GIVE_FULL                                      :Druhý hráč už víc neunese
 STR_WALKER_MEET_CAPTION                                         :Setkání: {STRING}
-STR_WALKER_MEET_TEXT                                            :Vrazili jste do sebe. Co teď? (pravé tlačítko: nic)
+STR_WALKER_MEET_TEXT                                            :Potkali jste se. Co teď? (pravé tlačítko: nic)
 STR_WALKER_MEET_HANDSHAKE                                       :Podat ruku
 STR_WALKER_MEET_HANDSHAKE_THEIRS                                :{GREEN}Podat ruku
 STR_WALKER_MEET_HANDSHAKE_TOOLTIP                               :Oba podáte ruku: vaše firmy budou sdílet koleje

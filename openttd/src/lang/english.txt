@@ -2424,7 +2424,7 @@ STR_COMPANY_VIEW_WALKER_FIGURE_TOOLTIP                          :{BLACK}How the 
 STR_ERROR_WALKER_CAN_T_GIVE                                     :Can't give it
 STR_ERROR_WALKER_GIVE_FULL                                      :The other player can carry no more of it
 STR_WALKER_MEET_CAPTION                                         :Meeting: {RAW_STRING}
-STR_WALKER_MEET_TEXT                                            :You bumped into each other. What now? (right click: nothing)
+STR_WALKER_MEET_TEXT                                            :You have met. What now? (right click: nothing)
 STR_WALKER_MEET_HANDSHAKE                                       :Shake hands
 STR_WALKER_MEET_HANDSHAKE_THEIRS                                :{GREEN}Shake hands
 STR_WALKER_MEET_HANDSHAKE_TOOLTIP                               :Both shake hands: your companies share their tracks
