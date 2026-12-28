@@ -173,6 +173,7 @@ extern bool _draw_fences; ///< clear_cmd.cpp: the fences of fields and rails, of
 #include "table/string_colours.h"
 
 #include "frame_diary.h"
+#include "network/network_walkers.h"
 
 #include "safeguards.h"
 
@@ -1711,6 +1712,68 @@ static void ViewportAddStationStrings(DrawPixelInfo *dpi, const std::vector<cons
 	}
 }
 
+/**
+ * The other players' names over where they are in the view from above (the player, 28. 12.: "když hráč je ve first
+ * person tak druhý hráč ho při pohledu shora nevidí, můžeš ho zvýraznit třeba tím jménem nad postavou? velikost písma
+ * by se chovala stejně jako písmo názvu města, jména stanic"): a sign of the town's kind in its company's colour, moved
+ * as its walker is heard of (UpdatePlayerSign()).
+ */
+struct PlayerSign {
+	ViewportSign sign;
+	CompanyID company = CompanyID::Invalid();
+	std::string name;
+};
+static std::map<ClientID, PlayerSign> _player_signs;
+
+/**
+ * A player's walker heard of (network_walkers.cpp): its name over its head in the view from above, or gone.
+ * @param client whose
+ * @param x,y,z where it stands, world units and units of height
+ * @param company its company
+ * @param name its name, empty: gone
+ */
+void UpdatePlayerSign(ClientID client, double x, double y, double z, CompanyID company, std::string_view name)
+{
+	if (name.empty()) {
+		auto it = _player_signs.find(client);
+		if (it == _player_signs.end()) return;
+		if (it->second.sign.width_normal != 0) it->second.sign.MarkDirty();
+		_player_signs.erase(it);
+		return;
+	}
+	PlayerSign &ps = _player_signs[client];
+	const Point pt = RemapCoords(static_cast<int>(x), static_cast<int>(y), static_cast<int>(z + 2.2 * OBJECT_HEIGHT_PER_METRE));
+	const int top = pt.y - ScaleByZoom(WidgetDimensions::scaled.fullbevel.top + GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.fullbevel.bottom, ZoomLevel::Normal);
+	if (ps.name == name && ps.company == company && ps.sign.center == pt.x && ps.sign.top == top) return;
+	ps.name = std::string(name);
+	ps.company = company;
+	ps.sign.UpdatePosition(pt.x, top, ps.name);
+}
+
+/** The players' names gone (the network game left). */
+void ClearPlayerSigns()
+{
+	for (auto &[client, ps] : _player_signs) {
+		if (ps.sign.width_normal != 0) ps.sign.MarkDirty();
+	}
+	_player_signs.clear();
+}
+
+static void ViewportAddPlayerStrings(DrawPixelInfo *dpi, bool small)
+{
+	ViewportStringFlags flags{ViewportStringFlag::ColourRect};
+	if (small) flags.Set(ViewportStringFlag::Small);
+	for (const auto &[client, ps] : _player_signs) {
+		/* Not heard of for long: gone from the others' pictures (NETWORK_WALKER_GONE_MS). */
+		NetworkWalkerState st;
+		auto rw = std::ranges::find(NetworkRemoteWalkers(), client, &NetworkRemoteWalker::client_id);
+		if (rw == NetworkRemoteWalkers().end() || !NetworkRemoteWalkerNow(*rw, st)) continue;
+		std::string *str = ViewportAddString(dpi, &ps.sign, flags, Company::IsValidID(ps.company) ? _company_colours[ps.company] : Colours::Grey);
+		if (str == nullptr) continue;
+		*str = GetString(STR_JUST_RAW_STRING, ps.name);
+	}
+}
+
 static void ViewportAddKdtreeSigns(DrawPixelInfo *dpi)
 {
 	Rect search_rect{ dpi->left, dpi->top, dpi->left + dpi->width, dpi->top + dpi->height };
@@ -1787,6 +1850,7 @@ static void ViewportAddKdtreeSigns(DrawPixelInfo *dpi)
 
 	/* Layering order (bottom to top): Town names, signs, stations */
 	ViewportAddTownStrings(dpi, towns, small);
+	if (_game_mode != GameMode::Menu) ViewportAddPlayerStrings(dpi, small);
 
 	/* Do not draw signs nor station names if they are set invisible */
 	if (IsInvisibilitySet(TransparencyOption::Signs)) return;

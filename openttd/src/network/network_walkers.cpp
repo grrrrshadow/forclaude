@@ -135,9 +135,16 @@ void NetworkSendOwnWalkerGone()
 	}
 }
 
+void UpdatePlayerSign(ClientID client, double x, double y, double z, CompanyID company, std::string_view name);
+void ClearPlayerSigns();
+
 void NetworkRemoteWalkerHeard(ClientID client_id, const NetworkWalkerState &state)
 {
 	if (client_id == _network_own_client_id) return;
+	/* Its name over it in the view from above (viewport.cpp), its walker's company's colour. */
+	if (const PlayerWalker *pw = WalkerOfClient(client_id); pw != nullptr) {
+		UpdatePlayerSign(client_id, state.x, state.y, state.z, pw->company, NetworkWalkerName(client_id));
+	}
 	uint64_t now = NowMs();
 	for (NetworkRemoteWalker &w : _remote_walkers) {
 		if (w.client_id != client_id) continue;
@@ -153,11 +160,13 @@ void NetworkRemoteWalkerHeard(ClientID client_id, const NetworkWalkerState &stat
 
 void NetworkRemoteWalkerGone(ClientID client_id)
 {
+	UpdatePlayerSign(client_id, 0, 0, 0, CompanyID::Invalid(), {});
 	std::erase_if(_remote_walkers, [client_id](const NetworkRemoteWalker &w) { return w.client_id == client_id; });
 }
 
 void NetworkClearRemoteWalkers()
 {
+	ClearPlayerSigns();
 	_remote_walkers.clear();
 }
 
