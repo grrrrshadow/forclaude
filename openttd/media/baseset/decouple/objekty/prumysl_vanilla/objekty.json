@@ -247,6 +247,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "pv_hala_mala_maska_podhled.png",
+    "zacatek": 147,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    }
   ],
@@ -284,6 +316,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "pv_hala_pilova_maska_podhled.png",
+    "zacatek": 147,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    }
   ],
@@ -321,6 +385,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "pv_hala_sedlova_maska_podhled.png",
+    "zacatek": 147,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    }
   ],
@@ -547,6 +643,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "pv_kotelna_maska_podhled.png",
+    "zacatek": 148,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    }
   ],
@@ -584,6 +712,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "pv_kravin_maska_podhled.png",
+    "zacatek": 147,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    }
   ],
@@ -707,6 +867,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "pv_silo_maska_podhled.png",
+    "zacatek": 147,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    }
   ],
@@ -744,6 +936,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "pv_statek_maska_podhled.png",
+    "zacatek": 145,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    }
   ],
@@ -775,6 +999,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "pv_stodola_maska_podhled.png",
+    "zacatek": 147,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    }
   ],
@@ -819,6 +1075,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "pv_tezni_vez_maska_podhled.png",
+    "zacatek": 148,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    }
   ],
@@ -869,6 +1157,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "pv_valcovna_maska_podhled.png",
+    "zacatek": 147,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    }
   ],
