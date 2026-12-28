@@ -1,101 +1,5 @@
 [
  {
-  "soubor": "dum_1c_vysoky_0.glb",
-  "jmeno": "dum_1c_vysoky_0",
-  "druh": "dum",
-  "dlazdic_x": 1,
-  "dlazdic_y": 1,
-  "klima": "mirne",
-  "nahrazuje_house": 28,
-  "varianty": [
-   0,
-   1
-  ],
-  "autor": "grrrrf (dum_glb.py z ruční tabulky objemů hra/3d-z-obrazku/modely), textura OpenGFX 7.1 (OpenGFX team)",
-  "licence": "GPL-2.0 (textura odvozená z OpenGFX 7.1, geometrie vlastní)",
-  "poznamka": "Vysoký kancelářský blok, nižší (sprite 0x5ff, 32 m); varianty 2 a 3 (0x60f, 36 m) zůstávají; 10 trojúhelníků, textura 1024×512",
-  "dvere": [
-   {
-    "poloha": [
-     6.71,
-     13.3,
-     0.0
-    ],
-    "smer": [
-     0,
-     1
-    ],
-    "sirka": 1.5,
-    "odhad": true
-   }
-  ],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 32,
-   "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (760 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  },
-  "stisk": {
-   "x": [
-    1.0,
-    0.0
-   ],
-   "y": [
-    0.88038,
-    1.39413
-   ]
-  },
-  "okraje_poznamka": "zúženo pro uličky 3 m (domy/stisk_glb.py)"
- },
- {
-  "soubor": "dum_1c_vysoky_2.glb",
-  "jmeno": "dum_1c_vysoky_2",
-  "druh": "dum",
-  "dlazdic_x": 1,
-  "dlazdic_y": 1,
-  "klima": "mirne",
-  "nahrazuje_house": 28,
-  "varianty": [
-   2,
-   3
-  ],
-  "autor": "grrrrf (dum_glb.py z tabulky objemů hra/3d-z-obrazku/modely, nové tabulky auto_tabulka.py), textura OpenGFX 7.1 (OpenGFX team)",
-  "licence": "GPL-2.0 (textura odvozená z OpenGFX 7.1, geometrie vlastní)",
-  "poznamka": "Vysoký kancelářský blok, vyšší (sprite 0x60f), jeden kvádr; 14 trojúhelníků, textura 1024×1024",
-  "dvere": [
-   {
-    "poloha": [
-     7.4,
-     13.3,
-     0.0
-    ],
-    "smer": [
-     0,
-     1
-    ],
-    "sirka": 1.33,
-    "odhad": true
-   }
-  ],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 32,
-   "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (576 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  },
-  "stisk": {
-   "x": [
-    0.88589,
-    1.5
-   ],
-   "y": [
-    1.0,
-    -0.2975
-   ]
-  },
-  "okraje_poznamka": "zúženo pro uličky 3 m (domy/stisk_glb.py)"
- },
- {
   "soubor": "dum_03_kostel.glb",
   "jmeno": "dum_03_kostel",
   "druh": "dum",
@@ -8105,5 +8009,461 @@
   "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Obchodní středisko s modrou střechou (dům 0x28 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 11388 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 9.12 m"
+ },
+ {
+  "soubor": "dum_1c_vez_0.glb",
+  "jmeno": "dum_1c_vez_0",
+  "druh": "dum",
+  "dlazdic_x": 1,
+  "dlazdic_y": 1,
+  "klima": "mirne",
+  "nahrazuje_house": 28,
+  "varianty": [
+   0,
+   1
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_1c_vez_0_maska_strecha.png",
+    "zacatek": 94,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_1c_vez_0_maska_omitka.png",
+    "zacatek": 228,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "F2E6C8",
+     "DCDAD4",
+     "F4D2C4",
+     "E0ECFF",
+     "E4F0D8",
+     "E8C890",
+     "F0C8B0"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     10.37,
+     7.42,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.9
+   }
+  ],
+  "interier": true,
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "slunecnik_1b5d2db2",
+    "poloha": [
+     9.14,
+     3.627,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_175b81c4",
+    "poloha": [
+     9.14,
+     3.627,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_1b5d2db2",
+    "poloha": [
+     9.14,
+     7.594,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_bbbc6626",
+    "poloha": [
+     9.14,
+     7.594,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_1b5d2db2",
+    "poloha": [
+     6.481,
+     10.182,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_79897c14",
+    "poloha": [
+     6.481,
+     10.182,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_1b5d2db2",
+    "poloha": [
+     9.14,
+     11.562,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_d4a5015b",
+    "poloha": [
+     9.14,
+     11.562,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_8eb5ad25",
+    "poloha": [
+     4.986,
+     10.872,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_339b8a0e",
+    "poloha": [
+     4.986,
+     10.009,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_339b8a0e",
+    "poloha": [
+     4.986,
+     11.734,
+     73.842
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_ctverec_1096657d",
+    "poloha": [
+     12.294,
+     2.506,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_cee30955",
+    "poloha": [
+     12.294,
+     2.506,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_ctverec_1096657d",
+    "poloha": [
+     12.294,
+     12.079,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_cee30955",
+    "poloha": [
+     12.294,
+     12.079,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stojan_destniku_a0180099",
+    "poloha": [
+     10.619,
+     5.352,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lavicka_99914b93",
+    "poloha": [
+     2.294,
+     7.422,
+     0.0
+    ],
+    "otoceni": 90.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "strom_v1",
+    "poloha": [
+     2.327,
+     11.907,
+     0.0
+    ],
+    "otoceni": 7.0,
+    "meritko": 0.8571
+   },
+   {
+    "jmeno": "strom_v2",
+    "poloha": [
+     2.327,
+     2.937,
+     0.0
+    ],
+    "otoceni": 54.0,
+    "meritko": 0.7143
+   }
+  ],
+  "postavy": [
+   {
+    "postava": "college_girl_sedi",
+    "poloha": [
+     9.65,
+     3.63,
+     74.3
+    ],
+    "otoceni": 180,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí u stolku pod slunečníkem ve vyhlídkové kavárně na střeše"
+   }
+  ],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 105,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (1384 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Vysoká prosklená věž se zlutými parapety, myčem oken v gondole a vyhlídkovou kavárnou na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: vyhlídková kavárna na střeše: prosklený pavilon s nápisem VYHLÍDKA, čtyři slunečníky se stolky, obří slunečník nad dvěma lehátky, zábradlí, anténa a stožárek s červeným světlem pro letadla; na fasádě gondola s myčem oken (kbelík, stěrka na tyči, lana k jeřábkům na střeše); dole markýza nad vchodem, dva tržní slunečníky, stojan deštníků, lavička, lampy; 11840 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 79.63 m"
+ },
+ {
+  "soubor": "dum_1c_vez_2.glb",
+  "jmeno": "dum_1c_vez_2",
+  "druh": "dum",
+  "dlazdic_x": 1,
+  "dlazdic_y": 1,
+  "klima": "mirne",
+  "nahrazuje_house": 28,
+  "varianty": [
+   2,
+   3
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_1c_vez_2_maska_strecha.png",
+    "zacatek": 148,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_1c_vez_2_maska_omitka.png",
+    "zacatek": 197,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "F2E6C8",
+     "DCDAD4",
+     "F4D2C4",
+     "E0ECFF",
+     "E4F0D8",
+     "E8C890",
+     "F0C8B0"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     12.9,
+     8.13,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.49
+   }
+  ],
+  "interier": true,
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "slunecnik_17ff8687",
+    "poloha": [
+     10.31,
+     12.49,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_fa626ba4",
+    "poloha": [
+     9.156,
+     12.49,
+     0.06
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stojan_destniku_a0180099",
+    "poloha": [
+     13.119,
+     7.881,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_0f12a3e3",
+    "poloha": [
+     3.72,
+     2.384,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_9d842729",
+    "poloha": [
+     3.72,
+     2.384,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_0f12a3e3",
+    "poloha": [
+     7.015,
+     2.384,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_9d842729",
+    "poloha": [
+     7.015,
+     2.384,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lavicka_99914b93",
+    "poloha": [
+     12.698,
+     2.401,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "strom_v3",
+    "poloha": [
+     11.627,
+     2.235,
+     0.0
+    ],
+    "otoceni": 117.0,
+    "meritko": 0.7143
+   }
+  ],
+  "postavy": [
+   {
+    "postava": "college_girl_sedi",
+    "poloha": [
+     3.21,
+     2.23,
+     0.47
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí u stolku pod slunečníkem před věží"
+   }
+  ],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 208,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (2572 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Vysoká věž s barevnými lodžiemi, cestovní kanceláří ČEDOK v přízemí a neonem na sedlové střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: cestovní kancelář ČEDOK: pruhované markýzy, plakáty moře se sluncem ve výkladech, plážový slunečník a lehátko ve výkladu; barevná zábradlí lodžií, na nich se suší deštníky, květináče; neon ČEDOK s plachetkou na sedlové střeše, světlo pro letadla; dole dva slunečníky se stolky, stojan deštníků, lavička, strom; 34456 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 71.97 m"
  }
 ]
