@@ -556,7 +556,7 @@ CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
 			if (it == _walker_meetings.end() || !_settings_game.economy.rail_sharing || w->company == t->company || !Company::IsValidID(w->company) || !Company::IsValidID(t->company)) return CMD_ERROR;
 			break;
 		case WALKER_MEET_DUEL:
-			if (it == _walker_meetings.end() || _settings_game.economy.walker_combat != WALKER_COMBAT_CHALLENGE) return CMD_ERROR;
+			if (it == _walker_meetings.end() || _settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN) return CMD_ERROR;
 			break;
 	}
 	if (!flags.Test(DoCommandFlag::Execute)) return CommandCost();

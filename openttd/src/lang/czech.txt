@@ -2533,6 +2533,7 @@ STR_WALKER_MEET_HANDSHAKE_TOOLTIP                               :Oba podáte ruk
 STR_WALKER_MEET_DUEL                                            :Souboj
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Souboj
 STR_WALKER_MEET_DUEL_TOOLTIP                                    :Oba zvolíte souboj: můžete se mlátit, dokud jeden nepadne
+STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP                          :Souboje zakázal admin serveru (v okně Admin serveru: Souboje)
 STR_WALKER_MEET_CANCEL                                          :Nic
 STR_WALKER_MEET_CANCEL_TOOLTIP                                  :Zavře nabídku i druhému hráči
 STR_ERROR_WALKER_MEET_CANT                                      :To nejde
@@ -3226,6 +3227,8 @@ STR_SERVER_ADMIN_PAUSE_TOOLTIP                                  :Zastaví nebo p
 STR_SERVER_ADMIN_SHARING_ON                                     :Sdílení: zapnuto
 STR_SERVER_ADMIN_SHARING_OFF                                    :Sdílení: vypnuto
 STR_SERVER_ADMIN_SHARING_TOOLTIP                                :Zapne nebo vypne sdílení kolejí na serveru
+STR_SERVER_ADMIN_COMBAT                                         :Souboje: {STRING}
+STR_SERVER_ADMIN_COMBAT_TOOLTIP                                 :Souboje hráčů na serveru: zakázané, na vyzvání (oba v okně setkání zvolí souboj), nebo kdykoli
 STR_SERVER_ADMIN_KICK                                           :Vyhodit hráče
 STR_SERVER_ADMIN_KICK_TOOLTIP                                   :Vybereš hráče a server ho odpojí
 STR_SERVER_ADMIN_LIST_TOOLTIP                                   :Klikni na uloženou hru a nahraje se na serveru

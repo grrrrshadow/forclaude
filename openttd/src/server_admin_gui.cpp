@@ -22,6 +22,7 @@
 #include "network/network_func.h"
 #include "openttd.h"
 #include "settings_type.h"
+#include "walker_cmd.h"
 #include "strings_func.h"
 #include "textbuf_gui.h"
 #include "window_func.h"
@@ -45,6 +46,7 @@ enum ServerAdminWidgets : WidgetID {
 	WID_SA_AUTOSAVES, ///< List the autosaves, to load one.
 	WID_SA_PAUSE, ///< Pause or go on.
 	WID_SA_SHARING, ///< The shared tracks on or off.
+	WID_SA_COMBAT, ///< The players' fights: forbidden, on a challenge, any time (economy.walker_combat).
 	WID_SA_KICK, ///< Throw a player out.
 	WID_SA_LIST, ///< The saves listed, a click loads one.
 	WID_SA_SCROLLBAR, ///< Its scrollbar.
@@ -111,11 +113,18 @@ struct ServerAdminWindow : Window {
 		this->SetWidgetDirty(WID_SA_ANSWER);
 	}
 
+	/** The name of a setting of the fights. */
+	static StringID CombatName(uint8_t combat)
+	{
+		return combat == WALKER_COMBAT_FORBIDDEN ? STR_CONFIG_SETTING_WALKER_COMBAT_FORBIDDEN : combat == WALKER_COMBAT_CHALLENGE ? STR_CONFIG_SETTING_WALKER_COMBAT_CHALLENGE : STR_CONFIG_SETTING_WALKER_COMBAT_ANYTIME;
+	}
+
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
 		switch (widget) {
 			case WID_SA_PAUSE: return GetString(_pause_mode.Any() ? STR_SERVER_ADMIN_UNPAUSE : STR_SERVER_ADMIN_PAUSE);
 			case WID_SA_SHARING: return GetString(_settings_game.economy.rail_sharing ? STR_SERVER_ADMIN_SHARING_ON : STR_SERVER_ADMIN_SHARING_OFF);
+			case WID_SA_COMBAT: return GetString(STR_SERVER_ADMIN_COMBAT, CombatName(_settings_game.economy.walker_combat));
 			default: return this->Window::GetWidgetString(widget, stringid);
 		}
 	}
@@ -125,8 +134,9 @@ struct ServerAdminWindow : Window {
 		/* Rows and buttons tall enough for a finger on a phone. */
 		this->line_height = GetCharacterHeight(FontSize::Normal) * 2;
 		switch (widget) {
-			case WID_SA_SAVE: case WID_SA_SAVES: case WID_SA_AUTOSAVES: case WID_SA_PAUSE: case WID_SA_SHARING: case WID_SA_KICK: {
+			case WID_SA_SAVE: case WID_SA_SAVES: case WID_SA_AUTOSAVES: case WID_SA_PAUSE: case WID_SA_SHARING: case WID_SA_KICK: case WID_SA_COMBAT: {
 				Dimension d{};
+				for (uint8_t c = WALKER_COMBAT_FORBIDDEN; c <= WALKER_COMBAT_ANYTIME; c++) d = maxdim(d, GetStringBoundingBox(GetString(STR_SERVER_ADMIN_COMBAT, CombatName(c))));
 				for (StringID s : {STR_SERVER_ADMIN_SAVE, STR_SERVER_ADMIN_SAVES, STR_SERVER_ADMIN_AUTOSAVES, STR_SERVER_ADMIN_PAUSE,
 						STR_SERVER_ADMIN_UNPAUSE, STR_SERVER_ADMIN_SHARING_ON, STR_SERVER_ADMIN_SHARING_OFF, STR_SERVER_ADMIN_KICK}) {
 					d = maxdim(d, GetStringBoundingBox(s));
@@ -181,6 +191,12 @@ struct ServerAdminWindow : Window {
 			case WID_SA_SHARING:
 				this->Send(_settings_game.economy.rail_sharing ? "setting economy.rail_sharing false" : "setting economy.rail_sharing true");
 				break;
+			case WID_SA_COMBAT: {
+				DropDownList list;
+				for (uint8_t c = WALKER_COMBAT_FORBIDDEN; c <= WALKER_COMBAT_ANYTIME; c++) list.push_back(MakeDropDownListStringItem(CombatName(c), c));
+				ShowDropDownList(this, std::move(list), _settings_game.economy.walker_combat, WID_SA_COMBAT);
+				break;
+			}
 			case WID_SA_KICK: {
 				DropDownList list;
 				for (const NetworkClientInfo *ci : NetworkClientInfo::Iterate()) {
@@ -214,6 +230,7 @@ struct ServerAdminWindow : Window {
 	void OnDropdownSelect(WidgetID widget, int index, int) override
 	{
 		if (widget == WID_SA_KICK) this->Send(fmt::format("kick {}", index));
+		if (widget == WID_SA_COMBAT) this->Send(fmt::format("setting economy.walker_combat {}", index));
 	}
 
 	void OnQueryTextFinished(std::optional<std::string> str) override
@@ -239,6 +256,7 @@ struct ServerAdminWindow : Window {
 		}
 		this->SetWidgetDirty(WID_SA_PAUSE);
 		this->SetWidgetDirty(WID_SA_SHARING);
+		this->SetWidgetDirty(WID_SA_COMBAT);
 	}
 
 	void OnRealtimeTick([[maybe_unused]] uint delta_ms) override
@@ -246,6 +264,7 @@ struct ServerAdminWindow : Window {
 		/* The pause and the shared tracks change on the server; their buttons follow. */
 		this->SetWidgetDirty(WID_SA_PAUSE);
 		this->SetWidgetDirty(WID_SA_SHARING);
+		this->SetWidgetDirty(WID_SA_COMBAT);
 	}
 };
 
@@ -268,6 +287,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_server_admin_widgets
 				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_SA_SHARING), SetToolTip(STR_SERVER_ADMIN_SHARING_TOOLTIP), SetFill(1, 0),
 				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_SA_KICK), SetStringTip(STR_SERVER_ADMIN_KICK, STR_SERVER_ADMIN_KICK_TOOLTIP), SetFill(1, 0),
 			EndContainer(),
+			NWidget(WWT_DROPDOWN, Colours::Grey, WID_SA_COMBAT), SetToolTip(STR_SERVER_ADMIN_COMBAT_TOOLTIP), SetFill(1, 0),
 			NWidget(NWID_HORIZONTAL),
 				NWidget(WWT_INSET, Colours::Grey, WID_SA_LIST), SetFill(1, 1), SetResize(1, 1), SetScrollbar(WID_SA_SCROLLBAR), SetToolTip(STR_SERVER_ADMIN_LIST_TOOLTIP),
 				EndContainer(),
@@ -326,7 +346,7 @@ void ServerAdminTest(std::span<std::string_view> argv)
 		return;
 	}
 	if (argv.size() == 3 && argv[1] == "klik") {
-		static const std::pair<std::string_view, WidgetID> names[] = {{"ulozit", WID_SA_SAVE}, {"savy", WID_SA_SAVES}, {"autosavy", WID_SA_AUTOSAVES}, {"pauza", WID_SA_PAUSE}, {"sdileni", WID_SA_SHARING}, {"vyhodit", WID_SA_KICK}};
+		static const std::pair<std::string_view, WidgetID> names[] = {{"ulozit", WID_SA_SAVE}, {"savy", WID_SA_SAVES}, {"autosavy", WID_SA_AUTOSAVES}, {"pauza", WID_SA_PAUSE}, {"sdileni", WID_SA_SHARING}, {"vyhodit", WID_SA_KICK}, {"souboje", WID_SA_COMBAT}};
 		for (const auto &[name, widget] : names) {
 			if (argv[2] == name) {
 				w->OnClick({}, widget, 1);
@@ -349,11 +369,17 @@ void ServerAdminTest(std::span<std::string_view> argv)
 		w->Send("load " + w->saves[*n]);
 		if (w->autosaves) w->Send("cd ..");
 		return;
+	} else if (argv.size() == 3 && argv[1] == "souboje") {
+		/* 'testadmin souboje <0|1|2>': as the player's choice in its list. */
+		auto n = ParseInteger(argv[2]);
+		if (n.has_value() && *n <= WALKER_COMBAT_ANYTIME) w->OnDropdownSelect(WID_SA_COMBAT, static_cast<int>(*n), 0);
+		IConsolePrint(CC_DEFAULT, "testadmin: souboje {}", argv[2]);
+		return;
 	} else if (argv.size() == 2 && argv[1] == "vypis") {
-		IConsolePrint(CC_DEFAULT, "testadmin: {} savu{}, pauza {}, sdileni {}", w->saves.size(), w->autosaves ? " (autosavy)" : "", _pause_mode.Any() ? "ano" : "ne", _settings_game.economy.rail_sharing ? "ano" : "ne");
+		IConsolePrint(CC_DEFAULT, "testadmin: {} savu{}, pauza {}, sdileni {}, souboje {}", w->saves.size(), w->autosaves ? " (autosavy)" : "", _pause_mode.Any() ? "ano" : "ne", _settings_game.economy.rail_sharing ? "ano" : "ne", _settings_game.economy.walker_combat);
 		for (size_t i = 0; i < w->saves.size(); i++) IConsolePrint(CC_DEFAULT, "testadmin:  save {}: {}", i, w->saves[i]);
 		for (const std::string &a : w->answers) IConsolePrint(CC_DEFAULT, "testadmin:  odpoved: {}", a);
 		return;
 	}
-	IConsolePrint(CC_HELP, "testadmin okno | klik <ulozit|savy|autosavy|pauza|sdileni|vyhodit> | ulozit <jmeno> | nahrat <n> | vypis");
+	IConsolePrint(CC_HELP, "testadmin okno | klik <ulozit|savy|autosavy|pauza|sdileni|vyhodit> | souboje <0|1|2> | ulozit <jmeno> | nahrat <n> | vypis");
 }

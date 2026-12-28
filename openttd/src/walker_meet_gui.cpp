@@ -92,7 +92,10 @@ struct WalkerMeetWindow : Window {
 		/* What cannot be: the tracks shared off, one company; fights not on a challenge. */
 		const PlayerWalker *a = WalkerOfClient(me), *b = WalkerOfClient(them);
 		this->SetWidgetDisabledState(WID_WM_HANDSHAKE, !_settings_game.economy.rail_sharing || a == nullptr || b == nullptr || a->company == b->company);
-		this->SetWidgetDisabledState(WID_WM_DUEL, _settings_game.economy.walker_combat != WALKER_COMBAT_CHALLENGE);
+		/* (Greyed only where the server forbids fights: the default "any time" greyed it too, the player, 28. 12.:
+		 * "souboj je zatmavený, v okně admina nejde povolit".) */
+		this->SetWidgetDisabledState(WID_WM_DUEL, _settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN);
+		this->GetWidget<NWidgetCore>(WID_WM_DUEL)->SetToolTip(_settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN ? STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP : STR_WALKER_MEET_DUEL_TOOLTIP);
 		this->SetDirty();
 	}
 
