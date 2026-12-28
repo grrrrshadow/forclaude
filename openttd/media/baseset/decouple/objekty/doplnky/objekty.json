@@ -6858,5 +6858,415 @@
   "autor": "Camping Tent, AndreuSeara (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/camping-tent-70a8f7db5f724989a035166b79ace87b), převod predmety/stany.py",
   "licence": "CC BY 4.0 (uvést AndreuSeara; změny: vyříznutý vchod, zvětšený 2,5×, jen textura barvy 256 px)",
   "poznamka": "společný doplněk (hráč 7. 11.: „první otevři vchod ať se dá vstoupit“, „stany budou převeliké aby se dalo vstoupit“, „stany budem měnit barvu“): kopulový stan, vchod na +x vyříznutý až k zemi (dvere); zvětšený 2,5× (3 m vysoký), dá se do něj vejít; počátek uprostřed na zemi, vchod podél +x; oboustranný, jen barva bez světla a bez noci; barvy z palety: latka (boky, poslední v paletě jejich hnědá) a strecha (horní díl, poslední je jeho modrá); černý pás dole a tyče ne"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "lehatko_339b8a0e",
+  "soubor": "lehatko_339b8a0e.glb",
+  "nazev": {
+   "cs": "lehátko"
+  },
+  "rozmer_m": {
+   "x": [
+    -0.68,
+    0.81
+   ],
+   "y": [
+    -0.32,
+    0.32
+   ],
+   "z": [
+    -0.02,
+    0.95
+   ]
+  },
+  "trojuhelniku": 200,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 2,
+  "tvar": {
+   "barvy": [
+    "sl_tyrkys",
+    "sl_bila"
+   ]
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "lehatko_fa626ba4",
+  "soubor": "lehatko_fa626ba4.glb",
+  "nazev": {
+   "cs": "lehátko"
+  },
+  "rozmer_m": {
+   "x": [
+    -0.68,
+    0.81
+   ],
+   "y": [
+    -0.32,
+    0.32
+   ],
+   "z": [
+    -0.02,
+    0.95
+   ]
+  },
+  "trojuhelniku": 200,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 1,
+  "tvar": {
+   "barvy": [
+    "sl_oranz",
+    "sl_bila"
+   ]
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "slunecnik_17ff8687",
+  "soubor": "slunecnik_17ff8687.glb",
+  "nazev": {
+   "cs": "slunečník"
+  },
+  "barvy": [
+   {
+    "cast": "latka",
+    "maska": "slunecnik_17ff8687_maska_latka.png",
+    "zacatek": 212,
+    "paleta": [
+     "C83228",
+     "2A5CB0",
+     "2E8B4A",
+     "E0B020",
+     "E8731E",
+     "B03A8C",
+     "1E9AA8",
+     "7A3FA0",
+     "D84A6E",
+     "4A8C2A"
+    ]
+   }
+  ],
+  "rozmer_m": {
+   "x": [
+    -0.3,
+    1.2
+   ],
+   "y": [
+    -0.75,
+    0.75
+   ],
+   "z": [
+    -0.01,
+    2.34
+   ]
+  },
+  "trojuhelniku": 288,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 1,
+  "tvar": {
+   "lem": 0.18,
+   "n": 8,
+   "naklon": 0.25,
+   "noha": "beton",
+   "r": 0.8,
+   "tyc": "drevo_tm",
+   "v": 2.0
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (slunečník): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci; barva číslem: každé místo jinou barvu z palety"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "slunecnik_1b5d2db2",
+  "soubor": "slunecnik_1b5d2db2.glb",
+  "nazev": {
+   "cs": "slunečník"
+  },
+  "barvy": [
+   {
+    "cast": "latka",
+    "maska": "slunecnik_1b5d2db2_maska_latka.png",
+    "zacatek": 212,
+    "paleta": [
+     "C83228",
+     "2A5CB0",
+     "2E8B4A",
+     "E0B020",
+     "E8731E",
+     "B03A8C",
+     "1E9AA8",
+     "7A3FA0",
+     "D84A6E",
+     "4A8C2A"
+    ]
+   }
+  ],
+  "rozmer_m": {
+   "x": [
+    -0.98,
+    0.98
+   ],
+   "y": [
+    -0.98,
+    0.98
+   ],
+   "z": [
+    0.0,
+    2.71
+   ]
+  },
+  "trojuhelniku": 288,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 4,
+  "tvar": {
+   "lem": 0.18,
+   "n": 8,
+   "naklon": 0.0,
+   "noha": "beton",
+   "r": 1.05,
+   "tyc": "drevo_tm",
+   "v": 2.3
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (slunečník): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci; barva číslem: každé místo jinou barvu z palety"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "slunecnik_8eb5ad25",
+  "soubor": "slunecnik_8eb5ad25.glb",
+  "nazev": {
+   "cs": "slunečník"
+  },
+  "barvy": [
+   {
+    "cast": "latka",
+    "maska": "slunecnik_8eb5ad25_maska_latka.png",
+    "zacatek": 212,
+    "paleta": [
+     "C83228",
+     "2A5CB0",
+     "2E8B4A",
+     "E0B020",
+     "E8731E",
+     "B03A8C",
+     "1E9AA8",
+     "7A3FA0",
+     "D84A6E",
+     "4A8C2A"
+    ]
+   }
+  ],
+  "rozmer_m": {
+   "x": [
+    -2.13,
+    2.13
+   ],
+   "y": [
+    -2.13,
+    2.13
+   ],
+   "z": [
+    0.0,
+    4.01
+   ]
+  },
+  "trojuhelniku": 400,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 1,
+  "tvar": {
+   "lem": 0.3,
+   "n": 12,
+   "naklon": 0.0,
+   "noha": "beton",
+   "r": 2.2,
+   "tyc": "drevo_tm",
+   "v": 3.6
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (slunečník): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci; barva číslem: každé místo jinou barvu z palety"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "slunecnik_ctverec_1096657d",
+  "soubor": "slunecnik_ctverec_1096657d.glb",
+  "nazev": {
+   "cs": "čtvercový slunečník"
+  },
+  "barvy": [
+   {
+    "cast": "latka",
+    "maska": "slunecnik_ctverec_1096657d_maska_latka.png",
+    "zacatek": 212,
+    "paleta": [
+     "C83228",
+     "2A5CB0",
+     "2E8B4A",
+     "E0B020",
+     "E8731E",
+     "B03A8C",
+     "1E9AA8",
+     "7A3FA0",
+     "D84A6E",
+     "4A8C2A"
+    ]
+   }
+  ],
+  "rozmer_m": {
+   "x": [
+    -1.01,
+    1.01
+   ],
+   "y": [
+    -1.01,
+    1.01
+   ],
+   "z": [
+    0.0,
+    2.74
+   ]
+  },
+  "trojuhelniku": 284,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 2,
+  "tvar": {
+   "lem": 0.22,
+   "noha": "kriz",
+   "s": 1.0,
+   "v": 2.3
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (čtvercový slunečník): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci; barva číslem: každé místo jinou barvu z palety"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "stolek_kavarna_79897c14",
+  "soubor": "stolek_kavarna_79897c14.glb",
+  "nazev": {
+   "cs": "stolek se židlemi"
+  },
+  "rozmer_m": {
+   "x": [
+    -0.6,
+    0.88
+   ],
+   "y": [
+    -0.85,
+    0.85
+   ],
+   "z": [
+    -0.0,
+    0.88
+   ]
+  },
+  "trojuhelniku": 628,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 1,
+  "tvar": {
+   "deska": "bila",
+   "hrnky": true,
+   "r": 0.36,
+   "uhly": [
+    0,
+    120,
+    240
+   ]
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (stolek se židlemi): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "stolek_kavarna_9d842729",
+  "soubor": "stolek_kavarna_9d842729.glb",
+  "nazev": {
+   "cs": "stolek se židlemi"
+  },
+  "rozmer_m": {
+   "x": [
+    -0.88,
+    0.88
+   ],
+   "y": [
+    -0.33,
+    0.33
+   ],
+   "z": [
+    -0.0,
+    0.88
+   ]
+  },
+  "trojuhelniku": 468,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 2,
+  "tvar": {
+   "deska": "bila",
+   "hrnky": true,
+   "r": 0.33,
+   "uhly": [
+    0,
+    180
+   ]
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (stolek se židlemi): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "stolek_kavarna_cee30955",
+  "soubor": "stolek_kavarna_cee30955.glb",
+  "nazev": {
+   "cs": "stolek se židlemi"
+  },
+  "rozmer_m": {
+   "x": [
+    -0.33,
+    0.33
+   ],
+   "y": [
+    -0.88,
+    0.88
+   ],
+   "z": [
+    -0.0,
+    0.88
+   ]
+  },
+  "trojuhelniku": 468,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 2,
+  "tvar": {
+   "deska": "bila",
+   "hrnky": true,
+   "r": 0.33,
+   "uhly": [
+    90,
+    270
+   ]
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (stolek se židlemi): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
  }
 ]
