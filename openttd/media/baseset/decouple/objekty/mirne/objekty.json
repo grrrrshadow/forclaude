@@ -3880,327 +3880,6 @@
   "poznamka": "Budova ÚV KSČ s rudou hvězdou na omítce a na střeše (domy/uv_ksc.py, hra/3d/PROSBA-UV-KSC.md); budova ÚV KSČ místo domu 0x1F (hráč 15. 10.: „budova napis uv ksč s rudou hvězdou na omítce a na střeše“); blbosti: tribuna nad vchodem s nápisem ÚV KSČ, rudé prapory, československá a rudá vlajka na stožárech, záhony s rudými květy, lípy, lampy, schody, asfaltové stání pro auto; 12136 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 20.26 m"
  },
  {
-  "soubor": "dum_00_vysoky_0.glb",
-  "jmeno": "dum_00_vysoky_0",
-  "druh": "dum",
-  "dlazdic_x": 1,
-  "dlazdic_y": 1,
-  "klima": "mirne",
-  "nahrazuje_house": 0,
-  "varianty": [
-   0
-  ],
-  "barvy": [
-   {
-    "cast": "strecha",
-    "maska": "dum_00_vysoky_0_maska_strecha.png",
-    "zacatek": 94,
-    "paleta": [
-     "8E3C28",
-     "50565E",
-     "6E4A3A",
-     "A03028",
-     "B8602A",
-     "3A3C40",
-     "7A5A44",
-     "4C6E4C",
-     "9A4A30"
-    ]
-   },
-   {
-    "cast": "omitka",
-    "maska": "dum_00_vysoky_0_maska_omitka.png",
-    "zacatek": 232,
-    "paleta": [
-     "E8E6DE",
-     "F0DCB0",
-     "F2E6C8",
-     "DCDAD4",
-     "F4D2C4",
-     "E0ECFF",
-     "E4F0D8",
-     "E8C890",
-     "F0C8B0"
-    ]
-   }
-  ],
-  "dvere": [
-   {
-    "poloha": [
-     9.71,
-     6.05,
-     0.0
-    ],
-    "smer": [
-     1,
-     0
-    ],
-    "sirka": 1.78
-   }
-  ],
-  "interier": true,
-  "pruchody": [],
-  "okraje_textur": 16,
-  "doplnky": [
-   {
-    "jmeno": "slunecnik_f6d29112",
-    "poloha": [
-     7.035,
-     3.474,
-     25.764
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_7434ee83",
-    "poloha": [
-     7.035,
-     3.474,
-     25.764
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_f6d29112",
-    "poloha": [
-     7.035,
-     7.233,
-     25.764
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_7434ee83",
-    "poloha": [
-     7.035,
-     7.233,
-     25.764
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_f6d29112",
-    "poloha": [
-     7.035,
-     10.992,
-     25.764
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_7434ee83",
-    "poloha": [
-     7.035,
-     10.992,
-     25.764
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lehatko_022d26bc",
-    "poloha": [
-     9.31,
-     5.354,
-     25.764
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lehatko_022d26bc",
-    "poloha": [
-     9.31,
-     9.112,
-     25.764
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_ctverec_241eb6f8",
-    "poloha": [
-     12.376,
-     2.683,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_dc02192d",
-    "poloha": [
-     12.376,
-     2.683,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_ctverec_241eb6f8",
-    "poloha": [
-     12.376,
-     8.717,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_cfed3188",
-    "poloha": [
-     12.376,
-     8.717,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_ctverec_241eb6f8",
-    "poloha": [
-     11.227,
-     10.799,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_dc02192d",
-    "poloha": [
-     11.227,
-     10.799,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stojan_destniku_a0180099",
-    "poloha": [
-     9.953,
-     4.068,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "kolo_766fab94",
-    "poloha": [
-     2.683,
-     12.594,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "kolo_19227a85",
-    "poloha": [
-     5.65,
-     12.594,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "kolo_b08bbfca",
-    "poloha": [
-     8.024,
-     12.594,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "briza_k0",
-    "poloha": [
-     12.71,
-     13.074,
-     0.0
-    ],
-    "otoceni": 67.0,
-    "meritko": 0.253
-   }
-  ],
-  "postavy": [
-   {
-    "postava": "college_girl_sedi",
-    "poloha": [
-     12.37,
-     3.3,
-     0.47
-    ],
-    "otoceni": 270,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí u stolku pod slunečníkem na terase kavárny"
-   },
-   {
-    "postava": "people_girl_sedi",
-    "poloha": [
-     12.99,
-     8.72,
-     0.47
-    ],
-    "otoceni": 180,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí u stolku pod slunečníkem na terase kavárny"
-   },
-   {
-    "postava": "college_girl_sedi",
-    "poloha": [
-     7.65,
-     7.23,
-     26.23
-    ],
-    "otoceni": 180,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí pod slunečníkem na střešní terase"
-   },
-   {
-    "postava": "college_girl_kouri",
-    "poloha": [
-     9.61,
-     11.58,
-     25.76
-    ],
-    "otoceni": 0,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; kouří u zábradlí na střeše"
-   },
-   {
-    "postava": "matylda",
-    "poloha": [
-     10.69,
-     6.64,
-     0.0
-    ],
-    "otoceni": 0,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; u dveří kavárny"
-   }
-  ],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 17,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (204 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
-  },
-  "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Vysoký kancelářský blok s kavárnou v přízemí a terasou na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: kavárna se třemi čtvercovými slunečníky v pruzích a stolky se židlemi a šálky, na střeše terasa s dřevěnou palubou, třemi kulatými slunečníky, stolky a lehátky, květináče, antény, stojan s deštníky u dveří, tabule s nabídkou, tři kola pod převisem, truhlíky s květinami, strom; 7440 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 32.22 m"
- },
- {
   "soubor": "dum_00_vysoky_1.glb",
   "jmeno": "dum_00_vysoky_1",
   "druh": "dum",
@@ -4445,303 +4124,6 @@
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Vysoký kancelářský blok s nižším křídlem, bistro na střeše křídla, neon DŮM SLUŽEB; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: bistro na střeše křídla se třemi čtvercovými slunečníky, stolky a girlandou žárovek, květináče, neon DŮM SLUŽEB, anténa, markýzy v pruzích nad lahůdkami a papírnictvím, stojan s deštníky, lavička a na ní zapomenutý otevřený deštník, dvě kola; 18272 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 28.88 m"
- },
- {
-  "soubor": "dum_01_kancelare.glb",
-  "jmeno": "dum_01_kancelare",
-  "druh": "dum",
-  "dlazdic_x": 1,
-  "dlazdic_y": 1,
-  "klima": "mirne",
-  "nahrazuje_house": 1,
-  "varianty": [
-   0,
-   1,
-   2,
-   3
-  ],
-  "barvy": [
-   {
-    "cast": "strecha",
-    "maska": "dum_01_kancelare_maska_strecha.png",
-    "zacatek": 144,
-    "paleta": [
-     "8E3C28",
-     "50565E",
-     "6E4A3A",
-     "A03028",
-     "B8602A",
-     "3A3C40",
-     "7A5A44",
-     "4C6E4C",
-     "9A4A30"
-    ],
-    "tapeta": [
-     {
-      "soubor": "../tapety/tasky_bobrovka.png",
-      "opakovani_m": 2.4,
-      "jen_sikme": true
-     },
-     {
-      "soubor": "../tapety/tasky_prejzy.png",
-      "opakovani_m": 2.6,
-      "jen_sikme": true
-     },
-     {
-      "soubor": "../tapety/bridlice.png",
-      "opakovani_m": 2.4,
-      "jen_sikme": true
-     }
-    ]
-   },
-   {
-    "cast": "podhled",
-    "maska": "dum_01_kancelare_maska_podhled.png",
-    "zacatek": 144,
-    "paleta": [
-     "6E4A32",
-     "8A6A4A",
-     "E6E2D6",
-     "5A4636",
-     "A08A6A",
-     "4A4A4A",
-     "C8C2B4",
-     "7A5A44"
-    ]
-   },
-   {
-    "cast": "omitka",
-    "maska": "dum_01_kancelare_maska_omitka.png",
-    "zacatek": 230,
-    "paleta": [
-     "E8E6DE",
-     "F0DCB0",
-     "F2E6C8",
-     "DCDAD4",
-     "F4D2C4",
-     "E0ECFF",
-     "E4F0D8",
-     "E8C890",
-     "F0C8B0"
-    ]
-   }
-  ],
-  "dvere": [
-   {
-    "poloha": [
-     7.44,
-     11.03,
-     0.0
-    ],
-    "smer": [
-     0,
-     1
-    ],
-    "sirka": 1.19
-   },
-   {
-    "poloha": [
-     12.53,
-     9.13,
-     0.0
-    ],
-    "smer": [
-     1,
-     0
-    ],
-    "sirka": 0.99
-   }
-  ],
-  "interier": true,
-  "pruchody": [],
-  "okraje_textur": 16,
-  "doplnky": [
-   {
-    "jmeno": "slunecnik_6d676d72",
-    "poloha": [
-     10.667,
-     4.75,
-     19.301
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lehatko_01361913",
-    "poloha": [
-     11.686,
-     3.594,
-     19.301
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lehatko_ba85bfb9",
-    "poloha": [
-     11.686,
-     5.411,
-     19.301
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_3d988364",
-    "poloha": [
-     3.704,
-     12.1,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_efa2faa2",
-    "poloha": [
-     3.704,
-     12.1,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_3d988364",
-    "poloha": [
-     5.742,
-     12.1,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_efa2faa2",
-    "poloha": [
-     5.742,
-     12.1,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_3d988364",
-    "poloha": [
-     9.818,
-     12.1,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_efa2faa2",
-    "poloha": [
-     9.818,
-     12.1,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "vozik_zmrzlina_43f0baaf",
-    "poloha": [
-     11.94,
-     12.05,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stojan_destniku_a0180099",
-    "poloha": [
-     12.832,
-     8.219,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "kolo_caddeb0b",
-    "poloha": [
-     12.806,
-     10.531,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "briza_k0",
-    "poloha": [
-     1.751,
-     12.513,
-     0.0
-    ],
-    "otoceni": 177.0,
-    "meritko": 0.236
-   }
-  ],
-  "postavy": [
-   {
-    "postava": "college_girl_sedi",
-    "poloha": [
-     4.23,
-     12.1,
-     0.47
-    ],
-    "otoceni": 180,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí pod slunečníkem na zahrádce cukrárny"
-   },
-   {
-    "postava": "people_girl_sedi",
-    "poloha": [
-     9.29,
-     12.1,
-     0.47
-    ],
-    "otoceni": 0,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí pod slunečníkem na zahrádce cukrárny"
-   },
-   {
-    "postava": "people_girl_stoji",
-    "poloha": [
-     11.09,
-     12.35,
-     0.0
-    ],
-    "otoceni": 0,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; kupuje zmrzlinu u vozíku"
-   },
-   {
-    "postava": "college_girl_kouri",
-    "poloha": [
-     9.65,
-     6.4,
-     19.3
-    ],
-    "otoceni": 0,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; kouří na střeše u lehátek"
-   }
-  ],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 20,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (240 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
-  },
-  "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Panelová kancelářská věž s mozaikou, vpředu cukrárna se zahrádkou; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: zahrádka cukrárny se třemi slunečníky v pruzích a stolky, vozík se zmrzlinou a slunečníkem, markýza v pruzích, mozaika na čele věže, na střeše plážový slunečník, dvě lehátka, ručník, nádrž na vodu, anténa, stojan s deštníky, kolo, květináče, strom; 7868 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 25.44 m"
  },
  {
   "soubor": "dum_02_bytovky.glb",
@@ -5360,269 +4742,6 @@
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Velký kancelářský dům s prosklenou fasádou, podloubím a kavárnou TERASA na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: kavárna TERASA na střeše: pavilon, sedm velkých slunečníků v pruzích se stolky, stromky v květináčích, tři vlajky; v podloubí stojan s deštníky, dvě kola, lavička, truhlíky s květinami; 5800 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 23.07 m"
- },
- {
-  "soubor": "dum_0d_kancelare.glb",
-  "jmeno": "dum_0d_kancelare",
-  "druh": "dum",
-  "dlazdic_x": 1,
-  "dlazdic_y": 1,
-  "klima": "mirne",
-  "nahrazuje_house": 13,
-  "varianty": [
-   0,
-   1,
-   2,
-   3
-  ],
-  "barvy": [
-   {
-    "cast": "strecha",
-    "maska": "dum_0d_kancelare_maska_strecha.png",
-    "zacatek": 94,
-    "paleta": [
-     "8E3C28",
-     "50565E",
-     "6E4A3A",
-     "A03028",
-     "B8602A",
-     "3A3C40",
-     "7A5A44",
-     "4C6E4C",
-     "9A4A30"
-    ]
-   },
-   {
-    "cast": "omitka",
-    "maska": "dum_0d_kancelare_maska_omitka.png",
-    "zacatek": 237,
-    "paleta": [
-     "E8E6DE",
-     "F0DCB0",
-     "F2E6C8",
-     "DCDAD4",
-     "F4D2C4",
-     "E0ECFF",
-     "E4F0D8",
-     "E8C890",
-     "F0C8B0"
-    ]
-   }
-  ],
-  "dvere": [
-   {
-    "poloha": [
-     10.06,
-     6.25,
-     0.0
-    ],
-    "smer": [
-     1,
-     0
-    ],
-    "sirka": 1.43
-   }
-  ],
-  "interier": true,
-  "pruchody": [],
-  "okraje_textur": 16,
-  "doplnky": [
-   {
-    "jmeno": "slunecnik_0b1bf186",
-    "poloha": [
-     8.837,
-     7.321,
-     13.216
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_d41af04c",
-    "poloha": [
-     4.817,
-     8.755,
-     13.216
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lehatko_fcc5460f",
-    "poloha": [
-     8.837,
-     9.114,
-     13.216
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lehatko_d2e98c0f",
-    "poloha": [
-     7.613,
-     9.293,
-     13.216
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lehatko_763dd1a8",
-    "poloha": [
-     3.943,
-     7.142,
-     13.216
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_b557592a",
-    "poloha": [
-     11.808,
-     9.114,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_398776c2",
-    "poloha": [
-     11.808,
-     9.114,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "slunecnik_b557592a",
-    "poloha": [
-     11.808,
-     11.802,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stolek_kavarna_a0ef44a9",
-    "poloha": [
-     11.808,
-     11.802,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lavicka_99914b93",
-    "poloha": [
-     4.467,
-     12.295,
-     0.0
-    ],
-    "otoceni": 90.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lavicka_99914b93",
-    "poloha": [
-     7.438,
-     12.295,
-     0.0
-    ],
-    "otoceni": 90.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "kolo_3a822c38",
-    "poloha": [
-     10.951,
-     9.293,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "stojan_destniku_a0180099",
-    "poloha": [
-     10.41,
-     7.321,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "listnac_k0",
-    "poloha": [
-     12.507,
-     6.246,
-     0.0
-    ],
-    "otoceni": 37.0,
-    "meritko": 0.282
-   }
-  ],
-  "postavy": [
-   {
-    "postava": "people_girl_stoji",
-    "poloha": [
-     13.03,
-     2.66,
-     0.0
-    ],
-    "otoceni": 180,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; u okénka stánku se zmrzlinou"
-   },
-   {
-    "postava": "college_girl_sedi",
-    "poloha": [
-     11.81,
-     8.56,
-     0.47
-    ],
-    "otoceni": 90,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí pod slunečníkem před domem"
-   },
-   {
-    "postava": "pole_chill",
-    "poloha": [
-     5.86,
-     4.63,
-     13.21
-    ],
-    "otoceni": 0,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; klečí u bazénku na střeše s telefonem"
-   },
-   {
-    "postava": "college_girl_kouri",
-    "poloha": [
-     9.36,
-     5.71,
-     13.21
-    ],
-    "otoceni": 0,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; kouří na střeše u plážového slunečníku"
-   }
-  ],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 10,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (120 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
-  },
-  "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Kanceláře se slunolamy, na střeše lehátka a bazének, dole stánek se zmrzlinou; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: stánek se zmrzlinou s markýzou v pruzích a velkým kornoutem na střeše, dva stolky se slunečníky, na střeše nafukovací bazének, dva plážové slunečníky, tři lehátka, ručník a tranzistorák, záhony, lavičky, kolo, stojan s deštníky, strom; 6710 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 16.47 m"
  },
  {
   "soubor": "dum_12_skladiste.glb",
@@ -8043,6 +7162,887 @@
   "poznamka": "Obchodní středisko s modrou střechou (dům 0x28 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 11388 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 9.12 m"
  },
  {
+  "soubor": "dum_00_vysoky_0.glb",
+  "jmeno": "dum_00_vysoky_0",
+  "druh": "dum",
+  "dlazdic_x": 1,
+  "dlazdic_y": 1,
+  "klima": "mirne",
+  "nahrazuje_house": 0,
+  "varianty": [
+   0
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_00_vysoky_0_maska_strecha.png",
+    "zacatek": 94,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_00_vysoky_0_maska_omitka.png",
+    "zacatek": 232,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "F2E6C8",
+     "DCDAD4",
+     "F4D2C4",
+     "E0ECFF",
+     "E4F0D8",
+     "E8C890",
+     "F0C8B0"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     9.71,
+     6.05,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.78
+   }
+  ],
+  "interier": true,
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "slunecnik_f6d29112",
+    "poloha": [
+     7.035,
+     3.474,
+     25.764
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_7434ee83",
+    "poloha": [
+     7.035,
+     3.474,
+     25.764
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_f6d29112",
+    "poloha": [
+     7.035,
+     7.233,
+     25.764
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_7434ee83",
+    "poloha": [
+     7.035,
+     7.233,
+     25.764
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_f6d29112",
+    "poloha": [
+     7.035,
+     10.992,
+     25.764
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_7434ee83",
+    "poloha": [
+     7.035,
+     10.992,
+     25.764
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_031574e8",
+    "poloha": [
+     9.31,
+     5.354,
+     25.764
+    ],
+    "otoceni": 180.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_034870f8",
+    "poloha": [
+     9.31,
+     9.112,
+     25.764
+    ],
+    "otoceni": 180.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_ctverec_241eb6f8",
+    "poloha": [
+     12.376,
+     2.683,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_dc02192d",
+    "poloha": [
+     12.376,
+     2.683,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_ctverec_241eb6f8",
+    "poloha": [
+     12.376,
+     8.717,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_cfed3188",
+    "poloha": [
+     12.376,
+     8.717,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_ctverec_241eb6f8",
+    "poloha": [
+     11.227,
+     10.799,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_dc02192d",
+    "poloha": [
+     11.227,
+     10.799,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stojan_destniku_a0180099",
+    "poloha": [
+     9.953,
+     4.068,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "kolo_766fab94",
+    "poloha": [
+     2.683,
+     12.594,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "kolo_19227a85",
+    "poloha": [
+     5.65,
+     12.594,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "kolo_b08bbfca",
+    "poloha": [
+     8.024,
+     12.594,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "strom_v1",
+    "poloha": [
+     12.71,
+     13.074,
+     0.0
+    ],
+    "otoceni": 67.0,
+    "meritko": 0.7857
+   }
+  ],
+  "postavy": [
+   {
+    "postava": "college_girl_sedi",
+    "poloha": [
+     12.37,
+     3.3,
+     0.47
+    ],
+    "otoceni": 270,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí u stolku pod slunečníkem na terase kavárny"
+   },
+   {
+    "postava": "people_girl_sedi",
+    "poloha": [
+     12.99,
+     8.72,
+     0.47
+    ],
+    "otoceni": 180,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí u stolku pod slunečníkem na terase kavárny"
+   },
+   {
+    "postava": "college_girl_sedi",
+    "poloha": [
+     7.65,
+     7.23,
+     26.23
+    ],
+    "otoceni": 180,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí pod slunečníkem na střešní terase"
+   },
+   {
+    "postava": "college_girl_kouri",
+    "poloha": [
+     9.61,
+     11.58,
+     25.76
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; kouří u zábradlí na střeše"
+   },
+   {
+    "postava": "matylda",
+    "poloha": [
+     10.69,
+     6.64,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; u dveří kavárny"
+   }
+  ],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 17,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (204 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Vysoký kancelářský blok s kavárnou v přízemí a terasou na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: kavárna se třemi čtvercovými slunečníky v pruzích a stolky se židlemi a šálky, na střeše terasa s dřevěnou palubou, třemi kulatými slunečníky, stolky a lehátky, květináče, antény, stojan s deštníky u dveří, tabule s nabídkou, tři kola pod převisem, truhlíky s květinami, strom; 7440 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 32.22 m"
+ },
+ {
+  "soubor": "dum_01_kancelare.glb",
+  "jmeno": "dum_01_kancelare",
+  "druh": "dum",
+  "dlazdic_x": 1,
+  "dlazdic_y": 1,
+  "klima": "mirne",
+  "nahrazuje_house": 1,
+  "varianty": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_01_kancelare_maska_strecha.png",
+    "zacatek": 144,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "dum_01_kancelare_maska_podhled.png",
+    "zacatek": 144,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_01_kancelare_maska_omitka.png",
+    "zacatek": 230,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "F2E6C8",
+     "DCDAD4",
+     "F4D2C4",
+     "E0ECFF",
+     "E4F0D8",
+     "E8C890",
+     "F0C8B0"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     7.44,
+     11.03,
+     0.0
+    ],
+    "smer": [
+     0,
+     1
+    ],
+    "sirka": 1.19
+   },
+   {
+    "poloha": [
+     12.53,
+     9.13,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 0.99
+   }
+  ],
+  "interier": true,
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "slunecnik_6d676d72",
+    "poloha": [
+     10.667,
+     4.75,
+     19.301
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_031574e8",
+    "poloha": [
+     11.686,
+     3.594,
+     19.301
+    ],
+    "otoceni": 180.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_034870f8",
+    "poloha": [
+     11.686,
+     5.411,
+     19.301
+    ],
+    "otoceni": 180.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_3d988364",
+    "poloha": [
+     3.704,
+     12.1,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_efa2faa2",
+    "poloha": [
+     3.704,
+     12.1,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_3d988364",
+    "poloha": [
+     5.742,
+     12.1,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_efa2faa2",
+    "poloha": [
+     5.742,
+     12.1,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_3d988364",
+    "poloha": [
+     9.818,
+     12.1,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_efa2faa2",
+    "poloha": [
+     9.818,
+     12.1,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "vozik_zmrzlina_43f0baaf",
+    "poloha": [
+     11.94,
+     12.05,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stojan_destniku_a0180099",
+    "poloha": [
+     12.832,
+     8.219,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "kolo_caddeb0b",
+    "poloha": [
+     12.806,
+     10.531,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "strom_v3",
+    "poloha": [
+     1.751,
+     12.513,
+     0.0
+    ],
+    "otoceni": 177.0,
+    "meritko": 0.7143
+   }
+  ],
+  "postavy": [
+   {
+    "postava": "college_girl_sedi",
+    "poloha": [
+     4.23,
+     12.1,
+     0.47
+    ],
+    "otoceni": 180,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí pod slunečníkem na zahrádce cukrárny"
+   },
+   {
+    "postava": "people_girl_sedi",
+    "poloha": [
+     9.29,
+     12.1,
+     0.47
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí pod slunečníkem na zahrádce cukrárny"
+   },
+   {
+    "postava": "people_girl_stoji",
+    "poloha": [
+     11.09,
+     12.35,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; kupuje zmrzlinu u vozíku"
+   },
+   {
+    "postava": "college_girl_kouri",
+    "poloha": [
+     9.65,
+     6.4,
+     19.3
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; kouří na střeše u lehátek"
+   }
+  ],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 20,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (240 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Panelová kancelářská věž s mozaikou, vpředu cukrárna se zahrádkou; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: zahrádka cukrárny se třemi slunečníky v pruzích a stolky, vozík se zmrzlinou a slunečníkem, markýza v pruzích, mozaika na čele věže, na střeše plážový slunečník, dvě lehátka, ručník, nádrž na vodu, anténa, stojan s deštníky, kolo, květináče, strom; 7868 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 25.44 m"
+ },
+ {
+  "soubor": "dum_0d_kancelare.glb",
+  "jmeno": "dum_0d_kancelare",
+  "druh": "dum",
+  "dlazdic_x": 1,
+  "dlazdic_y": 1,
+  "klima": "mirne",
+  "nahrazuje_house": 13,
+  "varianty": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_0d_kancelare_maska_strecha.png",
+    "zacatek": 94,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_0d_kancelare_maska_omitka.png",
+    "zacatek": 237,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "F2E6C8",
+     "DCDAD4",
+     "F4D2C4",
+     "E0ECFF",
+     "E4F0D8",
+     "E8C890",
+     "F0C8B0"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     10.06,
+     6.25,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.43
+   }
+  ],
+  "interier": true,
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "slunecnik_0b1bf186",
+    "poloha": [
+     8.837,
+     7.321,
+     13.216
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_d41af04c",
+    "poloha": [
+     4.817,
+     8.755,
+     13.216
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_031574e8",
+    "poloha": [
+     8.837,
+     9.114,
+     13.216
+    ],
+    "otoceni": 180.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_031574e8",
+    "poloha": [
+     7.613,
+     9.293,
+     13.216
+    ],
+    "otoceni": 180.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_034870f8",
+    "poloha": [
+     3.943,
+     7.142,
+     13.216
+    ],
+    "otoceni": 270.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_b557592a",
+    "poloha": [
+     11.808,
+     9.114,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_398776c2",
+    "poloha": [
+     11.808,
+     9.114,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "slunecnik_b557592a",
+    "poloha": [
+     11.808,
+     11.802,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stolek_kavarna_a0ef44a9",
+    "poloha": [
+     11.808,
+     11.802,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lavicka_99914b93",
+    "poloha": [
+     4.467,
+     12.295,
+     0.0
+    ],
+    "otoceni": 90.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lavicka_99914b93",
+    "poloha": [
+     7.438,
+     12.295,
+     0.0
+    ],
+    "otoceni": 90.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "kolo_3a822c38",
+    "poloha": [
+     10.951,
+     9.293,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "stojan_destniku_a0180099",
+    "poloha": [
+     10.41,
+     7.321,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "strom_v3",
+    "poloha": [
+     12.507,
+     6.246,
+     0.0
+    ],
+    "otoceni": 37.0,
+    "meritko": 0.7143
+   }
+  ],
+  "postavy": [
+   {
+    "postava": "people_girl_stoji",
+    "poloha": [
+     13.03,
+     2.66,
+     0.0
+    ],
+    "otoceni": 180,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; u okénka stánku se zmrzlinou"
+   },
+   {
+    "postava": "college_girl_sedi",
+    "poloha": [
+     11.81,
+     8.56,
+     0.47
+    ],
+    "otoceni": 90,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí pod slunečníkem před domem"
+   },
+   {
+    "postava": "pole_chill",
+    "poloha": [
+     5.86,
+     4.63,
+     13.21
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; klečí u bazénku na střeše s telefonem"
+   },
+   {
+    "postava": "college_girl_kouri",
+    "poloha": [
+     9.36,
+     5.71,
+     13.21
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; kouří na střeše u plážového slunečníku"
+   }
+  ],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 10,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (120 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Kanceláře se slunolamy, na střeše lehátka a bazének, dole stánek se zmrzlinou; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: stánek se zmrzlinou s markýzou v pruzích a velkým kornoutem na střeše, dva stolky se slunečníky, na střeše nafukovací bazének, dva plážové slunečníky, tři lehátka, ručník a tranzistorák, záhony, lavičky, kolo, stojan s deštníky, strom; 6710 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 16.47 m"
+ },
+ {
   "soubor": "dum_1c_vez_0.glb",
   "jmeno": "dum_1c_vez_0",
   "druh": "dum",
@@ -8197,7 +8197,7 @@
     "meritko": 1.0
    },
    {
-    "jmeno": "lehatko_339b8a0e",
+    "jmeno": "lehatko_031574e8",
     "poloha": [
      4.986,
      10.009,
@@ -8207,7 +8207,7 @@
     "meritko": 1.0
    },
    {
-    "jmeno": "lehatko_339b8a0e",
+    "jmeno": "lehatko_034870f8",
     "poloha": [
      4.986,
      11.734,
@@ -8395,7 +8395,7 @@
     "meritko": 1.0
    },
    {
-    "jmeno": "lehatko_fa626ba4",
+    "jmeno": "lehatko_034870f8",
     "poloha": [
      9.156,
      12.49,
@@ -8405,23 +8405,23 @@
     "meritko": 1.0
    },
    {
-    "jmeno": "lehatko_acce3131",
+    "jmeno": "lehatko_031574e8",
     "poloha": [
      5.367,
      11.12,
      29.774
     ],
-    "otoceni": 0.0,
+    "otoceni": 270.0,
     "meritko": 1.0
    },
    {
-    "jmeno": "lehatko_763dd1a8",
+    "jmeno": "lehatko_034870f8",
     "poloha": [
      6.685,
      11.12,
      29.774
     ],
-    "otoceni": 0.0,
+    "otoceni": 270.0,
     "meritko": 1.0
    },
    {

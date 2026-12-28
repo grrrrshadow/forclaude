@@ -1212,222 +1212,6 @@
  },
  {
   "druh": "doplnek",
-  "jmeno": "lehatko_01361913",
-  "soubor": "lehatko_01361913.glb",
-  "nazev": {
-   "cs": "lehátko"
-  },
-  "rozmer_m": {
-   "x": [
-    -0.81,
-    0.68
-   ],
-   "y": [
-    -0.32,
-    0.32
-   ],
-   "z": [
-    -0.02,
-    0.95
-   ]
-  },
-  "trojuhelniku": 200,
-  "atlas_px": 256,
-  "okraje_textur": 16,
-  "pouziti": 1,
-  "tvar": {
-   "barvy": [
-    "sl_tyrkys",
-    "sl_bila"
-   ],
-   "uhel": 3.141592653589793
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
- },
- {
-  "druh": "doplnek",
-  "jmeno": "lehatko_022d26bc",
-  "soubor": "lehatko_022d26bc.glb",
-  "nazev": {
-   "cs": "lehátko"
-  },
-  "rozmer_m": {
-   "x": [
-    -0.81,
-    0.68
-   ],
-   "y": [
-    -0.32,
-    0.32
-   ],
-   "z": [
-    -0.02,
-    0.95
-   ]
-  },
-  "trojuhelniku": 200,
-  "atlas_px": 256,
-  "okraje_textur": 16,
-  "pouziti": 2,
-  "tvar": {
-   "barvy": [
-    "sl_oranz",
-    "sl_bila"
-   ],
-   "uhel": 3.141592653589793
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
- },
- {
-  "druh": "doplnek",
-  "jmeno": "lehatko_763dd1a8",
-  "soubor": "lehatko_763dd1a8.glb",
-  "nazev": {
-   "cs": "lehátko"
-  },
-  "rozmer_m": {
-   "x": [
-    -0.32,
-    0.32
-   ],
-   "y": [
-    -0.81,
-    0.68
-   ],
-   "z": [
-    -0.02,
-    0.95
-   ]
-  },
-  "trojuhelniku": 200,
-  "atlas_px": 256,
-  "okraje_textur": 16,
-  "pouziti": 1,
-  "tvar": {
-   "barvy": [
-    "sl_zluta",
-    "sl_bila"
-   ],
-   "uhel": -1.5707963267948966
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
- },
- {
-  "druh": "doplnek",
-  "jmeno": "lehatko_ba85bfb9",
-  "soubor": "lehatko_ba85bfb9.glb",
-  "nazev": {
-   "cs": "lehátko"
-  },
-  "rozmer_m": {
-   "x": [
-    -0.81,
-    0.68
-   ],
-   "y": [
-    -0.32,
-    0.32
-   ],
-   "z": [
-    -0.02,
-    0.95
-   ]
-  },
-  "trojuhelniku": 200,
-  "atlas_px": 256,
-  "okraje_textur": 16,
-  "pouziti": 1,
-  "tvar": {
-   "barvy": [
-    "sl_zluta",
-    "sl_bila"
-   ],
-   "uhel": 3.141592653589793
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
- },
- {
-  "druh": "doplnek",
-  "jmeno": "lehatko_d2e98c0f",
-  "soubor": "lehatko_d2e98c0f.glb",
-  "nazev": {
-   "cs": "lehátko"
-  },
-  "rozmer_m": {
-   "x": [
-    -0.81,
-    0.68
-   ],
-   "y": [
-    -0.32,
-    0.32
-   ],
-   "z": [
-    -0.02,
-    0.95
-   ]
-  },
-  "trojuhelniku": 200,
-  "atlas_px": 256,
-  "okraje_textur": 16,
-  "pouziti": 1,
-  "tvar": {
-   "barvy": [
-    "sl_modra",
-    "sl_bila"
-   ],
-   "uhel": 3.141592653589793
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
- },
- {
-  "druh": "doplnek",
-  "jmeno": "lehatko_fcc5460f",
-  "soubor": "lehatko_fcc5460f.glb",
-  "nazev": {
-   "cs": "lehátko"
-  },
-  "rozmer_m": {
-   "x": [
-    -0.81,
-    0.68
-   ],
-   "y": [
-    -0.32,
-    0.32
-   ],
-   "z": [
-    -0.02,
-    0.95
-   ]
-  },
-  "trojuhelniku": 200,
-  "atlas_px": 256,
-  "okraje_textur": 16,
-  "pouziti": 1,
-  "tvar": {
-   "barvy": [
-    "sl_cervena",
-    "sl_bila"
-   ],
-   "uhel": 3.141592653589793
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
- },
- {
-  "druh": "doplnek",
   "jmeno": "paleta_4f7517d6",
   "soubor": "paleta_4f7517d6.glb",
   "nazev": {
@@ -6861,76 +6645,6 @@
  },
  {
   "druh": "doplnek",
-  "jmeno": "lehatko_339b8a0e",
-  "soubor": "lehatko_339b8a0e.glb",
-  "nazev": {
-   "cs": "lehátko"
-  },
-  "rozmer_m": {
-   "x": [
-    -0.68,
-    0.81
-   ],
-   "y": [
-    -0.32,
-    0.32
-   ],
-   "z": [
-    -0.02,
-    0.95
-   ]
-  },
-  "trojuhelniku": 200,
-  "atlas_px": 256,
-  "okraje_textur": 16,
-  "pouziti": 2,
-  "tvar": {
-   "barvy": [
-    "sl_tyrkys",
-    "sl_bila"
-   ]
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
- },
- {
-  "druh": "doplnek",
-  "jmeno": "lehatko_fa626ba4",
-  "soubor": "lehatko_fa626ba4.glb",
-  "nazev": {
-   "cs": "lehátko"
-  },
-  "rozmer_m": {
-   "x": [
-    -0.68,
-    0.81
-   ],
-   "y": [
-    -0.32,
-    0.32
-   ],
-   "z": [
-    -0.02,
-    0.95
-   ]
-  },
-  "trojuhelniku": 200,
-  "atlas_px": 256,
-  "okraje_textur": 16,
-  "pouziti": 1,
-  "tvar": {
-   "barvy": [
-    "sl_oranz",
-    "sl_bila"
-   ]
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
- },
- {
-  "druh": "doplnek",
   "jmeno": "slunecnik_17ff8687",
   "soubor": "slunecnik_17ff8687.glb",
   "nazev": {
@@ -7271,38 +6985,104 @@
  },
  {
   "druh": "doplnek",
-  "jmeno": "lehatko_acce3131",
-  "soubor": "lehatko_acce3131.glb",
+  "jmeno": "lehatko_031574e8",
+  "soubor": "lehatko_031574e8.glb",
   "nazev": {
    "cs": "lehátko"
   },
+  "barvy": [
+   {
+    "cast": "latka",
+    "maska": "lehatko_031574e8_maska_latka.png",
+    "zacatek": 212,
+    "paleta": [
+     "C83228",
+     "2A5CB0",
+     "2E8B4A",
+     "E0B020",
+     "E8731E",
+     "B03A8C",
+     "1E9AA8",
+     "7A3FA0",
+     "D84A6E",
+     "4A8C2A"
+    ]
+   }
+  ],
   "rozmer_m": {
    "x": [
+    -0.87,
+    0.82
+   ],
+   "y": [
     -0.32,
     0.32
    ],
-   "y": [
-    -0.81,
-    0.68
-   ],
    "z": [
-    -0.02,
-    0.95
+    0.0,
+    0.7
    ]
   },
-  "trojuhelniku": 200,
+  "trojuhelniku": 152,
   "atlas_px": 256,
   "okraje_textur": 16,
-  "pouziti": 1,
+  "pouziti": 6,
   "tvar": {
-   "barvy": [
-    "sl_tyrkys",
-    "sl_bila"
-   ],
-   "uhel": -1.5707963267948966
+   "kreslo": false
   },
   "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
+  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci; barva číslem: každé místo jinou barvu z palety"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "lehatko_034870f8",
+  "soubor": "lehatko_034870f8.glb",
+  "nazev": {
+   "cs": "lehátko"
+  },
+  "barvy": [
+   {
+    "cast": "latka",
+    "maska": "lehatko_034870f8_maska_latka.png",
+    "zacatek": 212,
+    "paleta": [
+     "C83228",
+     "2A5CB0",
+     "2E8B4A",
+     "E0B020",
+     "E8731E",
+     "B03A8C",
+     "1E9AA8",
+     "7A3FA0",
+     "D84A6E",
+     "4A8C2A"
+    ]
+   }
+  ],
+  "rozmer_m": {
+   "x": [
+    -0.42,
+    0.62
+   ],
+   "y": [
+    -0.32,
+    0.32
+   ],
+   "z": [
+    -0.01,
+    0.98
+   ]
+  },
+  "trojuhelniku": 152,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 6,
+  "tvar": {
+   "kreslo": true
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci; barva číslem: každé místo jinou barvu z palety"
  }
 ]
