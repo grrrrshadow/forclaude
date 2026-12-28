@@ -4158,6 +4158,8 @@ static ThreeDObject PlaceIndustryPart(const IndustryPartMesh &part, std::string 
 	obj.tiles_x = tiles_x;
 	obj.tiles_y = tiles_y;
 	obj.texture_of = part.holder;
+	/* Its colours by number are its part's ("barvy", the roofs of the houses' palette), each part of a tile its own. */
+	obj.paint_salt = static_cast<uint32_t>(std::lround(at[0] * 10.0f)) * 0x27D4EB2Fu ^ static_cast<uint32_t>(std::lround(at[1] * 10.0f)) * 0x165667B1u ^ static_cast<uint32_t>(std::lround(turn)) * 0x9E3779B9u;
 	const double a = turn * M_PI / 180.0, c = std::cos(a), s = std::sin(a);
 	auto place = [&](const std::vector<float> &from, std::vector<float> &to) {
 		to.reserve(from.size());
@@ -4210,6 +4212,9 @@ static std::map<std::string, IndustryPartMesh> ReadIndustryParts(const nlohmann:
 		holder.name = e.value("jmeno", file);
 		holder.variants = 0; // no house's
 		if (!ReadGlb(path, holder)) continue;
+		/* A part's colours by number (the player 28. 12.: "prumysl udělame střechy jako maj naše 3D domy ... maj mnoho
+		 * variant a barev"): its roof in the colours of the houses' roofs, each place it stands its own (PaintAt()). */
+		ReadColourParts(e, folder, holder);
 		pm.holder = _three_d_objects.size();
 		std::string name = holder.name;
 		_three_d_objects.push_back(std::move(holder));
@@ -16103,6 +16108,24 @@ static uint32_t CompanyPaintColour(uint32_t colour)
 
 uint32_t ThreeDObject::PaintAt(TileIndex origin) const
 {
+	/* A part of the original industries placed on a tile is painted by its part's colours (texture_of: whose texture
+	 * it is painted in), its place mixed into the hash. */
+	if (this->texture_of < _three_d_objects.size() && &_three_d_objects[this->texture_of] != this && this->colours.empty()) {
+		const ThreeDObject &part = _three_d_objects[this->texture_of];
+		if (part.colours.empty() || part.tree_uses) return 0;
+		uint32_t h = (TileX(origin) * 0x9E3779B1u ^ TileY(origin) * 0x85EBCA77u) ^ this->paint_salt;
+		h ^= h >> 15;
+		h *= 0x2C1B3C6Du;
+		h ^= h >> 12;
+		uint32_t paint = 1u << 31;
+		const uint8_t bits = PaintBits(part.colours.size());
+		const uint32_t town = PaintTownAt(origin);
+		for (size_t k = 0; k < part.colours.size(); k++) {
+			const uint32_t n = part.colours[k].per_company ? PaintCompanyAt(origin) : PartColourNumber(h, town, k, part.colours[k], bits);
+			paint |= n << (bits * k);
+		}
+		return paint;
+	}
 	/* A tree is painted by its use where it stands among a building's add-ons (AddonPaintAt()), never on its own. */
 	if (this->colours.empty() || this->tree_uses) return 0;
 	uint32_t h = TileX(origin) * 0x9E3779B1u ^ TileY(origin) * 0x85EBCA77u;

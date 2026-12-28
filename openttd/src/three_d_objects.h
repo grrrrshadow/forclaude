@@ -431,6 +431,7 @@ struct ThreeDObject {
 	std::array<std::vector<ThreeDObjectFigure>, 2> work;    ///< "prace" of the soil: the girls at work on a tile of marijuana [0], of potatoes [1]
 	std::array<std::vector<ThreeDObjectFigure>, 2> by_road; ///< "u_cesty" of the field road: the girls by its north-west edge [0], its south-east one [1]
 	size_t texture_of = SIZE_MAX; ///< a part of the original industries placed on a tile ("dily"): the object of the part, whose texture it shares
+	uint32_t paint_salt = 0; ///< such a part: mixed into its tile's hash, so each part of a tile gets its own colours of the part's (PaintAt())
 	/** Its texture's texels to a unit of the world, where its texture is not one picture over its tiles (a bridge's pillar
 	 * in the bricks of the retaining walls: a picture to 5 m, MasonryMesh()); 0 so: the level of detail from the eyes by it. */
 	float texels_per_unit = 0;

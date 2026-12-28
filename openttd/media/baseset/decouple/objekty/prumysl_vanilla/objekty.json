@@ -15,6 +15,24 @@
    "svetla": 11,
    "poznamka": "v noci ukaž uzel noc přes díl: svítící okna (asi 60 % skel) těsně před tmavými, stejný atlas"
   },
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_banka_maska_strecha.png",
+    "zacatek": 94,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -34,6 +52,24 @@
    "svetla": 30,
    "poznamka": "v noci ukaž uzel noc přes díl: svítící okna (asi 60 % skel) těsně před tmavými, stejný atlas"
   },
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_budova_cihlova_maska_strecha.png",
+    "zacatek": 94,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -196,6 +232,24 @@
    "svetla": 1,
    "poznamka": "v noci ukaž uzel noc přes díl: svítící okna (asi 60 % skel) těsně před tmavými, stejný atlas"
   },
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_hala_mala_maska_strecha.png",
+    "zacatek": 147,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -215,6 +269,24 @@
    "svetla": 7,
    "poznamka": "v noci ukaž uzel noc přes díl: svítící okna (asi 60 % skel) těsně před tmavými, stejný atlas"
   },
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_hala_pilova_maska_strecha.png",
+    "zacatek": 147,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -234,6 +306,24 @@
    "svetla": 6,
    "poznamka": "v noci ukaž uzel noc přes díl: svítící okna (asi 60 % skel) těsně před tmavými, stejný atlas"
   },
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_hala_sedlova_maska_strecha.png",
+    "zacatek": 147,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -370,6 +460,24 @@
    "svetla": 9,
    "poznamka": "v noci ukaž uzel noc přes díl: svítící okna (asi 60 % skel) těsně před tmavými, stejný atlas"
   },
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_kancelare_maska_strecha.png",
+    "zacatek": 94,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -415,15 +523,33 @@
   "rozmer_m": [
    8.38,
    8.38,
-   11.37
+   10.57
   ],
-  "poznamka": "kotelna 8 × 8 m s velkými okny a světlíkem; počátek uprostřed půdorysu na zemi, metry, 680 trojúhelníků, atlas 1024 px jen barva bez světla, s normálami",
+  "poznamka": "kotelna 8 × 8 m s velkými okny a světlíkem; počátek uprostřed půdorysu na zemi, metry, 668 trojúhelníků, atlas 1024 px jen barva bez světla, s normálami",
   "noc": {
    "uzel": "noc",
    "den": "den",
    "svetla": 4,
    "poznamka": "v noci ukaž uzel noc přes díl: svítící okna (asi 60 % skel) těsně před tmavými, stejný atlas"
   },
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_kotelna_maska_strecha.png",
+    "zacatek": 148,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -443,6 +569,24 @@
    "svetla": 8,
    "poznamka": "v noci ukaž uzel noc přes díl: svítící okna (asi 60 % skel) těsně před tmavými, stejný atlas"
   },
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_kravin_maska_strecha.png",
+    "zacatek": 147,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -548,6 +692,24 @@
    21.74
   ],
   "poznamka": "tři sila 16 m s výtahovou věží; počátek uprostřed půdorysu na zemi, metry, 760 trojúhelníků, atlas 1024 px jen barva bez světla, s normálami",
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_silo_maska_strecha.png",
+    "zacatek": 147,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -567,6 +729,24 @@
    "svetla": 9,
    "poznamka": "v noci ukaž uzel noc přes díl: svítící okna (asi 60 % skel) těsně před tmavými, stejný atlas"
   },
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_statek_maska_strecha.png",
+    "zacatek": 145,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -580,6 +760,24 @@
    8.58
   ],
   "poznamka": "dřevěná stodola s balíky sena; počátek uprostřed půdorysu na zemi, metry, 716 trojúhelníků, atlas 1024 px jen barva bez světla, s normálami",
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_stodola_maska_strecha.png",
+    "zacatek": 147,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -606,6 +804,24 @@
    21.47
   ],
   "poznamka": "těžní věž 20 m se dvěma koly a strojovnou; počátek uprostřed půdorysu na zemi, metry, 3428 trojúhelníků, atlas 1024 px jen barva bez světla, s normálami",
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_tezni_vez_maska_strecha.png",
+    "zacatek": 148,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
@@ -638,6 +854,24 @@
    "svetla": 5,
    "poznamka": "v noci ukaž uzel noc přes díl: svítící okna (asi 60 % skel) těsně před tmavými, stejný atlas"
   },
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "pv_valcovna_maska_strecha.png",
+    "zacatek": 147,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   }
+  ],
   "autor": "grrrrf: vlastní model domy/prumysl_vanilla.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
