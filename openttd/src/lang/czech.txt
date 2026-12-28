@@ -1725,10 +1725,10 @@ STR_CONFIG_SETTING_WALKER_COMBAT_HELPTEXT                       :Zda si chodci h
 STR_CONFIG_SETTING_WALKER_COMBAT_FORBIDDEN                      :zakázané
 STR_CONFIG_SETTING_WALKER_COMBAT_CHALLENGE                      :na vyzvání
 STR_CONFIG_SETTING_WALKER_COMBAT_ANYTIME                        :kdykoli
-STR_CONFIG_SETTING_CHEAT_IDDQD                                  :Cheat iddqd ve hře po síti: {STRING}
-STR_CONFIG_SETTING_CHEAT_IDDQD_HELPTEXT                         :Zda hráči smějí ve hře po síti napsat do konzole iddqd: všechny zbraně a plné náboje pro svého chodce. Ve hře jednoho hráče vždy. Správce serveru to může měnit za chodu hry
-STR_CONFIG_SETTING_CHEAT_MILUJU_KARLA                           :Cheat „miluju karla“ ve hře po síti: {STRING}
-STR_CONFIG_SETTING_CHEAT_MILUJU_KARLA_HELPTEXT                  :Zda hráči smějí ve hře po síti napsat do konzole „miluju karla“: stav budov průmyslu a zbraně letadel. Ve hře jednoho hráče vždy. Vypnutím zmizí všem
+STR_CONFIG_SETTING_CHEAT_IDDQD                                  :Cheat „Postarej se sám“ ve hře po síti: {STRING}
+STR_CONFIG_SETTING_CHEAT_IDDQD_HELPTEXT                         :Zda hráči smějí ve hře po síti použít cheat „Postarej se sám“: všechny zbraně a plné náboje pro svého chodce. Ve hře jednoho hráče vždy. Správce serveru to může měnit za chodu hry (okno Admin serveru: Cheaty)
+STR_CONFIG_SETTING_CHEAT_MILUJU_KARLA                           :Cheat „Bombardování“ ve hře po síti: {STRING}
+STR_CONFIG_SETTING_CHEAT_MILUJU_KARLA_HELPTEXT                  :Zda hráči smějí ve hře po síti použít cheat „Bombardování“: stav budov průmyslu a zbraně letadel. Ve hře jednoho hráče vždy. Vypnutím zmizí všem (okno Admin serveru: Cheaty)
 STR_ERROR_RAIL_SHARING_FOREIGN_WAGONS                           :{WHITE}... tyto vagony patří jiné společnosti
 STR_ERROR_RAIL_SHARING_NO_DETACH                                :{WHITE}... majitel těchto kolejí ti tu nedovolil odpojovat vagony
 STR_NEWS_RAIL_SHARING_TRAIN_SOLD                                :{BIG_FONT}{BLACK}Vlak {COMMA} prodán: tři měsíce na kolejích {COMPANY} bez povolení
@@ -3229,6 +3229,12 @@ STR_SERVER_ADMIN_SHARING_OFF                                    :Sdílení: vypn
 STR_SERVER_ADMIN_SHARING_TOOLTIP                                :Zapne nebo vypne sdílení kolejí na serveru
 STR_SERVER_ADMIN_COMBAT                                         :Souboje: {STRING}
 STR_SERVER_ADMIN_COMBAT_TOOLTIP                                 :Souboje hráčů na serveru: zakázané, na vyzvání (oba v okně setkání zvolí souboj), nebo kdykoli
+STR_SERVER_ADMIN_CHEATS                                         :{BLACK}Cheaty:
+STR_SERVER_ADMIN_CHEAT_SELF_ON                                  :Postarej se sám: povolen
+STR_SERVER_ADMIN_CHEAT_SELF_OFF                                 :Postarej se sám: zakázán
+STR_SERVER_ADMIN_CHEAT_BOMB_ON                                  :Bombardování: povoleno
+STR_SERVER_ADMIN_CHEAT_BOMB_OFF                                 :Bombardování: zakázáno
+STR_SERVER_ADMIN_CHEAT_TOOLTIP                                  :Povolí nebo zakáže hráčům na serveru tento cheat
 STR_SERVER_ADMIN_KICK                                           :Vyhodit hráče
 STR_SERVER_ADMIN_KICK_TOOLTIP                                   :Vybereš hráče a server ho odpojí
 STR_SERVER_ADMIN_LIST_TOOLTIP                                   :Klikni na uloženou hru a nahraje se na serveru

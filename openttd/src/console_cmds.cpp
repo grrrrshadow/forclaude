@@ -2955,7 +2955,7 @@ static bool ConIndustryHealth(std::span<std::string_view> argv)
 
 	/* A network game: as the server's administrator allows it (economy.cheat_miluju_karla). */
 	if (_networking && !_settings_game.economy.cheat_miluju_karla) {
-		IConsolePrint(CC_ERROR, "miluju karla: in a network game only when the server's administrator allows it (settings: Cheat \"miluju karla\" in a network game).");
+		IConsolePrint(CC_ERROR, "Ve hre po siti jen kdyz to admin serveru povoli (okno Admin serveru: Cheaty, Bombardovani).");
 		return true;
 	}
 	/* The switch itself follows the name: "miluju karla on". */
@@ -7259,7 +7259,7 @@ static bool ConIddqd(std::span<std::string_view> argv)
 		return true;
 	}
 	if (_networking && !_settings_game.economy.cheat_iddqd) {
-		IConsolePrint(CC_ERROR, "iddqd: in a network game only when the server's administrator allows it (settings: Cheat iddqd in a network game).");
+		IConsolePrint(CC_ERROR, "Ve hre po siti jen kdyz to admin serveru povoli (okno Admin serveru: Cheaty, Postarej se sam).");
 		return true;
 	}
 	const PlayerWalker *w = LocalWalker();

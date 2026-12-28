@@ -577,6 +577,9 @@ CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
 			if (choice == WALKER_MEET_DUEL) {
 				if (!WalkersInDuel(a, b)) _walker_meetings.push_back({a, b, WALKER_MEET_DUEL, WALKER_MEET_DUEL, true});
 			} else {
+				/* Both hold their right hands out (FirstPersonHandshake()): this computer's player, if one of them. */
+				extern void FirstPersonHandshake();
+				if (mine) FirstPersonHandshake();
 				/* Each company lets the other on its tracks (its detaching as it was). */
 				for (const auto &[from, to] : {std::pair{w->company, t->company}, std::pair{t->company, w->company}}) {
 					Backup<CompanyID> cur_company(_current_company, from);

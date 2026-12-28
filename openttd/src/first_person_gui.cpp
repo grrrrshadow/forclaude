@@ -4393,6 +4393,8 @@ WalkerItem FirstPersonWeaponInHand()
  */
 static double GestureSeconds(NetworkWalkerAction g)
 {
+	/* The handshake 10 s (the player, 28. 12.: "dej jim čas ať fungují na pomalém gpu, klidně 10 vteřin podání ruky"). */
+	if (g == NetworkWalkerAction::Handshake) return 10.0;
 	return g == NetworkWalkerAction::Smokes ? std::numeric_limits<double>::infinity() : 20.0;
 }
 
@@ -4409,6 +4411,21 @@ void FirstPersonGesture(NetworkWalkerAction g)
 		w->gesture = g;
 		w->gesture_time = GestureSeconds(g);
 	}
+	InvalidateWindowData(WindowClass::WalkerInventory, 0);
+}
+
+/**
+ * The handshake agreed in the meeting (CmdWalkerMeet()): the walker holds its right hand out before it, its gesture's
+ * while (the player, 28. 12.: "podani ruky povolilo sdilení kolejí ale nedošlo k animaci. stačí když zvedne pravou
+ * nataženou ruku před sebe"); the others see it as they see the gesture (NetworkWalkerMotion(): "plati").
+ */
+void FirstPersonHandshake()
+{
+	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	if (w == nullptr) return;
+	w->weapon_out = false;
+	w->gesture = NetworkWalkerAction::Handshake;
+	w->gesture_time = GestureSeconds(NetworkWalkerAction::Handshake);
 	InvalidateWindowData(WindowClass::WalkerInventory, 0);
 }
 
