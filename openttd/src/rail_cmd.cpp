@@ -3206,7 +3206,7 @@ static void DrawThreeDTrackOvergrowth(const TileInfo *ti, TrackBits track, Slope
 		return (seed & 0xFFFFFF) / static_cast<double>(0x1000000);
 	};
 	static constexpr std::string_view WEEDS[] = {"kytka_mari_mlada", "kytka_mari_vysoka", "kytka_mari_kosata"};
-	static constexpr double WEED_TALL_M = 2.0;
+	static constexpr double WEED_TALL_M = 2.4;
 	const double ox = TileX(ti->tile) * TILE_SIZE, oy = TileY(ti->tile) * TILE_SIZE, upm = OBJECT_UNITS_PER_METRE;
 	const int rails = std::max(1, static_cast<int>(std::lround(THREE_D_RAIL_TOP_M * OBJECT_HEIGHT_PER_METRE)));
 	for (Track t : track) {
@@ -3216,7 +3216,11 @@ static void DrawThreeDTrackOvergrowth(const TileInfo *ti, TrackBits track, Slope
 			/* Along the piece, across it over the embankment and a little past it. */
 			const double f = next() * 1.8 - 0.9, c = (next() * 2 - 1) * 2.2 * upm;
 			const std::string_view name = WEEDS[std::min(2, static_cast<int>(next() * 3))];
-			const float scale = 0.9f + 0.4f * static_cast<float>(next());
+			/* The models are about a metre tall: half of them so (0.9-1.3 m), half to the walker's head and over it, 1.8-2.2 (the
+			 * player, 28. 12.: "udělej marihuanu vyšší do výšky hlavy hráče. muže být různě vysoká. některé malé tak jak
+			 * jsou, jiné vyšší"). */
+			const bool tall = next() < 0.5;
+			const float scale = tall ? 1.8f + 0.4f * static_cast<float>(next()) : 0.9f + 0.4f * static_cast<float>(next());
 			const float facing = static_cast<float>(45 * static_cast<int>(next() * 8));
 			const double lx = std::clamp(p.x + f * p.ax + c * ux, 0.0, TILE_SIZE - 0.01), ly = std::clamp(p.y + f * p.ay + c * uy, 0.0, TILE_SIZE - 0.01);
 			const int z = ti->z + (s == SLOPE_FLAT ? 0 : GetPartialPixelZ(static_cast<int>(lx), static_cast<int>(ly), s));
