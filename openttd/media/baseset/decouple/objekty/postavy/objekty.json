@@ -70,19 +70,19 @@
    }
   },
   "poza": "jde: 8 snímků chůze jako uzly snimek_00..07 (stehna kývají, koleno nohy ve švihu pokrčené, ruce proti nohám, nejnižší noha vždy na zemi); jeden cyklus = dva kroky, asi 1,1 m",
-  "autor": "Mat, Armored Wave (Sketchfab, CC BY 4.0; postavička Mat ze seriálu Pat a Mat, model fanouškovský, jen do naší hry); pózy postavy/postavy_animace.py (kostra modelu), bez renderu",
-  "licence": "CC BY 4.0 (uvést Armored Wave); postava Pat a Mat je chráněná (Lubomír Beneš / Patmat Film), nekomerčně",
-  "poznamka": "Mat, opravář (muž, ne holka): hráč: 'mat bude chodit ze dveří do dveří po městě, mat je opravář'. Počátek uprostřed těla na zemi (chodidla se hýbou), čelem k +x, metry, 34 288 trojúhelníků na snímek, sedm materiálů jen barvou bez textur, s normálami; nikdy nebledne; od 16. 10. kůže světlejší (Material.001 sRGB 232, 190, 160 místo hnědé 164, 125, 101; hráč: „mat má tmavý obličej hnědý, muže být světlejší“)"
+  "autor": "Old man, Karin.Granlund (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/old-man-3a33e2cf0147430eb20dcd2a41d6ab5c); naše kostra a tričko a kalhoty matově červené (postavy/dedek_kostra.py), póza postavy/postavy_animace.py, bez renderu",
+  "licence": "CC BY 4.0 (uvést Karin.Granlund; změny: kostra, pózy, tričko a kalhoty matově červené)",
+  "poznamka": "Dědeček, opravář (muž, ne holka): hráč: 'mat bude chodit ze dveří do dveří po městě, mat je opravář'. Počátek uprostřed těla na zemi (chodidla se hýbou), čelem k +x, metry, 4 146 trojúhelníků na snímek, 15 textur 256 px, s normálami; nikdy nebledne; od 28. 12. dědeček místo Mata (hráč: „nahradí mata, změň barvu trička a kalhot na matovou červenou. mat uplně pryč ze hry a z licence“): model Old man (Karin.Granlund, CC BY 4.0), naše kostra se jmény kostí, jaká pózy otáčejí, textury 256 px"
  },
  {
   "soubor": "mat_toci.glb",
   "jmeno": "mat_toci",
   "druh": "postava",
   "vyska_m": 1.62,
-  "poza": "Mat točí pivo: pravá ruka na páce pípy, levá drží půllitr pod výtokem, hlava otočená doprava k holce, která si pro pivo přišla (hráč: „ten moment jak tocí pivo, kouka na holku ktera natuhuje ruce pro to pivo“, „se nehejbe jen ten moment“); jedna póza",
-  "autor": "Mat, Armored Wave (Sketchfab, CC BY 4.0; postavička Mat ze seriálu Pat a Mat, model fanouškovský, jen do naší hry); póza postavy/postavy_animace.py mat_toci (kostra modelu, IK obou rukou, hlava k holce), půllitr vlastní, bez renderu",
-  "licence": "CC BY 4.0 (uvést Armored Wave); postava Pat a Mat je chráněná (Lubomír Beneš / Patmat Film), nekomerčně",
-  "poznamka": "počátek mezi chodidly na zemi, čelem k +x, metry; pípa (tělo) 0,30 m před ním, 0,06 m vpravo, 0,95 m vysoko, půllitr v ruce dnem 0,25 m před ním ve výšce 0,76 m (pultík a pípu staví domy/hospoda.py podle toho); 34 tisíc trojúhelníků, barvy bez textur, s normálami; nikdy nebledne; od 16. 10. kůže světlejší jako u mat"
+  "poza": "dědeček točí pivo: pravá ruka na páce pípy, levá drží půllitr pod výtokem, hlava otočená doprava k holce, která si pro pivo přišla (hráč: „ten moment jak tocí pivo, kouka na holku ktera natuhuje ruce pro to pivo“, „se nehejbe jen ten moment“); jedna póza",
+  "autor": "Old man, Karin.Granlund (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/old-man-3a33e2cf0147430eb20dcd2a41d6ab5c); naše kostra a tričko a kalhoty matově červené (postavy/dedek_kostra.py), póza postavy/postavy_animace.py, bez renderu",
+  "licence": "CC BY 4.0 (uvést Karin.Granlund; změny: kostra, pózy, tričko a kalhoty matově červené)",
+  "poznamka": "počátek mezi chodidly na zemi, čelem k +x, metry; pípa (tělo) 0,30 m před ním, 0,06 m vpravo, 0,95 m vysoko, půllitr v ruce dnem 0,25 m před ním ve výšce 0,76 m (pultík a pípu staví domy/hospoda.py podle toho); 4 tisíce trojúhelníků, textury 256 px, s normálami; nikdy nebledne; od 28. 12. dědeček místo Mata (hráč: „nahradí mata, změň barvu trička a kalhot na matovou červenou. mat uplně pryč ze hry a z licence“): model Old man (Karin.Granlund, CC BY 4.0), naše kostra se jmény kostí, jaká pózy otáčejí, textury 256 px"
  },
  {
   "soubor": "college_girl_pro_pivo.glb",
@@ -276,10 +276,10 @@
   "jmeno": "mat_ridi",
   "druh": "postava",
   "vyska_m": 1.62,
-  "poza": "Mat řídí: sedí, stehna dopředu, lýtka dolů, trup mírně předkloněný, hlava na cestu, obě dlaně na věnci volantu 55° od jeho bližšího kraje na každou stranu (hráč: „bude řídit Mat Tatru“); jedna póza",
-  "autor": "Mat, Armored Wave (Sketchfab, CC BY 4.0; postavička Mat ze seriálu Pat a Mat, model fanouškovský, jen do naší hry); póza postavy/postavy_animace.py mat_ridi (kostra modelu, IK obou rukou), bez renderu",
-  "licence": "CC BY 4.0 (uvést Armored Wave); postava Pat a Mat je chráněná (Lubomír Beneš / Patmat Film), nekomerčně",
-  "poznamka": "počátek v bodě sedu (mezi kyčlemi, zadek dole), čelem k +x, metry; při své velikosti (1,62 m) má hlavu 1,27 m nad sedem a chodidla 0,20 m pod ním. Je udělaný pro kabinu Tatry s meritko 0,74 (posádka nt_hasici_posadka v balíčku Tater): sed v kabině 1,53 m, střecha uvnitř 2,51 m, volant (věnec 0,25 m, sklon 14°) střed 0,407 m před sedem a 0,372 m nad ním; při jiném meritko ruce volant mine. 34 tisíc trojúhelníků, barvy bez textur, s normálami; nikdy nebledne"
+  "poza": "dědeček řídí: sedí, stehna dopředu, lýtka dolů, trup mírně předkloněný, hlava na cestu, obě dlaně na věnci volantu 55° od jeho bližšího kraje na každou stranu (hráč: „bude řídit dědeček Tatru“); jedna póza",
+  "autor": "Old man, Karin.Granlund (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/old-man-3a33e2cf0147430eb20dcd2a41d6ab5c); naše kostra a tričko a kalhoty matově červené (postavy/dedek_kostra.py), póza postavy/postavy_animace.py, bez renderu",
+  "licence": "CC BY 4.0 (uvést Karin.Granlund; změny: kostra, pózy, tričko a kalhoty matově červené)",
+  "poznamka": "počátek v bodě sedu (mezi kyčlemi, zadek dole), čelem k +x, metry; při své velikosti (1,62 m) má hlavu 1,27 m nad sedem a chodidla 0,20 m pod ním. Je udělaný pro kabinu Tatry s meritko 0,74 (posádka nt_hasici_posadka v balíčku Tater): sed v kabině 1,53 m, střecha uvnitř 2,51 m, volant (věnec 0,25 m, sklon 14°) střed 0,407 m před sedem a 0,372 m nad ním; při jiném meritko ruce volant mine. 4 tisíce trojúhelníků, textury 256 px, s normálami; nikdy nebledne; od 28. 12. dědeček místo Mata (hráč: „nahradí mata, změň barvu trička a kalhot na matovou červenou. mat uplně pryč ze hry a z licence“): model Old man (Karin.Granlund, CC BY 4.0), naše kostra se jmény kostí, jaká pózy otáčejí, textury 256 px"
  },
  {
   "soubor": "chimata.glb",
@@ -358,30 +358,30 @@
   "jmeno": "mat_vzv",
   "druh": "postava",
   "vyska_m": 1.62,
-  "poza": "Mat řídí vysokozdvižný vozík: sedí, stehna dopředu, lýtka dolů, trup předkloněný (24°), hlava na cestu, obě dlaně na věnci volantu 60° od jeho bližšího kraje na každou stranu (hráč: „mat i holky budou řidit vysokozdvižny vozik“); jedna póza",
-  "autor": "Mat, Armored Wave (Sketchfab, CC BY 4.0; postavička Mat ze seriálu Pat a Mat, model fanouškovský, jen do naší hry); póza postavy/postavy_animace.py mat_vzv (kostra modelu, IK obou rukou), bez renderu",
-  "licence": "CC BY 4.0 (uvést Armored Wave); postava Pat a Mat je chráněná (Lubomír Beneš / Patmat Film), nekomerčně",
-  "poznamka": "počátek v bodě sedu (mezi kyčlemi, zadek dole), čelem k +x, metry; při své velikosti (1,62 m) má chodidla 0,20 m pod sedem. Je udělaný pro vysokozdvižný vozík Specialu 3D (special_vzv) s meritko 1,25: sed na přední hraně polštáře sedačky, volant (věnec 0,195 m, sklon 29,8°) střed 0,489 m před sedem a 0,306 m nad ním. Kreslený Mat má na nízký volant vozíku krátké ruce, proto 1,25. Při jiném meritko ruce volant mine. Barvy bez textur, s normálami; nikdy nebledne"
+  "poza": "dědeček řídí vysokozdvižný vozík: sedí, stehna dopředu, lýtka dolů, trup předkloněný (24°), hlava na cestu, obě dlaně na věnci volantu 60° od jeho bližšího kraje na každou stranu (hráč: „mat i holky budou řidit vysokozdvižny vozik“); jedna póza",
+  "autor": "Old man, Karin.Granlund (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/old-man-3a33e2cf0147430eb20dcd2a41d6ab5c); naše kostra a tričko a kalhoty matově červené (postavy/dedek_kostra.py), póza postavy/postavy_animace.py, bez renderu",
+  "licence": "CC BY 4.0 (uvést Karin.Granlund; změny: kostra, pózy, tričko a kalhoty matově červené)",
+  "poznamka": "počátek v bodě sedu (mezi kyčlemi, zadek dole), čelem k +x, metry; při své velikosti (1,62 m) má chodidla 0,20 m pod sedem. Je udělaný pro vysokozdvižný vozík Specialu 3D (special_vzv) s meritko 1,25: sed na přední hraně polštáře sedačky, volant (věnec 0,195 m, sklon 29,8°) střed 0,489 m před sedem a 0,306 m nad ním. Dědeček má na nízký volant vozíku krátké ruce, proto 1,25. Při jiném meritko ruce volant mine. Textury 256 px, s normálami; nikdy nebledne; od 28. 12. dědeček místo Mata (hráč: „nahradí mata, změň barvu trička a kalhot na matovou červenou. mat uplně pryč ze hry a z licence“): model Old man (Karin.Granlund, CC BY 4.0), naše kostra se jmény kostí, jaká pózy otáčejí, textury 256 px"
  },
  {
   "soubor": "mat_jesterka.glb",
   "jmeno": "mat_jesterka",
   "druh": "postava",
   "vyska_m": 1.62,
-  "poza": "Mat řídí ještěrku: sedí, stehna dopředu, lýtka dolů, trup mírně předkloněný (6°), hlava na cestu, obě dlaně na věnci velkého volantu 60° od jeho bližšího kraje na každou stranu (hráč: „udělej i special, ještěrku a unc“, řidiči „holky a Mat z konfigurátoru“); jedna póza",
-  "autor": "Mat, Armored Wave (Sketchfab, CC BY 4.0; postavička Mat ze seriálu Pat a Mat, model fanouškovský, jen do naší hry); póza postavy/postavy_animace.py mat_jesterka (kostra modelu, IK obou rukou), bez renderu",
-  "licence": "CC BY 4.0 (uvést Armored Wave); postava Pat a Mat je chráněná (Lubomír Beneš / Patmat Film), nekomerčně",
-  "poznamka": "počátek v bodě sedu (mezi kyčlemi, zadek dole), čelem k +x, metry; při své velikosti (1,62 m) má chodidla 0,20 m pod sedem. Je udělaný pro ještěrku Specialu 3D (special_jesterka) s meritko 1,25: sed na přední hraně polštáře levé sedačky, volant (věnec 0,293 m, sklon 11,4°) střed 0,308 m před sedem a 0,676 m nad ním. Při jiném meritko ruce volant mine. Barvy bez textur, s normálami; nikdy nebledne"
+  "poza": "dědeček řídí ještěrku: sedí, stehna dopředu, lýtka dolů, trup mírně předkloněný (6°), hlava na cestu, obě dlaně na věnci velkého volantu 60° od jeho bližšího kraje na každou stranu (hráč: „udělej i special, ještěrku a unc“, řidiči „holky a dědeček z konfigurátoru“); jedna póza",
+  "autor": "Old man, Karin.Granlund (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/old-man-3a33e2cf0147430eb20dcd2a41d6ab5c); naše kostra a tričko a kalhoty matově červené (postavy/dedek_kostra.py), póza postavy/postavy_animace.py, bez renderu",
+  "licence": "CC BY 4.0 (uvést Karin.Granlund; změny: kostra, pózy, tričko a kalhoty matově červené)",
+  "poznamka": "počátek v bodě sedu (mezi kyčlemi, zadek dole), čelem k +x, metry; při své velikosti (1,62 m) má chodidla 0,20 m pod sedem. Je udělaný pro ještěrku Specialu 3D (special_jesterka) s meritko 1,25: sed na přední hraně polštáře levé sedačky, volant (věnec 0,293 m, sklon 11,4°) střed 0,308 m před sedem a 0,676 m nad ním. Při jiném meritko ruce volant mine. Textury 256 px, s normálami; nikdy nebledne; od 28. 12. dědeček místo Mata (hráč: „nahradí mata, změň barvu trička a kalhot na matovou červenou. mat uplně pryč ze hry a z licence“): model Old man (Karin.Granlund, CC BY 4.0), naše kostra se jmény kostí, jaká pózy otáčejí, textury 256 px"
  },
  {
   "soubor": "mat_unc.glb",
   "jmeno": "mat_unc",
   "druh": "postava",
   "vyska_m": 1.62,
-  "poza": "Mat řídí nakladač UNC: sedí v kabině, stehna dopředu, lýtka dolů, trup předkloněný (14°), hlava na cestu, obě dlaně na hlavicích dvou pák (hráč: „udělej i special, ještěrku a unc“, řidiči „holky a Mat z konfigurátoru“); jedna póza",
-  "autor": "Mat, Armored Wave (Sketchfab, CC BY 4.0; postavička Mat ze seriálu Pat a Mat, model fanouškovský, jen do naší hry); póza postavy/postavy_animace.py mat_unc (kostra modelu, IK obou rukou), bez renderu",
-  "licence": "CC BY 4.0 (uvést Armored Wave); postava Pat a Mat je chráněná (Lubomír Beneš / Patmat Film), nekomerčně",
-  "poznamka": "počátek v bodě sedu (mezi kyčlemi, zadek dole), čelem k +x, metry; chodidla 0,20 m pod sedem, temeno 1,27 m nad ním. Je udělaný pro nakladač UNC Specialu 3D (special_unc) s meritko 1: sed na přední hraně naší sedačky v kabině, hlavice pák 0,22 m před sedem, 0,30 m nad ním a 0,22 m na každou stranu (pod střechou kabiny je nad sedem 1,35 m, proto ne 1,25 jako u vozíku a ještěrky). Při jiném meritko ruce páky minou. Barvy bez textur, s normálami; nikdy nebledne"
+  "poza": "dědeček řídí nakladač UNC: sedí v kabině, stehna dopředu, lýtka dolů, trup předkloněný (14°), hlava na cestu, obě dlaně na hlavicích dvou pák (hráč: „udělej i special, ještěrku a unc“, řidiči „holky a dědeček z konfigurátoru“); jedna póza",
+  "autor": "Old man, Karin.Granlund (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/old-man-3a33e2cf0147430eb20dcd2a41d6ab5c); naše kostra a tričko a kalhoty matově červené (postavy/dedek_kostra.py), póza postavy/postavy_animace.py, bez renderu",
+  "licence": "CC BY 4.0 (uvést Karin.Granlund; změny: kostra, pózy, tričko a kalhoty matově červené)",
+  "poznamka": "počátek v bodě sedu (mezi kyčlemi, zadek dole), čelem k +x, metry; chodidla 0,20 m pod sedem, temeno 1,27 m nad ním. Je udělaný pro nakladač UNC Specialu 3D (special_unc) s meritko 1: sed na přední hraně naší sedačky v kabině, hlavice pák 0,22 m před sedem, 0,30 m nad ním a 0,22 m na každou stranu (pod střechou kabiny je nad sedem 1,35 m, proto ne 1,25 jako u vozíku a ještěrky). Při jiném meritko ruce páky minou. Textury 256 px, s normálami; nikdy nebledne; od 28. 12. dědeček místo Mata (hráč: „nahradí mata, změň barvu trička a kalhot na matovou červenou. mat uplně pryč ze hry a z licence“): model Old man (Karin.Granlund, CC BY 4.0), naše kostra se jmény kostí, jaká pózy otáčejí, textury 256 px"
  },
  {
   "soubor": "lenny.glb",

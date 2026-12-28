@@ -161,12 +161,12 @@ a v pohledu z kabiny; při pohledu na sever zůstávají sprity.
   (Matilda, nicolekeane, Sketchfab, **CC BY-NC-SA 4.0**: jen nekomerčně, obrázky
   s ní pod stejnou licencí a se jménem autorky); holka v tyrkysovém tílku
   (Character People Girl 001, kiemtruongkts, Sketchfab, CC BY 4.0). Jsou na
-  zastávkách v otočeném pohledu; na sever zůstávají sprity. Mat opravář (model
-  Armored Wave, Sketchfab, CC BY 4.0; postavička ze seriálu Pat a Mat, Lubomír
-  Beneš / Patmat Film, fanouškovský model, nekomerčně) chodí v otočeném pohledu
+  zastávkách v otočeném pohledu; na sever zůstávají sprity. Dědeček opravář (Old
+  man, Karin.Granlund, Sketchfab, CC BY 4.0; naše kostra, tričko a kalhoty
+  matově červené) chodí v otočeném pohledu
   po chodnících měst ode dveří domů ke dveřím (`dvere` v `mirne/objekty.json`).
   Na střeše hotelu stojí kouřící College Girl u slunečníků (`postavy` u hotelu).
-  Mat točí pivo ze sudu u grilu na stadionu (`mat_toci`) a řídí hasičskou Tatru (`mat_ridi`). Chimata (Chimata for
+  Dědeček točí pivo ze sudu u grilu na stadionu (`mat_toci`) a řídí hasičskou Tatru (`mat_ridi`). Chimata (Chimata for
   Touhou Multi Scroll Shooting 2, skydash, Sketchfab, CC BY 4.0, otočená, textury nejvýš 1024 px) čeká na interiéry.
 - `humanoidi/` – holky hry s jednou kostrou (22 kostí se jmény jako v Mixamu; od kolegy, grrrrf
   `hra/3d/objekty/humanoidi/`): College Girl (Rotmill), Galaxia anime girl (Tatenashi), pubg Girl (iysif), character
