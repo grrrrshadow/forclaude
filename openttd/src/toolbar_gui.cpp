@@ -2773,7 +2773,7 @@ struct GodEyeWindow : Window {
 	void OnPlaceObject([[maybe_unused]] Point pt, TileIndex tile) override
 	{
 		ResetObjectToPlace();
-		ShowFirstPersonWindowAt(tile);
+		ShowFirstPersonWindowAt(tile, _tile_fract_coords);
 	}
 
 	void OnPlaceObjectAbort() override

@@ -10625,11 +10625,14 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			return true;
 		}
 		if (argv.size() > 4 && argv[2] == "oko") {
-			/* 'draci oko <x> <y>': the view from the first person opened at a tile as the god's eye opens it
-			 * (ShowFirstPersonWindowAt(): beside an industry it cannot go into, not in a fight with a dragon). */
+			/* 'draci oko <x> <y> [<fx> <fy>]': the view from the first person opened at a tile as the god's eye opens it
+			 * (ShowFirstPersonWindowAt(): beside an industry it cannot go into, not in a fight with a dragon, nor shut in a
+			 * lighthouse), the crosshair at fx, fy of the tile (0-15), else its middle. */
 			auto x = number(3), y = number(4);
 			if (!x.has_value() || !y.has_value()) return true;
-			ShowFirstPersonWindowAt(TileXY(*x, *y));
+			std::optional<Point> fract;
+			if (number(5).has_value() && number(6).has_value()) fract = Point{*number(5), *number(6)};
+			ShowFirstPersonWindowAt(TileXY(*x, *y), fract);
 			if (FirstPersonWalkerAt(wx, wy)) IConsolePrint(CC_DEFAULT, "test3d: chodec na {:.2f},{:.2f}", wx / TILE_SIZE, wy / TILE_SIZE);
 		}
 		if (argv.size() > 2 && argv[2] == "posli") {

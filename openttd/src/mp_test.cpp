@@ -86,7 +86,7 @@ void RigFirstPersonWalk(int steps, int ahead, int aside, int turn, double pitch)
 extern std::string RigFirstPersonToMushroom(bool pick);
 extern bool FirstPersonWalkerAt(double &x, double &y);
 extern double FirstPersonWalkerHeading();
-extern void ShowFirstPersonWindowAt(TileIndex tile);
+extern void ShowFirstPersonWindowAt(TileIndex tile, std::optional<Point> fract);
 
 namespace {
 
@@ -236,7 +236,7 @@ bool ConMpTest(std::span<std::string_view> argv)
 	if (what == "chodec") {
 		const auto x = number(2), y = number(3);
 		if (!x.has_value() || !y.has_value() || *x >= Map::SizeX() || *y >= Map::SizeY()) return false;
-		ShowFirstPersonWindowAt(TileXY(static_cast<uint>(*x), static_cast<uint>(*y)));
+		ShowFirstPersonWindowAt(TileXY(static_cast<uint>(*x), static_cast<uint>(*y)), std::nullopt);
 		Say("mptest: chodec na {},{}", *x, *y);
 		return true;
 	}
@@ -277,7 +277,7 @@ bool ConMpTest(std::span<std::string_view> argv)
 						int n = 0;
 						while (n < 5 && straight(ax ? x + n : x, ax ? y : y + n, ax)) n++;
 						if (n < 5) continue;
-						ShowFirstPersonWindowAt(TileXY(x, y));
+						ShowFirstPersonWindowAt(TileXY(x, y), std::nullopt);
 						RigFirstPersonPut((x + (ax ? 0.3 : 0.2)) * TILE_SIZE, (y + (ax ? 0.2 : 0.3)) * TILE_SIZE);
 						RigFirstPersonFace(ax ? 0.0 : 90.0);
 						Say("mptest: silnice {},{} podel {}", x, y, ax ? "x" : "y");

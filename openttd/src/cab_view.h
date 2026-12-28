@@ -283,6 +283,6 @@ bool FirstPersonOnThing(double x, double y, double stand);
 std::optional<double> FirstPersonTunnelFloor(double x, double y, double z);
 double FirstPersonFeetZ(const FirstPersonEye &walker);
 void ShowFirstPersonWindow();
-void ShowFirstPersonWindowAt(TileIndex tile);
+void ShowFirstPersonWindowAt(TileIndex tile, std::optional<Point> fract = std::nullopt);
 
 #endif /* CAB_VIEW_H */

@@ -717,6 +717,27 @@ static bool FirstPersonWalkable(double x, double y, double stand = -std::numeric
 }
 
 /**
+ * Whether the walker put down on an object's tile (a lighthouse, the castle walls, a headquarters) can walk off it
+ * from there: straight to one of the tile's edges and a little past it, every 10 cm walkable -- inside the
+ * square lighthouse its walls shut every way but the door's. Elsewhere always.
+ */
+static bool FirstPersonWayOut(double x, double y)
+{
+	const TileIndex tile = TileVirtXY(static_cast<int>(x), static_cast<int>(y));
+	if (!IsValidTile(tile) || !IsTileType(tile, TileType::Object)) return true;
+	const double step = 0.1 * OBJECT_UNITS_PER_METRE; // finer than its walls are thick
+	const double lx = x - TileX(tile) * TILE_SIZE, ly = y - TileY(tile) * TILE_SIZE;
+	const std::array<std::pair<double, double>, 4> ways{{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}};
+	for (const auto &[dx, dy] : ways) {
+		const double to_edge = dx < 0 ? lx : dx > 0 ? TILE_SIZE - lx : dy < 0 ? ly : TILE_SIZE - ly;
+		bool open = true;
+		for (double d = step; d <= to_edge + TILE_SIZE / 4.0 && open; d += step) open = FirstPersonWalkable(x + dx * d, y + dy * d);
+		if (open) return true;
+	}
+	return false;
+}
+
+/**
  * How high what the walker cannot stand on at a world point reaches, units of height over the ground: a house or an
  * industry that is a 3D object, its top (ThreeDObject::top); anything else, as a house of four floors.
  */
@@ -2145,7 +2166,7 @@ struct FirstPersonWindow : Window {
 			for (int k = 0; k < std::max(1, ring * 8); k++) {
 				const double a = k * 2 * M_PI / std::max(1, ring * 8), r = ring * TILE_SIZE / 4.0;
 				const double px = x + r * std::cos(a), py = y + r * std::sin(a);
-				if (FirstPersonWalkable(px, py) && (!away_from_dragons || !ThreeDDragonWouldFight(px, py))) {
+				if (FirstPersonWalkable(px, py) && (!away_from_dragons || !ThreeDDragonWouldFight(px, py)) && FirstPersonWayOut(px, py)) {
 					this->walker.x = px;
 					this->walker.y = py;
 					return;
@@ -4032,14 +4053,18 @@ std::string RigForestGrill(TileIndex tile, std::string_view what)
  * Open the view from the first person with the walker on a tile (the god's eye's crosshair, toolbar_gui.cpp): in its
  * middle, or the nearest place it can stand.
  */
-void ShowFirstPersonWindowAt(TileIndex tile)
+void ShowFirstPersonWindowAt(TileIndex tile, std::optional<Point> fract)
 {
 	ShowFirstPersonWindow();
 	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
 	if (w == nullptr || w->Riding() != nullptr) return;
 	/* Not into a fight with a dragon at once (the player, 6. 11.); a building the walker cannot go into, beside it
-	 * (PutNear()). */
-	double x = TileX(tile) * TILE_SIZE + TILE_SIZE / 2.0, y = TileY(tile) * TILE_SIZE + TILE_SIZE / 2.0;
+	 * (PutNear()). Where the crosshair is on the tile, not its middle (the player, 28. 12.: "terčikem kliknu na
+	 * dlaždici majáku ... vždy skončim uprostřed dlaždice, i když terčikem mířím na okraj dlaždice. uprostřed dlaždice
+	 * jsem obklopen zdí majáku a nemůžu odejít"): an object's place shut in by its walls is passed over too. */
+	const double fx = fract.has_value() ? std::clamp(fract->x + 0.5, 0.5, TILE_SIZE - 0.5) : TILE_SIZE / 2.0;
+	const double fy = fract.has_value() ? std::clamp(fract->y + 0.5, 0.5, TILE_SIZE - 0.5) : TILE_SIZE / 2.0;
+	double x = TileX(tile) * TILE_SIZE + fx, y = TileY(tile) * TILE_SIZE + fy;
 	ThreeDDragonsKeepAway(x, y);
 	w->PutNear(x, y, true);
 	w->MakePicture();
