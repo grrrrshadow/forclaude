@@ -7268,5 +7268,41 @@
   "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "společný doplněk domů a průmyslu (stolek se židlemi): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
+ },
+ {
+  "druh": "doplnek",
+  "jmeno": "lehatko_acce3131",
+  "soubor": "lehatko_acce3131.glb",
+  "nazev": {
+   "cs": "lehátko"
+  },
+  "rozmer_m": {
+   "x": [
+    -0.32,
+    0.32
+   ],
+   "y": [
+    -0.81,
+    0.68
+   ],
+   "z": [
+    -0.02,
+    0.95
+   ]
+  },
+  "trojuhelniku": 200,
+  "atlas_px": 256,
+  "okraje_textur": 16,
+  "pouziti": 1,
+  "tvar": {
+   "barvy": [
+    "sl_tyrkys",
+    "sl_bila"
+   ],
+   "uhel": -1.5707963267948966
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (stavebnice), doplněk domy/doplnky_okraje.py, domy/doplnky.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "společný doplněk domů a průmyslu (lehátko): počátek pod patou, předek podél +x; dům ho umístí v klíči doplnky (poloha, otoceni, meritko); jen barva bez světla, bez noci"
  }
 ]

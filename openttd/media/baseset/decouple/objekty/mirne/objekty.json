@@ -4475,6 +4475,38 @@
      "7A5A44",
      "4C6E4C",
      "9A4A30"
+    ],
+    "tapeta": [
+     {
+      "soubor": "../tapety/tasky_bobrovka.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/tasky_prejzy.png",
+      "opakovani_m": 2.6,
+      "jen_sikme": true
+     },
+     {
+      "soubor": "../tapety/bridlice.png",
+      "opakovani_m": 2.4,
+      "jen_sikme": true
+     }
+    ]
+   },
+   {
+    "cast": "podhled",
+    "maska": "dum_01_kancelare_maska_podhled.png",
+    "zacatek": 144,
+    "paleta": [
+     "6E4A32",
+     "8A6A4A",
+     "E6E2D6",
+     "5A4636",
+     "A08A6A",
+     "4A4A4A",
+     "C8C2B4",
+     "7A5A44"
     ]
    },
    {
@@ -8373,6 +8405,26 @@
     "meritko": 1.0
    },
    {
+    "jmeno": "lehatko_acce3131",
+    "poloha": [
+     5.367,
+     11.12,
+     29.774
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lehatko_763dd1a8",
+    "poloha": [
+     6.685,
+     11.12,
+     29.774
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
     "jmeno": "stojan_destniku_a0180099",
     "poloha": [
      13.119,
@@ -8456,6 +8508,152 @@
     "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; sedí u stolku pod slunečníkem před věží"
    }
   ],
+  "rostliny": [
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     9.15,
+     11.12,
+     29.77
+    ],
+    "otoceni": 0,
+    "meritko": [
+     0.8,
+     0.8,
+     0.6
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.15,
+     11.12,
+     30.32
+    ],
+    "otoceni": 0,
+    "meritko": 1.8
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     10.31,
+     11.45,
+     29.77
+    ],
+    "otoceni": 37,
+    "meritko": [
+     0.8,
+     0.8,
+     0.6
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     10.31,
+     11.45,
+     30.32
+    ],
+    "otoceni": 71,
+    "meritko": 1.5
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     11.46,
+     11.12,
+     29.77
+    ],
+    "otoceni": 74,
+    "meritko": [
+     0.8,
+     0.8,
+     0.6
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     11.46,
+     11.12,
+     30.32
+    ],
+    "otoceni": 142,
+    "meritko": 1.6
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     11.71,
+     9.87,
+     29.77
+    ],
+    "otoceni": 111,
+    "meritko": [
+     0.8,
+     0.8,
+     0.6
+    ]
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     11.71,
+     9.87,
+     30.32
+    ],
+    "otoceni": 213,
+    "meritko": 1.1
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     2.57,
+     11.7,
+     29.77
+    ],
+    "otoceni": 148,
+    "meritko": [
+     0.8,
+     0.8,
+     0.6
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     2.57,
+     11.7,
+     30.32
+    ],
+    "otoceni": 284,
+    "meritko": 1.7
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     2.57,
+     4.73,
+     29.77
+    ],
+    "otoceni": 185,
+    "meritko": [
+     0.8,
+     0.8,
+     0.6
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     2.57,
+     4.73,
+     30.32
+    ],
+    "otoceni": 355,
+    "meritko": 1.9
+   }
+  ],
   "noc": {
    "uzel": "noc",
    "den": "den",
@@ -8464,6 +8662,6 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Vysoká věž s barevnými lodžiemi, cestovní kanceláří ČEDOK v přízemí a neonem na sedlové střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: cestovní kancelář ČEDOK: pruhované markýzy, plakáty moře se sluncem ve výkladech, plážový slunečník a lehátko ve výkladu; barevná zábradlí lodžií, na nich se suší deštníky, květináče; neon ČEDOK s plachetkou na sedlové střeše, světlo pro letadla; dole dva slunečníky se stolky, stojan deštníků, lavička, strom; 20196 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 32.42 m"
+  "poznamka": "Vysoká věž s barevnými lodžiemi, cestovní kanceláří ČEDOK v přízemí a neonem na ploché střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: cestovní kancelář ČEDOK: pruhované markýzy, plakáty moře se sluncem ve výkladech, plážový slunečník a lehátko ve výkladu; barevná zábradlí lodžií, na nich se suší deštníky, květináče; neon ČEDOK s plachetkou na sedlové střeše, světlo pro letadla; dole dva slunečníky se stolky, stojan deštníků, lavička, strom; 20188 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 32.42 m"
  }
 ]
