@@ -4,5 +4,5 @@
   "rozmer_m": {"x": [-4.82, 3.33], "y": [-4.97, 4.26], "z": [0.0, 34.2]}, "trojuhelniku": 1326,
   "autor": "kulioner (https://sketchfab.com/kulioner): SM Radio Tower by Google Poly, https://sketchfab.com/3d-models/sm-radio-tower-by-google-poly-0b168196d835416d89d89302548273c1",
   "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
-  "poznamka": "vysílač původní hry (OBJECT_TRANSMITTER), hráč 28. 12.: „vyměnime transmitter vysílač“; pata uprostřed políčka v počátku, metry, z nahoru; upraveno jen spojení uzlů a posun paty (Blender), barvy materiálů bez textur"}
+  "poznamka": "vysílač původní hry (OBJECT_TRANSMITTER), hráč 28. 12.: „vyměnime transmitter vysílač“; pata uprostřed políčka v počátku, metry, z nahoru; upraveno spojení uzlů, posun paty a 2x tlustší červené a bílé trubky konstrukce kolem jejich osy (hráč 28. 12.: „klidně jednou tolik tlusté ty červené a bílé trubky“), paraboly beze změny (Blender, domy/vysilac_priprav.py), barvy materiálů bez textur"}
 ]
