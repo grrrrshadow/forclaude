@@ -121,6 +121,9 @@ const ThreeDModelPicture *GetThreeDVehicleObjectPreviewPicture(EngineID engine, 
 const ThreeDModelPicture *GetThreeDVehicleObjectPreviewFit(EngineID engine, int side, float azimuth, int &cx, int &cy);
 bool ThreeDVehicleObjectPreviewFitMade(EngineID engine, int side, float azimuth);
 void ForgetThreeDVehicleObjectPreviews();
+void ForgetThreeDFigurePreviews();
+bool ThreeDFigurePreviewFitMade(const ThreeDVehicleObject *figure, int side, float azimuth);
+const ThreeDModelPicture *GetThreeDFigurePreviewFit(const ThreeDVehicleObject *figure, int side, float azimuth, int &cx, int &cy);
 const ThreeDModelPicture *GetThreeDEyeVehiclePicture(const ThreeDEyeVehicle &ev, ZoomLevel zoom, float yaw);
 std::string DescribeThreeDVehicleObjectSprites();
 std::string DescribeThreeDVehicleWear(const Vehicle *v);

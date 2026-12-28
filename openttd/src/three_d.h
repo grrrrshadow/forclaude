@@ -232,6 +232,7 @@ EyeLikeness GetThreeDEyeLikeness(const Vehicle *v, PaletteID pal, double cell_m,
 
 /* The previews that turn (three_d_preview_gui.cpp). */
 void ShowThreeDVehiclePreview(WindowNumber parent_number);
+void ShowThreeDFigurePreview(WindowNumber company);
 void ShowThreeDIndustryPreview(IndustryID industry);
 void DrawThreeDPreviews();
 std::string DescribeThreeDPreviews();

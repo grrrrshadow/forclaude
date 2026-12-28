@@ -67,6 +67,8 @@ std::string RigWalkerInventoryScroll(int pos);
 #include "window_func.h"
 #include "gfx_func.h"
 #include "rail_sharing_gui.h"
+#include "company_gui.h"
+#include "three_d.h"
 #include "safeguards.h"
 
 std::string DescribeChurchNurses();
@@ -382,6 +384,30 @@ bool ConMpTest(std::span<std::string_view> argv)
 		Say("mptest: pes {} zkouska {} chyba {} poslano {}", argv[2], test.Succeeded() ? "ano" : "ne", test.Succeeded() ? 0 : static_cast<int>(test.GetErrorMessage()), sent ? "ano" : "ne");
 		return true;
 	}
+	if (what == "postava" && argv.size() >= 3) {
+		/* "mptest postava <0|1|2>": chooses the figure the walker is seen as (SetWalkerFigure), as the company window does. */
+		const uint8_t f = static_cast<uint8_t>(number(2).value_or(0));
+		const bool sent = Command<Commands::SetWalkerFigure>::Post(f);
+		Say("mptest: postava {} poslano {}", PlayerFigureName(f), sent ? "ano" : "ne");
+		return true;
+	}
+	if (what == "nahledy") {
+		/* "mptest nahledy": the 3D previews beside the windows, where they are and what they show. */
+		ThreeDPreviewsTick();
+		Say("mptest: nahledy {}", DescribeThreeDPreviews());
+		return true;
+	}
+	if (what == "firma") {
+		/* "mptest firma [shora]": opens the window of the own company (its figure turning beside it); with the word the view
+		 * from the eyes closed first (the preview is drawn over the map, under the windows). */
+		if (argv.size() >= 3 && argv[2] == "shora") {
+			CloseWindowByClass(WindowClass::FirstPerson);
+			CloseWindowByClass(WindowClass::NetworkClientList);
+		}
+		ShowCompany(_local_company);
+		Say("mptest: firma {}", _local_company.base());
+		return true;
+	}
 	if (what == "gesto" && argv.size() >= 3) {
 		/* "mptest gesto <kouri|mava|ruka>": the walker makes a gesture of the inventory (FirstPersonGesture()). */
 		const NetworkWalkerAction g = argv[2] == "kouri" ? NetworkWalkerAction::Smokes : argv[2] == "mava" ? NetworkWalkerAction::Waves : NetworkWalkerAction::Handshake;
@@ -468,8 +494,9 @@ bool ConMpTest(std::span<std::string_view> argv)
 		for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
 			NetworkWalkerState st;
 			const bool seen = NetworkRemoteWalkerNow(w, st);
-			list += fmt::format(" [klient {} {} x {:.1f} y {:.1f} z {:.1f} smer {:.0f} deje {} drzi '{}']", to_underlying(w.client_id), seen ? "videt" : "pryc",
-					st.x, st.y, st.z, st.heading * 180 / M_PI, to_underlying(st.action), st.held);
+			const PlayerWalker *pw = WalkerOfClient(w.client_id);
+			list += fmt::format(" [klient {} {} x {:.1f} y {:.1f} z {:.1f} smer {:.0f} deje {} drzi '{}' postava {}]", to_underlying(w.client_id), seen ? "videt" : "pryc",
+					st.x, st.y, st.z, st.heading * 180 / M_PI, to_underlying(st.action), st.held, pw != nullptr ? PlayerFigureName(pw->walker_figure) : std::string_view("-"));
 			for (const NetworkWalkerCompanion &c : st.companions) list += fmt::format(" (s nim {} x {:.1f} y {:.1f} snimek {})", c.figure, c.x, c.y, c.frame);
 		}
 		Say("mptest: hraci {}{}", NetworkRemoteWalkers().size(), list);

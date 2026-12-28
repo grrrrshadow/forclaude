@@ -55,6 +55,8 @@ enum CompanyWidgets : WidgetID {
 	WID_C_INVITE_USE,                 ///< Button to give an invite key to the company.
 	WID_C_INVITE,                     ///< Button to ask for an invite key to the own company.
 	WID_C_RAIL_SHARING,               ///< Button to open the window of the shared tracks.
+	WID_C_SELECT_WALKER_FIGURE,       ///< Selection widget for the choice of the walker's figure.
+	WID_C_WALKER_FIGURE,              ///< Dropdown of the figure the player's walker is seen as.
 };
 
 /** Widgets of the #CompanyStatisticsWindow class. */

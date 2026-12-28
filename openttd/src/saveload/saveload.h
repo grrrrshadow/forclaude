@@ -446,6 +446,7 @@ enum class SaveLoadVersion : uint16_t {
 
 	WalkerCombat, ///< Saveload version: 391\n Fights between the players' walkers: forbidden, on a challenge, or any time (economy.walker_combat).
 	WalkerCheats, ///< Saveload version: 392\n The cheats a network game's administrator allows: iddqd and "miluju karla" (economy.cheat_iddqd, economy.cheat_miluju_karla).
+	WalkerFigure, ///< Saveload version: 393\n The figure a player's walker is seen as (PlayerWalker::walker_figure).
 
 	MaxVersion, ///< Highest possible saveload version.
 };

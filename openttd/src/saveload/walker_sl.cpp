@@ -136,6 +136,7 @@ static const SaveLoad _player_walker_desc[] = {
 	SLE_SSTR(PlayerWalker, walker_pet, VarTypes::STR),
 	SLE_VAR(PlayerWalker, walker_nurse_until, VarTypes::I32),
 	SLE_ARR(PlayerWalker, walker_quick, VarTypes::U8, WALKER_QUICK_KEYS),
+	SLE_CONDVAR(PlayerWalker, walker_figure, VarTypes::U8, SaveLoadVersion::WalkerFigure, SaveLoadVersion::MaxVersion),
 };
 
 /**

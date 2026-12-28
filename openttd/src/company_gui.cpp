@@ -50,6 +50,10 @@
 #include "core/string_consumer.hpp"
 
 #include "rail_sharing_gui.h"
+#include "walker_inventory.h"
+#include "walker_cmd.h"
+#include "three_d.h"
+#include "dropdown_func.h"
 #include "widgets/company_widget.h"
 
 #include "table/strings.h"
@@ -2032,6 +2036,10 @@ static constexpr std::initializer_list<NWidgetPart> _nested_company_widgets = {
 			NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
 				NWidget(WWT_EMPTY, Colours::Invalid, WID_C_FACE), SetMinimalSize(92, 119), SetFill(1, 0),
 				NWidget(WWT_EMPTY, Colours::Invalid, WID_C_FACE_TITLE), SetFill(1, 1), SetMinimalTextLines(2, 0),
+				/* The figure the others see the player's walker as (the player, 28. 12.), its own company only. */
+				NWidget(NWID_SELECTION, Colours::Invalid, WID_C_SELECT_WALKER_FIGURE),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_C_WALKER_FIGURE), SetFill(1, 0), SetToolTip(STR_COMPANY_VIEW_WALKER_FIGURE_TOOLTIP),
+				EndContainer(),
 			EndContainer(),
 			NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
 				NWidget(NWID_HORIZONTAL), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0),
@@ -2131,6 +2139,8 @@ struct CompanyWindow : Window
 		this->InitNested(window_number);
 		this->owner = this->window_number;
 		this->OnInvalidateData();
+		/* The player's figure turning beside the window of its own company. */
+		if (this->window_number == _local_company) ShowThreeDFigurePreview(this->window_number);
 	}
 
 	void OnPaint() override
@@ -2143,6 +2153,8 @@ struct CompanyWindow : Window
 
 			/* Button bar selection. */
 			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_BUTTONS)->SetDisplayedPlane(local ? 0 : SZSP_NONE);
+			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_WALKER_FIGURE)->SetDisplayedPlane(local ? 0 : SZSP_NONE);
+			this->SetWidgetDisabledState(WID_C_WALKER_FIGURE, LocalWalker() == nullptr);
 
 			/* Build HQ button handling. */
 			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_VIEW_BUILD_HQ)->SetDisplayedPlane((local && c->location_of_HQ == INVALID_TILE) ? CWP_VB_BUILD : CWP_VB_VIEW);
@@ -2346,6 +2358,11 @@ struct CompanyWindow : Window
 			case WID_C_DESC_COMPANY_VALUE:
 				return GetString(STR_COMPANY_VIEW_COMPANY_VALUE, CalculateCompanyValue(Company::Get(this->window_number)));
 
+			case WID_C_WALKER_FIGURE: {
+				const PlayerWalker *w = LocalWalker();
+				return GetString(STR_COMPANY_VIEW_WALKER_FIGURE, PlayerFigureTitle(w != nullptr ? w->walker_figure : 0));
+			}
+
 			default:
 				return this->Window::GetWidgetString(widget, stringid);
 		}
@@ -2362,6 +2379,15 @@ struct CompanyWindow : Window
 	{
 		switch (widget) {
 			case WID_C_NEW_FACE: DoSelectCompanyManagerFace(this); break;
+
+			case WID_C_WALKER_FIGURE: {
+				const PlayerWalker *w = LocalWalker();
+				if (w == nullptr) break;
+				DropDownList list;
+				for (uint8_t i = 0; i < std::size(PLAYER_FIGURES); i++) list.push_back(MakeDropDownListStringItem(PlayerFigureTitle(i), i));
+				ShowDropDownList(this, std::move(list), w->walker_figure, WID_C_WALKER_FIGURE);
+				break;
+			}
 
 			case WID_C_COLOUR_SCHEME:
 				ShowCompanyLiveryWindow(this->window_number, GroupID::Invalid());
@@ -2473,6 +2499,12 @@ struct CompanyWindow : Window
 	void OnPlaceObjectAbort() override
 	{
 		this->RaiseButtons();
+	}
+
+	void OnDropdownSelect(WidgetID widget, int index, int) override
+	{
+		if (widget != WID_C_WALKER_FIGURE) return;
+		Command<Commands::SetWalkerFigure>::Post(STR_ERROR_CAN_T_DO_THIS, static_cast<uint8_t>(index));
 	}
 
 	void OnQueryTextFinished(std::optional<std::string> str) override

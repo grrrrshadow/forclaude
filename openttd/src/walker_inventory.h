@@ -270,7 +270,19 @@ struct PlayerWalker {
 	std::string walker_pet; ///< its dog (a ThreeDAnimal "prodej"); empty none
 	TimerGameEconomy::Date walker_nurse_until{}; ///< its health insurance runs till this day (CmdBuyWalkerNurse())
 	std::array<uint8_t, WALKER_QUICK_KEYS> walker_quick = WalkerNoQuickKeys(); ///< the WalkerItem under each quick key, WalkerItem::End none
+	uint8_t walker_figure = 0; ///< the figure the others see it as, an index of PLAYER_FIGURES (CmdSetWalkerFigure())
 };
+
+/**
+ * The figures a player's walker may be (the player, 28. 12.: "jsou to 2 nové hráčské postavy, je potřeba v okně firmy dát
+ * hráči výběr jakou postavu chce"): College Girl first (every walker made before), the Wanderer and the Zevl (grrrrf
+ * postavy/hraci_sada.py, "role" "hrac": no girl of the towns). A spectator, of no company, is the Zevl ("také budou ho
+ * dostávat pozorovatelé, ti nemaj možnost voby").
+ */
+static constexpr std::string_view PLAYER_FIGURES[] = {"college_girl", "poutnik", "zevl"};
+static constexpr uint8_t PLAYER_FIGURE_SPECTATOR = 2;
+std::string_view PlayerFigureName(uint8_t figure);
+std::string PlayerFigureTitle(uint8_t figure);
 
 extern std::vector<PlayerWalker> _player_walkers;
 

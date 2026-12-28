@@ -51,6 +51,7 @@
 #include "zoom_func.h"
 #include "landscape.h"
 #include "company_func.h"
+#include "walker_inventory.h"
 #include "blitter/factory.hpp"
 #include "timer/timer.h"
 #include "timer/timer_window.h"
@@ -104,6 +105,8 @@ struct ThreeDPreview {
 	ZoomLevel zoom = ZoomLevel::Normal; ///< the zoom the pictures are drawn at
 	EngineID frame_engine = EngineID::Invalid(); ///< the engine the frame is for
 	bool object_frame_made = false; ///< a vehicle drawn from its 3D object: the frame of its angle is made (drawn)
+	bool figure = false;        ///< the player's figure beside the company window (vehicle false), standing
+	const ThreeDVehicleObject *figure_shown = nullptr; ///< the figure shown
 };
 
 static std::vector<ThreeDPreview> _previews;
@@ -111,7 +114,7 @@ static std::unique_ptr<IntervalTimer<TimerWindow>> _preview_timer;
 
 static Window *PreviewParent(const ThreeDPreview &p)
 {
-	return FindWindowById(p.vehicle ? WindowClass::BuildVehicle : WindowClass::IndustryView, p.parent);
+	return FindWindowById(p.vehicle ? WindowClass::BuildVehicle : p.figure ? WindowClass::Company : WindowClass::IndustryView, p.parent);
 }
 
 /** Mark the screen under a preview dirty, so the main window draws it anew. */
@@ -634,9 +637,31 @@ static Rect DrawIndustryPreview(ThreeDPreview &p, bool draw)
 }
 
 /** Where a preview is now, without drawing it. */
+/** The figure the player's walker is seen as (PlayerWalker::walker_figure), standing; nullptr none yet. */
+static const ThreeDVehicleObject *PlayerFigureNow()
+{
+	const PlayerWalker *w = LocalWalker();
+	return GetThreeDFigure(PlayerFigureName(w != nullptr ? w->walker_figure : 0));
+}
+
+/** Draw the player's figure beside the company window, turning on the spot; returns where it was drawn. */
+static Rect DrawFigurePreview(ThreeDPreview &p, bool draw)
+{
+	if (p.figure_shown == nullptr || BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 32) return {};
+	const int side = PreviewObjectSide(p);
+	if (side <= 0) return {};
+	Rect r = PreviewPlace(p, side, side);
+	if (r.right <= r.left || !draw) return r;
+	int cx, cy;
+	if (const ThreeDModelPicture *op = GetThreeDFigurePreviewFit(p.figure_shown, side, PreviewAzimuth(p), cx, cy); op != nullptr) {
+		BlitPicture(*op, r.left + side / 2 - cx, r.top + side / 2 - cy);
+	}
+	return r;
+}
+
 static Rect PreviewRect(ThreeDPreview &p)
 {
-	return p.vehicle ? DrawVehiclePreview(p, false) : DrawIndustryPreview(p, false);
+	return p.vehicle ? DrawVehiclePreview(p, false) : p.figure ? DrawFigurePreview(p, false) : DrawIndustryPreview(p, false);
 }
 
 /** The timer: every PREVIEW_TICK_MS each preview turns on, follows its window and goes when the window has gone. */
@@ -649,10 +674,36 @@ static void PreviewTick()
 			it = _previews.erase(it);
 			/* No vehicle shown: the frames of its turn go. */
 			if (std::ranges::none_of(_previews, [](const ThreeDPreview &q) { return q.vehicle; })) ForgetThreeDVehicleObjectPreviews();
+			if (std::ranges::none_of(_previews, [](const ThreeDPreview &q) { return q.figure; })) ForgetThreeDFigurePreviews();
 			continue;
 		}
 		bool changed = false;
-		if (p.vehicle) {
+		if (p.figure) {
+			/* As a vehicle of a 3D object: its frames made in the background a few ahead, on to the next when it is there. */
+			const ThreeDVehicleObject *fig = PlayerFigureNow();
+			if (fig != p.figure_shown) {
+				p.figure_shown = fig;
+				p.object_frame_made = false;
+				changed = true;
+			}
+			const int side = fig != nullptr ? PreviewObjectSide(p) : 0;
+			if (side > 0) {
+				bool here = false, next = false;
+				for (int k = 0; k <= PREVIEW_OBJECT_AHEAD; k++) {
+					const bool made = ThreeDFigurePreviewFitMade(fig, side, PreviewAzimuthAt(p.yaw + k * PREVIEW_OBJECT_STEP));
+					if (k == 0) here = made;
+					if (k == 1) next = made;
+				}
+				if (here && !p.object_frame_made) {
+					p.object_frame_made = true;
+					changed = true;
+				}
+				if (here && next) {
+					p.yaw = std::fmod(p.yaw + PREVIEW_OBJECT_STEP, 360.0f);
+					changed = true;
+				}
+			}
+		} else if (p.vehicle) {
 			EngineID engine = GetBuildVehicleSelectedEngine(p.parent);
 			if (engine != p.engine) {
 				p.engine = engine;
@@ -735,7 +786,7 @@ void DrawThreeDPreviews()
 {
 	if (_game_mode != GameMode::Normal) return;
 	for (ThreeDPreview &p : _previews) {
-		Rect r = p.vehicle ? DrawVehiclePreview(p, true) : DrawIndustryPreview(p, true);
+		Rect r = p.vehicle ? DrawVehiclePreview(p, true) : p.figure ? DrawFigurePreview(p, true) : DrawIndustryPreview(p, true);
 		if (r.right > r.left) {
 			p.drawn = r;
 			p.was_drawn = true;
@@ -746,7 +797,7 @@ void DrawThreeDPreviews()
 static void AddPreview(ThreeDPreview preview)
 {
 	for (ThreeDPreview &p : _previews) {
-		if (p.vehicle == preview.vehicle && p.parent == preview.parent) return;
+		if (p.vehicle == preview.vehicle && p.figure == preview.figure && p.parent == preview.parent) return;
 	}
 	_previews.push_back(preview);
 	if (_preview_timer == nullptr) {
@@ -780,6 +831,19 @@ void ShowThreeDIndustryPreview(IndustryID industry)
 	AddPreview({false, static_cast<WindowNumber>(industry)});
 }
 
+/**
+ * Show the player's figure turning beside the window of its own company (the player, 28. 12.), when the 3D is on: the
+ * figure the others see its walker as (PlayerWalker::walker_figure).
+ * @param company the company window's number
+ */
+void ShowThreeDFigurePreview(WindowNumber company)
+{
+	if (!ThreeDEnabled()) return;
+	ThreeDPreview p{false, company};
+	p.figure = true;
+	AddPreview(p);
+}
+
 /** Rig: let the previews look at their windows now (the null driver's timers run only between ticks). */
 void ThreeDPreviewsTick()
 {
@@ -803,6 +867,10 @@ std::string DescribeThreeDPreviews()
 	std::string s;
 	for (ThreeDPreview &p : _previews) {
 		Rect r = PreviewRect(p);
+		if (p.figure) {
+			s += fmt::format("figure {} at {},{}..{},{} yaw {:.0f}; ", p.figure_shown != nullptr ? p.figure_shown->name : std::string("-"), r.left, r.top, r.right, r.bottom, p.yaw);
+			continue;
+		}
 		s += fmt::format("{}{} at {},{}..{},{} yaw {:.0f} zoom {}; ", p.vehicle ? "vehicle " : "industry ", p.vehicle ? static_cast<int32_t>(p.engine.base()) : static_cast<int32_t>(p.parent), r.left, r.top, r.right, r.bottom, p.yaw, to_underlying(p.zoom));
 		if (p.vehicle && p.engine != EngineID::Invalid()) {
 			/* (A vehicle drawn from its 3D object has no likeness: none made for it here either.) */

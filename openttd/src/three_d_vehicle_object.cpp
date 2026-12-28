@@ -5732,8 +5732,15 @@ using PreviewFrameKey = std::tuple<const ThreeDVehicleObject *, int, int, int>;
  * and those asked: of the one engine only, they go when another is chosen. The main thread draws from them without
  * the lock: a frame stays where it is till the main thread lets it go. Under _preview_mutex.
  */
-static std::map<PreviewFrameKey, PreviewFrame> _preview_frames;
-static std::set<PreviewFrameKey> _preview_frames_asked;
+struct PreviewFrames {
+	std::map<PreviewFrameKey, PreviewFrame> made;
+	std::set<PreviewFrameKey> asked;
+	bool by_height; ///< a figure: as tall as the square (MakePreviewFrame())
+};
+/** Of the vehicle beside the purchase window, and apart of the figure beside the company window: both open, they did not
+ * take each other's frames away every tick. */
+static PreviewFrames _preview_frames{{}, {}, false};
+static PreviewFrames _figure_preview_frames{{}, {}, true};
 /** The extent of an object in a state (the parts it shows), for its middle and its size in the square. Under _preview_mutex. */
 static std::map<std::pair<const ThreeDVehicleObject *, int>, std::array<float, 6>> _preview_extents;
 static std::mutex _preview_mutex;
@@ -5747,6 +5754,7 @@ static void ForgetGuiSpritesAndPreviews()
 		_bg_sprites_asked.clear();
 	}
 	ForgetThreeDVehicleObjectPreviews();
+	ForgetThreeDFigurePreviews();
 	std::lock_guard lock(_preview_mutex);
 	_preview_extents.clear();
 }
@@ -5766,8 +5774,16 @@ void ThreeDVehicleObjectSpritesBeforeBlitterChange()
 void ForgetThreeDVehicleObjectPreviews()
 {
 	std::lock_guard lock(_preview_mutex);
-	_preview_frames.clear();
-	_preview_frames_asked.clear();
+	_preview_frames.made.clear();
+	_preview_frames.asked.clear();
+}
+
+/** The frames of the preview of a figure made go: none shown (three_d_preview_gui.cpp). */
+void ForgetThreeDFigurePreviews()
+{
+	std::lock_guard lock(_preview_mutex);
+	_figure_preview_frames.made.clear();
+	_figure_preview_frames.asked.clear();
 }
 
 /**
@@ -5777,7 +5793,7 @@ void ForgetThreeDVehicleObjectPreviews()
  * drawn as it is, not foreshortened as the map spaces its vehicles. Its extent is that of the parts its state shows
  * (the colleague's lorries: the main file only their length, the cab, the body and the trailer add-ons).
  */
-static void MakePreviewFrame(const PreviewFrameKey &key, float fade, float rust_time, uint32_t paint_colour, PreviewFrame &f)
+static void MakePreviewFrame(const PreviewFrameKey &key, float fade, float rust_time, uint32_t paint_colour, bool by_height, PreviewFrame &f)
 {
 	const auto [obj, state, side, step] = key;
 	const ThreeDVehicleShape *shape = obj->GetShape(0, obj->PartsOf(state));
@@ -5814,8 +5830,10 @@ static void MakePreviewFrame(const PreviewFrameKey &key, float fade, float rust_
 	if (diagonal <= 0.0f) return;
 	constexpr ZoomLevel zoom = ZoomLevel::In4x;
 	const float pxm = PXM_16X / (1 << to_underlying(zoom));
-	/* The plan's diagonal fills the square, so that it fits at every angle. */
-	const float scale = std::max(0.001f, side * 0.94f / (diagonal * pxm));
+	/* The plan's diagonal fills the square, so that it fits at every angle; a figure (a player's, beside the company
+	 * window) as tall as the square, as it is seen from above at the angle of the map. */
+	const float reach = by_height ? std::max(diagonal, (e[5] - e[4]) * CAM_COS + diagonal * CAM_SIN) : diagonal;
+	const float scale = std::max(0.001f, side * 0.94f / (reach * pxm));
 	const float az = static_cast<float>(step);
 	ObjectRaster r;
 	if (!RasterObject(*obj, scale, az, az, 1.0f, pxm, fade, r, 0, rust_time, 0, paint_colour, 1.0f, 0.0f, 0.0f, 0.0f, 0, state, 0)) return;
@@ -5828,41 +5846,79 @@ static void MakePreviewFrame(const PreviewFrameKey &key, float fade, float rust_
 	f.cy = static_cast<int>(std::lround((-yr * CAM_SIN - mz * CAM_COS) * pxm)) - f.picture.top;
 }
 
+/** The frame of the preview of an object in a state at an angle (whole degrees): whether it is made; asked of the thread if not. */
+static bool AskObjectPreviewFrame(PreviewFrames &frames, const ThreeDVehicleObject *obj, int state, int side, float azimuth, PreviewFrameKey &key)
+{
+	if (obj == nullptr || side <= 0) return false;
+	key = PreviewFrameKey(obj, state, side, static_cast<int>(std::lround(std::fmod(azimuth + 720.0f, 360.0f))) % 360);
+	{
+		std::lock_guard lock(_preview_mutex);
+		if (frames.made.contains(key)) return true;
+		/* Another object, or the square another size: the frames of the one before go. */
+		auto other = [&key](const PreviewFrameKey &k) { return std::get<0>(k) != std::get<0>(key) || std::get<1>(k) != std::get<1>(key) || std::get<2>(k) != std::get<2>(key); };
+		if ((!frames.made.empty() && other(frames.made.begin()->first)) || (!frames.asked.empty() && other(*frames.asked.begin()))) {
+			frames.made.clear();
+			frames.asked.clear();
+		}
+		if (!frames.asked.insert(key).second) return false; // asked already
+	}
+	/* What the game's state gives it now (its paint faded by the date), for the thread. */
+	const float fade = FadeAmount(obj, state), rust_time = RustTime(obj, state);
+	const uint32_t paint_colour = PaletteColour(obj, state);
+	PreviewFrames *of = &frames;
+	ThreeDLoadInBackground([of, key, fade, rust_time, paint_colour] {
+		{
+			std::lock_guard lock(_preview_mutex);
+			if (!of->asked.contains(key)) return; // another one chosen meanwhile
+		}
+		PreviewFrame f;
+		MakePreviewFrame(key, fade, rust_time, paint_colour, of->by_height, f);
+		std::lock_guard lock(_preview_mutex);
+		if (of->asked.erase(key) == 0) return;
+		of->made.emplace(key, std::move(f));
+	});
+	/* Without the thread it was made now. */
+	std::lock_guard lock(_preview_mutex);
+	return frames.made.contains(key);
+}
+
 /** The frame of the preview of an engine at an angle (whole degrees): whether it is made; asked of the thread if not. */
 static bool AskPreviewFrame(EngineID engine, int side, float azimuth, PreviewFrameKey &key)
 {
 	const ThreeDVehicleObject *obj = GetThreeDVehicleObject(engine);
 	if (obj == nullptr || side <= 0) return false;
-	const int state = StateStep(obj, engine, nullptr, EngineImageType::Purchase);
-	key = PreviewFrameKey(obj, state, side, static_cast<int>(std::lround(std::fmod(azimuth + 720.0f, 360.0f))) % 360);
-	{
-		std::lock_guard lock(_preview_mutex);
-		if (_preview_frames.contains(key)) return true;
-		/* Another engine, or the square another size: the frames of the one before go. */
-		auto other = [&key](const PreviewFrameKey &k) { return std::get<0>(k) != std::get<0>(key) || std::get<1>(k) != std::get<1>(key) || std::get<2>(k) != std::get<2>(key); };
-		if ((!_preview_frames.empty() && other(_preview_frames.begin()->first)) || (!_preview_frames_asked.empty() && other(*_preview_frames_asked.begin()))) {
-			_preview_frames.clear();
-			_preview_frames_asked.clear();
-		}
-		if (!_preview_frames_asked.insert(key).second) return false; // asked already
-	}
-	/* What the game's state gives it now (its paint faded by the date), for the thread. */
-	const float fade = FadeAmount(obj, state), rust_time = RustTime(obj, state);
-	const uint32_t paint_colour = PaletteColour(obj, state);
-	ThreeDLoadInBackground([key, fade, rust_time, paint_colour] {
-		{
-			std::lock_guard lock(_preview_mutex);
-			if (!_preview_frames_asked.contains(key)) return; // another engine chosen meanwhile
-		}
-		PreviewFrame f;
-		MakePreviewFrame(key, fade, rust_time, paint_colour, f);
-		std::lock_guard lock(_preview_mutex);
-		if (_preview_frames_asked.erase(key) == 0) return;
-		_preview_frames.emplace(key, std::move(f));
-	});
-	/* Without the thread it was made now. */
+	return AskObjectPreviewFrame(_preview_frames, obj, StateStep(obj, engine, nullptr, EngineImageType::Purchase), side, azimuth, key);
+}
+
+/** A frame of a preview made, its picture and middle (GetThreeDVehicleObjectPreviewFit()); nullptr while it is made. */
+static const ThreeDModelPicture *PreviewFrameMade(PreviewFrames &frames, const PreviewFrameKey &key, int &cx, int &cy)
+{
 	std::lock_guard lock(_preview_mutex);
-	return _preview_frames.contains(key);
+	auto it = frames.made.find(key);
+	if (it == frames.made.end() || it->second.picture.width <= 0) return nullptr;
+	cx = it->second.cx;
+	cy = it->second.cy;
+	return &it->second.picture;
+}
+
+/** Whether the frame of the turning preview of a figure (a player's, beside the company window) at an angle is made; asked if not. */
+bool ThreeDFigurePreviewFitMade(const ThreeDVehicleObject *figure, int side, float azimuth)
+{
+	PreviewFrameKey key;
+	return AskObjectPreviewFrame(_figure_preview_frames, figure, 0, side, azimuth, key);
+}
+
+/**
+ * The picture of a figure for the turning preview beside the company window (the player, 28. 12.: "náhled postavy se
+ * může otáčet vedle okna firmy jako se otáčí vlaky auta vedle okna nákupního menu"): as tall as the square, standing.
+ * @param[out] cx,cy where its middle is on the picture, pixels from its top left
+ * @return the picture; nullptr while it is being made
+ */
+const ThreeDModelPicture *GetThreeDFigurePreviewFit(const ThreeDVehicleObject *figure, int side, float azimuth, int &cx, int &cy)
+{
+	PreviewFrameKey key;
+	if (!AskObjectPreviewFrame(_figure_preview_frames, figure, 0, side, azimuth, key)) return nullptr;
+	return PreviewFrameMade(_figure_preview_frames, key, cx, cy);
 }
 
 /**
@@ -5890,12 +5946,7 @@ const ThreeDModelPicture *GetThreeDVehicleObjectPreviewFit(EngineID engine, int 
 {
 	PreviewFrameKey key;
 	if (!AskPreviewFrame(engine, side, azimuth, key)) return nullptr;
-	std::lock_guard lock(_preview_mutex);
-	auto it = _preview_frames.find(key);
-	if (it == _preview_frames.end() || it->second.picture.width <= 0) return nullptr;
-	cx = it->second.cx;
-	cy = it->second.cy;
-	return &it->second.picture;
+	return PreviewFrameMade(_preview_frames, key, cx, cy);
 }
 
 /** The huts whose fireworks this drawing of the turned view puts on (QueueThreeDFireworks()). */

@@ -66,6 +66,8 @@
 #include <chrono>
 #include "network/network.h"
 #include "network/network_walkers.h"
+#include "network/network_base.h"
+#include "company_base.h"
 
 #include "safeguards.h"
 
@@ -1507,11 +1509,29 @@ void AddThreeDWalkersToEye(float scale)
 }
 
 /**
- * The figure the other players' walkers are drawn as (network_walkers.h; the player, 27. 12.: "použivej klidně college
- * girl misto pata, ta bude v nabidce pro hrače kterou postavu"): a humanoid of the shared skeleton in the motion of what
- * it does ("<jmeno>/<pohyb>", MakeHumanoidFigures()); Mat when the humanoids are not there.
+ * The figure the other players' walkers are drawn as when theirs is not there (network_walkers.h; the player, 27. 12.:
+ * "použivej klidně college girl misto pata, ta bude v nabidce pro hrače kterou postavu"): a humanoid of the shared
+ * skeleton in the motion of what it does ("<jmeno>/<pohyb>", MakeHumanoidFigures()); Mat when the humanoids are not there.
  */
 static constexpr std::string_view NETWORK_WALKER_FIGURE = "college_girl";
+
+/**
+ * The figure a player's walker is drawn as: the one its player chose (PlayerWalker::walker_figure, the company window),
+ * a spectator's the Zevl (the player, 28. 12.: "také budou ho dostávat pozorovatelé"); College Girl when that one is not
+ * among the 3D objects (an older set).
+ */
+static std::string_view NetworkWalkerFigure(ClientID client)
+{
+	const NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(client);
+	uint8_t figure = 0;
+	if (ci == nullptr || !Company::IsValidID(ci->client_playas)) {
+		figure = PLAYER_FIGURE_SPECTATOR;
+	} else if (const PlayerWalker *w = WalkerOfClient(client); w != nullptr) {
+		figure = w->walker_figure;
+	}
+	const std::string_view name = PlayerFigureName(figure);
+	return GetThreeDFigure(name) != nullptr ? name : NETWORK_WALKER_FIGURE;
+}
 
 /** The motion a player's walker is drawn in for what it does. */
 static std::string_view NetworkWalkerMotion(NetworkWalkerAction a)
@@ -1592,19 +1612,20 @@ void AddNetworkWalkersToEye(float scale)
 	for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
 		NetworkWalkerState st;
 		if (!NetworkRemoteWalkerNow(w, st)) continue;
+		const std::string_view figure = NetworkWalkerFigure(w.client_id);
 		/* The frames of the motions it may go into at once (a blow lasts 0.6 s, a hit a second) asked for ahead: they are
 		 * made in the background the first time (ThreeDLoadInBackground()), the body was not there a whole first blow. */
 		for (const NetworkWalkerAction soon : {NetworkWalkerAction::Swings, NetworkWalkerAction::Hit}) {
 			if (soon == NetworkWalkerAction::Swings && st.held.empty()) continue;
-			const ThreeDVehicleObject *ahead = GetThreeDFigure(fmt::format("{}/{}", NETWORK_WALKER_FIGURE, NetworkWalkerMotion(soon)));
+			const ThreeDVehicleObject *ahead = GetThreeDFigure(fmt::format("{}/{}", figure, NetworkWalkerMotion(soon)));
 			if (ahead != nullptr) {
 				for (int k = 0; k < std::max(1, ahead->frames); k++) ahead->TryGetShape(k);
 			}
 		}
-		std::string name = fmt::format("{}/{}", NETWORK_WALKER_FIGURE, NetworkWalkerMotion(st.action));
+		std::string name = fmt::format("{}/{}", figure, NetworkWalkerMotion(st.action));
 		const ThreeDVehicleObject *fig = GetThreeDFigure(name);
 		if (fig == nullptr) {
-			name = std::string{NETWORK_WALKER_FIGURE};
+			name = std::string{figure};
 			fig = GetThreeDFigure(name);
 		}
 		if (fig == nullptr) {
@@ -1621,9 +1642,9 @@ void AddNetworkWalkersToEye(float scale)
 			frame = static_cast<int>((now / (27 * std::max(1, fig->frame_ticks)) + static_cast<uint64_t>(w.client_id) * 7) % fig->frames);
 		}
 		/* Its frame not made yet (in the background): standing meanwhile, not nothing. */
-		if (fig->TryGetShape(frame) == nullptr && name != NETWORK_WALKER_FIGURE) {
-			if (const ThreeDVehicleObject *standing = GetThreeDFigure(NETWORK_WALKER_FIGURE); standing != nullptr) {
-				name = std::string{NETWORK_WALKER_FIGURE};
+		if (fig->TryGetShape(frame) == nullptr && name != figure) {
+			if (const ThreeDVehicleObject *standing = GetThreeDFigure(figure); standing != nullptr) {
+				name = std::string{figure};
 				frame = 0;
 			}
 		}
@@ -1690,8 +1711,8 @@ bool ThreeDWalkerAt(int &x, int &y, int &z)
  */
 bool ThreeDThrownNearCab()
 {
-	auto near = [](const Walker &w) { return w.thrown.phase == Throw::GLASS || w.thrown.phase == Throw::FLY; };
-	return std::ranges::any_of(_walkers, near) || std::ranges::any_of(_lennies, near);
+	auto flying = [](const Walker &w) { return w.thrown.phase == Throw::GLASS || w.thrown.phase == Throw::FLY; };
+	return std::ranges::any_of(_walkers, flying) || std::ranges::any_of(_lennies, flying);
 }
 
 /** The rig ('test3d lenny [metres]'): Lenny on the road so far ahead of the car the player drives now, as when he comes (counted for the drive). */

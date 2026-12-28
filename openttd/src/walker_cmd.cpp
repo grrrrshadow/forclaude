@@ -502,6 +502,36 @@ void ShowWalkerMeetWindow(ClientID other);
  * @param count how many
  * @return nothing, or an error: no such walkers, not carried, the other can carry no more
  */
+/** The name of a figure a player's walker may be (PLAYER_FIGURES): of the figures of the 3D objects; College Girl for one out of range. */
+std::string_view PlayerFigureName(uint8_t figure)
+{
+	return PLAYER_FIGURES[figure < std::size(PLAYER_FIGURES) ? figure : 0];
+}
+
+/** What a figure a player's walker may be is called, for the company window. */
+std::string PlayerFigureTitle(uint8_t figure)
+{
+	static constexpr StringID titles[] = {STR_PLAYER_FIGURE_COLLEGE_GIRL, STR_PLAYER_FIGURE_WANDERER, STR_PLAYER_FIGURE_ZEVL};
+	static_assert(std::size(titles) == std::size(PLAYER_FIGURES));
+	return GetString(titles[figure < std::size(titles) ? figure : 0]);
+}
+
+/**
+ * The player chooses the figure its walker is seen as by the others (the company window): of a company only, a spectator
+ * is the Zevl.
+ * @param figure an index of PLAYER_FIGURES
+ */
+CommandCost CmdSetWalkerFigure(DoCommandFlags flags, uint8_t figure)
+{
+	PlayerWalker *w = CommandWalker();
+	if (w == nullptr || !Company::IsValidID(_current_company) || figure >= std::size(PLAYER_FIGURES)) return CMD_ERROR;
+	if (flags.Test(DoCommandFlag::Execute)) {
+		w->walker_figure = figure;
+		InvalidateWindowClassesData(WindowClass::Company);
+	}
+	return CommandCost();
+}
+
 CommandCost CmdGiveWalkerItem(DoCommandFlags flags, uint32_t other, WalkerItem item, uint16_t count)
 {
 	const ClientID me = CurrentCommandClient(), them = static_cast<ClientID>(other);
