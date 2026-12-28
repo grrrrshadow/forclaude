@@ -204,6 +204,7 @@
 #include "misc/endian_buffer.hpp"
 
 #include "server_admin_gui.h"
+#include "widgets/company_widget.h"
 #include "safeguards.h"
 
 /* scriptfile handling */
@@ -11598,6 +11599,19 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			for (size_t i = 0; i < rgba.size(); i += 4) fwrite(&rgba[i], 1, 3, *f);
 		}
 		IConsolePrint(CC_DEFAULT, "test3d: dds {}: {}x{}", argv[2], w, h);
+	} else if (what == "volbapostavy") {
+		/* 'volbapostavy': the window of the local company opened (a company made first), whether its choice of the
+		 * player's figure can be used (the player, 28. 12.: it was greyed out till the view from the eyes was opened). */
+		if (!Company::IsValidID(_local_company)) {
+			extern Company *DoStartupNewCompany(bool is_ai, CompanyID company);
+			Company *made = DoStartupNewCompany(false, CompanyID::Invalid());
+			if (made != nullptr) SetLocalCompany(made->index);
+		}
+		extern void ShowCompany(CompanyID company);
+		ShowCompany(_local_company);
+		Window *cw = FindWindowById(WindowClass::Company, _local_company);
+		IConsolePrint(CC_DEFAULT, "test3d: volbapostavy okno {}, chodec {}, volba {}", cw != nullptr ? "otevrene" : "NENI", LocalWalker() != nullptr ? "ano" : "NE",
+				cw != nullptr && !cw->IsWidgetDisabled(WID_C_WALKER_FIGURE) ? "povolena" : "ZATMAVENA");
 	} else if (what == "postava" && argv.size() > 3) {
 		/* 'postava <figure> <frame> [file] [times] [state]': the picture of a figure at a frame (a dragon's pose with its
 		 * bones, a passage "<jmeno>/<a>@<snimek>><b>"), facing the view at the closest zoom, so many times bigger, as a PPM

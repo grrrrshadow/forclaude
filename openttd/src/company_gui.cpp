@@ -2139,8 +2139,12 @@ struct CompanyWindow : Window
 		this->InitNested(window_number);
 		this->owner = this->window_number;
 		this->OnInvalidateData();
-		/* The player's figure turning beside the window of its own company. */
-		if (this->window_number == _local_company) ShowThreeDFigurePreview(this->window_number);
+		/* The player's figure turning beside the window of its own company; its walker taken now, so that the figure can
+		 * be chosen before the view from the eyes was ever opened (the player, 28. 12.: "výběr postavy je zatmavený"). */
+		if (this->window_number == _local_company) {
+			ShowThreeDFigurePreview(this->window_number);
+			ClaimLocalWalker();
+		}
 	}
 
 	void OnPaint() override

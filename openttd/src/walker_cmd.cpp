@@ -414,6 +414,7 @@ CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name)
 		it->client = client;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
+		SetWindowClassesDirty(WindowClass::Company); // its figure can be chosen now
 	}
 	return CommandCost();
 }
