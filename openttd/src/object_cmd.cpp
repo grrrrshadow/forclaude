@@ -492,7 +492,7 @@ static void DrawTile_Object(TileInfo *ti)
 		}
 
 		/* A lighthouse in the 3D views: the colleague's, not its sprites (ThreeDLighthouseStandsOn()). */
-		if (!IsInvisibilitySet(TransparencyOption::Structures) && !(type == OBJECT_LIGHTHOUSE && ThreeDLighthouseStandsOn(ti))) {
+		if (!IsInvisibilitySet(TransparencyOption::Structures) && !(type == OBJECT_LIGHTHOUSE && ThreeDLighthouseStandsOn(ti)) && !(type == OBJECT_TRANSMITTER && ThreeDTransmitterStandsOn(ti))) {
 			for (const DrawTileSeqStruct &dtss : dts->GetSequence()) {
 				AddSortableSpriteToDraw(dtss.image.sprite, palette, *ti, dtss, IsTransparencySet(TransparencyOption::Structures));
 			}

@@ -12894,6 +12894,16 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			const ThreeDObject *o = GetThreeDLighthouse(at(dx, 0));
 			IConsolePrint(CC_DEFAULT, "test3d: majaky {},{}: {}", *x + dx, *y, o != nullptr ? o->name : std::string("bez objektu"));
 		}
+	} else if (what == "vysilac" && argv.size() > 3) {
+		/* 'vysilac <x> <y>': a transmitter of the game's own at (x, y) on level land, then its object (GetThreeDTransmitter()). */
+		auto x = number(2), y = number(3);
+		if (!x.has_value() || !y.has_value()) return true;
+		const TileIndex t = TileXY(*x, *y);
+		Command<Commands::LevelLand>::Do(DoCommandFlag::Execute, TileXY(*x + 2, *y + 2), TileXY(*x - 2, *y - 2), false, LevelMode::Level);
+		Command<Commands::LandscapeClear>::Do(DoCommandFlag::Execute, t);
+		if (Object::CanAllocateItem()) BuildObject(OBJECT_TRANSMITTER, t, OWNER_NONE, nullptr, 0);
+		const ThreeDObject *o = GetThreeDTransmitter(t);
+		IConsolePrint(CC_DEFAULT, "test3d: vysilac {},{}: {}", *x, *y, o != nullptr ? o->name : std::string("bez objektu"));
 	} else if (what == "majakoblouk" && argv.size() > 7) {
 		/* 'majakoblouk <x> <y> <r cm> <from degrees> <to degrees> <feet cm>': walked along an arc about the middle of a
 		 * lighthouse's tile (RigThreeDLighthouseArc()). */

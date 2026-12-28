@@ -1798,6 +1798,8 @@ const ThreeDObject *GetThreeDDepot(TileIndex tile, TileIndex &origin);
  * @return nullptr: another tile, or the sets have no lighthouse
  */
 const ThreeDObject *GetThreeDLighthouse(TileIndex tile);
+/** The transmitter of the original game on a tile ("druh": "vysilac"), nullptr on any other tile or without one. */
+const ThreeDObject *GetThreeDTransmitter(TileIndex tile);
 const ThreeDObject *GetThreeDCompanyHQ(TileIndex tile);
 const ThreeDObject *GetThreeDGrfObject(TileIndex tile);
 bool ThreeDGrfObjectTurns(TileIndex tile);

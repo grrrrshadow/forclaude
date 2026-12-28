@@ -82,6 +82,7 @@ bool ThreeDRocksStandOn(const TileInfo *ti);
 bool ThreeDStationStandsOn(const TileInfo *ti);
 bool ThreeDDepotStandsOn(const TileInfo *ti);
 bool ThreeDLighthouseStandsOn(const TileInfo *ti);
+bool ThreeDTransmitterStandsOn(const TileInfo *ti);
 bool ThreeDCompanyHQStandsOn(const TileInfo *ti);
 bool ThreeDGrfObjectStandsOn(const TileInfo *ti);
 void AddCabFigure(std::string_view name, float size, double x, double y, double z, float facing, int frame = 0, int state = 0);

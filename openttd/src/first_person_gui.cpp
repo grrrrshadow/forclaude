@@ -625,6 +625,8 @@ static bool FirstPersonWalkable(double x, double y, double stand = -std::numeric
 			if (lighthouse == nullptr) lighthouse = GetThreeDGrfObject(tile);
 			/* A company's headquarters of ours: round its trailer, its tent and its car (ReadCompanyHQ()). */
 			if (lighthouse == nullptr) lighthouse = GetThreeDCompanyHQ(tile);
+			/* A transmitter: between its legs, round them (GetThreeDTransmitter()). */
+			if (lighthouse == nullptr) lighthouse = GetThreeDTransmitter(tile);
 			if (lighthouse == nullptr) return false;
 			const double lx = x - TileX(tile) * TILE_SIZE, ly = y - TileY(tile) * TILE_SIZE;
 			double up = feet(tile);

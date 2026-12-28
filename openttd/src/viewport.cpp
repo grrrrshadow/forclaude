@@ -16968,6 +16968,22 @@ bool ThreeDLighthouseStandsOn(const TileInfo *ti)
 }
 
 /**
+ * A transmitter of the game's own in the 3D views (GetThreeDTransmitter(), the player 28. 12.: "vyměnime transmitter
+ * vysílač") on a tile its draw proc draws: its object stands there, its sprites are not drawn.
+ * @return whether it stands there
+ */
+bool ThreeDTransmitterStandsOn(const TileInfo *ti)
+{
+	if (!ViewportDrawing3D() || ti->tile == INVALID_TILE || IsTransparencySet(TransparencyOption::Structures) || !ObjectsIndexReadOrOwed()) return false;
+	const ThreeDObject *transmitter = GetThreeDTransmitter(ti->tile);
+	if (transmitter == nullptr) return false;
+	if (_cab_collecting) return true;
+	if (!ObjectReadyOrOwed(transmitter, ti->tile, ti->tile)) return false;
+	_turned_objects.emplace_back(transmitter, ti->tile, GetTileMaxPixelZ(ti->tile));
+	return true;
+}
+
+/**
  * A company's headquarters of ours in the 3D views (GetThreeDCompanyHQ(): the first one the trailer with its camp) on a
  * tile its draw proc draws: what stands on that tile of its four, its sprites not drawn.
  * @return whether it stands there
@@ -21308,6 +21324,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		/* A lighthouse of the game's own: its object, its reflector turning among its figures (ThreeDLighthouseStandsOn()). */
 		if (tile_type == TileType::Object && !IsTransparencySet(TransparencyOption::Structures)) {
 			if (const ThreeDObject *lighthouse = GetThreeDLighthouse(_cur_ti.tile); lighthouse != nullptr) objects.push_back({lighthouse, _cur_ti.tile, GetTileMaxPixelZ(_cur_ti.tile)});
+			/* A transmitter of the game's own (ThreeDTransmitterStandsOn()). */
+			if (const ThreeDObject *transmitter = GetThreeDTransmitter(_cur_ti.tile); transmitter != nullptr) objects.push_back({transmitter, _cur_ti.tile, GetTileMaxPixelZ(_cur_ti.tile)});
 			/* A company's headquarters of ours (ThreeDCompanyHQStandsOn()). */
 			if (const ThreeDObject *hq = GetThreeDCompanyHQ(_cur_ti.tile); hq != nullptr) objects.push_back({hq, _cur_ti.tile, GetTileMaxPixelZ(_cur_ti.tile)});
 			/* A GRF's object of ours (the decorative castle walls, ThreeDGrfObjectStandsOn()). */

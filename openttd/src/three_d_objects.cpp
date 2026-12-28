@@ -281,6 +281,8 @@ static std::array<std::optional<ThreeDStationPiece>, to_underlying(ThreeDStation
 static std::map<std::pair<int, int>, size_t> _three_d_depots;
 /** The lighthouses' objects (ReadLighthouse()), objects in _three_d_objects: one of them on each lighthouse's tile (GetThreeDLighthouse()). */
 static std::vector<size_t> _three_d_lighthouses;
+/** The transmitters' objects ("druh": "vysilac", read as a lighthouse without a reflector): one on each transmitter's tile (GetThreeDTransmitter()). */
+static std::vector<size_t> _three_d_transmitters;
 /**
  * The company headquarters' objects (ReadCompanyHQ(); the player, 11. 12.: the first headquarters, the trailer with the
  * marijuana, the tent and the rusty Moskvich): by the headquarters' size (GetCompanyHQSize(), 0 the first) its four
@@ -6533,7 +6535,7 @@ static void TakeFlatFloors(ThreeDObject &obj)
  */
 static void ReadGrfObject(const nlohmann::json &e, const std::string &folder);
 
-static void ReadLighthouse(const nlohmann::json &e, const std::string &folder)
+static void ReadLighthouse(const nlohmann::json &e, const std::string &folder, bool transmitter = false)
 {
 	ThreeDObject addon;
 	addon.file = e.at("soubor").get<std::string>();
@@ -6679,7 +6681,7 @@ static void ReadLighthouse(const nlohmann::json &e, const std::string &folder)
 			}
 		}
 	}
-	_three_d_lighthouses.push_back(_three_d_objects.size());
+	(transmitter ? _three_d_transmitters : _three_d_lighthouses).push_back(_three_d_objects.size());
 	_three_d_objects.push_back(std::move(obj));
 }
 
@@ -7064,6 +7066,12 @@ static void ReadThreeDObjectsNow()
 				}
 				if (kind == "majak") {
 					if (e.contains("soubor") && e.at("soubor").is_string()) ReadLighthouse(e, folder);
+					continue;
+				}
+				/* The transmitter of the original game (the player 28. 12.: "vyměnime transmitter vysílač"): one file
+				 * standing on its tile as a lighthouse does, its foot in the tile's middle. */
+				if (kind == "vysilac") {
+					if (e.contains("soubor") && e.at("soubor").is_string()) ReadLighthouse(e, folder, true);
 					continue;
 				}
 				if (kind == "sidlo") {
@@ -14698,6 +14706,12 @@ const ThreeDObject *GetThreeDCompanyHQ(TileIndex tile)
 		return k == SIZE_MAX ? nullptr : &_three_d_objects[k];
 	}
 	return nullptr;
+}
+
+const ThreeDObject *GetThreeDTransmitter(TileIndex tile)
+{
+	if (!_three_d_objects_read || _three_d_transmitters.empty() || !IsValidTile(tile) || !IsTileType(tile, TileType::Object) || GetObjectType(tile) != OBJECT_TRANSMITTER) return nullptr;
+	return &_three_d_objects[_three_d_transmitters[(TileX(tile) * 7 + TileY(tile) * 13) % _three_d_transmitters.size()]];
 }
 
 const ThreeDObject *GetThreeDLighthouse(TileIndex tile)
