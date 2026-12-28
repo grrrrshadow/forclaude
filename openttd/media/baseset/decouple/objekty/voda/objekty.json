@@ -656,15 +656,15 @@
   "rozmer_m": [
    0.37,
    0.48,
-   1.15
+   1.1
   ],
   "voda": "reka",
   "v_noci_sviti": false,
-  "vyska_listu_m": 1.15,
+  "vyska_listu_m": 1.11,
   "trojuhelniku": 132,
   "autor": "Low Poly Lake Scene, EdwinRC (Sketchfab, CC-BY-4.0, https://sketchfab.com/3d-models/low-poly-lake-scene-5fa5d2f996ef472fa41baafe79f64ec2), převod voda/more.py",
   "licence": "CC-BY-4.0 (uvést autora; změny: vyříznutý ze scény, na dno)",
-  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou na dně řeky, nahoru +y; listy nahoře patří k hladině: postav ji tak hluboko, aby nejvyšší list byl u hladiny (vyska_listu_m), nebo ji zmenši; v řece, v noci nesvítí; barvy modelu"
+  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou nejnižšího stonku, nahoru +y; všechny listy ve stejné výšce a plavou na hladině (hráč 28. 12.: „lekniny by měly plavat na hladině, nevadí že nebudou mít stonek až na dno. zarovnej je od hladiny ne od dna. listy ať maličko čouhaj z vody ať jsou vidět“): listy srovnané do roviny (hráč: „ty listy leknínů nejsou rovné tak to nepujde“), 1 cm silné; vyska_listu_m je spodek listů + 2 cm, hra ho dá 3 cm nad hladinu, listy tak maličko čouhají; v řece, v noci nesvítí; barvy modelu"
  },
  {
   "soubor": "reka_lekniny_2.glb",
@@ -678,15 +678,15 @@
   "rozmer_m": [
    1.41,
    1.22,
-   2.06
+   1.96
   ],
   "voda": "reka",
   "v_noci_sviti": false,
-  "vyska_listu_m": 2.06,
+  "vyska_listu_m": 1.97,
   "trojuhelniku": 264,
   "autor": "Low Poly Lake Scene, EdwinRC (Sketchfab, CC-BY-4.0, https://sketchfab.com/3d-models/low-poly-lake-scene-5fa5d2f996ef472fa41baafe79f64ec2), převod voda/more.py",
   "licence": "CC-BY-4.0 (uvést autora; změny: vyříznutý ze scény, na dno)",
-  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou na dně řeky, nahoru +y; listy nahoře patří k hladině: postav ji tak hluboko, aby nejvyšší list byl u hladiny (vyska_listu_m), nebo ji zmenši; v řece, v noci nesvítí; barvy modelu"
+  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou nejnižšího stonku, nahoru +y; všechny listy ve stejné výšce a plavou na hladině (hráč 28. 12.: „lekniny by měly plavat na hladině, nevadí že nebudou mít stonek až na dno. zarovnej je od hladiny ne od dna. listy ať maličko čouhaj z vody ať jsou vidět“): listy srovnané do roviny (hráč: „ty listy leknínů nejsou rovné tak to nepujde“), 1 cm silné; vyska_listu_m je spodek listů + 2 cm, hra ho dá 3 cm nad hladinu, listy tak maličko čouhají; v řece, v noci nesvítí; barvy modelu"
  },
  {
   "soubor": "reka_lekniny_3.glb",
@@ -700,15 +700,15 @@
   "rozmer_m": [
    1.17,
    1.15,
-   1.77
+   1.58
   ],
   "voda": "reka",
   "v_noci_sviti": false,
-  "vyska_listu_m": 1.77,
+  "vyska_listu_m": 1.59,
   "trojuhelniku": 396,
   "autor": "Low Poly Lake Scene, EdwinRC (Sketchfab, CC-BY-4.0, https://sketchfab.com/3d-models/low-poly-lake-scene-5fa5d2f996ef472fa41baafe79f64ec2), převod voda/more.py",
   "licence": "CC-BY-4.0 (uvést autora; změny: vyříznutý ze scény, na dno)",
-  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou na dně řeky, nahoru +y; listy nahoře patří k hladině: postav ji tak hluboko, aby nejvyšší list byl u hladiny (vyska_listu_m), nebo ji zmenši; v řece, v noci nesvítí; barvy modelu"
+  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou nejnižšího stonku, nahoru +y; všechny listy ve stejné výšce a plavou na hladině (hráč 28. 12.: „lekniny by měly plavat na hladině, nevadí že nebudou mít stonek až na dno. zarovnej je od hladiny ne od dna. listy ať maličko čouhaj z vody ať jsou vidět“): listy srovnané do roviny (hráč: „ty listy leknínů nejsou rovné tak to nepujde“), 1 cm silné; vyska_listu_m je spodek listů + 2 cm, hra ho dá 3 cm nad hladinu, listy tak maličko čouhají; v řece, v noci nesvítí; barvy modelu"
  },
  {
   "soubor": "reka_trava_1.glb",
@@ -917,6 +917,198 @@
   "poznamka": "ryba na prut (hráč: „pujdou ulovit jenom tyhle na prut“) a zároveň plave ve vodě; skutečné metry, čelem k +x, nahoru +y, počátek uprostřed těla; bez kostry, hra ji jen posouvá; prázdný uzel usta: za ten visí na háčku pod uzlem spicka prutu; v moři, v noci svítí; barva z palety (maska telo, oči ne)"
  },
  {
+  "soubor": "lodka.glb",
+  "jmeno": "lodka",
+  "druh": "lod",
+  "nazev": {
+   "cs": "loďka s vesly",
+   "en": "rowing boat"
+  },
+  "meritko": 1,
+  "rozmer_m": [
+   3.5,
+   1.56,
+   0.72
+  ],
+  "ponor_m": 0.15,
+  "voda": [
+   "reka",
+   "more"
+  ],
+  "v_noci_sviti": false,
+  "trojuhelniku": 3621,
+  "ridic": {
+   "poloha": [
+    -0.5,
+    -0.09,
+    0.34
+   ],
+   "postoj": "sedi",
+   "oko": [
+    -0.5,
+    -0.09,
+    1.19
+   ],
+   "smer": "+x"
+  },
+  "autor": "Fishing boat, Pabooklas (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/fishing-boat-f4b38ccf5ffb46018aa7931c0e106654), převod voda/lode.py",
+  "licence": "CC BY 4.0 (uvést autora; změny: otočená, skutečná velikost, zjednodušená, textury menší)",
+  "poznamka": "loď jako objekt (hráč: „rybařsky pruty a ryby a loď udělame objekty“); skutečné metry, příď k +x, nahoru +y, počátek uprostřed půdorysu na čáře ponoru: postav ho na hladinu, trup jde ponor_m pod ni; matná, barvy modelu, v noci nesvítí; silně zmenšená (hráč: „šetři mb , na těch lodích“); GRF lodí až potom"
+ },
+ {
+  "soubor": "lod_rybarska.glb",
+  "jmeno": "lod_rybarska",
+  "druh": "lod",
+  "nazev": {
+   "cs": "rybářská loď",
+   "en": "fishing boat"
+  },
+  "meritko": 1,
+  "rozmer_m": [
+   9.68,
+   4.93,
+   8.75
+  ],
+  "ponor_m": 1.0,
+  "voda": [
+   "more"
+  ],
+  "v_noci_sviti": false,
+  "trojuhelniku": 12548,
+  "ridic": {
+   "poloha": [
+    0.6,
+    0.18,
+    1.5
+   ],
+   "postoj": "stoji",
+   "oko": [
+    0.6,
+    0.18,
+    3.15
+   ],
+   "smer": "+x"
+  },
+  "autor": "Stylized Fishing Boat, salwanmax (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/stylized-fishing-boat-39e5baca948b427994d5db7ae804949b), převod voda/lode.py",
+  "licence": "CC BY 4.0 (uvést autora; změny: otočená, skutečná velikost, zjednodušená, textury menší)",
+  "poznamka": "loď jako objekt (hráč: „rybařsky pruty a ryby a loď udělame objekty“); skutečné metry, příď k +x, nahoru +y, počátek uprostřed půdorysu na čáře ponoru: postav ho na hladinu, trup jde ponor_m pod ni; matná, barvy modelu, v noci nesvítí; silně zmenšená (hráč: „šetři mb , na těch lodích“); GRF lodí až potom"
+ },
+ {
+  "soubor": "jachta.glb",
+  "jmeno": "jachta",
+  "druh": "lod",
+  "nazev": {
+   "cs": "plachetnice",
+   "en": "sailing yacht"
+  },
+  "meritko": 1,
+  "rozmer_m": [
+   32.2,
+   7.9,
+   47.42
+  ],
+  "ponor_m": 5.4,
+  "voda": [
+   "more"
+  ],
+  "v_noci_sviti": false,
+  "trojuhelniku": 4164,
+  "interier": {
+   "soubor": "jachta_interier.glb",
+   "trojuhelniku": 42933,
+   "doplnky": [
+    {
+     "jmeno": "sud_s_pipou_99914b93",
+     "poloha": [
+      2.9,
+      -1.5,
+      -0.57
+     ],
+     "otoceni": 0,
+     "meritko": 1.0,
+     "poznamka": "sud piva s pípou na kozlících (hráč: „dej mi tam sud do jachty“, „pivo“), u stěny, pípou do uličky"
+    }
+   ],
+   "postavy": [
+    {
+     "postava": "college_girl",
+     "poza": "sedi",
+     "poloha": [
+      5.5,
+      -1.8,
+      0.33
+     ],
+     "otoceni": 135,
+     "meritko": 1.0,
+     "kdy": "dvere_zavrene",
+     "poznamka": "na lavici u stolu v salonu (poloha je bod sedu, z = výška sedáku)"
+    },
+    {
+     "postava": "female_girl",
+     "poza": "sedi",
+     "poloha": [
+      5.65,
+      1.9,
+      0.33
+     ],
+     "otoceni": 270,
+     "meritko": 1.0,
+     "kdy": "dvere_zavrene",
+     "poznamka": "na lavici u stolu v salonu (poloha je bod sedu, z = výška sedáku)"
+    }
+   ],
+   "poznamka": "celá jachta i s vnitřkem (hráč: „ja chci interier“): kajuty, koberce, dlaždice, žaluzie, textury 64 px, mírně zjednodušená; celý trup i zvenku (hra uvnitř obrysu interiéru obal nekreslí, jako u srubu), stejný počátek a natočení jako jachta.glb; obal jachta.glb je jen to, co je vidět zvenku"
+  },
+  "ridic": {
+   "poloha": [
+    -1.78,
+    -1.9,
+    1.31
+   ],
+   "postoj": "stoji",
+   "oko": [
+    -1.78,
+    -1.9,
+    3.61
+   ],
+   "smer": "+x"
+  },
+  "postavy": [
+   {
+    "postava": "college_girl",
+    "poza": "stoji",
+    "poloha": [
+     8.2,
+     0.0,
+     3.64
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "kdy": "dvere_otevrene",
+    "poznamka": "na přídi, dívá se dopředu"
+   },
+   {
+    "postava": "female_girl",
+    "poza": "kouri",
+    "poloha": [
+     -10.9,
+     -0.1,
+     3.67
+    ],
+    "otoceni": 270,
+    "meritko": 1.0,
+    "kdy": "dvere_otevrene",
+    "poznamka": "na zádi, kouří a dívá se na moře"
+   }
+  ],
+  "autor": "Yacht_B, autor v souboru není (3D Warehouse General Model License, 3D Warehouse (Yacht_B.zip od hráče)), převod voda/lode.py",
+  "licence": "3D Warehouse General Model License (uvést autora; změny: otočená, skutečná velikost, zjednodušená, obal bez vnitřku a s barvami místo textur, interiér zvlášť s texturami 64 px)",
+  "poznamka": "loď jako objekt (hráč: „rybařsky pruty a ryby a loď udělame objekty“); skutečné metry, příď k +x, nahoru +y, počátek uprostřed půdorysu na čáře ponoru: postav ho na hladinu, trup jde ponor_m pod ni; matná, barvy modelu, v noci nesvítí; silně zmenšená (hráč: „šetři mb , na těch lodích“); GRF lodí až potom",
+  "poznamka_v6": "od v6 bez dvou hranolů u kormidla (16. 11.): kormidelník stojí na podlaze, u stěny kokpitu dva tenké schůdky nahoru na palubu",
+  "poznamka_v7": "od v7 je podlaha u kormidla jeden plný blok (17. 11.): duté podium modelu i podlaha pod ním jsou pryč, kormidelník stojí na rovné podlaze, u stěny kokpitu dva tenké schůdky nahoru na palubu",
+  "poznamka_v8": "od v8 (21. 11.) je obal zjednodušený přes všechny barvy naráz (jedna mřížka, jeden bod na buňku): hranice barev na plachtě a na trupu na sebe přesně sedí, žádné štěrbiny; dvě barvy trupu jsou říznuté po čáře ponoru"
+ },
+ {
   "soubor": "chobotnice.glb",
   "jmeno": "chobotnice",
   "druh": "vodni_zvire",
@@ -952,5 +1144,204 @@
     ]
    }
   ]
+ },
+ {
+  "soubor": "ponorka.glb",
+  "jmeno": "ponorka",
+  "druh": "lod",
+  "nazev": {
+   "cs": "ponorka",
+   "en": "submarine"
+  },
+  "meritko": 1,
+  "rozmer_m": [
+   15.73,
+   4.36,
+   6.6
+  ],
+  "ponor_m": 0.85,
+  "voda": [
+   "more"
+  ],
+  "v_noci_sviti": false,
+  "trojuhelniku": 3850,
+  "interier": {
+   "soubor": "ponorka_interier.glb",
+   "trojuhelniku": 3850,
+   "poznamka": "celá ponorka i s vnitřkem, stejný soubor jako obal (je malá a dovnitř je vidět okny): jedna paluba, dřevěná podlaha, lavice s polštáři pod okny, stůl, pult kormidelníka za sklem přídě, žebřík k poklopu"
+  },
+  "ridic": {
+   "poloha": [
+    4.3,
+    0.0,
+    0.05
+   ],
+   "postoj": "stoji",
+   "oko": [
+    4.3,
+    0.0,
+    1.7
+   ],
+   "smer": "+x"
+  },
+  "prulezy": [
+   {
+    "jmeno": "poklop",
+    "nahore": [
+     1.5,
+     0.0,
+     2.82
+    ],
+    "dole": [
+     1.5,
+     0.0,
+     0.05
+    ],
+    "poznamka": "kulatý poklop na horní palubě před věží, žebřík dolů do kabiny"
+   }
+  ],
+  "ponoreni_m": 30.0,
+  "autor": "ottd Decouple (grrrrf voda/ponorka_okna.py), vlastní model; nápad skleněné přídě a kabiny podle ponorky Jānise Circenise (Sketchfab, CC BY 4.0), nic z jejího modelu",
+  "licence": "vlastní model sady (jako ostatní naše objekty)",
+  "poznamka": "loď jako objekt (hráč: „rybařsky pruty a ryby a loď udělame objekty“); skutečné metry, příď k +x, nahoru +y, počátek uprostřed půdorysu na čáře ponoru: postav ho na hladinu, trup jde ponor_m pod ni; matná, barvy modelu, v noci nesvítí; silně zmenšená (hráč: „šetři mb , na těch lodích“); GRF lodí až potom",
+  "poznamka_v4": "od v4 vlastní jednopatrová ponorka s velkými okny (16. 11.), barvy materiály bez textur; dřívější dvoupatrová (Jānis Circenis, zjednodušená) neplatí",
+  "postavy": [
+   {
+    "postava": "college_girl",
+    "poza": "sedi",
+    "poloha": [
+     -3.2,
+     1.36,
+     0.53
+    ],
+    "otoceni": 270,
+    "meritko": 1.0,
+    "poznamka": "na polštáři lavice pod okny (poloha je bod sedu, z = výška sedáku), čelem přes kabinu"
+   },
+   {
+    "postava": "female_girl",
+    "poza": "sedi",
+    "poloha": [
+     -1.45,
+     1.36,
+     0.53
+    ],
+    "otoceni": 270,
+    "meritko": 1.0,
+    "poznamka": "na polštáři lavice pod okny (poloha je bod sedu, z = výška sedáku), čelem přes kabinu"
+   },
+   {
+    "postava": "college_girl",
+    "poza": "sedi",
+    "poloha": [
+     0.3,
+     1.36,
+     0.53
+    ],
+    "otoceni": 270,
+    "meritko": 1.0,
+    "poznamka": "na polštáři lavice pod okny (poloha je bod sedu, z = výška sedáku), čelem přes kabinu"
+   },
+   {
+    "postava": "female_girl",
+    "poza": "sedi",
+    "poloha": [
+     2.05,
+     1.36,
+     0.53
+    ],
+    "otoceni": 270,
+    "meritko": 1.0,
+    "poznamka": "na polštáři lavice pod okny (poloha je bod sedu, z = výška sedáku), čelem přes kabinu"
+   },
+   {
+    "postava": "female_girl",
+    "poza": "sedi",
+    "poloha": [
+     -3.2,
+     -1.36,
+     0.53
+    ],
+    "otoceni": 90,
+    "meritko": 1.0,
+    "poznamka": "na polštáři lavice pod okny (poloha je bod sedu, z = výška sedáku), čelem přes kabinu"
+   },
+   {
+    "postava": "college_girl",
+    "poza": "sedi",
+    "poloha": [
+     -1.45,
+     -1.36,
+     0.53
+    ],
+    "otoceni": 90,
+    "meritko": 1.0,
+    "poznamka": "na polštáři lavice pod okny (poloha je bod sedu, z = výška sedáku), čelem přes kabinu"
+   },
+   {
+    "postava": "female_girl",
+    "poza": "sedi",
+    "poloha": [
+     0.3,
+     -1.36,
+     0.53
+    ],
+    "otoceni": 90,
+    "meritko": 1.0,
+    "poznamka": "na polštáři lavice pod okny (poloha je bod sedu, z = výška sedáku), čelem přes kabinu"
+   },
+   {
+    "postava": "college_girl",
+    "poza": "sedi",
+    "poloha": [
+     2.05,
+     -1.36,
+     0.53
+    ],
+    "otoceni": 90,
+    "meritko": 1.0,
+    "poznamka": "na polštáři lavice pod okny (poloha je bod sedu, z = výška sedáku), čelem přes kabinu"
+   }
+  ]
+ },
+ {
+  "soubor": "ponorka_zluta.glb",
+  "jmeno": "ponorka_zluta",
+  "druh": "lod",
+  "nazev": {
+   "cs": "žlutá ponorka",
+   "en": "yellow submarine"
+  },
+  "meritko": 1,
+  "rozmer_m": [
+   4.74,
+   1.84,
+   2.05
+  ],
+  "ponor_m": 1.4,
+  "voda": [
+   "more"
+  ],
+  "v_noci_sviti": false,
+  "trojuhelniku": 7525,
+  "ridic": {
+   "poloha": [
+    1.1,
+    0.0,
+    -0.63
+   ],
+   "postoj": "sedi",
+   "oko": [
+    1.1,
+    0.0,
+    0.17
+   ],
+   "smer": "+x"
+  },
+  "vystup": "do_vody",
+  "ponoreni_m": 30.0,
+  "autor": "Jacques Cousteau's yellow submarine, Dubikat (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/jacques-cousteaus-yellow-submarine-1738837f09fe480a8eff0720c23ad630), převod voda/lode.py",
+  "licence": "CC BY 4.0 (uvést autora; změny: otočená přídí k +x, zjednodušená z 55 080 trojúhelníků, barvy modelu)",
+  "poznamka": "loď jako objekt (hráč: „rybařsky pruty a ryby a loď udělame objekty“); skutečné metry, příď k +x, nahoru +y, počátek uprostřed půdorysu na čáře ponoru: postav ho na hladinu, trup jde ponor_m pod ni; matná, barvy modelu, v noci nesvítí; silně zmenšená (hráč: „šetři mb , na těch lodích“); GRF lodí až potom"
  }
 ]
