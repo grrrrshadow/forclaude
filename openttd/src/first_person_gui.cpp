@@ -924,7 +924,9 @@ struct FirstPersonWindow : Window {
 	mutable bool picture_ok = true;       ///< whether the last picture could be made (32 bpp)
 	bool full = false;                    ///< over the whole screen, between the toolbar and the status bar
 	Rect before_full{};                   ///< where it was before that
-	bool running = false;                 ///< runs instead of walking (also while Shift is held)
+	/** Runs instead of walking: from the start (the player, 28. 12.: "first person view bude implicidně zapnutý běh. kdo
+	 * potřebuje jemnější pomalejší manévr tak si to spomalí"), the button walks; Shift held the other pace of the two. */
+	bool running = true;
 	int walk_on = 0;                      ///< walks on by itself, 1 ahead, -1 back (Ctrl+Up, Ctrl+Down), 0 not
 	bool walk_held[3] = {};               ///< Up, Down, Left or Right held at the last step (their presses, Walk())
 	double turn_held = 0;                 ///< how long Left or Right has been held, seconds, for the turn speed's run-up
@@ -1397,7 +1399,7 @@ struct FirstPersonWindow : Window {
 	void Swim(double ahead, double aside, double dt)
 	{
 		const double norm = std::sqrt(ahead * ahead + aside * aside);
-		const double ms = ((this->running || _shift_pressed) ? FIRST_PERSON_SWIM_RUN_MS : FIRST_PERSON_SWIM_MS) * dt / norm;
+		const double ms = ((this->running != _shift_pressed) ? FIRST_PERSON_SWIM_RUN_MS : FIRST_PERSON_SWIM_MS) * dt / norm;
 		const double fx = std::cos(this->walker.heading), fy = std::sin(this->walker.heading), rx = fy, ry = -fx;
 		const double cp = std::cos(this->walker.pitch), sp = std::sin(this->walker.pitch);
 		const double dx = (fx * cp * ahead + rx * aside) * ms * OBJECT_UNITS_PER_METRE, dy = (fy * cp * ahead + ry * aside) * ms * OBJECT_UNITS_PER_METRE;
@@ -2214,7 +2216,7 @@ struct FirstPersonWindow : Window {
 			return;
 		}
 		const double norm = std::sqrt(ahead * ahead + aside * aside);
-		const double speed = ((this->running || _shift_pressed) ? FIRST_PERSON_RUN_MS : FIRST_PERSON_WALK_MS) * OBJECT_UNITS_PER_METRE * dt / norm;
+		const double speed = ((this->running != _shift_pressed) ? FIRST_PERSON_RUN_MS : FIRST_PERSON_WALK_MS) * OBJECT_UNITS_PER_METRE * dt / norm;
 		const double fx = std::cos(this->walker.heading), fy = std::sin(this->walker.heading);
 		const double rx = fy, ry = -fx;
 		const double dx = (fx * ahead + rx * aside) * speed, dy = (fy * ahead + ry * aside) * speed;

@@ -6005,6 +6005,7 @@ static struct {
 	std::vector<ThreeDObjectFigure> places;
 	std::array<std::string, 3> kinds;
 	std::array<int, 3> count{};
+	std::array<float, 3> kind_scale{1.0f, 1.0f, 1.0f};
 	bool read = false;
 } _pasture_read;
 
@@ -6063,6 +6064,7 @@ static void ReadPasture(const nlohmann::json &e, const std::map<std::string, Ind
 			_pasture_read.kinds[k] = e.at("druhy_zvirat").at(k).get<std::string>();
 			_pasture_read.count[k] = 2;
 			if (e.contains("zvirat_na_policko") && e.at("zvirat_na_policko").is_object()) _pasture_read.count[k] = std::clamp(e.at("zvirat_na_policko").value(_pasture_read.kinds[k], 2), 0, 8);
+			if (e.contains("meritko_druhu") && e.at("meritko_druhu").is_object()) _pasture_read.kind_scale[k] = std::clamp(e.at("meritko_druhu").value(_pasture_read.kinds[k], 1.0f), 0.1f, 10.0f);
 		}
 	}
 }
@@ -6087,6 +6089,7 @@ const ThreeDPasture *GetThreeDPasture()
 		resolved.places = _pasture_read.places;
 		resolved.kinds = _pasture_read.kinds;
 		resolved.count = _pasture_read.count;
+		resolved.kind_scale = _pasture_read.kind_scale;
 	}
 	return &resolved;
 }

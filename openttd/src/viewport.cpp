@@ -7329,17 +7329,17 @@ static void ForPastureAnimals(TileIndex tile, const ThreeDPasture &p, bool movin
 		const std::string figure = p.kinds[k] + (t < PASTURE_LOOK_TICKS ? "/kouka" : "/pase");
 		const ThreeDVehicleObject *f = GetThreeDFigure(figure);
 		const int frame = f == nullptr || f->frames < 2 ? 0 : static_cast<int>((t / std::max(1, f->frame_ticks)) % f->frames);
-		/* A third of the cows calves, a third as big (the player, 28. 12.: "třetina krav bude třetinu velká jako
-		 * telátka"): by the tile and the place, the same on every computer and every frame. */
+		/* Each kind at its size ("meritko_druhu": the cows as tall as the people, their heads up about at the player's
+		 * head, the player 28. 12.: "zvětšíme kravičku ( muže mít hlavu zhruba stejně vysoko jako já )"). */
+		ThreeDObjectFigure place = p.places[i];
+		place.scale *= p.kind_scale[k];
+		/* A third of the cows calves, a third as big as the cow (the player, 28. 12.: "třetina krav bude třetinu velká
+		 * jako telátka"; "z toho rozměru vemem třetinu pro telátko"): by the tile and the place, the same on every
+		 * computer and every frame. */
 		uint32_t h = (TileX(tile) * 73856093u) ^ (TileY(tile) * 19349663u) ^ ((static_cast<uint32_t>(i) + 1) * 83492791u);
 		h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
-		if (p.kinds[k] == "krava" && h % 3 == 0) {
-			ThreeDObjectFigure calf = p.places[i];
-			calf.scale /= 3.0f;
-			each(figure, frame, calf);
-			continue;
-		}
-		each(figure, frame, p.places[i]);
+		if (p.kinds[k] == "krava" && h % 3 == 0) place.scale /= 3.0f;
+		each(figure, frame, place);
 	}
 }
 

@@ -5845,6 +5845,9 @@
    "prase": 3
   },
   "meritko_zvirat": 1,
+  "meritko_druhu": {
+   "krava": 1.15
+  },
   "animace_zvirat": [
    "pase",
    "kouka"

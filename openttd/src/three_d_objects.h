@@ -1755,6 +1755,7 @@ struct ThreeDPasture {
 	std::vector<ThreeDObjectFigure> places;            ///< "zvirata": where the animals of a tile stand (the figure the caller's)
 	std::array<std::string, 3> kinds;                  ///< "druhy_zvirat": the animals by PastureKind (cows, sheep, pigs)
 	std::array<int, 3> count{};                        ///< "zvirat_na_policko": so many of each on a tile
+	std::array<float, 3> kind_scale{1.0f, 1.0f, 1.0f}; ///< "meritko_druhu": each kind's size over "meritko_zvirat" (the cows as tall as the people, 28. 12.)
 };
 const ThreeDPasture *GetThreeDPasture();
 /**

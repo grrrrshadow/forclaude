@@ -2348,7 +2348,7 @@ STR_FIRST_PERSON_STAND_FRONT                                    :Driver's stand 
 STR_FIRST_PERSON_STAND_BACK                                     :Driver's stand at the back
 STR_FIRST_PERSON_STAND_TOOLTIP                                  :{BLACK}Move to the other driver's stand: the front or the back of the vehicle
 STR_FIRST_PERSON_RUN                                            :Run
-STR_FIRST_PERSON_RUN_TOOLTIP                                    :{BLACK}Run instead of walking (holding Shift runs too)
+STR_FIRST_PERSON_RUN_TOOLTIP                                    :{BLACK}Run instead of walking, on from the start; turn it off for slower, finer moves (holding Shift switches to the other pace)
 STR_FIRST_PERSON_WHERE                                          :Near {TOWN}, tile {NUM}, {NUM}, facing {NUM}°
 STR_FIRST_PERSON_LINE                                           :Health {NUM}/{NUM} · near {TOWN}
 STR_FIRST_PERSON_NEAR_TOWN                                      :Near {TOWN}
