@@ -8042,7 +8042,7 @@
    {
     "cast": "omitka",
     "maska": "dum_1c_vez_0_maska_omitka.png",
-    "zacatek": 228,
+    "zacatek": 229,
     "paleta": [
      "E8E6DE",
      "F0DCB0",
@@ -8079,7 +8079,7 @@
     "poloha": [
      9.14,
      3.627,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8089,7 +8089,7 @@
     "poloha": [
      9.14,
      3.627,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8099,7 +8099,7 @@
     "poloha": [
      9.14,
      7.594,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8109,7 +8109,7 @@
     "poloha": [
      9.14,
      7.594,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8119,7 +8119,7 @@
     "poloha": [
      6.481,
      10.182,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8129,7 +8129,7 @@
     "poloha": [
      6.481,
      10.182,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8139,7 +8139,7 @@
     "poloha": [
      9.14,
      11.562,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8149,7 +8149,7 @@
     "poloha": [
      9.14,
      11.562,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8159,7 +8159,7 @@
     "poloha": [
      4.986,
      10.872,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8169,7 +8169,7 @@
     "poloha": [
      4.986,
      10.009,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8179,7 +8179,7 @@
     "poloha": [
      4.986,
      11.734,
-     73.842
+     36.138
     ],
     "otoceni": 0.0,
     "meritko": 1.0
@@ -8281,12 +8281,12 @@
   "noc": {
    "uzel": "noc",
    "den": "den",
-   "svetla": 105,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (1384 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+   "svetla": 49,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (712 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Vysoká prosklená věž se zlutými parapety, myčem oken v gondole a vyhlídkovou kavárnou na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: vyhlídková kavárna na střeše: prosklený pavilon s nápisem VYHLÍDKA, čtyři slunečníky se stolky, obří slunečník nad dvěma lehátky, zábradlí, anténa a stožárek s červeným světlem pro letadla; na fasádě gondola s myčem oken (kbelík, stěrka na tyči, lana k jeřábkům na střeše); dole markýza nad vchodem, dva tržní slunečníky, stojan deštníků, lavička, lampy; 11840 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 79.63 m"
+  "poznamka": "Vysoká prosklená věž se zlutými parapety, myčem oken v gondole a vyhlídkovou kavárnou na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: vyhlídková kavárna na střeše: prosklený pavilon s nápisem VYHLÍDKA, čtyři slunečníky se stolky, obří slunečník nad dvěma lehátky, zábradlí, anténa a stožárek s červeným světlem pro letadla; na fasádě gondola s myčem oken (kbelík, stěrka na tyči, lana k jeřábkům na střeše); dole markýza nad vchodem, dva tržní slunečníky, stojan deštníků, lavička, lampy; 8192 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 41.92 m"
  },
  {
   "soubor": "dum_1c_vez_2.glb",
@@ -8304,7 +8304,7 @@
    {
     "cast": "strecha",
     "maska": "dum_1c_vez_2_maska_strecha.png",
-    "zacatek": 148,
+    "zacatek": 94,
     "paleta": [
      "8E3C28",
      "50565E",
@@ -8459,11 +8459,11 @@
   "noc": {
    "uzel": "noc",
    "den": "den",
-   "svetla": 208,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (2572 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+   "svetla": 88,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (1132 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Vysoká věž s barevnými lodžiemi, cestovní kanceláří ČEDOK v přízemí a neonem na sedlové střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: cestovní kancelář ČEDOK: pruhované markýzy, plakáty moře se sluncem ve výkladech, plážový slunečník a lehátko ve výkladu; barevná zábradlí lodžií, na nich se suší deštníky, květináče; neon ČEDOK s plachetkou na sedlové střeše, světlo pro letadla; dole dva slunečníky se stolky, stojan deštníků, lavička, strom; 34456 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 71.97 m"
+  "poznamka": "Vysoká věž s barevnými lodžiemi, cestovní kanceláří ČEDOK v přízemí a neonem na sedlové střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: cestovní kancelář ČEDOK: pruhované markýzy, plakáty moře se sluncem ve výkladech, plážový slunečník a lehátko ve výkladu; barevná zábradlí lodžií, na nich se suší deštníky, květináče; neon ČEDOK s plachetkou na sedlové střeše, světlo pro letadla; dole dva slunečníky se stolky, stojan deštníků, lavička, strom; 20196 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 32.42 m"
  }
 ]
