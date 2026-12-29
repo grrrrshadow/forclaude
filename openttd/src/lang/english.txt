@@ -1617,6 +1617,8 @@ STR_CONFIG_SETTING_WALKER_COMBAT_HELPTEXT                       :Whether the pla
 STR_CONFIG_SETTING_WALKER_COMBAT_FORBIDDEN                      :Forbidden
 STR_CONFIG_SETTING_WALKER_COMBAT_CHALLENGE                      :On a challenge
 STR_CONFIG_SETTING_WALKER_COMBAT_ANYTIME                        :Any time
+STR_CONFIG_SETTING_PUB_ONE_INTERIOR                             :One interior for all the pubs: {STRING2}
+STR_CONFIG_SETTING_PUB_ONE_INTERIOR_HELPTEXT                    :On: the players of all the pubs meet in one interior, each comes out again at the pub it went in at. Off: each pub has its own interior
 STR_CONFIG_SETTING_CHEAT_IDDQD                                  :Cheat "Take care of yourself" in a network game: {STRING2}
 STR_CONFIG_SETTING_CHEAT_IDDQD_HELPTEXT                         :Whether the players may use the cheat "Take care of yourself" in a network game: every weapon and full ammunition for their walker. In a single player game always. The server's administrator may change it while the game runs (Server admin window: Cheats)
 STR_CONFIG_SETTING_CHEAT_MILUJU_KARLA                           :Cheat "Bombing" in a network game: {STRING2}

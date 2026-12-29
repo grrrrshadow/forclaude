@@ -1725,6 +1725,8 @@ STR_CONFIG_SETTING_WALKER_COMBAT_HELPTEXT                       :Zda si chodci h
 STR_CONFIG_SETTING_WALKER_COMBAT_FORBIDDEN                      :zakázané
 STR_CONFIG_SETTING_WALKER_COMBAT_CHALLENGE                      :na vyzvání
 STR_CONFIG_SETTING_WALKER_COMBAT_ANYTIME                        :kdykoli
+STR_CONFIG_SETTING_PUB_ONE_INTERIOR                             :Jeden interiér pro všechny hospody: {STRING}
+STR_CONFIG_SETTING_PUB_ONE_INTERIOR_HELPTEXT                    :Zapnuto: hráči ze všech hospod se potkají v jednom interiéru, každý vyjde ven u hospody, kde vstoupil. Vypnuto: každá hospoda má svůj interiér
 STR_CONFIG_SETTING_CHEAT_IDDQD                                  :Cheat „Postarej se sám“ ve hře po síti: {STRING}
 STR_CONFIG_SETTING_CHEAT_IDDQD_HELPTEXT                         :Zda hráči smějí ve hře po síti použít cheat „Postarej se sám“: všechny zbraně a plné náboje pro svého chodce. Ve hře jednoho hráče vždy. Správce serveru to může měnit za chodu hry (okno Admin serveru: Cheaty)
 STR_CONFIG_SETTING_CHEAT_MILUJU_KARLA                           :Cheat „Bombardování“ ve hře po síti: {STRING}

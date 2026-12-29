@@ -818,6 +818,8 @@ SettingsContainer &GetSettingsTree()
 					SettingsPage *group = three_d->Add(new SettingsPage(g.title));
 					if (!g.map.empty()) group->Add(new SettingEntry(g.map));
 					group->Add(new SettingEntry(g.eye));
+					/* One interior for all the pubs, or each its own (FirstPersonWindow::EnterCell()). */
+					if (g.title == STR_CONFIG_SETTING_THREE_D_GROUP_HOUSES) group->Add(new SettingEntry("economy.pub_one_interior"));
 					/* The catenary's masts apart, and how far apart (DrawThreeDCatenary() of rail_cmd.cpp). */
 					if (g.title == STR_CONFIG_SETTING_THREE_D_GROUP_CATENARY) {
 						group->Add(new SettingEntry("gui.three_d_catenary_masts_map"));

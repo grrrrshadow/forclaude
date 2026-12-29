@@ -733,6 +733,7 @@ struct EconomySettings {
 	bool give_money; ///< allow giving other companies money
 	bool rail_sharing; ///< trains may on the tracks of the companies that let them (rail_sharing.h)
 	uint8_t walker_combat; ///< whether the players' walkers may fight each other (WalkerCombat, walker_inventory.h)
+	bool pub_one_interior; ///< one cell for all the industries of a type that have one (the pubs' club), each player out again where it went in (the player, 29. 12.: "ja bych chtěl v nastavení hry pod 3D domy on/off aby měla každá hospoda svuj interier nebo aby byl jeden interier pro všechny hospody a hrači by zas vyšli ven tam kde vstoupili")
 	bool cheat_iddqd; ///< a network game: the cheat iddqd allowed by the administrator (a single player game always)
 	bool cheat_miluju_karla; ///< a network game: the cheat "miluju karla" allowed by the administrator (a single player game always)
 	bool mod_road_rebuild; ///< roadworks remove unnecessary RoadBits
