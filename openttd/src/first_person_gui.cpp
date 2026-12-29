@@ -2127,10 +2127,16 @@ struct FirstPersonWindow : Window {
 			const double d = std::hypot(st.x - this->walker.x, st.y - this->walker.y) / OBJECT_UNITS_PER_METRE;
 			const double dz = std::abs(st.z - FirstPersonFeetZ(this->walker)) / OBJECT_HEIGHT_PER_METRE;
 			bool &armed = this->bump_armed[rw.client_id];
-			if (FindWalkerMeeting(me, rw.client_id, false) != nullptr) {
-				armed = false;
-			} else if (d > FIRST_PERSON_BUMP_APART_M) {
+			if (d > FIRST_PERSON_BUMP_APART_M) {
 				armed = true;
+			} else if (FindWalkerMeeting(me, rw.client_id, false) != nullptr) {
+				/* The offer open in the game but its window gone here (the player, 29. 12.: "sem si omylem pravym myšitkem
+				 * zavřel okno stkání a druhý hráč ho nechal otevřené a nemůžu ho vyvolat"): bumped again, it is back. */
+				if (armed && d < FIRST_PERSON_BUMP_M && dz < 1.0) {
+					armed = false;
+					extern void ShowWalkerMeetWindow(ClientID other);
+					ShowWalkerMeetWindow(rw.client_id);
+				}
 			} else if (armed && d < FIRST_PERSON_BUMP_M && dz < 1.0) {
 				armed = false;
 				Command<Commands::WalkerMeet>::Post(static_cast<uint32_t>(to_underlying(rw.client_id)), static_cast<uint8_t>(WALKER_MEET_OPEN));

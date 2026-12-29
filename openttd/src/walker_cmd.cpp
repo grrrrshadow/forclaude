@@ -572,7 +572,8 @@ CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
 {
 	const ClientID me = CurrentCommandClient(), them = static_cast<ClientID>(other);
 	PlayerWalker *w = CommandWalker(), *t = WalkerOfClient(them);
-	if (w == nullptr || t == nullptr || me == them || choice >= WALKER_MEET_END) return CMD_ERROR;
+	/* Closing goes whatever the walkers are (one gone, the other's window must close all the same). */
+	if (me == them || choice >= WALKER_MEET_END || (choice != WALKER_MEET_CANCEL && (w == nullptr || t == nullptr))) return CMD_ERROR;
 	const ClientID a = std::min(me, them), b = std::max(me, them);
 	auto it = std::ranges::find_if(_walker_meetings, [&](const WalkerMeeting &m) { return m.a == a && m.b == b && !m.duel; });
 	switch (choice) {
