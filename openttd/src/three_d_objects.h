@@ -1877,6 +1877,8 @@ struct ThreeDBreweryWalker {
 	using Way = std::vector<std::array<float, 2>>;
 	std::string figure;               ///< "postava": his figure of the humanoids, "<figure>/chuze" walking, "<figure>/kouri" smoking
 	std::vector<Way> doors;           ///< "cesty" of the doors
+	std::vector<Way> spots;           ///< "mista": the places of the yard he walks by (from each to the lane), the doors' fronts too
+	int inside_min_s = 6;             ///< "uvnitr_s": in a building at the end of a round at least so long (and the rest of the round)
 	Way car;                          ///< "cesty" "auto": from his place by the car
 	std::string car_record;           ///< "auto" "zaznam": the car standing there (none without its package: no smoking there)
 	float car_facing = 0;             ///< "auto" "otoceni": how he stands there, degrees

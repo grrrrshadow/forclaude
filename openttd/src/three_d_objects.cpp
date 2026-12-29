@@ -4874,6 +4874,20 @@ static void ReadBreweryWalker(const nlohmann::json &h)
 			w.doors.push_back(std::move(wy));
 		}
 	}
+	/* The yard's places he walks by working (the player, 29. 12.: "havel bude makat, ten tam bude chodit nebo kouřit u
+	 * auta. bude vidět a do budovy vstoupi jen na krátko"), and the fronts of the doors (their ways but the doorway). */
+	if (h.contains("mista") && h.at("mista").is_object()) {
+		for (const auto &[name, a] : h.at("mista").items()) {
+			ThreeDBreweryWalker::Way wy = way(a);
+			if (wy.size() >= 2) w.spots.push_back(std::move(wy));
+		}
+	}
+	for (const ThreeDBreweryWalker::Way &d : w.doors) {
+		if (d.size() >= 3) w.spots.emplace_back(d.begin() + 1, d.end());
+	}
+	if (h.contains("uvnitr_s") && h.at("uvnitr_s").is_array() && !h.at("uvnitr_s").empty() && h.at("uvnitr_s").at(0).is_number()) {
+		w.inside_min_s = std::clamp(h.at("uvnitr_s").at(0).get<int>(), 1, 120);
+	}
 	if (h.contains("auto") && h.at("auto").is_object()) {
 		const auto &c = h.at("auto");
 		w.car_record = c.value("zaznam", std::string());
@@ -18572,11 +18586,9 @@ static constexpr double THREE_D_TRUNK_PLANT_M = 4.0;
 std::optional<bool> ThreeDOriginalIndustryBlocks(TileIndex tile, double x, double y)
 {
 	if (!IsTileType(tile, TileType::Industry)) return std::nullopt;
-	auto parts_of = [](TileIndex t) -> const ThreeDIndustryTileParts * {
-		const IndustryGfx gfx = GetIndustryGfx(t);
-		if (gfx >= NEW_INDUSTRYTILEOFFSET || GetIndustryTileSpec(gfx)->grf_prop.HasGrfFile()) return nullptr;
-		return GetThreeDOriginalIndustryTile(gfx);
-	};
+	/* The parts as they are drawn (GetThreeDOriginalIndustryTileAt()): the brewery's tiles too, of numbers of its own
+	 * past the original's (the player, 29. 12.: "pivovar, nemužu vejit do arealu": all of it was a wall). */
+	auto parts_of = [](TileIndex t) { return GetThreeDOriginalIndustryTileAt(t); };
 	const ThreeDIndustryTileParts *tp = parts_of(tile);
 	if (tp == nullptr || !ThreeDOriginalIndustryTileStands(tile, *tp)) return std::nullopt;
 	TileIndex anchor = tile;
