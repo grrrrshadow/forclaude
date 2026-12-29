@@ -52,6 +52,7 @@ void NetworkWalkerState::Send(Packet &p) const
 	for (double v : {this->shot_vx, this->shot_vy, this->shot_vz}) p.Send_uint16(static_cast<uint16_t>(static_cast<int16_t>(std::clamp(v * 50.0, -32000.0, 32000.0))));
 	p.Send_bool(this->shot_rocket);
 	p.Send_uint32(this->riding);
+	p.Send_uint32(this->cell);
 	const size_t n = std::min(this->companions.size(), NETWORK_WALKER_COMPANIONS);
 	p.Send_uint8(static_cast<uint8_t>(n));
 	for (size_t i = 0; i < n; i++) {
@@ -88,6 +89,7 @@ void NetworkWalkerState::Recv(Packet &p)
 	this->shot_vz = static_cast<int16_t>(p.Recv_uint16()) / 50.0;
 	this->shot_rocket = p.Recv_bool();
 	this->riding = p.Recv_uint32();
+	this->cell = p.Recv_uint32();
 	this->companions.clear();
 	const size_t n = std::min<size_t>(p.Recv_uint8(), NETWORK_WALKER_COMPANIONS);
 	for (size_t i = 0; i < n; i++) {
@@ -143,7 +145,8 @@ void NetworkRemoteWalkerHeard(ClientID client_id, const NetworkWalkerState &stat
 	if (client_id == _network_own_client_id) return;
 	/* Its name over it in the view from above (viewport.cpp), its walker's company's colour. */
 	if (const PlayerWalker *pw = WalkerOfClient(client_id); pw != nullptr) {
-		UpdatePlayerSign(client_id, state.x, state.y, state.z, pw->company, NetworkWalkerName(client_id));
+		/* In a cell (the pub's club): none, its place is the cell's own. */
+		UpdatePlayerSign(client_id, state.x, state.y, state.z, pw->company, state.cell == UINT32_MAX ? NetworkWalkerName(client_id) : std::string{});
 	}
 	uint64_t now = NowMs();
 	for (NetworkRemoteWalker &w : _remote_walkers) {
@@ -175,11 +178,14 @@ void NetworkClearRemoteWalkers()
  * before it to it in the time they came apart (so a figure walks on smoothly between the messages instead of jumping
  * 8 times a second). False when it has not been heard of for NETWORK_WALKER_GONE_MS.
  */
-bool NetworkRemoteWalkerNow(const NetworkRemoteWalker &w, NetworkWalkerState &out)
+bool NetworkRemoteWalkerNow(const NetworkRemoteWalker &w, NetworkWalkerState &out, bool any_cell)
 {
 	uint64_t now = NowMs();
 	if (now - w.cur_ms > NETWORK_WALKER_GONE_MS) return false;
 	if (w.cur.riding != UINT32_MAX) return false; // in a vehicle: no walker to see (NetworkRemoteWalkerRiding())
+	/* In another cell than this player's walker, or in one while it is in the world, or the other way: not there for it. */
+	extern uint32_t FirstPersonCell();
+	if (!any_cell && w.cur.cell != FirstPersonCell()) return false;
 	out = w.cur;
 	uint64_t span = w.cur_ms - w.prev_ms;
 	if (span == 0 || span > 1000) return true;

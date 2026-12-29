@@ -396,6 +396,14 @@ struct ThreeDObject {
 	 * interior's box, drawn near with the interior, which has the whole hall. */
 	size_t outside = SIZE_MAX;                ///< that object, SIZE_MAX none
 	std::string outside_of;                   ///< of that object: the interior's file whose box is left out
+	/* An industry whose inside is a cell of its own (the pub's club, "bunka"; the player, 29. 12.: "hospoda bude mít
+	 * dveře E vstoupit ne E otevřít, dveře se neotevřou a spawne to hráče do interieru"): the cell an object apart, an
+	 * interior walked in alone, nothing of the world drawn about it. */
+	size_t cell = SIZE_MAX;            ///< the cell's object, SIZE_MAX none
+	std::array<float, 2> cell_door{};  ///< its door on the building ("dvere"), world units from the building's north corner
+	std::array<float, 3> cell_out{};   ///< where one stands outside on leaving ("venku"): x, y world units, the way one faces, radians
+	std::array<float, 3> cell_in{};    ///< where one stands in the cell on entering ("vchod"), the same in the cell's frame
+	std::array<float, 2> cell_exit{};  ///< the door out in the cell ("vychod"), world units in the cell's frame
 	std::string door_node;                    ///< a door's wing: its node in the file, turned about the node's origin (the hinge)
 	std::string only_root;                    ///< a GRF's object (GetThreeDGrfObject()): this root node of its file alone, turned by scene_turns quarters about the tile's middle
 	int8_t door_turn = 0;                     ///< by 0, +90 or -90 degrees
@@ -1734,6 +1742,8 @@ const ThreeDObject *GetThreeDObjectByName(std::string_view name);
 const ThreeDObject *GetThreeDObjectNumbered(size_t index);
 size_t GetThreeDObjectCount();
 const ThreeDObject *GetThreeDInterior(const ThreeDObject *house);
+const ThreeDObject *GetThreeDCell(const ThreeDObject *building);
+const ThreeDObject *GetThreeDIndustryCell(uint32_t industry);
 const ThreeDObject *GetThreeDObjectToStandOnAt(TileIndex tile, TileIndex &origin);
 const ThreeDObject *GetThreeDObjectWithRoomsAt(TileIndex tile, TileIndex &origin);
 const ThreeDObject *GetThreeDOutsideOfInterior(const ThreeDObject *obj);

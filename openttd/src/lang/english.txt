@@ -2382,6 +2382,8 @@ STR_FIRST_PERSON_FEED_DRAGON                                    :E: feed the dra
 STR_FIRST_PERSON_GRILL                                          :E: grill at the fire
 STR_FIRST_PERSON_DOOR_OPEN                                      :E: open the door
 STR_FIRST_PERSON_DOOR_SHUT                                      :E: shut the door
+STR_FIRST_PERSON_CELL_ENTER                                     :E: go in
+STR_FIRST_PERSON_CELL_LEAVE                                     :E: go out
 STR_FIRST_PERSON_WINDOW_OPEN                                    :E: open the window
 STR_FIRST_PERSON_WINDOW_SHUT                                    :E: shut the window
 STR_FIRST_PERSON_TAKE_VEHICLE                                   :E: take {ENGINE}

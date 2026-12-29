@@ -3647,6 +3647,49 @@ static void ReadInterior(const nlohmann::json &e, const std::string &folder, Thr
 }
 
 /**
+ * An industry's cell ("bunka", the pub's club): its file, how many tiles it spans ("dlazdic"), its door on the building
+ * ("dvere", metres from the building's north corner), where one stands outside on leaving ("venku", metres and degrees),
+ * where one stands in the cell on entering ("vchod") and its door out there ("vychod"), in the cell's frame. The cell an
+ * interior of its own: its floors walked on, its walls in the way, read when first drawn.
+ */
+static void ReadCell(const nlohmann::json &e, const std::string &folder, ThreeDObject &obj)
+{
+	if (!e.contains("bunka") || !e.at("bunka").is_object()) return;
+	const auto &c = e.at("bunka");
+	const std::string file = c.value("soubor", std::string());
+	if (file.empty() || ReadWholeFile(folder + file).empty()) return;
+	/* A list of numbers of the record: so many at least, else none. */
+	auto numbers = [&c](const char *key, size_t n, std::array<float, 3> &to) {
+		if (!c.contains(key) || !c.at(key).is_array() || c.at(key).size() < n) return false;
+		for (size_t k = 0; k < n; k++) {
+			if (!c.at(key).at(k).is_number()) return false;
+			to[k] = c.at(key).at(k).get<float>();
+		}
+		return true;
+	};
+	std::array<float, 3> tiles{}, door{}, out{}, in{}, exit{};
+	if (!numbers("dlazdic", 2, tiles) || !numbers("dvere", 2, door) || !numbers("venku", 3, out) || !numbers("vchod", 3, in) || !numbers("vychod", 2, exit)) return;
+	if (tiles[0] < 1 || tiles[1] < 1 || tiles[0] > 8 || tiles[1] > 8) return;
+	ThreeDObject cell;
+	cell.file = file;
+	cell.name = obj.name + "/bunka";
+	cell.variants = 0;
+	cell.tiles_x = static_cast<int>(tiles[0]);
+	cell.tiles_y = static_cast<int>(tiles[1]);
+	cell.glb_path = folder + file;
+	cell.is_interior = true;
+	ReadMaterialPictures(c, folder, cell);
+	auto units = [](float m) { return static_cast<float>(m * OBJECT_UNITS_PER_METRE); };
+	obj.cell_door = {units(door[0]), units(door[1])};
+	obj.cell_out = {units(out[0]), units(out[1]), static_cast<float>(out[2] * M_PI / 180.0)};
+	obj.cell_in = {units(in[0]), units(in[1]), static_cast<float>(in[2] * M_PI / 180.0)};
+	obj.cell_exit = {units(exit[0]), units(exit[1])};
+	Debug(misc, 1, "3D object {}: cell {}, {} x {} tiles", obj.name, file, cell.tiles_x, cell.tiles_y);
+	obj.cell = _three_d_objects.size();
+	_three_d_objects.push_back(std::move(cell));
+}
+
+/**
  * The name of a house that is a 3D object ("nazev"), shown in the land area information instead of the original house's
  * (the colleague's hra/3d/PROSBA-UV-KSC.md: house 0x1F is the ÚV KSČ building): one name, or one per language.
  */
@@ -4038,6 +4081,7 @@ static void ReadIndustryObject(const nlohmann::json &e, const std::string &folde
 	ReadPlants(e, obj);
 	/* Its interior and doors as a house's (the colleague's dragon castle: the hall, its gate without a wing). */
 	if (!field) ReadInterior(e, folder, obj, true);
+	if (!field) ReadCell(e, folder, obj);
 	if (field) {
 		obj.field_part = e.value("dil", std::string());
 		if (obj.field_part.empty()) return;
@@ -13925,6 +13969,19 @@ const ThreeDObject *GetThreeDObjectNumbered(size_t index)
 const ThreeDObject *GetThreeDInterior(const ThreeDObject *house)
 {
 	return house != nullptr && house->interior < _three_d_objects.size() ? &_three_d_objects[house->interior] : nullptr;
+}
+
+/** An industry's cell (ReadCell(), the pub's club), nullptr for a building without one. */
+const ThreeDObject *GetThreeDCell(const ThreeDObject *building)
+{
+	return building != nullptr && building->cell < _three_d_objects.size() ? &_three_d_objects[building->cell] : nullptr;
+}
+
+/** The cell of an industry (IndustryID, FirstPersonEye::cell), nullptr when it is gone or has none. */
+const ThreeDObject *GetThreeDIndustryCell(uint32_t industry)
+{
+	if (industry >= Industry::Pool::MAX_SIZE) return nullptr;
+	return GetThreeDCell(GetThreeDIndustryObjectOf(Industry::GetIfValid(industry)));
 }
 
 /** An industry with an interior without what lies in the interior's box (ThreeDObject::outside), drawn near with it; else it as it is. */

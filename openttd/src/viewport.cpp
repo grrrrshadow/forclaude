@@ -1767,7 +1767,7 @@ static void ViewportAddPlayerStrings(DrawPixelInfo *dpi, bool small)
 		/* Not heard of for long: gone from the others' pictures (NETWORK_WALKER_GONE_MS). */
 		NetworkWalkerState st;
 		auto rw = std::ranges::find(NetworkRemoteWalkers(), client, &NetworkRemoteWalker::client_id);
-		if (rw == NetworkRemoteWalkers().end() || !NetworkRemoteWalkerNow(*rw, st)) continue;
+		if (rw == NetworkRemoteWalkers().end() || !NetworkRemoteWalkerNow(*rw, st, true) || st.cell != UINT32_MAX) continue;
 		std::string *str = ViewportAddString(dpi, &ps.sign, flags, Company::IsValidID(ps.company) ? _company_colours[ps.company] : Colours::Grey);
 		if (str == nullptr) continue;
 		*str = GetString(STR_JUST_RAW_STRING, ps.name);
@@ -19130,6 +19130,7 @@ static void DrawEyeWaterBed(const CabEye &eye, uint32_t *dst, float *zb, int wid
 /** The height the walker's feet are at (FirstPersonEye::stand_z), where it stood at it; put somewhere else, the ground storey's. */
 double FirstPersonFeetZ(const FirstPersonEye &walker)
 {
+	if (walker.cell != UINT32_MAX) return walker.stand_z; // in a cell: its floor's
 	if (std::abs(walker.x - walker.stand_x) < 1e-6 && std::abs(walker.y - walker.stand_y) < 1e-6) return walker.stand_z;
 	return FirstPersonGroundZ(walker.x, walker.y);
 }
@@ -20809,6 +20810,9 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		eye.y = walker->y;
 		if (walker->fly) {
 			eye.z = walker->eye_z;
+		} else if (walker->cell != UINT32_MAX) {
+			/* In a cell (the pub's club): over its floor, its own heights, nothing of the land under it. */
+			eye.z = FirstPersonFeetZ(*walker) + walker->eye_z;
 		} else {
 			eye.z = walker->swimming ? EyeLevelZ(FirstPersonFeetZ(*walker) + walker->eye_z) : EyeStandZ(walker->x, walker->y, FirstPersonFeetZ(*walker)) + walker->eye_z;
 		}
@@ -21048,6 +21052,10 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		return true;
 	}
 
+	/* In an industry's cell (the pub's club; the player, 29. 12.: "jsme uplně pryč od všeho co se kresli, v interieru
+	 * nejsou okna, nejsou otevřené dveře ven"): the cell alone, at the map's north corner, with the others in it --
+	 * no tiles, no vehicles, no creatures, no far land, no shadows of the sun. */
+	const ThreeDObject *cell = walker != nullptr && walker->cell != UINT32_MAX ? GetThreeDIndustryCell(walker->cell) : nullptr;
 	/* 1. The tiles ahead: within reach and the field of view, with a margin. */
 	struct CabTile {
 		int x, y;
@@ -21065,7 +21073,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	};
 	std::vector<CabTile> tiles;
 	int tcx = static_cast<int>(v != nullptr ? v->x_pos : eye.x) / static_cast<int>(TILE_SIZE), tcy = static_cast<int>(v != nullptr ? v->y_pos : eye.y) / static_cast<int>(TILE_SIZE);
-	for (int ty = tcy - CAB_RANGE_TILES; ty <= tcy + CAB_RANGE_TILES; ty++) {
+	for (int ty = tcy - CAB_RANGE_TILES; ty <= tcy + CAB_RANGE_TILES && cell == nullptr; ty++) {
 		for (int tx = tcx - CAB_RANGE_TILES; tx <= tcx + CAB_RANGE_TILES; tx++) {
 			if (!IsInsideBS(tx, 0, Map::SizeX()) || !IsInsideBS(ty, 0, Map::SizeY())) continue;
 			double ahead;
@@ -21081,7 +21089,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	}
 	camera.tiles = static_cast<int>(tiles.size());
 	camera.billboards = 0;
-	if (tiles.empty()) {
+	if (tiles.empty() && cell == nullptr) {
 		camera.ms = TurnedNow() - t0;
 		out.depot = true;
 		out.collect_ms = camera.ms;
@@ -21095,6 +21103,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		tx0 = std::min(tx0, t.x); tx1 = std::max(tx1, t.x);
 		ty0 = std::min(ty0, t.y); ty1 = std::max(ty1, t.y);
 	}
+	if (tiles.empty()) tx0 = tx1 = ty0 = ty1 = 1; // in a cell: a box of a tile, nothing drawn into it
 	const ZoomLevel zoom = ZoomLevel::Normal;
 	const int mask = ScaleByZoom(-1, zoom);
 	const int zmax = (_settings_game.construction.map_height_limit + _settings_game.construction.max_bridge_height) * TILE_HEIGHT + MAX_BUILDING_PIXELS;
@@ -21457,6 +21466,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 			for (size_t i = it->from; i < it->to && i < ps_kind.size(); i++) ps_kind[i] = 3;
 		}
 	}
+	/* In a cell: it alone, at the map's north corner (its frame from it), its people with it. */
+	if (cell != nullptr) objects.assign(1, CabObject{cell, TileIndex{0}, 0});
 	is_foundation.resize(_vd.parent_sprites_to_draw.size(), 0);
 	ps_kind.resize(_vd.parent_sprites_to_draw.size(), 0);
 	/* The figures standing on the buildings -- the girls at the doors and on the balconies, at the pub's tables, at the
@@ -21503,21 +21514,25 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		}
 		stand_on(from, oz);
 	}
-	/* The dragons about (three_d_dragons.h), among the figures; Mat walking in the town and the cars of the game's own
-	 * driving about (three_d_walkers.h; the player, 16. 10.: "Mat was not seen at all, I came out beside him"). */
-	AddThreeDDragonsToEye();
-	AddThreeDAnimalsToEye();
-	/* The world under the water: diving, its beds and its fish; the orca leaping out of it over it too. */
-	AddThreeDWaterLifeToEye(under_water);
-	AddThreeDMushroomsToEye();
-	AddThreeDWitchesToEye();
-	AddThreeDUfosToEye();
-	AddFirstPersonMissilesToEye();
-	AddThreeDWalkersToEye(CAB_FIGURE_SCALE);
-	AddNetworkWalkersToEye(CAB_FIGURE_SCALE);
-	AddThreeDDriversToEye();
-	ForWalkerPlantParts([](std::string_view name, float scale, float stretch, double x, double y, double z, float facing) { AddCabPlant(name, scale, stretch, x, y, z, facing); });
-
+	if (cell == nullptr) {
+		/* The dragons about (three_d_dragons.h), among the figures; Mat walking in the town and the cars of the game's own
+		 * driving about (three_d_walkers.h; the player, 16. 10.: "Mat was not seen at all, I came out beside him"). */
+		AddThreeDDragonsToEye();
+		AddThreeDAnimalsToEye();
+		/* The world under the water: diving, its beds and its fish; the orca leaping out of it over it too. */
+		AddThreeDWaterLifeToEye(under_water);
+		AddThreeDMushroomsToEye();
+		AddThreeDWitchesToEye();
+		AddThreeDUfosToEye();
+		AddFirstPersonMissilesToEye();
+		AddThreeDWalkersToEye(CAB_FIGURE_SCALE);
+		AddNetworkWalkersToEye(CAB_FIGURE_SCALE);
+		AddThreeDDriversToEye();
+		ForWalkerPlantParts([](std::string_view name, float scale, float stretch, double x, double y, double z, float facing) { AddCabPlant(name, scale, stretch, x, y, z, facing); });
+	} else {
+		/* In a cell: the others in it (NetworkRemoteWalkerNow()), nothing of the world's. */
+		AddNetworkWalkersToEye(CAB_FIGURE_SCALE);
+	}
 	eye_stage(1);
 	/* Our grass of the ground marked, coloured where the picture is drawn from its picture (CAB_GRASS, CabGrassTexel()). */
 	const bool eye_grass = OurGrassOn(true);
@@ -21528,7 +21543,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	DrawPixelInfo bigdpi{};
 	bigdpi.zoom = zoom;
 	int bw = 0, bh = 0;
-	{
+	if (!tiles.empty()) {
 		int cl = INT32_MAX, cr = INT32_MIN, ct = INT32_MAX, cb = INT32_MIN;
 		for (const CabTile &t : tiles) {
 			for (int corner = 0; corner < 4; corner++) {
@@ -21985,8 +22000,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		/* Diving: the bed under the water about the eyes (DrawEyeWaterBed()). */
 		if (under_water) DrawEyeWaterBed(eye, dst, zb, width, height, mark_colours);
 	}
-	/* 4a. The far land beyond them, to the horizon (DrawEyeFarLand()); not in a tunnel. */
-	if (!in_tunnel.has_value()) {
+	/* 4a. The far land beyond them, to the horizon (DrawEyeFarLand()); not in a tunnel, nor in a cell. */
+	if (!in_tunnel.has_value() && cell == nullptr) {
 		DrawEyeFarLand(eye, dst, zb, width, height, [&](int tx, int ty) {
 			/* As the tiles ahead are chosen (1. above). */
 			if (std::abs(tx - tcx) > CAB_RANGE_TILES || std::abs(ty - tcy) > CAB_RANGE_TILES) return false;
@@ -21999,8 +22014,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 			objects.push_back({obj, origin, GetTileMaxPixelZ(origin), GetThreeDHouseEvent(obj, origin)});
 		});
 	}
-	/* All the objects collected: their heights from the eyes, on the land as it is from there. */
-	for (CabObject &co : objects) co.ez = EyeLevelZ(co.z);
+	/* All the objects collected: their heights from the eyes, on the land as it is from there; in a cell its own, its floor at 0. */
+	for (CabObject &co : objects) co.ez = cell != nullptr ? 0.0 : EyeLevelZ(co.z);
 
 	eye_stage(3);
 	/* 4b. Bridges and tunnels as things of their own: decks, ramps and pillars from the bridges' sprites; portals of
@@ -22276,6 +22291,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	extern VehicleID FirstPersonBoatAboard();
 	const VehicleID boat_aboard = FirstPersonBoatAboard();
 	for (const Vehicle *u : Vehicle::Iterate()) {
+		if (cell != nullptr) break; // in a cell: none
 		/* The vehicle the eye is in only seen from over its roof, its driver too; the rest of its train as any other. */
 		if (u == cab_vehicle && !roof) continue;
 		if (u->vehstatus.Test(VehState::Hidden)) {
@@ -22413,6 +22429,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	/* Their heights from the eyes, all collected: lifted with the land they stand on (EyeStandZ()), on a building with
 	 * the building's; a tuft of grass sheared along the ground as the ground is from there. */
 	for (CabFigure &fg : _cab_figures) {
+		if (cell != nullptr) break; // in a cell: its own heights, no land under them
 		fg.z += (EYE_LEVEL_STRETCH - 1.0) * (std::isnan(fg.base) ? EyeBaseZ(fg.x, fg.y, fg.z) : fg.base);
 		fg.rise_x *= static_cast<float>(EYE_LEVEL_STRETCH);
 		fg.rise_y *= static_cast<float>(EYE_LEVEL_STRETCH);
@@ -22638,7 +22655,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	 * torch"): the vehicles' lights and the walker's light in its hand as at night -- not the night's dark over the
 	 * picture (the tube is dark of itself, CabDrawTube()), nor the stars, the houses' lamps and their windows. */
 	const bool dark = night || in_tunnel.has_value();
-	if (!in_tunnel.has_value() && !night && _settings_client.gui.eye_shadows) {
+	if (!in_tunnel.has_value() && !night && _settings_client.gui.eye_shadows && cell == nullptr) {
 		std::vector<CabShadowCaster> casters;
 		for (const CabObject &co : objects) {
 			const double ox = TileX(co.origin) * TILE_SIZE, oy = TileY(co.origin) * TILE_SIZE;
@@ -23645,6 +23662,8 @@ bool FirstPersonPointOnScreen(const FirstPersonEye &walker, const CabViewCamera 
 	eye.y = walker.y;
 	if (walker.fly) {
 		eye.z = walker.eye_z;
+	} else if (walker.cell != UINT32_MAX) {
+		eye.z = FirstPersonFeetZ(walker) + walker.eye_z; // in a cell: its own heights (CollectEyeFrame())
 	} else {
 		eye.z = walker.swimming ? EyeLevelZ(FirstPersonFeetZ(walker) + walker.eye_z) : EyeStandZ(walker.x, walker.y, FirstPersonFeetZ(walker)) + walker.eye_z;
 	}
@@ -23666,6 +23685,8 @@ bool FirstPersonPointOnScreen(const FirstPersonEye &walker, const CabViewCamera 
 /** The height a figure standing with its feet at feet_z is drawn at, in the view from the eyes (EyeStandZ()). */
 double FirstPersonStandDrawnZ(double x, double y, double feet_z)
 {
+	extern uint32_t FirstPersonCell();
+	if (FirstPersonCell() != UINT32_MAX) return feet_z; // in a cell: its own heights
 	return EyeStandZ(x, y, feet_z);
 }
 

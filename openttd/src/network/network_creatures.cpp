@@ -136,7 +136,8 @@ std::vector<CreatureTarget> CreatureTargets()
 	if (!_networking) return out;
 	for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
 		NetworkWalkerState st;
-		if (NetworkRemoteWalkerNow(rw, st)) out.push_back({rw.client_id, st.x, st.y});
+		/* In the world: one in a cell (the pub's club) is not there for them, whichever this player's walker is in. */
+		if (NetworkRemoteWalkerNow(rw, st, true) && st.cell == UINT32_MAX) out.push_back({rw.client_id, st.x, st.y});
 	}
 	return out;
 }

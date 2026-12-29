@@ -925,6 +925,48 @@ static void DiveTowards(const Vehicle *rv, double seconds)
 	v->cab_dive = static_cast<float>(std::min(room, v->cab_dive < v->cab_dive_to ? std::min<double>(v->cab_dive_to, v->cab_dive + step) : std::max<double>(v->cab_dive_to, v->cab_dive - step)));
 }
 
+/** How far up the walker steps in a cell (the pub's club: its stairs, a fifth of a metre a step), metres. */
+static constexpr double FIRST_PERSON_CELL_STEP_M = 0.55;
+/** How far down it steps off there; a deeper floor under it is no floor (over a railing, a gallery's edge), metres. */
+static constexpr double FIRST_PERSON_CELL_DROP_M = 0.8;
+/** How near the door of a cell (outside on the building, inside its way out) E is for it, metres. */
+static constexpr double FIRST_PERSON_CELL_DOOR_M = 2.0;
+
+/** Whether a body stands free in a cell at a place and the height of its feet: within it, nothing of its in the way. */
+static bool FirstPersonCellFree(const ThreeDObject &cell, double x, double y, double feet)
+{
+	for (int k = -1; k < 8; k++) {
+		const double px = k < 0 ? x : x + FIRST_PERSON_INDOOR_RADIUS * std::cos(k * M_PI / 4);
+		const double py = k < 0 ? y : y + FIRST_PERSON_INDOOR_RADIUS * std::sin(k * M_PI / 4);
+		if (px < 0 || py < 0 || px >= cell.tiles_x * TILE_SIZE || py >= cell.tiles_y * TILE_SIZE) return false;
+		if (cell.Blocks(px, py, feet)) return false;
+	}
+	return true;
+}
+
+/**
+ * The walker moved by a piece of its step in a cell: on its floors (FloorAt()), up a stair, down one, where its body
+ * is free; else along a wall, each way on its own (as FirstPersonMove()).
+ * @return whether it moved
+ */
+static bool FirstPersonCellMove(const ThreeDObject &cell, FirstPersonEye &w, double px, double py)
+{
+	auto go = [&cell, &w](double nx, double ny) {
+		const std::optional<double> floor = cell.FloorAt(nx, ny, w.stand_z + FIRST_PERSON_CELL_STEP_M * OBJECT_HEIGHT_PER_METRE);
+		if (!floor.has_value() || *floor < w.stand_z - FIRST_PERSON_CELL_DROP_M * OBJECT_HEIGHT_PER_METRE) return false;
+		if (!FirstPersonCellFree(cell, nx, ny, *floor)) return false;
+		w.x = nx;
+		w.y = ny;
+		w.stand_z = *floor;
+		w.stand_x = nx;
+		w.stand_y = ny;
+		return true;
+	};
+	const double x = w.x, y = w.y;
+	if (go(x + px, y + py)) return true;
+	return (px != 0 && go(x + px, y)) || (py != 0 && go(x, y + py));
+}
+
 struct FirstPersonWindow : Window {
 	FirstPersonEye walker{};             ///< where the walker is and looks
 	bool told_others = false;            ///< this walker was told to the other players of a network game (TellOthers())
@@ -940,6 +982,7 @@ struct FirstPersonWindow : Window {
 	double gesture_time = 0;             ///< seconds more of it
 	std::map<ClientID, bool> bump_armed; ///< whether bumping into each other player would offer a meeting now (BumpOthers())
 	double told_x = 0, told_y = 0;       ///< where it was at the last step, whether it walks
+	double cell_left_x = 0, cell_left_y = 0; ///< before the door of the cell the walker is in, in the world: out there if the cell is gone (LeaveCell())
 	mutable CabViewCamera camera{};      ///< the eye between frames
 	mutable CabViewPicture picture{};    ///< the last picture
 	mutable bool picture_ok = true;       ///< whether the last picture could be made (32 bpp)
@@ -1564,6 +1607,88 @@ struct FirstPersonWindow : Window {
 		return std::nullopt;
 	}
 
+	/**
+	 * The door of an industry's cell within reach of the walker in the world (the pub's, ThreeDObject::cell): E goes
+	 * in, the door stays shut (the player, 29. 12.: "E vstoupit ne E otevřít, dveře se neotevřou"). Invalid none.
+	 */
+	IndustryID CellDoorToUse() const
+	{
+		if (this->walker.cell != UINT32_MAX || this->Riding() != nullptr || this->aboard != VehicleID::Invalid() || this->walker.swimming) return IndustryID::Invalid();
+		const int tx = static_cast<int>(this->walker.x / TILE_SIZE), ty = static_cast<int>(this->walker.y / TILE_SIZE);
+		for (int dy = -2; dy <= 2; dy++) {
+			for (int dx = -2; dx <= 2; dx++) {
+				if (tx + dx < 1 || ty + dy < 1 || tx + dx >= static_cast<int>(Map::MaxX()) || ty + dy >= static_cast<int>(Map::MaxY())) continue;
+				const TileIndex tile = TileXY(tx + dx, ty + dy);
+				if (!IsTileType(tile, TileType::Industry) || !IsIndustryCompleted(tile)) continue;
+				const Industry *ind = Industry::GetByTile(tile);
+				const ThreeDObject *obj = GetThreeDIndustryObjectOf(ind);
+				if (GetThreeDCell(obj) == nullptr) continue;
+				const TileIndex origin = GetThreeDIndustryObjectOrigin(ind);
+				const double door_x = TileX(origin) * TILE_SIZE + obj->cell_door[0], door_y = TileY(origin) * TILE_SIZE + obj->cell_door[1];
+				if (std::hypot(door_x - this->walker.x, door_y - this->walker.y) < FIRST_PERSON_CELL_DOOR_M * OBJECT_UNITS_PER_METRE) return ind->index;
+			}
+		}
+		return IndustryID::Invalid();
+	}
+
+	/** Whether the walker in a cell is at its door out (ThreeDObject::cell_exit): E goes out (the player: "nezapomeň východ ven E"). */
+	bool AtCellExit() const
+	{
+		if (this->walker.cell == UINT32_MAX) return false;
+		const Industry *ind = Industry::GetIfValid(this->walker.cell);
+		const ThreeDObject *obj = ind != nullptr ? GetThreeDIndustryObjectOf(ind) : nullptr;
+		if (GetThreeDCell(obj) == nullptr) return true; // the cell gone: out anywhere
+		return std::hypot(obj->cell_exit[0] - this->walker.x, obj->cell_exit[1] - this->walker.y) < FIRST_PERSON_CELL_DOOR_M * OBJECT_UNITS_PER_METRE;
+	}
+
+	/** Into an industry's cell: where one stands on entering it, facing in, on the floor there; nothing of the world about. */
+	void EnterCell(IndustryID industry)
+	{
+		const Industry *ind = Industry::GetIfValid(industry);
+		const ThreeDObject *obj = ind != nullptr ? GetThreeDIndustryObjectOf(ind) : nullptr;
+		const ThreeDObject *cell = GetThreeDCell(obj);
+		if (cell == nullptr) return;
+		cell->Read();
+		const TileIndex origin = GetThreeDIndustryObjectOrigin(ind);
+		/* Out again where one stands before its door, if it is gone meanwhile (CellGone()). */
+		this->cell_left_x = TileX(origin) * TILE_SIZE + obj->cell_out[0];
+		this->cell_left_y = TileY(origin) * TILE_SIZE + obj->cell_out[1];
+		this->walker.cell = industry.base();
+		this->walker.x = obj->cell_in[0];
+		this->walker.y = obj->cell_in[1];
+		this->walker.heading = obj->cell_in[2];
+		this->walker.pitch = 0;
+		this->walker.stand_z = cell->FloorAt(this->walker.x, this->walker.y, FIRST_PERSON_CELL_STEP_M * 8 * OBJECT_HEIGHT_PER_METRE).value_or(0.0);
+		this->walker.stand_x = this->walker.x;
+		this->walker.stand_y = this->walker.y;
+		this->walk_on = 0;
+		this->missiles.clear();
+		this->MakePicture();
+		this->SetDirty();
+	}
+
+	/** Out of the cell: before its door on the building, facing away from it, on the ground. */
+	void LeaveCell()
+	{
+		if (this->walker.cell == UINT32_MAX) return;
+		const Industry *ind = Industry::GetIfValid(this->walker.cell);
+		const ThreeDObject *obj = ind != nullptr ? GetThreeDIndustryObjectOf(ind) : nullptr;
+		this->walker.cell = UINT32_MAX;
+		this->walker.pitch = 0;
+		this->walker.stand_x = this->walker.stand_y = -1;
+		this->walk_on = 0;
+		if (GetThreeDCell(obj) != nullptr) {
+			const TileIndex origin = GetThreeDIndustryObjectOrigin(ind);
+			this->walker.x = TileX(origin) * TILE_SIZE + obj->cell_out[0];
+			this->walker.y = TileY(origin) * TILE_SIZE + obj->cell_out[1];
+			this->walker.heading = obj->cell_out[2];
+		} else {
+			this->PutNear(this->cell_left_x, this->cell_left_y);
+		}
+		this->MakePicture();
+		this->SetDirty();
+	}
+
 	/** A vehicle of the sets standing in an industry's yard within reach of the walker: E gives the company one like it there (CmdBuildYardRoadVehicle()). */
 	struct YardVehicle {
 		TileIndex tile;  ///< the anchor of the industry's block it stands on
@@ -1656,6 +1781,15 @@ struct FirstPersonWindow : Window {
 				return;
 			}
 			this->aboard = VehicleID::Invalid();
+		}
+		/* In a cell: at its door out E goes out, nothing else of the world's there; at a cell's door on a building, in. */
+		if (this->walker.cell != UINT32_MAX) {
+			if (this->AtCellExit()) this->LeaveCell();
+			return;
+		}
+		if (const IndustryID cell = this->CellDoorToUse(); cell != IndustryID::Invalid()) {
+			this->EnterCell(cell);
+			return;
 		}
 		/* At a door: opened away from the walker, or shut. A wing that swings through the walker standing by its hinge
 		 * moves it aside (the player, 29. 10.: "the window of the hut has to push me away when I open it, it stopped
@@ -1897,7 +2031,7 @@ struct FirstPersonWindow : Window {
 			auto [it, first] = this->heard_shots.try_emplace(rw.client_id, st.shot_seq);
 			if (first || it->second == st.shot_seq) continue;
 			it->second = st.shot_seq;
-			if (st.shot_thing.empty()) continue;
+			if (st.shot_thing.empty() || st.cell != this->walker.cell) continue; // shot in another cell, or the world while in one
 			FirstPersonMissile m;
 			m.remote = true;
 			m.damage = 0;
@@ -1940,6 +2074,7 @@ struct FirstPersonWindow : Window {
 		}
 		st.x = this->walker.x; st.y = this->walker.y;
 		st.z = FirstPersonFeetZ(this->walker);
+		st.cell = this->walker.cell;
 		st.heading = this->walker.heading;
 		st.pitch = this->walker.pitch;
 		const ThreeDHeldThing &h = this->walker.held;
@@ -2029,6 +2164,8 @@ struct FirstPersonWindow : Window {
 			const int half = GetStringBoundingBox(name).width / 2 + 2;
 			DrawString(x - half, x + half, y, name, TextColour::White, AlignmentH::Centre);
 		}
+		/* In a cell nothing of the world's: no vehicles, no graves. */
+		if (this->walker.cell != UINT32_MAX) return;
 		/* Those in a vehicle over it (svézt), one over another. */
 		std::map<uint32_t, int> in_one;
 		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
@@ -2065,6 +2202,8 @@ struct FirstPersonWindow : Window {
 	{
 		/* Died in a network game: its grave where it fell, its name over it (CmdLeaveGrave()); a spectator leaves none. */
 		if (const PlayerWalker *c = LocalWalker(); _networking && c != nullptr && c->walker_health == 0) {
+			/* In a cell: before its door in the world. */
+			if (this->walker.cell != UINT32_MAX) this->LeaveCell();
 			Command<Commands::LeaveGrave>::Post(static_cast<int32_t>(std::lround(this->walker.x)), static_cast<int32_t>(std::lround(this->walker.y)));
 		}
 		if (this->told_others) NetworkSendOwnWalkerGone();
@@ -2241,6 +2380,19 @@ struct FirstPersonWindow : Window {
 		const double fx = std::cos(this->walker.heading), fy = std::sin(this->walker.heading);
 		const double rx = fy, ry = -fx;
 		const double dx = (fx * ahead + rx * aside) * speed, dy = (fy * ahead + ry * aside) * speed;
+		/* In a cell: on its floors, in pieces as on the ground; gone, out before where its door was. */
+		if (this->walker.cell != UINT32_MAX) {
+			const ThreeDObject *cell = GetThreeDIndustryCell(this->walker.cell);
+			if (cell == nullptr) {
+				this->LeaveCell();
+				return;
+			}
+			const int cell_pieces = std::max(1, static_cast<int>(std::ceil(std::hypot(dx, dy) / FIRST_PERSON_SUBSTEP)));
+			for (int i = 0; i < cell_pieces; i++) {
+				if (!FirstPersonCellMove(*cell, this->walker, dx / cell_pieces, dy / cell_pieces)) break;
+			}
+			return;
+		}
 		/* On board a boat: on its deck (MoveOnBoard()), in pieces as on the ground. */
 		if (this->aboard != VehicleID::Invalid()) {
 			const int deck_pieces = std::max(1, static_cast<int>(std::ceil(std::hypot(dx, dy) / FIRST_PERSON_SUBSTEP)));
@@ -2539,6 +2691,7 @@ struct FirstPersonWindow : Window {
 	 */
 	void FishClick()
 	{
+		if (this->walker.cell != UINT32_MAX) return; // no water in a cell
 		switch (this->fishing) {
 			case FishingStage::Ready: {
 				if (this->walker.swimming) {
@@ -2745,6 +2898,8 @@ struct FirstPersonWindow : Window {
 	void Shoot(const FirstPersonWeapon &w, double power)
 	{
 		if (Carried(w.ammo) == 0) return;
+		/* In a cell nothing flies: what is shot flies in the world (Fly()), not in its rooms. */
+		if (this->walker.cell != UINT32_MAX) return;
 		Command<Commands::ShootWalkerItem>::Post(w.ammo);
 		const double h = this->walker.heading, p = this->walker.pitch;
 		const double fx = std::cos(h) * std::cos(p), fy = std::sin(h) * std::cos(p), fz = std::sin(p);
@@ -3446,6 +3601,12 @@ struct FirstPersonWindow : Window {
 					/* A train driven from its desk: where its controls stand (as the cab view's panel). */
 					if (const std::string desk = SimtrainsDeskText(rv); !desk.empty()) hint += "   " + desk;
 					riding = true;
+				} else if (this->walker.cell != UINT32_MAX) {
+					/* In a cell: at its door out, E goes out. */
+					if (this->AtCellExit()) hint = GetString(STR_FIRST_PERSON_CELL_LEAVE);
+				} else if (this->CellDoorToUse() != IndustryID::Invalid()) {
+					/* At a cell's door on a building (the pub's): E goes in. */
+					hint = GetString(STR_FIRST_PERSON_CELL_ENTER);
 				} else if (this->fishing == FishingStage::Waiting) {
 					/* The hook on the water: a fish to bite, a click reels it in. */
 					hint = GetString(STR_FIRST_PERSON_FISH_WAITING);
@@ -3566,7 +3727,12 @@ struct FirstPersonWindow : Window {
 				}
 				/* The map shows again: the view a window. */
 				if (this->full) this->ToggleFull();
-				ScrollMainWindowTo(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y), static_cast<int>(FirstPersonFeetZ(this->walker)));
+				/* In a cell: to the building it is in. */
+				if (this->walker.cell != UINT32_MAX && Industry::IsValidID(this->walker.cell)) {
+					ScrollMainWindowToTile(Industry::Get(this->walker.cell)->location.tile);
+				} else {
+					ScrollMainWindowTo(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y), static_cast<int>(FirstPersonFeetZ(this->walker)));
+				}
 				break;
 			case WID_FP_RUN:
 				this->running = !this->running;
@@ -4154,10 +4320,18 @@ VehicleID FirstPersonBoatAboard()
 bool FirstPersonWalkerAt(double &x, double &y)
 {
 	const FirstPersonWindow *w = static_cast<const FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
-	if (w == nullptr) return false;
+	/* In a cell (the pub's club): not in the world -- nothing of it goes for the walker, nothing is planted or pitched there. */
+	if (w == nullptr || w->walker.cell != UINT32_MAX) return false;
 	x = w->walker.x;
 	y = w->walker.y;
 	return true;
+}
+
+/** The industry whose cell the walker of the view from the first person is in (FirstPersonEye::cell), UINT32_MAX in the world or without the view. */
+uint32_t FirstPersonCell()
+{
+	const FirstPersonWindow *w = static_cast<const FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	return w != nullptr ? w->walker.cell : UINT32_MAX;
 }
 
 /** The height of the walker's eyes swimming, units of height of the game (three_d_water_life.cpp: the fish keep away from the diver); false not swimming. */
@@ -4558,6 +4732,58 @@ VehicleID RigFirstPersonBoard(const Vehicle *beside, bool press_e)
  * The rig ('test3d chodec dum <x> <y> <metres x> <metres y> <degrees>'): the walker at a place of the house on a tile
  * (or of what else has rooms: the dragon castle, the forester's cabin; elsewhere of the tile), looking the way given (0 along +x).
  */
+/**
+ * The rig ('test3d chodec bunka'): the walker before the door of the first industry with a cell ("dvere"), E pressed
+ * ("e"), put in the cell so many metres from its north corner facing so many degrees ("misto"), or walked so many metres
+ * ahead ("krok"). Where it is then.
+ */
+std::string RigFirstPersonCell(std::string_view what, double a, double b, double c)
+{
+	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	if (w == nullptr) return "chodec neni";
+	if (what == "dvere") {
+		for (const Industry *ind : Industry::Iterate()) {
+			const ThreeDObject *obj = GetThreeDIndustryObjectOf(ind);
+			if (GetThreeDCell(obj) == nullptr) continue;
+			if (w->walker.cell != UINT32_MAX) w->LeaveCell();
+			const TileIndex origin = GetThreeDIndustryObjectOrigin(ind);
+			w->walker.x = TileX(origin) * TILE_SIZE + obj->cell_out[0];
+			w->walker.y = TileY(origin) * TILE_SIZE + obj->cell_out[1];
+			w->walker.heading = obj->cell_out[2] + M_PI;
+			w->walker.pitch = 0;
+			w->walker.stand_x = w->walker.stand_y = -1;
+			break;
+		}
+	} else if (what == "e") {
+		w->BoardOrLeave();
+	} else if (what == "misto" && w->walker.cell != UINT32_MAX) {
+		const ThreeDObject *cell = GetThreeDIndustryCell(w->walker.cell);
+		if (cell == nullptr) return "bunka neni";
+		w->walker.x = a * OBJECT_UNITS_PER_METRE;
+		w->walker.y = b * OBJECT_UNITS_PER_METRE;
+		w->walker.heading = c * M_PI / 180.0;
+		w->walker.stand_z = cell->FloorAt(w->walker.x, w->walker.y, w->walker.stand_z + FIRST_PERSON_CELL_STEP_M * OBJECT_HEIGHT_PER_METRE).value_or(w->walker.stand_z);
+		w->walker.stand_x = w->walker.x;
+		w->walker.stand_y = w->walker.y;
+	} else if (what == "krok") {
+		const double fx = std::cos(w->walker.heading), fy = std::sin(w->walker.heading);
+		const double d = a * OBJECT_UNITS_PER_METRE;
+		const int pieces = std::max(1, static_cast<int>(std::ceil(std::abs(d) / FIRST_PERSON_SUBSTEP)));
+		const ThreeDObject *cell = w->walker.cell != UINT32_MAX ? GetThreeDIndustryCell(w->walker.cell) : nullptr;
+		for (int i = 0; i < pieces; i++) {
+			if (cell != nullptr ? !FirstPersonCellMove(*cell, w->walker, fx * d / pieces, fy * d / pieces) : !FirstPersonMove(w->walker, fx * d / pieces, fy * d / pieces)) break;
+			if (cell == nullptr) FirstPersonSettle(w->walker);
+		}
+	}
+	w->FitEyes();
+	w->MakePicture();
+	w->SetDirty();
+	const bool in = w->walker.cell != UINT32_MAX;
+	return fmt::format("{} {:.2f} {:.2f} m, vyska {:.2f} m, smer {:.0f}, u dveri bunky {}, u vychodu {}", in ? fmt::format("v bunce prumyslu {}", w->walker.cell) : std::string("venku"),
+			w->walker.x / OBJECT_UNITS_PER_METRE, w->walker.y / OBJECT_UNITS_PER_METRE, FirstPersonFeetZ(w->walker) / OBJECT_HEIGHT_PER_METRE, w->walker.heading * 180.0 / M_PI,
+			w->CellDoorToUse() != IndustryID::Invalid() ? "ano" : "ne", w->AtCellExit() ? "ano" : "ne");
+}
+
 std::string RigFirstPersonAtHouse(TileIndex tile, double mx, double my, double heading_deg)
 {
 	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));

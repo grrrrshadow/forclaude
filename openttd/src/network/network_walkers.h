@@ -73,6 +73,9 @@ struct NetworkWalkerState {
 	/* In a vehicle (the player, 27. 12.: "svézt: ano"), a passenger or its driver: not drawn, hit, bumped into; its name
 	 * over the vehicle; its getting out does not let go of the vehicle's steering for the one who drives (CabLetGo()). */
 	uint32_t riding = UINT32_MAX; ///< the vehicle's front (VehicleID), UINT32_MAX walking
+	/* In an industry's cell (the pub's club, FirstPersonEye::cell): seen, hit and bumped into only by those in the same
+	 * one, x, y and z then the cell's own; never what the creatures go for. */
+	uint32_t cell = UINT32_MAX; ///< the industry (IndustryID), UINT32_MAX in the world
 
 	void Send(Packet &p) const;
 	void Recv(Packet &p);
@@ -94,7 +97,7 @@ void NetworkSendOwnWalkerGone();
 void NetworkRemoteWalkerHeard(ClientID client_id, const NetworkWalkerState &state);
 void NetworkRemoteWalkerGone(ClientID client_id);
 void NetworkClearRemoteWalkers();
-bool NetworkRemoteWalkerNow(const NetworkRemoteWalker &w, NetworkWalkerState &out);
+bool NetworkRemoteWalkerNow(const NetworkRemoteWalker &w, NetworkWalkerState &out, bool any_cell = false);
 bool NetworkRemoteWalkerRiding(const NetworkRemoteWalker &w, uint32_t &vehicle);
 bool NetworkVehicleRiddenByOthers(uint32_t vehicle, CompanyID company);
 const std::vector<NetworkRemoteWalker> &NetworkRemoteWalkers();

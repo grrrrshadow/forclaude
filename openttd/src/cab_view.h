@@ -258,6 +258,9 @@ struct FirstPersonEye {
 	 * itself (as EyeStandZ() gives it), over nothing; never in the water or a tunnel. */
 	bool fly = false;
 	double tip = 0;       ///< radians its look is tipped down for real (CabEye::sp, cp), 0 level; the walker's pitch shears instead
+	/** In an industry's cell (the pub's club, ThreeDObject::cell): the industry (IndustryID), UINT32_MAX in the world.
+	 * In one x, y and stand_z are the cell's own, from its north corner and its floor 0; nothing of the world about it. */
+	uint32_t cell = UINT32_MAX;
 };
 bool DrawFirstPersonView(const FirstPersonEye &walker, int width, int height, CabViewCamera &camera, CabViewPicture &out);
 bool FirstPersonPointOnScreen(const FirstPersonEye &walker, const CabViewCamera &camera, int width, int height, double x, double y, double z, double &sx, double &sy);

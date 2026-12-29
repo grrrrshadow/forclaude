@@ -2352,6 +2352,8 @@ STR_FIRST_PERSON_FEED_DRAGON                                    :E: den Drachen 
 STR_FIRST_PERSON_GRILL                                          :E: am Feuer grillen
 STR_FIRST_PERSON_DOOR_OPEN                                      :E: die Tür öffnen
 STR_FIRST_PERSON_DOOR_SHUT                                      :E: die Tür schließen
+STR_FIRST_PERSON_CELL_ENTER                                     :E: eintreten
+STR_FIRST_PERSON_CELL_LEAVE                                     :E: hinausgehen
 STR_FIRST_PERSON_WINDOW_OPEN                                    :E: das Fenster öffnen
 STR_FIRST_PERSON_WINDOW_SHUT                                    :E: das Fenster schließen
 STR_FIRST_PERSON_TAKE_VEHICLE                                   :E: {ENGINE} nehmen
