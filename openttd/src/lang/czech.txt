@@ -2545,10 +2545,10 @@ STR_WALKER_DUEL_END_AWAY                                        :Příliš dlouh
 STR_WALKER_MEET_SHARING_ON                                      :Sdílení kolejí zapnuto
 STR_PLAYER_FIGURE_COLLEGE_GIRL                                  :College Girl
 STR_PLAYER_FIGURE_WANDERER                                      :Poutník
-STR_PLAYER_FIGURE_ZEVL                                          :Zevl
-STR_PLAYER_FIGURE_PAJDA                                         :Pajda
+STR_PLAYER_FIGURE_ZEVL                                          :Pajda
+STR_PLAYER_FIGURE_PAJDA                                         :Zevl
 STR_COMPANY_VIEW_WALKER_FIGURE                                  :{BLACK}Postava: {STRING}
-STR_COMPANY_VIEW_WALKER_FIGURE_TOOLTIP                          :{BLACK}Jak tvou postavu ve hře po síti vidí ostatní hráči (pozorovatelé bez firmy jsou Zevl)
+STR_COMPANY_VIEW_WALKER_FIGURE_TOOLTIP                          :{BLACK}Jak tvou postavu ve hře po síti vidí ostatní hráči (pozorovatelé bez firmy jsou Pajda)
 STR_ERROR_WALKER_CAN_T_GIVE                                     :Nelze dát
 STR_ERROR_WALKER_GIVE_FULL                                      :Druhý hráč už víc neunese
 STR_WALKER_MEET_CAPTION                                         :Setkání: {STRING}

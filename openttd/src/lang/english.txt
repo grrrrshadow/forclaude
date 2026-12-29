@@ -2437,10 +2437,10 @@ STR_WALKER_DUEL_END_AWAY                                        :Away too long (
 STR_WALKER_MEET_SHARING_ON                                      :Track sharing switched on
 STR_PLAYER_FIGURE_COLLEGE_GIRL                                  :College Girl
 STR_PLAYER_FIGURE_WANDERER                                      :Wanderer
-STR_PLAYER_FIGURE_ZEVL                                          :Zevl
-STR_PLAYER_FIGURE_PAJDA                                         :Pajda
+STR_PLAYER_FIGURE_ZEVL                                          :Pajda
+STR_PLAYER_FIGURE_PAJDA                                         :Zevl
 STR_COMPANY_VIEW_WALKER_FIGURE                                  :{BLACK}Figure: {RAW_STRING}
-STR_COMPANY_VIEW_WALKER_FIGURE_TOOLTIP                          :{BLACK}How the other players of a network game see your walker (spectators of no company are the Zevl)
+STR_COMPANY_VIEW_WALKER_FIGURE_TOOLTIP                          :{BLACK}How the other players of a network game see your walker (spectators of no company are Pajda)
 STR_ERROR_WALKER_CAN_T_GIVE                                     :Can't give it
 STR_ERROR_WALKER_GIVE_FULL                                      :The other player can carry no more of it
 STR_WALKER_MEET_CAPTION                                         :Meeting: {RAW_STRING}

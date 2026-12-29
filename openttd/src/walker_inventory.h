@@ -282,6 +282,8 @@ struct PlayerWalker {
  * dostávat pozorovatelé, ti nemaj možnost voby").
  */
 /* Pajda, the second Zevl in blue (the player, 29. 12.: "budou dva zevlove. tenhle a nový", "druhý zevl se bude jmenovat pajda a bude mít modrý oblečení"). */
+/* Names swapped, models kept (the player, 29. 12.: "přejmenuj zevla na paydu a paydu na zevla"): the model "zevl" (the headphones,
+ * the spectators' one) is shown as Pajda (STR_PLAYER_FIGURE_ZEVL), the blue "pajda" as Zevl; the saves keep their numbers. */
 static constexpr std::string_view PLAYER_FIGURES[] = {"college_girl", "poutnik", "zevl", "pajda"};
 static constexpr uint8_t PLAYER_FIGURE_SPECTATOR = 2;
 std::string_view PlayerFigureName(uint8_t figure);
