@@ -1,0 +1,26 @@
+[
+ {
+  "soubor": "tasky_bobrovka.png",
+  "opakovani_m": 2.4,
+  "popis": "bobrovky: 8 v řadě po 0,3 m, 8 řad po 0,3 m (větší než skutečné: textura domu má asi 3 cm na texel)",
+  "bajtu": 3430
+ },
+ {
+  "soubor": "tasky_prejzy.png",
+  "opakovani_m": 2.6,
+  "popis": "prejzy: 8 oblých sloupců po 0,32 m, příčná spára po 0,65 m",
+  "bajtu": 2224
+ },
+ {
+  "soubor": "bridlice.png",
+  "opakovani_m": 2.4,
+  "popis": "břidlice: 6 v řadě po 0,4 m, 8 řad po 0,3 m",
+  "bajtu": 4474
+ },
+ {
+  "soubor": "cihly.png",
+  "opakovani_m": 1.6,
+  "popis": "cihly: 4 v řadě po 0,4 m, 12 vrstev po 0,13 m",
+  "bajtu": 4201
+ }
+]

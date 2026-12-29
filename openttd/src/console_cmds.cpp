@@ -9933,6 +9933,24 @@ static bool ConTest3D(std::span<std::string_view> argv)
 					TileX(t), TileY(t), o->name, o->IsRead(), o->glb_state.value.load(), o->tri.size() / 3, o->png.size(), o->levels.size(),
 					o->addon_places.size(), o->figures.size(), o->plants.size(), ready, exact);
 		}
+	} else if (what == "domstav" && argv.size() > 3) {
+		/* 'domstav <x> <y>': the 3D object of the house on the tile, how far it is read and painted (a house drawn as its
+		 * sprites in the turned view: the player 28. 12., the UV KSC). */
+		auto x = number(2), y = number(3);
+		if (!x.has_value() || !y.has_value()) return true;
+		const TileIndex t = TileXY(*x, *y);
+		if (!IsTileType(t, TileType::House)) { IConsolePrint(CC_DEFAULT, "test3d: domstav zadny dum"); return true; }
+		HouseID h = GetHouseType(t);
+		const TileIndex origin = t + GetHouseNorthPart(h);
+		const ThreeDObject *o = GetThreeDHouseObjectAt(h, origin);
+		if (o == nullptr) { IConsolePrint(CC_DEFAULT, "test3d: domstav zadny objekt, hotovy {}", IsHouseCompleted(t)); return true; }
+		AutoRestoreBackup at_once(_three_d_load_at_once, true);
+		const bool r = o->Read();
+		bool exact = true;
+		const bool ready = ThreeDObjectReadyToDraw(o, 0, o->PaintAt(origin), &exact, false);
+		IConsolePrint(CC_DEFAULT, "test3d: domstav {} hotovy {} cteni {} stav {} trojuhelniku {} png {} urovni {} barev {} namalovano {} pripraven {} presne {}",
+				o->name, IsHouseCompleted(t), r, o->glb_state.value.load(), o->tri.size() / 3, o->png.size(), o->levels.size(), o->colours.size(),
+				o->painted.size(), ready, exact);
 	} else if (what == "objektgrf" && argv.size() > 5) {
 		/* 'objektgrf <x> <y> <grf> <objekt> [pohled]': build the object of a GRF there as the player's company (the
 		 * decorative castle walls of Okrasne_hradby: "objektgrf 40 40 MAXZ 1"). */

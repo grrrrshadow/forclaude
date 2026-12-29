@@ -15070,16 +15070,20 @@ struct CabBatchTriangle {
 	uint alpha = 256; ///< see-through (CabRasterRows())
 	const CabEye *grass_eye = nullptr; ///< with CAB_GRASS the eye of the frame it is in (CabGrassTexel())
 };
-static std::vector<CabBatchTriangle> _cab_batch;
-static bool _cab_batching = false;
+/* These and _eye_frame are of each thread: the thread drawing the frames (EyeFrameThread()) read the game thread's
+ * while it collected the next frame, and put the triangles of the frame it drew into that one instead of drawing them;
+ * its frame let go of, the next drew from what it pointed to (AddressSanitizer, 28. 12.: the rig's eyes at the UV KSC,
+ * "corrupted size vs. prev_size" and the game down). */
+static thread_local std::vector<CabBatchTriangle> _cab_batch;
+static thread_local bool _cab_batching = false;
 /** The glass of the vehicles (see-through): collected apart while this is set, drawn after all else of their pass (CabFlushGlass()). */
-static std::vector<CabBatchTriangle> _cab_glass_batch;
-static uint _cab_glass_alpha = 256;
+static thread_local std::vector<CabBatchTriangle> _cab_glass_batch;
+static thread_local uint _cab_glass_alpha = 256;
 /** With _cab_glass_alpha, CAB_TEXEL_ALPHA for a material "BLEND" (its texels' alpha too), else 0. */
-static uint8_t _cab_glass_texel = 0;
+static thread_local uint8_t _cab_glass_texel = 0;
 /** At night the triangles of a material with a light of its own drawn by CabDrawFigureModel(), put here to be drawn again
  * over the dark (DrawEyeNight()) a hair nearer: not darkened. nullptr: not kept. */
-static std::vector<CabBatchTriangle> *_cab_glow_after_night = nullptr;
+static thread_local std::vector<CabBatchTriangle> *_cab_glow_after_night = nullptr;
 
 /*
  * The picture from an eye in two steps (the player, 17. 10.: "how will one core compute the game and another load
@@ -15157,8 +15161,8 @@ struct EyeFrame {
 		this->passes.push_back({{}, std::move(work), std::move(card)});
 	}
 };
-/** The frame being collected: what is drawn goes into it (CabRasterTriangle()); nullptr: drawn at once, as before. */
-static EyeFrame *_eye_frame = nullptr;
+/** The frame being collected: what is drawn goes into it (CabRasterTriangle()); nullptr: drawn at once, as before. Of each thread (_cab_batch). */
+static thread_local EyeFrame *_eye_frame = nullptr;
 
 /** The haze of the view from the eyes: the sky at the horizon, what is far fades into it. */
 static Colour EyeHaze()
@@ -19364,7 +19368,10 @@ static void AddOurGrass(TileIndex tile, int x0, int y0, int base_z, Slope slope,
 			const double y = std::clamp((j + 0.2 + 0.6 * next()) * cell, 0.0, TILE_SIZE - 0.01);
 			const double keep = next(), height = next();
 			if (keep * 3 >= thirds) continue;
-			const float stretch = (rough ? ROUGH_HEIGHTS : GRASS_HEIGHTS)[std::min(2, static_cast<int>(height * 3))];
+			/* (Through pointers: the conditional of the two arrays was made a copy of the array that ended with the
+			 * expression, read after it -- AddressSanitizer, 28. 12.) */
+			const float *heights = rough ? ROUGH_HEIGHTS : GRASS_HEIGHTS;
+			const float stretch = heights[std::min(2, static_cast<int>(height * 3))];
 			lay("trava_trs", x, y, 1.1f, stretch);
 		}
 	}
