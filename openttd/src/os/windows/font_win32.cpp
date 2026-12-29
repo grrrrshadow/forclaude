@@ -24,6 +24,9 @@
 #include "../../table/control_codes.h"
 
 #include <windows.h>
+#include <cstdio>
+#include <cstring>
+#include <vector>
 #include <shlobj.h> /* SHGetFolderPath */
 #include "win32.h"
 #undef small // Say what, Windows?
@@ -338,6 +341,44 @@ private:
 	}
 
 	/**
+	 * The family name of a TrueType file read from its own "name" table (name 1, Windows Unicode), for where
+	 * GetFontResourceInfoW is missing: under Wine (the player's Winlator on a phone) it is, and the file name
+	 * "OpenTTD-Sans" stood for the face "OpenTTD Sans", so GDI quietly gave another font, one without the bitcoin
+	 * sign (the player 29. 12.: a square for it in the purchase list).
+	 * @param path The file.
+	 * @return The family name, or empty.
+	 */
+	static std::wstring TrueTypeFamilyName(const wchar_t *path)
+	{
+		FILE *f = _wfopen(path, L"rb");
+		if (f == nullptr) return {};
+		std::vector<uint8_t> d;
+		uint8_t buf[4096];
+		size_t n;
+		while ((n = std::fread(buf, 1, sizeof(buf), f)) > 0 && d.size() < (16U << 20)) d.insert(d.end(), buf, buf + n);
+		std::fclose(f);
+		auto u16 = [&d](size_t o) -> uint32_t { return o + 2 <= d.size() ? (d[o] << 8 | d[o + 1]) : 0; };
+		auto u32 = [&d](size_t o) -> uint32_t { return o + 4 <= d.size() ? (uint32_t(d[o]) << 24 | d[o + 1] << 16 | d[o + 2] << 8 | d[o + 3]) : 0; };
+		const uint32_t tables = u16(4);
+		for (uint32_t t = 0; t < tables; t++) {
+			const size_t rec = 12 + 16 * t;
+			if (rec + 16 > d.size() || std::string_view(reinterpret_cast<const char *>(d.data() + rec), 4) != "name") continue;
+			const size_t base = u32(rec + 8);
+			const uint32_t count = u16(base + 2), strings = base + u16(base + 4);
+			for (uint32_t i = 0; i < count; i++) {
+				const size_t r = base + 6 + 12 * i;
+				if (u16(r) != 3 || u16(r + 2) != 1 || u16(r + 6) != 1) continue;   // Windows, Unicode BMP, family
+				const size_t len = u16(r + 8), off = strings + u16(r + 10);
+				if (off + len > d.size()) continue;
+				std::wstring name;
+				for (size_t k = 0; k + 1 < len; k += 2) name.push_back(static_cast<wchar_t>(u16(off + k)));
+				if (!name.empty()) return name;
+			}
+		}
+		return {};
+	}
+
+	/**
 	 * Try to load a font by filename.
 	 * @param font_name Filename to load.
 	 * @param[out] logfont OS handle to update if font is found.
@@ -354,7 +395,7 @@ private:
 			/* Scan the search-paths to see if it can be found. */
 			std::string full_font = FioFindFullPath(Subdirectory::Base, font_name);
 			if (!full_font.empty()) {
-				convert_to_fs(font_name, fontPath);
+				convert_to_fs(full_font, fontPath);   // (the path found, not the bare name again)
 			}
 		}
 
@@ -375,6 +416,15 @@ private:
 							logfont = *buf; // Just use first entry.
 						}
 						delete[](uint8_t *)buf;
+					}
+				}
+
+				/* The family name in the file itself (Wine has no GetFontResourceInfoW). */
+				if (logfont.lfFaceName[0] == 0) {
+					const std::wstring family = TrueTypeFamilyName(fontPath);
+					if (!family.empty()) {
+						wcsncpy_s(logfont.lfFaceName, lengthof(logfont.lfFaceName), family.c_str(), _TRUNCATE);
+						logfont.lfWeight = FW_NORMAL;
 					}
 				}
 

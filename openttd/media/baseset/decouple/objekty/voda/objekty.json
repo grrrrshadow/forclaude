@@ -664,7 +664,7 @@
   "trojuhelniku": 132,
   "autor": "Low Poly Lake Scene, EdwinRC (Sketchfab, CC-BY-4.0, https://sketchfab.com/3d-models/low-poly-lake-scene-5fa5d2f996ef472fa41baafe79f64ec2), převod voda/more.py",
   "licence": "CC-BY-4.0 (uvést autora; změny: vyříznutý ze scény, na dno)",
-  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou nejnižšího stonku, nahoru +y; všechny listy ve stejné výšce a plavou na hladině (hráč 28. 12.: „lekniny by měly plavat na hladině, nevadí že nebudou mít stonek až na dno. zarovnej je od hladiny ne od dna. listy ať maličko čouhaj z vody ať jsou vidět“): listy srovnané do roviny (hráč: „ty listy leknínů nejsou rovné tak to nepujde“), 1 cm silné; vyska_listu_m je spodek listů + 2 cm, hra ho dá 3 cm nad hladinu, listy tak maličko čouhají; v řece, v noci nesvítí; barvy modelu"
+  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou nejnižšího stonku, nahoru +y; všechny listy ve stejné výšce a plavou na hladině (hráč 28. 12.: „lekniny by měly plavat na hladině, nevadí že nebudou mít stonek až na dno. zarovnej je od hladiny ne od dna. listy ať maličko čouhaj z vody ať jsou vidět“): listy srovnané do roviny (hráč: „ty listy leknínů nejsou rovné tak to nepujde“), 1 cm silné; vyska_listu_m je spodek listů + 2 cm, hra ho dá 3 cm nad hladinu, listy tak maličko čouhají; v řece, v noci nesvítí; barvy modelu, listy a stonky zelenější (hráč 29. 12.: „lekniny v modelu z kterého pocházejí byly hluboko pod hladinou … nesedí barva když nejsou pod vodou. dej jim víc zelenější barvu“)"
  },
  {
   "soubor": "reka_lekniny_2.glb",
@@ -686,7 +686,7 @@
   "trojuhelniku": 264,
   "autor": "Low Poly Lake Scene, EdwinRC (Sketchfab, CC-BY-4.0, https://sketchfab.com/3d-models/low-poly-lake-scene-5fa5d2f996ef472fa41baafe79f64ec2), převod voda/more.py",
   "licence": "CC-BY-4.0 (uvést autora; změny: vyříznutý ze scény, na dno)",
-  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou nejnižšího stonku, nahoru +y; všechny listy ve stejné výšce a plavou na hladině (hráč 28. 12.: „lekniny by měly plavat na hladině, nevadí že nebudou mít stonek až na dno. zarovnej je od hladiny ne od dna. listy ať maličko čouhaj z vody ať jsou vidět“): listy srovnané do roviny (hráč: „ty listy leknínů nejsou rovné tak to nepujde“), 1 cm silné; vyska_listu_m je spodek listů + 2 cm, hra ho dá 3 cm nad hladinu, listy tak maličko čouhají; v řece, v noci nesvítí; barvy modelu"
+  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou nejnižšího stonku, nahoru +y; všechny listy ve stejné výšce a plavou na hladině (hráč 28. 12.: „lekniny by měly plavat na hladině, nevadí že nebudou mít stonek až na dno. zarovnej je od hladiny ne od dna. listy ať maličko čouhaj z vody ať jsou vidět“): listy srovnané do roviny (hráč: „ty listy leknínů nejsou rovné tak to nepujde“), 1 cm silné; vyska_listu_m je spodek listů + 2 cm, hra ho dá 3 cm nad hladinu, listy tak maličko čouhají; v řece, v noci nesvítí; barvy modelu, listy a stonky zelenější (hráč 29. 12.: „lekniny v modelu z kterého pocházejí byly hluboko pod hladinou … nesedí barva když nejsou pod vodou. dej jim víc zelenější barvu“)"
  },
  {
   "soubor": "reka_lekniny_3.glb",
@@ -708,7 +708,7 @@
   "trojuhelniku": 396,
   "autor": "Low Poly Lake Scene, EdwinRC (Sketchfab, CC-BY-4.0, https://sketchfab.com/3d-models/low-poly-lake-scene-5fa5d2f996ef472fa41baafe79f64ec2), převod voda/more.py",
   "licence": "CC-BY-4.0 (uvést autora; změny: vyříznutý ze scény, na dno)",
-  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou nejnižšího stonku, nahoru +y; všechny listy ve stejné výšce a plavou na hladině (hráč 28. 12.: „lekniny by měly plavat na hladině, nevadí že nebudou mít stonek až na dno. zarovnej je od hladiny ne od dna. listy ať maličko čouhaj z vody ať jsou vidět“): listy srovnané do roviny (hráč: „ty listy leknínů nejsou rovné tak to nepujde“), 1 cm silné; vyska_listu_m je spodek listů + 2 cm, hra ho dá 3 cm nad hladinu, listy tak maličko čouhají; v řece, v noci nesvítí; barvy modelu"
+  "poznamka": "velikost jako ve scéně (jednotka 0,8 m), počátek pod patou nejnižšího stonku, nahoru +y; všechny listy ve stejné výšce a plavou na hladině (hráč 28. 12.: „lekniny by měly plavat na hladině, nevadí že nebudou mít stonek až na dno. zarovnej je od hladiny ne od dna. listy ať maličko čouhaj z vody ať jsou vidět“): listy srovnané do roviny (hráč: „ty listy leknínů nejsou rovné tak to nepujde“), 1 cm silné; vyska_listu_m je spodek listů + 2 cm, hra ho dá 3 cm nad hladinu, listy tak maličko čouhají; v řece, v noci nesvítí; barvy modelu, listy a stonky zelenější (hráč 29. 12.: „lekniny v modelu z kterého pocházejí byly hluboko pod hladinou … nesedí barva když nejsou pod vodou. dej jim víc zelenější barvu“)"
  },
  {
   "soubor": "reka_trava_1.glb",
