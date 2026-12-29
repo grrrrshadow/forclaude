@@ -448,6 +448,7 @@ enum class SaveLoadVersion : uint16_t {
 	WalkerCheats, ///< Saveload version: 392\n The cheats a network game's administrator allows: iddqd and "miluju karla" (economy.cheat_iddqd, economy.cheat_miluju_karla).
 	WalkerFigure, ///< Saveload version: 393\n The figure a player's walker is seen as (PlayerWalker::walker_figure).
 	PubOneInterior, ///< Saveload version: 394\n One interior for all the pubs, or each its own (economy.pub_one_interior).
+	ServerNight, ///< Saveload version: 395\n The night of a network game, the server's administrator's (economy.server_night, economy.server_night_light).
 
 	MaxVersion, ///< Highest possible saveload version.
 };

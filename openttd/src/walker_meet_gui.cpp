@@ -41,6 +41,7 @@ static constexpr NWidgetPart _nested_walker_meet_widgets[] = {
 			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0),
 				NWidget(WWT_TEXTBTN, Colours::Brown, WID_WM_HANDSHAKE), SetFill(1, 0), SetStringTip(STR_WALKER_MEET_HANDSHAKE, STR_WALKER_MEET_HANDSHAKE_TOOLTIP),
 				NWidget(WWT_TEXTBTN, Colours::Brown, WID_WM_DUEL), SetFill(1, 0), SetStringTip(STR_WALKER_MEET_DUEL, STR_WALKER_MEET_DUEL_TOOLTIP),
+				NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_WM_GIVE), SetFill(1, 0), SetStringTip(STR_WALKER_MEET_GIVE, STR_WALKER_MEET_GIVE_TOOLTIP),
 				NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_WM_CANCEL), SetFill(1, 0), SetStringTip(STR_WALKER_MEET_CANCEL, STR_WALKER_MEET_CANCEL_TOOLTIP),
 			EndContainer(),
 		EndContainer(),
@@ -104,6 +105,7 @@ struct WalkerMeetWindow : Window {
 		switch (widget) {
 			case WID_WM_HANDSHAKE: if (!this->IsWidgetDisabled(widget)) this->Choose(WALKER_MEET_HANDSHAKE); break;
 			case WID_WM_DUEL: if (!this->IsWidgetDisabled(widget)) this->Choose(WALKER_MEET_DUEL); break;
+			case WID_WM_GIVE: this->Choose(WALKER_MEET_GIVE); break;
 			case WID_WM_CANCEL: this->Choose(WALKER_MEET_CANCEL); break;
 		}
 	}

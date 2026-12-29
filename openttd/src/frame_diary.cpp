@@ -19,6 +19,7 @@
 #include "window_gui.h"
 #include "viewport_type.h"
 #include "three_d_gpu.h"
+#include "viewport_func.h"
 #include "3rdparty/fmt/format.h"
 #if defined(_WIN32)
 #include "os/windows/win32.h"
@@ -230,7 +231,7 @@ std::string TakeWindowPaints()
 std::string Looking()
 {
 	std::string out = FindWindowById(WindowClass::FirstPerson, 0) != nullptr ? "oci" : "mapa";
-	if (_settings_client.gui.night) out += " noc";
+	if (IsNightNow()) out += " noc";
 	if (const Window *main = FindMainWindow(); main != nullptr && main->viewport != nullptr) out += fmt::format(" z{}", to_underlying(main->viewport->zoom));
 	return out;
 }

@@ -10391,7 +10391,7 @@ static NightLight GetNightLight()
 		{152, 162, 194}, // a bright full moon
 		{188, 180, 200}, // nearly the dawn
 	};
-	NightLight light = LEVELS[std::min<size_t>(_settings_client.gui.night_light, std::size(LEVELS) - 1)];
+	NightLight light = LEVELS[std::min<size_t>(NightLightLevel(), std::size(LEVELS) - 1)];
 	if (_game_mode == GameMode::Menu && _title_night < 1) {
 		/* The title screen's dusk and dawn: from the day's light to the night's. */
 		auto towards = [](uint night) { return static_cast<uint>(std::lround(256 - (256 - static_cast<int>(night)) * _title_night)); };
@@ -10453,9 +10453,17 @@ bool VehicleLightsOn(const Vehicle *v)
 	return !VehicleHasNoLights(v);
 }
 
+/** How light the night is (gui.night_light): in a network game the server's administrator's (economy.server_night_light). */
+uint8_t NightLightLevel()
+{
+	return _networking ? _settings_game.economy.server_night_light : _settings_client.gui.night_light;
+}
+
 bool IsNightNow()
 {
 	if (_game_mode == GameMode::Menu) return _title_night > 0;
+	/* A network game: the server's administrator's, the same for all (the player, 29. 12.: "hrači musi vidět to samé, noc a den rozhoduje spravce servru"). */
+	if (_networking) return _settings_game.economy.server_night;
 	return _settings_client.gui.night;
 }
 
@@ -22997,7 +23005,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		if (night) {
 			const double t = static_cast<double>(TimerGameTick::counter) * 0.15;
 			/* The lighter the night (gui.night_light), the fewer stars are seen: towards the dawn only the brightest. */
-			const double seen = 1.0 - 0.2 * std::min<int>(_settings_client.gui.night_light, 4);
+			const double seen = 1.0 - 0.2 * std::min<int>(NightLightLevel(), 4);
 			out.Job([eye, width, height, t, seen](uint32_t *dst, float *zb) { DrawEyeSky(eye, width, height, dst, zb, t, seen); }, [eye, t, seen](EyeCard &card) {
 				ThreeDGpuEyeStep &st = card.Step(ThreeDGpuEyeStep::Kind::Sky);
 				EyeSkySeen(eye, t, seen, st.stars, st.moon);

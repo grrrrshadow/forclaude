@@ -1169,7 +1169,7 @@ static CallBackFunction ToolbarHelpClick(Window *w)
 			list.push_back(MakeDropDownListStringItem(string, i++));
 		}
 		if (string == STR_ABOUT_MENU_TOGGLE_CONSOLE) {
-			list.push_back(MakeDropDownListCheckedItem(_settings_client.gui.night, STR_ABOUT_MENU_NIGHT, HELP_MENU_NIGHT));
+			list.push_back(MakeDropDownListCheckedItem(IsNightNow(), STR_ABOUT_MENU_NIGHT, HELP_MENU_NIGHT));
 			list.push_back(MakeDropDownListCheckedItem(_settings_client.gui.vr, STR_ABOUT_MENU_VR, HELP_MENU_VR));
 			if (_networking && !_network_server) list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_SERVER_ADMIN, HELP_MENU_SERVER_ADMIN));
 		}
@@ -1190,6 +1190,11 @@ static CallBackFunction ToolbarHelpClick(Window *w)
 /** The night on or off (gui.night), as the settings window would. */
 static void ToggleNight()
 {
+	/* A network game: the server's night (economy.server_night), only its administrator may change it. */
+	if (_networking) {
+		SetSettingValue(GetSettingFromName("economy.server_night")->AsIntSetting(), _settings_game.economy.server_night ? 0 : 1);
+		return;
+	}
 	SetSettingValue(GetSettingFromName("gui.night")->AsIntSetting(), _settings_client.gui.night ? 0 : 1);
 }
 

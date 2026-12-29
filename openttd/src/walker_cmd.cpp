@@ -512,7 +512,7 @@ std::string_view PlayerFigureName(uint8_t figure)
 /** What a figure a player's walker may be is called, for the company window. */
 std::string PlayerFigureTitle(uint8_t figure)
 {
-	static constexpr StringID titles[] = {STR_PLAYER_FIGURE_COLLEGE_GIRL, STR_PLAYER_FIGURE_WANDERER, STR_PLAYER_FIGURE_ZEVL};
+	static constexpr StringID titles[] = {STR_PLAYER_FIGURE_COLLEGE_GIRL, STR_PLAYER_FIGURE_WANDERER, STR_PLAYER_FIGURE_ZEVL, STR_PLAYER_FIGURE_PAJDA};
 	static_assert(std::size(titles) == std::size(PLAYER_FIGURES));
 	return GetString(titles[figure < std::size(titles) ? figure : 0]);
 }
@@ -584,6 +584,9 @@ CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
 		case WALKER_MEET_CANCEL:
 			if (it == _walker_meetings.end()) return CommandCost();
 			break;
+		case WALKER_MEET_GIVE:
+			if (it == _walker_meetings.end() || w->walker_health == 0 || t->walker_health == 0) return CMD_ERROR;
+			break;
 		case WALKER_MEET_HANDSHAKE:
 			if (it == _walker_meetings.end() || !_settings_game.economy.rail_sharing || w->company == t->company || !Company::IsValidID(w->company) || !Company::IsValidID(t->company)) return CMD_ERROR;
 			break;
@@ -602,6 +605,13 @@ CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
 		case WALKER_MEET_CANCEL:
 			_walker_meetings.erase(it);
 			break;
+		case WALKER_MEET_GIVE: {
+			/* One of them is enough: the offer closes, both inventories open, each giving to the other (the player, 29. 12.: "mně se to často neotevře na 3m, dej to do menu setkání, předat věci a oboum se otevře inventář"). */
+			_walker_meetings.erase(it);
+			extern void ShowWalkerInventoryGiving(ClientID other);
+			if (mine) ShowWalkerInventoryGiving(me == OwnClientID() ? them : me);
+			break;
+		}
 		default: {
 			(me == a ? it->choice_a : it->choice_b) = choice;
 			if (it->choice_a != it->choice_b) break;

@@ -279,7 +279,8 @@ struct PlayerWalker {
  * postavy/hraci_sada.py, "role" "hrac": no girl of the towns). A spectator, of no company, is the Zevl ("také budou ho
  * dostávat pozorovatelé, ti nemaj možnost voby").
  */
-static constexpr std::string_view PLAYER_FIGURES[] = {"college_girl", "poutnik", "zevl"};
+/* Pajda, the second Zevl in blue (the player, 29. 12.: "budou dva zevlove. tenhle a nový", "druhý zevl se bude jmenovat pajda a bude mít modrý oblečení"). */
+static constexpr std::string_view PLAYER_FIGURES[] = {"college_girl", "poutnik", "zevl", "pajda"};
 static constexpr uint8_t PLAYER_FIGURE_SPECTATOR = 2;
 std::string_view PlayerFigureName(uint8_t figure);
 std::string PlayerFigureTitle(uint8_t figure);
@@ -320,6 +321,7 @@ enum WalkerMeetChoice : uint8_t {
 	WALKER_MEET_HANDSHAKE = 1, ///< shake hands: both, and their companies share their tracks
 	WALKER_MEET_DUEL = 2,      ///< fight: both, and they may hit each other (combat on a challenge)
 	WALKER_MEET_CANCEL = 3,    ///< nothing: the offer closes for both; they must bump again
+	WALKER_MEET_GIVE = 4,      ///< give things: one of them is enough, the offer closes and both inventories open, each giving to the other at any distance (the player, 29. 12.: "mně se to často neotevře na 3m, dej to do menu setkání, předat věci a oboum se otevře inventář")
 	WALKER_MEET_END,
 };
 

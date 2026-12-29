@@ -188,6 +188,7 @@ void MarkCatchmentTilesDirty();
 
 extern float _title_night;
 bool IsNightNow();
+uint8_t NightLightLevel();
 struct Vehicle;
 bool VehicleLightsOn(const Vehicle *v);
 bool VehicleBrakeLightsOn(const Vehicle *v);

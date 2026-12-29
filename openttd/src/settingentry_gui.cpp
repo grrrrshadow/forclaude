@@ -832,6 +832,9 @@ SettingsContainer &GetSettingsTree()
 			graphics->Add(new SettingEntry("gui.three_d_gpu"));
 			graphics->Add(new SettingEntry("gui.night"));
 			graphics->Add(new SettingEntry("gui.night_light"));
+			/* A network game's night, the server's administrator's (IsNightNow()). */
+			graphics->Add(new SettingEntry("economy.server_night"));
+			graphics->Add(new SettingEntry("economy.server_night_light"));
 			graphics->Add(new SettingEntry("gui.eye_shadows"));
 			graphics->Add(new SettingEntry("gui.map_grass"));
 			graphics->Add(new SettingEntry("gui.eye_roads"));

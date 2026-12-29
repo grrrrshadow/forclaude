@@ -18,6 +18,7 @@ enum WalkerMeetWidgets : WidgetID {
 	WID_WM_TEXT,      ///< What it is, and the right click.
 	WID_WM_HANDSHAKE, ///< Shake hands.
 	WID_WM_DUEL,      ///< Fight.
+	WID_WM_GIVE,      ///< Give things: both inventories open.
 	WID_WM_CANCEL,    ///< Nothing.
 };
 

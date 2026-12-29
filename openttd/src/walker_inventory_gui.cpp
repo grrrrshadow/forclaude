@@ -128,10 +128,27 @@ struct WalkerInventoryWindow : Window {
 	mutable std::vector<std::string> dogs; ///< and the dogs it sells
 	mutable ClientID near_player = ClientID::Invalid; ///< another player's walker near, things to give it; as last seen
 
-	/** The other player's walker nearest within WALKER_GIVE_REACH_M now; whether that changed. */
+	/**
+	 * The player the meeting's "give things" opened this inventory for (WALKER_MEET_GIVE): given to at any distance,
+	 * while this window is open (the player, 29. 12.: "mně se to často neotevře na 3m, dej to do menu setkání, předat věci a oboum se otevře inventář").
+	 */
+	static inline ClientID giving_to = ClientID::Invalid;
+
+	void Close(int data = 0) override
+	{
+		giving_to = ClientID::Invalid;
+		this->Window::Close(data);
+	}
+
+	/** The other player's walker nearest within WALKER_GIVE_REACH_M now, or the one of the meeting's giving; whether that changed. */
 	bool SeeNearPlayer() const
 	{
 		ClientID best = ClientID::Invalid;
+		if (giving_to != ClientID::Invalid && _networking && WalkerOfClient(giving_to) != nullptr && LocalWalker() != nullptr) {
+			if (giving_to == this->near_player) return false;
+			this->near_player = giving_to;
+			return true;
+		}
 		double x = 0, y = 0, best_d = WALKER_GIVE_REACH_M * OBJECT_UNITS_PER_METRE;
 		if (_networking && FirstPersonWalkerAt(x, y) && LocalWalker() != nullptr) {
 			for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
@@ -574,6 +591,19 @@ static WindowDesc _walker_inventory_desc(
 	{},
 	_nested_walker_inventory_widgets
 );
+
+/** Open the walker's inventory to give things to another player at any distance (the meeting's WALKER_MEET_GIVE). */
+void ShowWalkerInventoryGiving(ClientID other)
+{
+	ClaimLocalWalker();
+	WalkerInventoryWindow::giving_to = other;
+	WalkerInventoryWindow *w = AllocateWindowDescFront<WalkerInventoryWindow>(_walker_inventory_desc, 0);
+	if (w == nullptr) w = static_cast<WalkerInventoryWindow *>(FindWindowById(WindowClass::WalkerInventory, 0));
+	if (w != nullptr) {
+		w->SeeNearPlayer();
+		w->InvalidateData();
+	}
+}
 
 /** Open the walker's inventory, or bring it to the front. */
 void ShowWalkerInventoryWindow()
