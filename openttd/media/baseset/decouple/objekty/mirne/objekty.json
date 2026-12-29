@@ -465,29 +465,29 @@
   "okraje_textur": 16,
   "doplnky": [
    {
-    "jmeno": "lavicka_99914b93",
+    "jmeno": "lavicka_parkova",
     "poloha": [
      7.398,
-     3.676,
+     3.445,
      0.0
     ],
     "otoceni": 270.0,
     "meritko": 1.0
    },
    {
-    "jmeno": "lavicka_99914b93",
+    "jmeno": "lavicka_parkova",
     "poloha": [
      7.398,
-     11.087,
+     11.318,
      0.0
     ],
     "otoceni": 90.0,
     "meritko": 1.0
    },
    {
-    "jmeno": "lavicka_99914b93",
+    "jmeno": "lavicka_parkova",
     "poloha": [
-     3.598,
+     3.367,
      7.399,
      0.0
     ],
@@ -495,9 +495,9 @@
     "meritko": 1.0
    },
    {
-    "jmeno": "lavicka_99914b93",
+    "jmeno": "lavicka_parkova",
     "poloha": [
-     11.161,
+     11.392,
      7.399,
      0.0
     ],
@@ -655,10 +655,10 @@
   "okraje_textur": 16,
   "doplnky": [
    {
-    "jmeno": "lavicka_99914b93",
+    "jmeno": "lavicka_parkova",
     "poloha": [
-     8.379,
-     9.177,
+     8.629,
+     8.946,
      0.0
     ],
     "otoceni": 270.0,
@@ -1426,9 +1426,9 @@
     "meritko": 0.276
    },
    {
-    "jmeno": "lavicka_99914b93",
+    "jmeno": "lavicka_parkova",
     "poloha": [
-     26.301,
+     26.532,
      8.977,
      0.0
     ],
@@ -1436,9 +1436,9 @@
     "meritko": 1.0
    },
    {
-    "jmeno": "lavicka_99914b93",
+    "jmeno": "lavicka_parkova",
     "poloha": [
-     26.301,
+     26.532,
      20.448,
      0.0
     ],
@@ -6474,10 +6474,10 @@
     "meritko": 1.0
    },
    {
-    "jmeno": "lavicka_99914b93",
+    "jmeno": "lavicka_parkova",
     "poloha": [
      7.78,
-     12.233,
+     12.464,
      0.0
     ],
     "otoceni": 90.0,
