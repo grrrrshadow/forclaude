@@ -16,6 +16,7 @@
 #include "network_admin.h"
 #include "network_server.h"
 #include "../walker_cmd.h"
+#include "../walker_inventory.h"
 #include "network_udp.h"
 #include "network_base.h"
 #include "../console_func.h"
@@ -50,6 +51,45 @@
 
 /** The walkers as the server last heard of them (network_walkers.h), to check a hit between players by (CmdHitPlayer()). */
 static std::map<ClientID, NetworkWalkerState> _server_seen_walkers;
+
+/*
+ * The ring (the player, 29. 12.: "uděláme ring na souboje který bude synchronizovaný extra. bude to interier hospody"):
+ * in a pub's cell (NetworkWalkerState::cell) the server keeps the walkers more strictly than outside, where they only
+ * tell it: a walker moves no faster than it runs (a changed client jumping to the other, hitting and jumping back is
+ * held back), a weapon hits no oftener than it can be swung or shot, and only as near as it reaches there.
+ */
+static constexpr double RING_FASTEST_MS = 8.5 * 1.3;  ///< the fastest a walker goes in a pub, metres a second (FIRST_PERSON_RUN_MS and some)
+static constexpr double RING_SLACK_M = 0.5;           ///< and so much more each time it is heard
+static constexpr double RING_SWING_REACH_M = 4.0;     ///< the farthest a swung weapon (the fists, the hammer, the swords) hits in a pub
+
+/** How seldom a weapon may hit another player in a pub at most, milliseconds (some less than first_person_gui.cpp lets it). */
+static uint64_t RingHitMs(WalkerItem weapon)
+{
+	switch (weapon) {
+		case WalkerItem::Fists: case WalkerItem::Hammer: case WalkerItem::Sword: case WalkerItem::TwoHandedSword:
+		case WalkerItem::WarHammer: case WalkerItem::Pitchfork: case WalkerItem::MineHammer: return 480; // FIRST_PERSON_SWING_S 0.6
+		case WalkerItem::Bow: return 400;            // FIRST_PERSON_NOCK_S 0.5
+		case WalkerItem::Crossbow: return 1200;      // FIRST_PERSON_RELOAD_S 1.5
+		case WalkerItem::MachineGun: return NETWORK_HIT_MS;
+		case WalkerItem::RocketLauncher: return 1600; // FIRST_PERSON_ROCKET_RELOAD_S 2.0
+		default: return NETWORK_HIT_MS;
+	}
+}
+
+/** Whether a weapon is swung (reaches only a few metres), not shot. */
+static bool RingSwung(WalkerItem weapon)
+{
+	switch (weapon) {
+		case WalkerItem::Fists: case WalkerItem::Hammer: case WalkerItem::Sword: case WalkerItem::TwoHandedSword:
+		case WalkerItem::WarHammer: case WalkerItem::Pitchfork: case WalkerItem::MineHammer: return true;
+		default: return false;
+	}
+}
+
+static uint64_t ServerNowMs()
+{
+	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
 
 
 /* This file handles all the server-commands */
@@ -1193,9 +1233,21 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientCommand(Packet &p
 		const auto from = _server_seen_walkers.find(ci->client_id), to = _server_seen_walkers.find(static_cast<ClientID>(target));
 		const uint64_t now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 		if (from == _server_seen_walkers.end() || to == _server_seen_walkers.end() || now_ms - this->walker_hit_ms < NETWORK_HIT_MS ||
+				from->second.cell != to->second.cell ||
 				std::hypot(from->second.x - to->second.x, from->second.y - to->second.y) > PlayerHitReachM(weapon) * OBJECT_UNITS_PER_METRE) {
-			Debug(net, 1, "Dropping a hit of client #{} on #{}: {}", ci->client_id, target, from == _server_seen_walkers.end() ? "the hitter not seen" : to == _server_seen_walkers.end() ? "the hit one not seen" : now_ms - this->walker_hit_ms < NETWORK_HIT_MS ? "too fast" : "too far");
+			Debug(net, 1, "Dropping a hit of client #{} on #{}: {}", ci->client_id, target, from == _server_seen_walkers.end() ? "the hitter not seen" : to == _server_seen_walkers.end() ? "the hit one not seen" : now_ms - this->walker_hit_ms < NETWORK_HIT_MS ? "too fast" : from->second.cell != to->second.cell ? "not in the same place" : "too far");
 			return NetworkRecvStatus::Okay;
+		}
+		/* In the ring (a pub's cell): as often as the weapon goes, as near as a swung one reaches. */
+		if (from->second.cell != UINT32_MAX && weapon < WalkerItem::End) {
+			uint64_t &last = this->ring_hit_ms[to_underlying(weapon)];
+			const bool too_soon = now_ms - last < RingHitMs(weapon);
+			const bool too_far = RingSwung(weapon) && std::hypot(from->second.x - to->second.x, from->second.y - to->second.y) > RING_SWING_REACH_M * OBJECT_UNITS_PER_METRE;
+			if (too_soon || too_far) {
+				Debug(net, 1, "Dropping a hit in the ring of client #{} on #{}: {}", ci->client_id, target, too_soon ? "faster than the weapon" : "too far");
+				return NetworkRecvStatus::Okay;
+			}
+			last = now_ms;
 		}
 		this->walker_hit_ms = now_ms;
 	}
@@ -1539,6 +1591,16 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientWalker(Packet &p)
 	const bool shot = seen == _server_seen_walkers.end() || seen->second.shot_seq != state.shot_seq;
 	if (now - this->walker_heard_ms < NETWORK_WALKER_SEND_MS / 4 || (!shot && now - this->walker_heard_ms < NETWORK_WALKER_SEND_MS / 2)) return NetworkRecvStatus::Okay;
 	if (state.x < 0 || state.y < 0 || state.x >= Map::SizeX() * TILE_SIZE || state.y >= Map::SizeY() * TILE_SIZE) return NetworkRecvStatus::Okay;
+	/* In the ring (the same pub's cell as when last heard): no farther than it runs since -- held back on the way. */
+	if (seen != _server_seen_walkers.end() && state.cell != UINT32_MAX && seen->second.cell == state.cell && this->walker_heard_ms != 0) {
+		const double most = (RING_FASTEST_MS * static_cast<double>(now - this->walker_heard_ms) / 1000.0 + RING_SLACK_M) * OBJECT_UNITS_PER_METRE;
+		const double dx = state.x - seen->second.x, dy = state.y - seen->second.y, d = std::hypot(dx, dy);
+		if (d > most) {
+			Debug(net, 2, "Holding back client #{} in the ring: {:.1f} m where {:.1f} m at most", this->client_id, d / OBJECT_UNITS_PER_METRE, most / OBJECT_UNITS_PER_METRE);
+			state.x = seen->second.x + dx * most / d;
+			state.y = seen->second.y + dy * most / d;
+		}
+	}
 	this->walker_heard_ms = now;
 	NetworkServerSendWalker(this->client_id, &state);
 	return NetworkRecvStatus::Okay;
@@ -1902,8 +1964,70 @@ static void NetworkHandleCommandQueue(NetworkClientSocket *cs)
  * This is called every tick if this is a _network_server
  * @param send_frame Whether to send the frame to the clients.
  */
+/** A duel as the server keeps it (outside the state of the game): since when, where it began, who is away since when. */
+struct ServerDuelWatch {
+	uint64_t start_ms = 0;
+	uint32_t cell = UINT32_MAX;     ///< the pub's cell both were in as it began (its ring), UINT32_MAX in the world
+	uint64_t away_ms[2] = {0, 0};   ///< since when a / b is away (0 here)
+	bool ended = false;             ///< CmdEndWalkerDuel() sent
+};
+static std::map<std::pair<ClientID, ClientID>, ServerDuelWatch> _server_duels;
+
+/** Whether a player of a duel is here: in the game, and in the pub it began in if it began in one. */
+static bool DuelPlayerHere(ClientID client, uint32_t cell)
+{
+	if (client != ClientID::Server && NetworkClientInfo::GetByClientID(client) == nullptr) return false;
+	if (cell == UINT32_MAX) return true;
+	const auto seen = _server_seen_walkers.find(client);
+	return seen != _server_seen_walkers.end() && seen->second.cell == cell;
+}
+
+/**
+ * The rules of the duels the server keeps (the player, 29. 12.; WALKER_DUEL_AWAY_MS, WALKER_DUEL_LONGEST_MS): once a
+ * second, every duel of _walker_meetings; one away too long loses, at the time up the one of more health wins. Ended
+ * by its command (CmdEndWalkerDuel()), the same on every computer.
+ */
+static void NetworkServerWatchDuels()
+{
+	static uint64_t last_ms = 0;
+	const uint64_t now = ServerNowMs();
+	if (now - last_ms < 1000) return;
+	last_ms = now;
+	std::erase_if(_server_duels, [](const auto &d) { return !WalkersInDuel(d.first.first, d.first.second); });
+	for (const WalkerMeeting &m : _walker_meetings) {
+		if (!m.duel) continue;
+		auto [it, fresh] = _server_duels.try_emplace({m.a, m.b});
+		ServerDuelWatch &dw = it->second;
+		if (fresh) {
+			dw.start_ms = now;
+			const auto sa = _server_seen_walkers.find(m.a), sb = _server_seen_walkers.find(m.b);
+			if (sa != _server_seen_walkers.end() && sb != _server_seen_walkers.end() && sa->second.cell == sb->second.cell) dw.cell = sa->second.cell;
+			Debug(net, 1, "Duel of clients #{} and #{} begun{}", m.a, m.b, dw.cell != UINT32_MAX ? " in a pub (the ring)" : "");
+		}
+		if (dw.ended) continue;
+		const ClientID who[2] = {m.a, m.b};
+		std::optional<uint8_t> end;
+		for (int i = 0; i < 2; i++) {
+			if (DuelPlayerHere(who[i], dw.cell)) {
+				dw.away_ms[i] = 0;
+			} else if (dw.away_ms[i] == 0) {
+				dw.away_ms[i] = now;
+			} else if (now - dw.away_ms[i] >= WALKER_DUEL_AWAY_MS && !end.has_value()) {
+				end = i == 0 ? WALKER_DUEL_END_A_AWAY : WALKER_DUEL_END_B_AWAY;
+			}
+		}
+		if (!end.has_value() && now - dw.start_ms >= WALKER_DUEL_LONGEST_MS) end = WALKER_DUEL_END_TIME;
+		if (end.has_value()) {
+			dw.ended = true;
+			Command<Commands::EndWalkerDuel>::Post(static_cast<uint32_t>(to_underlying(m.a)), static_cast<uint32_t>(to_underlying(m.b)), *end);
+		}
+	}
+}
+
 void NetworkServer_Tick(bool send_frame)
 {
+	NetworkServerWatchDuels();
+
 #ifndef ENABLE_NETWORK_SYNC_EVERY_FRAME
 	bool send_sync = false;
 #endif

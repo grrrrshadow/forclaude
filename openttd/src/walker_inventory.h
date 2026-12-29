@@ -75,6 +75,7 @@ enum class WalkerItem : uint8_t {
 	Discus,     ///< the discus, caught in the sea (objekty/voda/ryba_tercovec.glb)
 	Goldfish,   ///< the fancy goldfish, caught in the sea (objekty/voda/ryba_zavojnatka.glb)
 	ShortRod,   ///< the short fishing rod (objekty/predmety/prut_ohnuty.glb straightened, objekty/nase prut_kratky), as the bamboo one; from the start (the player, test3: "we will have two rods")
+	Fists,      ///< the bare fists (the player, 29. 12.: "udělej pěsti a dej je do inventaře"): a weapon swung as the hammer, nothing in the hand; every walker has them, never given away
 	End,        ///< the end of the known things
 };
 
@@ -141,6 +142,7 @@ constexpr std::array<uint16_t, WALKER_ITEM_SLOTS> WalkerStartItems()
 	items[static_cast<size_t>(WalkerItem::CampingTent)] = 1;
 	items[static_cast<size_t>(WalkerItem::FishingRod)] = 1;
 	items[static_cast<size_t>(WalkerItem::ShortRod)] = 1;
+	items[static_cast<size_t>(WalkerItem::Fists)] = 1;
 	return items;
 }
 

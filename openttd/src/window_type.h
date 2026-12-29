@@ -375,6 +375,12 @@ enum class WindowClass : uint16_t {
 	WalkerMeet,
 
 	/**
+	 * The referee of a duel over: its result and every hit (walker_duel_gui.cpp); %Window numbers:
+	 *   - 0 = #WalkerDuelLogWidgets
+	 */
+	WalkerDuelLog,
+
+	/**
 	 * The Houba coin: what it is and the QR code of its drawing (houba_coin_gui.cpp); %Window numbers:
 	 *   - 0 = #HoubaCoinWidgets
 	 */

@@ -2423,6 +2423,17 @@ STR_WALKER_GESTURE_ON                                           :[making it]
 STR_WALKER_GIVE_TO                                              :Give to {RAW_STRING}:
 STR_WALKER_GIVE                                                 :[give ×{NUM}]
 STR_WALKER_GIVEN_TO_YOU                                         :{RAW_STRING} gave you: {STRING} ×{NUM}
+STR_WALKER_DUEL_END_FALL                                        :Knocked down
+STR_WALKER_DUEL_LOG_CAPTION                                     :Referee: {RAW_STRING} vs {RAW_STRING}
+STR_WALKER_DUEL_LOG_WINNER                                      :{GREEN}Winner: {RAW_STRING}{BLACK} (the duel took {RAW_STRING})
+STR_WALKER_DUEL_LOG_DRAW                                        :{YELLOW}A draw{BLACK} (the duel took {RAW_STRING})
+STR_WALKER_DUEL_LOG_NO_STAKE                                    :No stake: fought for nothing
+STR_WALKER_DUEL_LOG_STAKE                                       :Stake: {NUM} HOUBA each; the winner gets {NUM} HOUBA (90 %, 10 % fees)
+STR_WALKER_DUEL_LOG_STAKE_BACK                                  :Stake: {NUM} HOUBA each, back to both
+STR_WALKER_DUEL_LOG_HIT                                         :{RAW_STRING}  {RAW_STRING} hit {RAW_STRING}: {STRING} -{NUM} health (left {NUM})
+STR_WALKER_DUEL_LOG_NO_HITS                                     :No hit
+STR_WALKER_DUEL_END_TIME                                        :The time of the duel is up (15 minutes): more health wins
+STR_WALKER_DUEL_END_AWAY                                        :Away too long (60 seconds off the game or out of the pub)
 STR_WALKER_MEET_SHARING_ON                                      :Track sharing switched on
 STR_PLAYER_FIGURE_COLLEGE_GIRL                                  :College Girl
 STR_PLAYER_FIGURE_WANDERER                                      :Wanderer
@@ -2439,7 +2450,7 @@ STR_WALKER_MEET_HANDSHAKE_THEIRS                                :{GREEN}Shake ha
 STR_WALKER_MEET_HANDSHAKE_TOOLTIP                               :Both shake hands: your companies share their tracks
 STR_WALKER_MEET_DUEL                                            :Fight
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Fight
-STR_WALKER_MEET_DUEL_TOOLTIP                                    :Both choose to fight: you may hit each other till one falls
+STR_WALKER_MEET_DUEL_TOOLTIP                                    :Both choose to fight: you may hit each other till one falls, with any weapon, the fists too. Rules: none else may hit you or be hit by you; no healing (food, beer, the nurse) and no cheats. Who goes off the game, or out of the pub the duel began in, has 60 seconds to come back, then has lost. A duel lasts 15 minutes at most: then the one of more health wins, the same health is a draw
 STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP                          :The server's admin forbade fights (in the Server admin window: Fights)
 STR_WALKER_MEET_CANCEL                                          :Nothing
 STR_WALKER_MEET_CANCEL_TOOLTIP                                  :Closes the offer for the other player too
@@ -2524,6 +2535,7 @@ STR_WALKER_ITEM_PERCH                                           :Big green perch
 STR_WALKER_ITEM_DISCUS                                          :Discus
 STR_WALKER_ITEM_GOLDFISH                                        :Fancy goldfish
 STR_WALKER_ITEM_SHORT_ROD                                       :Short fishing rod
+STR_WALKER_ITEM_FISTS                                           :Fists
 STR_ERROR_WALKER_CAN_T_BUY                                      :{WHITE}Can't buy it...
 STR_ERROR_WALKER_CAN_T_USE                                      :{WHITE}Can't use it...
 STR_ERROR_WALKER_NOT_SOLD_HERE                                  :{WHITE}It is not sold here
@@ -2531,6 +2543,8 @@ STR_ERROR_WALKER_HAS_THIS_DOG                                   :{WHITE}This one
 STR_ERROR_WALKER_CARRIES_TOO_MANY                               :{WHITE}No more can be carried
 STR_ERROR_WALKER_CANNOT_USE                                     :{WHITE}It can't be used (yet)
 STR_ERROR_WALKER_HAS_NONE                                       :{WHITE}You have none
+STR_ERROR_WALKER_NO_HEAL_IN_DUEL                                :{WHITE}No healing in a duel
+STR_ERROR_WALKER_NO_CHEAT_IN_DUEL                               :{WHITE}No cheats in a duel
 STR_ERROR_WALKER_CAN_T_PLANT                                    :{WHITE}Can't plant...
 STR_ERROR_WALKER_CAN_T_HARVEST                                  :{WHITE}Can't harvest...
 STR_ERROR_WALKER_CAN_T_FEED                                     :{WHITE}Can't feed it...

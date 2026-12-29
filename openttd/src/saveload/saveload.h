@@ -449,6 +449,7 @@ enum class SaveLoadVersion : uint16_t {
 	WalkerFigure, ///< Saveload version: 393\n The figure a player's walker is seen as (PlayerWalker::walker_figure).
 	PubOneInterior, ///< Saveload version: 394\n One interior for all the pubs, or each its own (economy.pub_one_interior).
 	ServerNight, ///< Saveload version: 395\n The night of a network game, the server's administrator's (economy.server_night, economy.server_night_light).
+	WalkerFists, ///< Saveload version: 396\n The bare fists, a weapon every walker has (WalkerItem::Fists).
 
 	MaxVersion, ///< Highest possible saveload version.
 };

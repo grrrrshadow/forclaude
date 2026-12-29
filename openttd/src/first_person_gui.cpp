@@ -361,6 +361,8 @@ static const FirstPersonWeapon _first_person_weapons[] = {
 	{WalkerItem::MineHammer, "kladivo_minove", WeaponUse::Swing, 2.0, 6},
 	{WalkerItem::FishingRod, "prut_bambus", WeaponUse::Rod, 0, 0},
 	{WalkerItem::ShortRod, "prut_kratky", WeaponUse::Rod, 0, 0},
+	/* Nothing in the hand (no thing of the indices): the punch is the swing, short (the player, 29. 12.: "udělej pěsti"). */
+	{WalkerItem::Fists, "", WeaponUse::Swing, 1.4, 1},
 };
 /** A fishing rod bent as a fish bites: its figure's name and this (objekty/nase: prut_bambus_ohnuty, prut_kratky_ohnuty); and the hook with its worm. */
 static constexpr std::string_view FIRST_PERSON_ROD_BENT = "_ohnuty";

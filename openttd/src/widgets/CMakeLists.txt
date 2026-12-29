@@ -9,6 +9,7 @@ add_files(
     first_person_widget.h
     walker_inventory_widget.h
     walker_meet_widget.h
+    walker_duel_widget.h
     houba_coin_widget.h
     cheat_widget.h
     company_widget.h

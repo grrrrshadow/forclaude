@@ -71,6 +71,8 @@ std::string RigWalkerInventoryScroll(int pos);
 #include "three_d.h"
 #include "safeguards.h"
 
+std::string RigWalkerDuelLog(); // walker_duel_gui.cpp
+
 std::string DescribeChurchNurses();
 void RigFirstPersonFace(double degrees);
 void RigFirstPersonPut(double x, double y);
@@ -472,6 +474,21 @@ bool ConMpTest(std::span<std::string_view> argv)
 		}
 		const Vehicle *mine = RigRiding();
 		Say("mptest: jezdci ja {}{}", mine != nullptr ? fmt::format("{}", mine->index.base()) : std::string("-"), list);
+		return true;
+	}
+	if (what == "rozhodci") {
+		/* "mptest rozhodci": the referee's window of the last duel, as it shows (walker_duel_gui.cpp), "|" for its lines. */
+		std::string log = RigWalkerDuelLog();
+		std::replace(log.begin(), log.end(), '\n', '|');
+		Say("mptest: rozhodci {}", log.empty() ? std::string("zadne okno") : log);
+		return true;
+	}
+	if (what == "jez") {
+		/* "mptest jez <cislo veci>": uses (eats, drinks) a thing of the inventory (UseWalkerItem), says whether it would go. */
+		const auto item = number(2);
+		if (!item.has_value()) return false;
+		const CommandCost test = Command<Commands::UseWalkerItem>::Do({}, static_cast<WalkerItem>(*item));
+		Say("mptest: jez {} zkouska {} chyba {}", *item, test.Succeeded() ? "ano" : "ne", test.Succeeded() ? std::string() : GetString(test.GetErrorMessage()));
 		return true;
 	}
 	if (what == "inventar") {

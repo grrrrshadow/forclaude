@@ -11,6 +11,7 @@
 
 #include "stdafx.h"
 #include "walker_cmd.h"
+#include "walker_duel.h"
 #include "command_func.h"
 #include "company_base.h"
 #include "company_func.h"
@@ -84,6 +85,7 @@ static const WalkerItemSpec _walker_items[] = {
 	{STR_WALKER_ITEM_DISCUS, 0, 0, WalkerItemKind::Thing},
 	{STR_WALKER_ITEM_GOLDFISH, 0, 0, WalkerItemKind::Thing},
 	{STR_WALKER_ITEM_SHORT_ROD, 0, 0, WalkerItemKind::Weapon},
+	{STR_WALKER_ITEM_FISTS, 0, 0, WalkerItemKind::Weapon},
 };
 static_assert(std::size(_walker_items) == to_underlying(WalkerItem::End));
 
@@ -210,6 +212,7 @@ CommandCost CmdUseWalkerItem(DoCommandFlags flags, WalkerItem item)
 	if (c == nullptr || w == nullptr) return CMD_ERROR;
 	const WalkerItemSpec &spec = GetWalkerItemSpec(item);
 	if (spec.heal == 0) return CommandCost(STR_ERROR_WALKER_CANNOT_USE);
+	if (WalkerDueling(w->client)) return CommandCost(STR_ERROR_WALKER_NO_HEAL_IN_DUEL);
 	if (w->walker_items[to_underlying(item)] == 0) return CommandCost(STR_ERROR_WALKER_HAS_NONE);
 	if (flags.Test(DoCommandFlag::Execute)) {
 		w->walker_items[to_underlying(item)]--;
@@ -320,6 +323,12 @@ bool WalkersInDuel(ClientID x, ClientID y)
 	return FindWalkerMeeting(x, y, true) != nullptr;
 }
 
+/** Whether a player fights a duel now (with anybody): no healing, no cheats, none else hits it (CmdHitPlayer()). */
+bool WalkerDueling(ClientID client)
+{
+	return client != ClientID::Invalid && std::ranges::any_of(_walker_meetings, [&](const WalkerMeeting &m) { return m.duel && (m.a == client || m.b == client); });
+}
+
 /** A company gone: its KOTS forgotten, both ways (ChangeOwnershipOfCompanyItems()). */
 void WalkerKotsCompanyGone(CompanyID company)
 {
@@ -423,6 +432,7 @@ CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name)
 uint PlayerHitDamage(WalkerItem weapon)
 {
 	switch (weapon) {
+		case WalkerItem::Fists: return 5;
 		case WalkerItem::Hammer: return 10;
 		case WalkerItem::Sword: return 15;
 		case WalkerItem::TwoHandedSword: return 20;
@@ -441,7 +451,7 @@ uint PlayerHitDamage(WalkerItem weapon)
 double PlayerHitReachM(WalkerItem weapon)
 {
 	switch (weapon) {
-		case WalkerItem::Hammer: case WalkerItem::Sword: case WalkerItem::TwoHandedSword:
+		case WalkerItem::Fists: case WalkerItem::Hammer: case WalkerItem::Sword: case WalkerItem::TwoHandedSword:
 		case WalkerItem::WarHammer: case WalkerItem::Pitchfork: case WalkerItem::MineHammer: return 6.0;
 		case WalkerItem::Bow: case WalkerItem::Crossbow: return 250.0;
 		case WalkerItem::MachineGun: return 300.0;
@@ -471,10 +481,17 @@ CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapo
 	if (w == nullptr || weapon >= WalkerItem::End || w->walker_health == 0 || w->walker_items[to_underlying(weapon)] == 0) return CMD_ERROR;
 	const uint damage = PlayerHitDamage(weapon) * std::min<uint>(share, 100) / 100;
 	if (damage == 0 || to == CurrentCommandClient() || to == ClientID::Invalid) return CMD_ERROR;
+	/* A duel is the two's (the player, 29. 12.: "do souboje ... nemuže zasáhnout třeti osoba"): none else hits them, they none else. */
+	if ((WalkerDueling(CurrentCommandClient()) || WalkerDueling(to)) && !WalkersInDuel(CurrentCommandClient(), to)) return CMD_ERROR;
 	if (flags.Test(DoCommandFlag::Execute)) {
 		if (PlayerWalker *t = WalkerOfClient(to); t != nullptr) {
 			const bool alive = t->walker_health > 0;
+			const uint before = t->walker_health;
 			t->walker_health = static_cast<uint8_t>(t->walker_health > damage ? t->walker_health - damage : 0);
+			const ClientID me = CurrentCommandClient();
+			if (WalkersInDuel(me, to)) WalkerDuelHitLogged(me, to, weapon, before - t->walker_health, t->walker_health);
+			/* Fallen in a duel: the referee's result, the hitter won. */
+			if (alive && t->walker_health == 0 && WalkersInDuel(me, to)) WalkerDuelOver(me, to, me, STR_WALKER_DUEL_END_FALL);
 			/* Killed: counted for the killer's company against the killed one's, not one's own (KOTS). */
 			if (alive && t->walker_health == 0 && w->company != t->company && w->company < MAX_COMPANIES && t->company < MAX_COMPANIES) {
 				uint16_t &n = _walker_kots[w->company.base()].killed[t->company.base()];
@@ -537,7 +554,7 @@ CommandCost CmdGiveWalkerItem(DoCommandFlags flags, uint32_t other, WalkerItem i
 {
 	const ClientID me = CurrentCommandClient(), them = static_cast<ClientID>(other);
 	PlayerWalker *w = CommandWalker(), *t = WalkerOfClient(them);
-	if (w == nullptr || t == nullptr || me == them || item >= WalkerItem::End || count == 0) return CMD_ERROR;
+	if (w == nullptr || t == nullptr || me == them || item >= WalkerItem::End || item == WalkerItem::Fists || count == 0) return CMD_ERROR;
 	if (w->walker_health == 0 || t->walker_health == 0) return CMD_ERROR;
 	uint16_t &mine = w->walker_items[to_underlying(item)];
 	uint16_t &theirs = t->walker_items[to_underlying(item)];
@@ -617,7 +634,10 @@ CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
 			if (it->choice_a != it->choice_b) break;
 			_walker_meetings.erase(it);
 			if (choice == WALKER_MEET_DUEL) {
-				if (!WalkersInDuel(a, b)) _walker_meetings.push_back({a, b, WALKER_MEET_DUEL, WALKER_MEET_DUEL, true});
+				if (!WalkersInDuel(a, b)) {
+					_walker_meetings.push_back({a, b, WALKER_MEET_DUEL, WALKER_MEET_DUEL, true});
+					WalkerDuelBegun(a, b);
+				}
 			} else {
 				/* Both hold their right hands out (FirstPersonHandshake()): this computer's player, if one of them. */
 				extern void FirstPersonHandshake();
@@ -722,6 +742,7 @@ CommandCost CmdWalkerCheat(DoCommandFlags flags, uint16_t quiver)
 	/* A cheat of a single player game (iddqd): in a network game refused by the command itself, on every computer
 	 * the same, not only by the console of the one who asks -- a changed client could send it all the same. */
 	if (_networking && !_settings_game.economy.cheat_iddqd) return CMD_ERROR;
+	if (WalkerDueling(w->client)) return CommandCost(STR_ERROR_WALKER_NO_CHEAT_IN_DUEL);
 	if (flags.Test(DoCommandFlag::Execute)) {
 		for (uint8_t i = 0; i < to_underlying(WalkerItem::End); i++) {
 			w->walker_items[i] = WalkerCheatCount(static_cast<WalkerItem>(i), w->walker_items[i], quiver);
@@ -822,6 +843,7 @@ CommandCost CmdHealWalkerByNurse(DoCommandFlags flags, uint8_t health)
 	Company *c = Company::GetIfValid(_current_company);
 	PlayerWalker *w = CommandWalker();
 	if (c == nullptr || w == nullptr || health == 0 || !WalkerInsured(*w) || w->walker_health == 0 || w->walker_health >= WALKER_HEALTH_MAX) return CMD_ERROR;
+	if (WalkerDueling(w->client)) return CommandCost(STR_ERROR_WALKER_NO_HEAL_IN_DUEL);
 	if (flags.Test(DoCommandFlag::Execute)) {
 		w->walker_health = static_cast<uint8_t>(std::min<uint>(WALKER_HEALTH_MAX, w->walker_health + std::min(health, WALKER_NURSE_HEAL)));
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
@@ -1380,3 +1402,34 @@ static const IntervalTimer<TimerGameTick> _walker_tents_evicted({TimerGameTick::
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 	}
 });
+
+/**
+ * The server ends a duel (NetworkServerWatchDuels(); the player, 29. 12.: "kdo odejde nebo se odpojí, má 60 s na návrat,
+ * pak prohrál. souboj trvá nejvýš 15 minut, potom vyhrává ten, kdo má víc zdraví"): the duel is gone, both are told who
+ * won. Health stays as it is; nothing counted for KOTS (only a fall is).
+ * @param flags operation to perform
+ * @param a the one player of the duel
+ * @param b the other
+ * @param result WalkerDuelEnd
+ * @return nothing, or an error: no such duel
+ */
+CommandCost CmdEndWalkerDuel(DoCommandFlags flags, uint32_t a, uint32_t b, uint8_t result)
+{
+	const ClientID ca = static_cast<ClientID>(a), cb = static_cast<ClientID>(b);
+	if (result >= WALKER_DUEL_END_COUNT || !WalkersInDuel(ca, cb)) return CMD_ERROR;
+	if (flags.Test(DoCommandFlag::Execute)) {
+		std::erase_if(_walker_meetings, [&](const WalkerMeeting &m) { return m.duel && ((m.a == ca && m.b == cb) || (m.a == cb && m.b == ca)); });
+		const PlayerWalker *wa = WalkerOfClient(ca), *wb = WalkerOfClient(cb);
+		const uint ha = wa != nullptr ? wa->walker_health : 0, hb = wb != nullptr ? wb->walker_health : 0;
+		ClientID winner = ClientID::Invalid;
+		if (result == WALKER_DUEL_END_A_AWAY) winner = cb;
+		if (result == WALKER_DUEL_END_B_AWAY) winner = ca;
+		if (result == WALKER_DUEL_END_TIME && ha != hb) winner = ha > hb ? ca : cb;
+		/* The referee's window to both (walker_duel_gui.cpp). */
+		WalkerDuelOver(ca, cb, winner, result == WALKER_DUEL_END_TIME ? STR_WALKER_DUEL_END_TIME : STR_WALKER_DUEL_END_AWAY);
+		Debug(misc, 1, "Duel of clients #{} and #{} ended ({}): winner #{}", a, b, result, to_underlying(winner));
+		InvalidateWindowData(WindowClass::FirstPerson, 0);
+		InvalidateWindowData(WindowClass::WalkerInventory, 0);
+	}
+	return CommandCost();
+}

@@ -583,6 +583,8 @@ add_files(
     walker_inventory.h
     walker_inventory_gui.cpp
     walker_meet_gui.cpp
+    walker_duel.h
+    walker_duel_gui.cpp
     houba_coin.cpp
     houba_coin.h
     houba_coin_gui.cpp

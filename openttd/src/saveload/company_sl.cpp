@@ -633,6 +633,8 @@ struct PLYRChunkHandler : ChunkHandler {
 					n = std::max<uint16_t>(n, 1);
 				}
 			}
+			/* A game from before the fists: its walker has them as a new one (WalkerStartItems()). */
+			if (IsSavegameVersionBefore(SaveLoadVersion::WalkerFists)) c->walker_items[to_underlying(WalkerItem::Fists)] = 1;
 		}
 	}
 

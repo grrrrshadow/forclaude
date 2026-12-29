@@ -43,12 +43,27 @@ CommandCost CmdLeaveGrave(DoCommandFlags flags, int32_t x, int32_t y);
 CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice);
 CommandCost CmdGiveWalkerItem(DoCommandFlags flags, uint32_t other, WalkerItem item, uint16_t count);
 CommandCost CmdSetWalkerFigure(DoCommandFlags flags, uint8_t figure);
+CommandCost CmdEndWalkerDuel(DoCommandFlags flags, uint32_t a, uint32_t b, uint8_t result);
+bool WalkerDueling(ClientID client);
 uint PlayerHitDamage(WalkerItem weapon);
 double PlayerHitReachM(WalkerItem weapon);
 void HurtLocalSpectator(uint damage);
 
 /** How often a client may hit another player at most, milliseconds (the server drops faster ones). */
 static constexpr uint64_t NETWORK_HIT_MS = 150;
+
+/* The rules of a duel (the player, 29. 12.: the pub is the ring, "vypni cheaty po dobu souboje"): kept by the server
+ * outside the state of the game (NetworkServerWatchDuels()), ended by it with CmdEndWalkerDuel(). */
+static constexpr uint64_t WALKER_DUEL_AWAY_MS = 60 * 1000;      ///< away so long (gone from the game, or out of the pub it began in) the other wins
+static constexpr uint64_t WALKER_DUEL_LONGEST_MS = 15 * 60 * 1000; ///< a duel so long at most: then the one of more health wins, the same a draw
+
+/** How a duel ended (CmdEndWalkerDuel()). */
+enum WalkerDuelEnd : uint8_t {
+	WALKER_DUEL_END_A_AWAY = 0, ///< a was away too long: b wins
+	WALKER_DUEL_END_B_AWAY = 1, ///< b was away too long: a wins
+	WALKER_DUEL_END_TIME = 2,   ///< the time up: the one of more health wins, the same health a draw
+	WALKER_DUEL_END_COUNT,
+};
 
 /** The setting of fights between the players (economy.walker_combat). */
 enum WalkerCombat : uint8_t {
@@ -87,6 +102,7 @@ DEF_CMD_TRAIT(Commands::LeaveGrave, CmdLeaveGrave, {}, CommandType::OtherManagem
 DEF_CMD_TRAIT(Commands::WalkerMeet, CmdWalkerMeet, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::GiveWalkerItem, CmdGiveWalkerItem, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::SetWalkerFigure, CmdSetWalkerFigure, {}, CommandType::OtherManagement)
+DEF_CMD_TRAIT(Commands::EndWalkerDuel, CmdEndWalkerDuel, CommandFlags({CommandFlag::Server, CommandFlag::Spectator}), CommandType::OtherManagement)
 
 /** How near another player's walker must be to give it a thing, metres (the server checks it, network_server.cpp). */
 static constexpr double WALKER_GIVE_REACH_M = 3.0;

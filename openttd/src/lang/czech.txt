@@ -2531,6 +2531,17 @@ STR_WALKER_GESTURE_ON                                           :[právě]
 STR_WALKER_GIVE_TO                                              :Dát hráči {STRING}:
 STR_WALKER_GIVE                                                 :[dát ×{NUM}]
 STR_WALKER_GIVEN_TO_YOU                                         :{STRING} ti dal: {STRING} ×{NUM}
+STR_WALKER_DUEL_END_FALL                                        :Padl k zemi
+STR_WALKER_DUEL_LOG_CAPTION                                     :Rozhodčí: {STRING} proti {STRING}
+STR_WALKER_DUEL_LOG_WINNER                                      :{GREEN}Vítěz: {STRING}{BLACK} (souboj trval {STRING})
+STR_WALKER_DUEL_LOG_DRAW                                        :{YELLOW}Remíza{BLACK} (souboj trval {STRING})
+STR_WALKER_DUEL_LOG_NO_STAKE                                    :Bez sázky: souboj za nic
+STR_WALKER_DUEL_LOG_STAKE                                       :Sázka: {NUM} HOUBA od každého; vítěz dostane {NUM} HOUBA (90 %, 10 % poplatek)
+STR_WALKER_DUEL_LOG_STAKE_BACK                                  :Sázka: {NUM} HOUBA od každého, vrací se oběma
+STR_WALKER_DUEL_LOG_HIT                                         :{STRING}  {STRING} udeřil {STRING}: {STRING} -{NUM} zdraví (zbývá {NUM})
+STR_WALKER_DUEL_LOG_NO_HITS                                     :Žádný zásah
+STR_WALKER_DUEL_END_TIME                                        :Čas souboje vypršel (15 minut): vyhrává víc zdraví
+STR_WALKER_DUEL_END_AWAY                                        :Příliš dlouho pryč (60 sekund mimo hru nebo mimo hospodu)
 STR_WALKER_MEET_SHARING_ON                                      :Sdílení kolejí zapnuto
 STR_PLAYER_FIGURE_COLLEGE_GIRL                                  :College Girl
 STR_PLAYER_FIGURE_WANDERER                                      :Poutník
@@ -2547,7 +2558,7 @@ STR_WALKER_MEET_HANDSHAKE_THEIRS                                :{GREEN}Podat ru
 STR_WALKER_MEET_HANDSHAKE_TOOLTIP                               :Oba podáte ruku: vaše firmy budou sdílet koleje
 STR_WALKER_MEET_DUEL                                            :Souboj
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Souboj
-STR_WALKER_MEET_DUEL_TOOLTIP                                    :Oba zvolíte souboj: můžete se mlátit, dokud jeden nepadne
+STR_WALKER_MEET_DUEL_TOOLTIP                                    :Oba zvolíte souboj: můžete se mlátit, dokud jeden nepadne, jakoukoli zbraní, i pěstmi. Pravidla: nikdo třetí do souboje nezasáhne a vy nezasáhnete nikoho jiného; žádné léčení (jídlo, pivo, sestřička) ani cheaty. Kdo se odpojí nebo odejde z hospody, kde souboj začal, má 60 sekund na návrat, pak prohrál. Souboj trvá nejvýš 15 minut, potom vyhrává ten, kdo má víc zdraví, stejné zdraví je remíza
 STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP                          :Souboje zakázal admin serveru (v okně Admin serveru: Souboje)
 STR_WALKER_MEET_CANCEL                                          :Nic
 STR_WALKER_MEET_CANCEL_TOOLTIP                                  :Zavře nabídku i druhému hráči
@@ -2632,6 +2643,7 @@ STR_WALKER_ITEM_PERCH                                           :Velký zelený 
 STR_WALKER_ITEM_DISCUS                                          :Terčovec
 STR_WALKER_ITEM_GOLDFISH                                        :Závojnatka
 STR_WALKER_ITEM_SHORT_ROD                                       :Krátký prut
+STR_WALKER_ITEM_FISTS                                           :Pěsti
 STR_ERROR_WALKER_CAN_T_BUY                                      :{WHITE}Nelze koupit...
 STR_ERROR_WALKER_CAN_T_USE                                      :{WHITE}Nelze použít...
 STR_ERROR_WALKER_NOT_SOLD_HERE                                  :{WHITE}Tady se to neprodává
@@ -2639,6 +2651,8 @@ STR_ERROR_WALKER_HAS_THIS_DOG                                   :{WHITE}Tenhle u
 STR_ERROR_WALKER_CARRIES_TOO_MANY                               :{WHITE}Víc už neuneseš
 STR_ERROR_WALKER_CANNOT_USE                                     :{WHITE}To se (zatím) použít nedá
 STR_ERROR_WALKER_HAS_NONE                                       :{WHITE}Nic takového nemáš
+STR_ERROR_WALKER_NO_HEAL_IN_DUEL                                :{WHITE}V souboji se léčit nejde
+STR_ERROR_WALKER_NO_CHEAT_IN_DUEL                               :{WHITE}V souboji cheaty nejdou
 STR_ERROR_WALKER_CAN_T_PLANT                                    :{WHITE}Nelze zasadit...
 STR_ERROR_WALKER_CAN_T_HARVEST                                  :{WHITE}Nelze sklidit...
 STR_ERROR_WALKER_CAN_T_FEED                                     :{WHITE}Nelze nakrmit...
