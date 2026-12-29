@@ -20831,7 +20831,9 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		const std::array<double, 3> cab = CabEyeOf(m).value_or(std::array<double, 3>{m.cab[0], m.cab[1], m.cab[2]});
 		/* At its back end: the eye mirrored through the model's middle (a locomotive of two cabs alike, the Sergej). */
 		const double mirror = rear ? -1.0 : 1.0;
-		const double kx = mirror * (cab[0] + go * std::cos(ta)), ky = mirror * (cab[1] - go * std::sin(ta));
+		/* The passenger's seat (CabViewCamera::passenger): the driver's mirrored side to side. */
+		const double side = camera.passenger ? -1.0 : 1.0;
+		const double kx = mirror * (cab[0] + go * std::cos(ta)), ky = mirror * (side * cab[1] - go * std::sin(ta));
 		const double cx = kx * std::cos(ta) - ky * std::sin(ta), cy = kx * std::sin(ta) + ky * std::cos(ta);
 		/* Up a slope the cab tipped with the model about its middle (CabDrawFigureModel(): its front up, as steep as the
 		 * ground from the eyes, 19 degrees up a level), the eye in it: in metres along it and up. */

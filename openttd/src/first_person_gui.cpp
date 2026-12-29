@@ -1039,6 +1039,14 @@ struct FirstPersonWindow : Window {
 	 * is the company's (else the walker rides along), E again gets out beside it.
 	 */
 	VehicleID riding = VehicleID::Invalid(); ///< the vehicle the walker is in, Invalid on foot
+	/**
+	 * In it beside another player who drives (the player, 29. 12.: "sedime oba za volantem. řídí první kdo nastoupil. druhý
+	 * neřídí, druhýho dej na místo spolujezdce", "ne už teď ten druhy nemohl řidit, jen hi posaď vedle řidiče"): got in
+	 * where another player sat already, its eye on the passenger's seat (the driving as it was); the driver out, back
+	 * on the driver's.
+	 */
+	bool passenger = false;
+	std::chrono::steady_clock::time_point got_in{}; ///< when it got in: two getting in at once, the higher client the passenger
 	CabArrows arrows{};                      ///< the arrows driving it
 	mutable SimtrainsCabSeat seat{};         ///< a train of MSTS: the player at its desk, as in the cab view (simtrains_cab.h)
 	CabLook cab_look{};                      ///< the head turned in it with the right button, as in the cab view
@@ -1522,10 +1530,25 @@ struct FirstPersonWindow : Window {
 		return best;
 	}
 
+	/** Another player in this vehicle (its front), as the network tells where the players are; the lowest client of them, Invalid none. */
+	static ClientID OtherRiderOf(const Vehicle *v)
+	{
+		if (v == nullptr || !_networking) return ClientID::Invalid;
+		ClientID lowest = ClientID::Invalid;
+		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+			uint32_t vid;
+			if (!NetworkRemoteWalkerRiding(rw, vid) || vid != v->First()->index.base()) continue;
+			if (lowest == ClientID::Invalid || rw.client_id < lowest) lowest = rw.client_id;
+		}
+		return lowest;
+	}
+
 	/** Into a vehicle: the picture from its cab from now on, the weapon away. */
 	void GetIn(const Vehicle *v)
 	{
 		this->riding = v->index;
+		this->passenger = OtherRiderOf(v) != ClientID::Invalid;
+		this->got_in = std::chrono::steady_clock::now();
 		this->aboard = VehicleID::Invalid();
 		this->walker.swimming = false;
 		this->walk_on = 0;
@@ -1552,6 +1575,7 @@ struct FirstPersonWindow : Window {
 		this->riding = VehicleID::Invalid();
 		this->arrows = {};
 		this->camera = {};
+		this->passenger = false;
 		if (v != nullptr) {
 			CabLetGo(v);
 			/* A boat: the walker stays on board by its wheel, not in the water (StandOnBoard()). */
@@ -1893,6 +1917,15 @@ struct FirstPersonWindow : Window {
 		this->SeeBlasts();
 		this->TellOthers(rv != nullptr);
 		if (rv != nullptr) {
+			/* Which seat: two got in at once (within 2 s), the higher client the passenger's; the driver out, the driver's. */
+			const ClientID other = OtherRiderOf(rv);
+			if (this->passenger && other == ClientID::Invalid) {
+				this->passenger = false;
+			} else if (!this->passenger && other != ClientID::Invalid && other < OwnClientID() && std::chrono::steady_clock::now() - this->got_in < std::chrono::seconds(2)) {
+				this->passenger = true;
+			}
+		}
+		if (rv != nullptr) {
 			this->walker.x = rv->x_pos;
 			this->walker.y = rv->y_pos;
 			const bool route = this->arrows.route;
@@ -2231,6 +2264,7 @@ struct FirstPersonWindow : Window {
 		eye.heading = std::remainder(eye.heading + this->look_ahead_heading, 2 * M_PI);
 		eye.pitch = std::clamp(eye.pitch + this->look_ahead_pitch, -FIRST_PERSON_PITCH_MAX, FIRST_PERSON_PITCH_MAX);
 		/* In a train of MSTS with its cab: the eye where the cab has it, its desk over the view (as the cab view's). */
+		this->camera.passenger = rv != nullptr && this->passenger;
 		if (rv != nullptr) {
 			this->seat.Prepare(rv, this->camera);
 		} else {

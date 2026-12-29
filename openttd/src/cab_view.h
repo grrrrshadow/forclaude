@@ -70,6 +70,11 @@ struct CabViewCamera {
 	 */
 	bool rear = false;
 	/**
+	 * The passenger's seat beside the driver (the player, 29. 12.: "sedime oba za volantem. řídí první kdo nastoupil. druhý
+	 * neřídí, druhýho dej na místo spolujezdce"): the eye of the model's cab mirrored across its middle, side to side.
+	 */
+	bool passenger = false;
+	/**
 	 * Over the roof (CabCamera::Roof): how much farther behind the vehicle the eye is than it starts, metres -- the
 	 * wheel of the mouse (the player, 17. 11.: "the camera over the roof, scroll up and down to bring it nearer or
 	 * farther"); so much higher with it.
