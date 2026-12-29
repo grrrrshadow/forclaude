@@ -5294,6 +5294,1013 @@
   "poznamka": "součást bloku 125 (pila v tropech: hala, kmeny, prkna, jeřáb)"
  },
  {
+  "jmeno": "pivovar_00",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2027
+  ],
+  "podklad": "pv_dvur_beton",
+  "blok": [
+   3,
+   4
+  ],
+  "dily": [
+   {
+    "dil": "pv_budova_cihlova",
+    "poloha": [
+     8.0,
+     7.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_komin_cihlovy",
+    "poloha": [
+     16.4,
+     2.6,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_silo",
+    "poloha": [
+     24.6,
+     7.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_kotelna",
+    "poloha": [
+     37.0,
+     6.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_nadrz_mala",
+    "poloha": [
+     5.2,
+     19.2,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_nadrz_mala",
+    "poloha": [
+     13.0,
+     19.2,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_nadrz_mala",
+    "poloha": [
+     5.2,
+     26.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_nadrz_mala",
+    "poloha": [
+     13.0,
+     26.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_potrubi",
+    "poloha": [
+     26.0,
+     16.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_hala_sedlova",
+    "poloha": [
+     37.0,
+     22.6,
+     0.0
+    ],
+    "otoceni": 90,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_kancelare",
+    "poloha": [
+     8.0,
+     37.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "pv_hala_mala",
+    "poloha": [
+     37.6,
+     37.6,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "dil": "paleta_pytle",
+    "poloha": [
+     22.0,
+     18.8,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "barva_casti": {
+     "pytle": "D8C8A0"
+    },
+    "poznamka": "pytle sladu u sladovny"
+   },
+   {
+    "dil": "paleta_pytle",
+    "poloha": [
+     23.4,
+     18.8,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "barva_casti": {
+     "pytle": "D8C8A0"
+    },
+    "poznamka": "pytle sladu u sladovny"
+   },
+   {
+    "dil": "paleta_pytle",
+    "poloha": [
+     24.8,
+     18.8,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "barva_casti": {
+     "pytle": "D8C8A0"
+    },
+    "poznamka": "pytle sladu u sladovny"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     19.6,
+     35.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     19.6,
+     35.4,
+     0.944
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta sudů, druhá vrstva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     21.1,
+     35.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     21.1,
+     35.4,
+     0.944
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta sudů, druhá vrstva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     22.6,
+     35.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     22.6,
+     35.4,
+     0.944
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta sudů, druhá vrstva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     24.1,
+     35.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     25.6,
+     35.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     27.1,
+     35.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     19.6,
+     37.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     21.1,
+     37.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     22.6,
+     37.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     24.1,
+     37.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     25.6,
+     37.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     27.1,
+     37.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     19.6,
+     38.6,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva na zemi areálu"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     21.1,
+     38.6,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva na zemi areálu"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     22.6,
+     38.6,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva na zemi areálu"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     24.1,
+     38.6,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva na zemi areálu"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     25.6,
+     38.6,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva na zemi areálu"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     27.1,
+     38.6,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva na zemi areálu"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     19.6,
+     33.8,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva na zemi areálu"
+   },
+   {
+    "dil": "paleta_sudy",
+    "poloha": [
+     21.1,
+     33.8,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "sada": "naklady",
+    "poznamka": "paleta dřevěných sudů piva na zemi areálu"
+   }
+  ],
+  "doplnky": [
+   {
+    "jmeno": "sud_99914b93",
+    "poloha": [
+     28.6,
+     39.3,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "sud_99914b93",
+    "poloha": [
+     29.3,
+     39.4,
+     0.0
+    ],
+    "otoceni": 40,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "sud_99914b93",
+    "poloha": [
+     28.95,
+     40.0,
+     0.0
+    ],
+    "otoceni": 75,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "sud_99914b93",
+    "poloha": [
+     18.3,
+     35.4,
+     0.0
+    ],
+    "otoceni": 10,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "sud_99914b93",
+    "poloha": [
+     18.3,
+     36.1,
+     0.0
+    ],
+    "otoceni": 60,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "sud_99914b93",
+    "poloha": [
+     18.3,
+     37.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "sud_99914b93",
+    "poloha": [
+     31.2,
+     22.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "sud_99914b93",
+    "poloha": [
+     31.2,
+     22.7,
+     0.0
+    ],
+    "otoceni": 30,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "sud_99914b93",
+    "poloha": [
+     31.2,
+     23.4,
+     0.0
+    ],
+    "otoceni": 90,
+    "meritko": 1.0
+   }
+  ],
+  "vozidla": [
+   {
+    "zaznam": "special_vzv",
+    "objekt": "special_vzv",
+    "sada_objektu": "special",
+    "bez_posadky": true,
+    "meritko": 1.0,
+    "poloha": [
+     30.4,
+     36.2,
+     0.0
+    ],
+    "otoceni": 180,
+    "poznamka": "vysokozdvižný vozík Specialu 3D stojí prázdný v areálu vidlemi k paletám sudů (hráč 29. 12.: „vozik do arealu k sudum ne na parkoviště“)"
+   },
+   {
+    "zaznam": "nt_t138",
+    "objekt": "nt_t138",
+    "sada_objektu": "nakladaky_tatra",
+    "bez_posadky": true,
+    "sada": [
+     "kabina 138",
+     "mrizka 138 puvodni",
+     "nastavba valnik"
+    ],
+    "poloha": [
+     13.0,
+     51.8,
+     0.0
+    ],
+    "otoceni": 0,
+    "poznamka": "Tatra 138 valník (přestavba valník, bez ruky) na parkovišti, prázdná (hráč 29. 12.: „jo tatru nech prazdnou“); balíček Nakladaky_Tatra_3D"
+   },
+   {
+    "zaznam": "ml_mercedes",
+    "objekt": "ml_mercedes",
+    "sada_objektu": "mercedes_lambo",
+    "bez_posadky": true,
+    "sada": [
+     "mercedes telo"
+    ],
+    "poloha": [
+     31.0,
+     51.8,
+     0.0
+    ],
+    "otoceni": 0,
+    "poznamka": "Mercedes W126 na parkovišti (balíček Mercedes_Lambo_3D; bez něj tu není)"
+   }
+  ],
+  "havel": {
+   "postava": "havel",
+   "dvere": [
+    {
+     "budova": "varna",
+     "poloha": [
+      14.0,
+      5.4
+     ],
+     "smer": [
+      1,
+      0
+     ],
+     "sirka": 3.6
+    },
+    {
+     "budova": "stacirna_vrata",
+     "poloha": [
+      37.0,
+      28.6
+     ],
+     "smer": [
+      0,
+      1
+     ],
+     "sirka": 4.0
+    },
+    {
+     "budova": "stacirna_dvere",
+     "poloha": [
+      33.0,
+      18.2
+     ],
+     "smer": [
+      -1,
+      0
+     ],
+     "sirka": 1.0
+    },
+    {
+     "budova": "kancelare",
+     "poloha": [
+      8.0,
+      40.4
+     ],
+     "smer": [
+      0,
+      1
+     ],
+     "sirka": 1.6
+    },
+    {
+     "budova": "sklad",
+     "poloha": [
+      40.6,
+      37.6
+     ],
+     "smer": [
+      1,
+      0
+     ],
+     "sirka": 2.6
+    }
+   ],
+   "uvnitr_s": [
+    20,
+    90
+   ],
+   "k_autu": 0.25,
+   "auto": {
+    "zaznam": "ml_mercedes",
+    "misto": [
+     31.5,
+     50.349999999999994,
+     0.0
+    ],
+    "otoceni": 270,
+    "pohyb": "kouri",
+    "doba_s": [
+     25,
+     35
+    ],
+    "poznamka": "stojí u dveří spolujezdce (vpravo vpředu), zády k autu, kouří půl minuty"
+   },
+   "pohyb_chuze": "chuze",
+   "osa_y": 31.0,
+   "cesty": {
+    "varna": [
+     [
+      14.0,
+      5.4
+     ],
+     [
+      15.5,
+      5.4
+     ],
+     [
+      17.5,
+      5.4
+     ],
+     [
+      17.5,
+      31.0
+     ]
+    ],
+    "stacirna_vrata": [
+     [
+      37.0,
+      28.6
+     ],
+     [
+      37.0,
+      30.1
+     ],
+     [
+      37.0,
+      31.0
+     ]
+    ],
+    "stacirna_dvere": [
+     [
+      33.0,
+      18.2
+     ],
+     [
+      31.5,
+      18.2
+     ],
+     [
+      30.3,
+      18.2
+     ],
+     [
+      30.3,
+      31.0
+     ]
+    ],
+    "kancelare": [
+     [
+      8.0,
+      40.4
+     ],
+     [
+      8.0,
+      41.9
+     ],
+     [
+      15.5,
+      41.9
+     ],
+     [
+      15.5,
+      31.0
+     ]
+    ],
+    "sklad": [
+     [
+      40.6,
+      37.6
+     ],
+     [
+      42.1,
+      37.6
+     ],
+     [
+      43.2,
+      37.6
+     ],
+     [
+      43.2,
+      31.0
+     ]
+    ],
+    "auto": [
+     [
+      31.5,
+      50.349999999999994
+     ],
+     [
+      33.0,
+      48.5
+     ],
+     [
+      33.0,
+      31.0
+     ]
+    ]
+   },
+   "rychlost_m_s": 1.3,
+   "poznamka": "Havel chodí po pivovaru, mizí ve dveřích, občas zajde k Mercedesu kouřit a jde zas pracovat (hráč 29. 12.)"
+  },
+  "prijima": [
+   "CT_GRAIN"
+  ],
+  "vyrabi": [
+   "CT_ALCOHOL"
+  ],
+  "poznamka": "pivovar 3 × 4 (hráč 29. 12.: „slož z dílků průmyslu nový průmysl pivovar. zatim stačí přijímat zrní … a produkovat alkohol. budovu prumyslu jen připrav , do hry to dáme s mercedesem a s havlem“): varna s komínem, sladovna (sila), kotelna, čtyři ležácké tanky, potrubní most, stáčírna, kanceláře, sklad, dvůr se sudy a vysokozdvižným vozíkem; čtvrtá řada parkoviště s prázdnou Tatrou 138 valník a Mercedesem; přijímá obilí (CT_GRAIN), vyrábí alkohol (CT_ALCOHOL); ve hře IT_BREWERY od 30. 12. (prumysl/pivovar.py)"
+ },
+ {
+  "jmeno": "pivovar_01",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2024
+  ],
+  "podklad": "pv_dvur_beton",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    0,
+    1
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar)"
+ },
+ {
+  "jmeno": "pivovar_02",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2021
+  ],
+  "podklad": "pv_dvur_beton",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    0,
+    2
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar)"
+ },
+ {
+  "jmeno": "pivovar_03",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2018
+  ],
+  "podklad": "pv_dvur_asfalt",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    0,
+    3
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar, parkoviště)"
+ },
+ {
+  "jmeno": "pivovar_10",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2026
+  ],
+  "podklad": "pv_dvur_beton",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    1,
+    0
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar)"
+ },
+ {
+  "jmeno": "pivovar_11",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2023
+  ],
+  "podklad": "pv_dvur_beton",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    1,
+    1
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar)"
+ },
+ {
+  "jmeno": "pivovar_12",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2020
+  ],
+  "podklad": "pv_dvur_beton",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    1,
+    2
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar)"
+ },
+ {
+  "jmeno": "pivovar_13",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2017
+  ],
+  "podklad": "pv_dvur_asfalt",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    1,
+    3
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar, parkoviště)"
+ },
+ {
+  "jmeno": "pivovar_20",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2025
+  ],
+  "podklad": "pv_dvur_beton",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    2,
+    0
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar)"
+ },
+ {
+  "jmeno": "pivovar_21",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2022
+  ],
+  "podklad": "pv_dvur_beton",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    2,
+    1
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar)"
+ },
+ {
+  "jmeno": "pivovar_22",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2019
+  ],
+  "podklad": "pv_dvur_beton",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    2,
+    2
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar)"
+ },
+ {
+  "jmeno": "pivovar_23",
+  "druh": "prumysl_dlazdice",
+  "prumysl": [
+   "IT_BREWERY"
+  ],
+  "gfx": [
+   2016
+  ],
+  "podklad": "pv_dvur_asfalt",
+  "soucast_bloku": {
+   "jmeno": "pivovar_00",
+   "posun": [
+    2,
+    3
+   ]
+  },
+  "poznamka": "součást bloku pivovar_00 (pivovar, parkoviště)"
+ },
+ {
   "jmeno": "pv_pole_psenice_mlada",
   "druh": "pole",
   "dil": "psenice_mlada",

@@ -146,15 +146,32 @@
   }
  },
  {
-  "soubor": "zevl.glb",
-  "jmeno": "zevl",
+  "soubor": "pajda.glb",
+  "jmeno": "pajda",
   "druh": "postava",
   "kostra": "humanoid",
   "vyska_m": 1.78,
   "vyska_kycli": 0.9722,
   "trojuhelniku": 20000,
-  "autor": "Hooded person with outstretched arms, zerckmod, https://sketchfab.com/3d-models/hooded-person-with-outstretched-arms-e31d783bb41044c4b88524a4cc353599; Head Lowpoly with Teeth, 00amza, https://sketchfab.com/3d-models/head-lowpoly-with-teeth-e77809ebb3b846ec91d5d7085eaf8b7a; obličej z Head Lowpoly with Teeth vystřižený a vsazený do kapuce, původní obličej zatlačený dozadu (postavy/zevl_zdroj.py); kostra postavy/kostra_hry.py",
+  "autor": "Hooded person with outstretched arms, zerckmod, https://sketchfab.com/3d-models/hooded-person-with-outstretched-arms-e31d783bb41044c4b88524a4cc353599; Head Lowpoly with Teeth, 00amza, https://sketchfab.com/3d-models/head-lowpoly-with-teeth-e77809ebb3b846ec91d5d7085eaf8b7a; druhý Zevl v modrém (postavy/zevl_zdroj.py, postavy/pajda_zdroj.py); kostra postavy/kostra_hry.py",
   "licence": "CC-BY-4.0 (uvést zerckmod a 00amza)",
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "nazev": {
+   "cs": "Pajda",
+   "en": "Pajda"
+  },
+  "role": "hrac"
+ },
+ {
+  "soubor": "zevl.glb",
+  "jmeno": "zevl",
+  "druh": "postava",
+  "kostra": "humanoid",
+  "vyska_m": 1.78,
+  "vyska_kycli": 0.9721,
+  "trojuhelniku": 20000,
+  "autor": "Hooded person with outstretched arms, zerckmod, https://sketchfab.com/3d-models/hooded-person-with-outstretched-arms-e31d783bb41044c4b88524a4cc353599; Head Lowpoly with Teeth, 00amza, https://sketchfab.com/3d-models/head-lowpoly-with-teeth-e77809ebb3b846ec91d5d7085eaf8b7a; Headphones, Art_bor, https://sketchfab.com/3d-models/headphones-75e64cb7afc0494c8f9164e8aca6863e; obličej z Head Lowpoly with Teeth vystřižený a vsazený do kapuce, původní obličej zatlačený dozadu; kůže světlá, oči zelené, vousy, sluchátka Headphones (Art_bor) bez mikrofonu (postavy/zevl_zdroj.py); kostra postavy/kostra_hry.py",
+  "licence": "CC-BY-4.0 (uvést zerckmod, 00amza a Art_bor)",
   "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
   "nazev": {
    "cs": "Zevl",
@@ -168,16 +185,33 @@
   "druh": "postava",
   "kostra": "humanoid",
   "vyska_m": 1.8,
-  "vyska_kycli": 0.9824,
-  "trojuhelniku": 10564,
-  "autor": "The Hooded Wanderer, Ikk1, https://sketchfab.com/3d-models/the-hooded-wanderer-e6bb88b557fd4efca786068af6960230; Headphones, Art_bor, https://sketchfab.com/3d-models/headphones-75e64cb7afc0494c8f9164e8aca6863e; sluchátka bez mikrofonu a jeho držáku, přes kapuci (postavy/poutnik_zdroj.py); kostra postavy/kostra_hry.py",
-  "licence": "CC-BY-4.0 (uvést Ikk1 a Art_bor)",
+  "vyska_kycli": 0.9822,
+  "trojuhelniku": 10000,
+  "autor": "The Hooded Wanderer, Ikk1, https://sketchfab.com/3d-models/the-hooded-wanderer-e6bb88b557fd4efca786068af6960230; bez sluchátek, ta dostal Zevl (postavy/poutnik_zdroj.py); kostra postavy/kostra_hry.py",
+  "licence": "CC-BY-4.0 (uvést Ikk1)",
   "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
   "nazev": {
    "cs": "Poutník",
    "en": "Wanderer"
   },
   "role": "hrac"
+ },
+ {
+  "soubor": "havel.glb",
+  "jmeno": "havel",
+  "druh": "postava",
+  "kostra": "humanoid",
+  "vyska_m": 1.665,
+  "vyska_kycli": 0.6305,
+  "trojuhelniku": 5748,
+  "autor": "V. Havel, MVTTO (Nexprint G1551668), sken sochy, hlava; Old man, Karin.Granlund (tělo dědka, Mat); hlava ze skenu na dědkově těle, modré montérky (postavy/havel_hlava.py); chodí po pivovaru; kostra postavy/kostra_hry.py",
+  "licence": "CC BY-NC-SA 4.0 (hlava: uvést MVTTO, sken V. Havel)",
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "nazev": {
+   "cs": "Havel",
+   "en": "Havel"
+  },
+  "role": "havel"
  },
  {
   "soubor": "dzoint.glb",

@@ -1866,6 +1866,26 @@ struct ThreeDIndustryTileParts {
 };
 std::span<const ThreeDObjectFigure> GetThreeDIndustryTileVehicles(const ThreeDIndustryTileParts &parts, TileIndex anchor);
 
+/**
+ * Havel walking about a brewery (the player, 29. 12.: "he worked in the brewery with his hands and drove there in the
+ * Mercedes; so he will walk about the brewery, disappear in the doors and now and then go to the car, stand at the
+ * passenger's door half a minute smoking, and then go back to work"), the record "havel" of the brewery's north tile
+ * (grrrrf prumysl/pivovar.py): his ways, metres from the north corner of the brewery, each from a door (where he goes
+ * in) out to the lane that joins them, the car's from his place by it.
+ */
+struct ThreeDBreweryWalker {
+	using Way = std::vector<std::array<float, 2>>;
+	std::string figure;               ///< "postava": his figure of the humanoids, "<figure>/chuze" walking, "<figure>/kouri" smoking
+	std::vector<Way> doors;           ///< "cesty" of the doors
+	Way car;                          ///< "cesty" "auto": from his place by the car
+	std::string car_record;           ///< "auto" "zaznam": the car standing there (none without its package: no smoking there)
+	float car_facing = 0;             ///< "auto" "otoceni": how he stands there, degrees
+	float speed = 1.3f;               ///< "rychlost_m_s"
+	float to_car = 0.25f;             ///< "k_autu": of his rounds those to the car
+	int smoke_min_s = 25, smoke_max_s = 35; ///< "auto" "doba_s"
+};
+const ThreeDBreweryWalker *GetThreeDBreweryWalker();
+
 /** A piece of a 3D bridge (the colleague's set "mosty", hra/3d/MOSTY-3D-PRO-HRU.md): a named node of its model. */
 enum class ThreeDBridgePiece : uint8_t {
 	Middle,     ///< "stred": a tile of the bridge

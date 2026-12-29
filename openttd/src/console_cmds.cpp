@@ -11467,6 +11467,11 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		_cab_solid_pixels = std::max(1, number(2).value_or(28));
 		RedrawFirstPersonPicture();
 		IConsolePrint(CC_DEFAULT, "test3d: plnost {} px", _cab_solid_pixels);
+	} else if (what == "havel") {
+		/* 'havel <seconds> [hledej|kouri]': Havel of the breweries at another moment (RigBreweryHavel()), looked for out walking or smoking. */
+		extern std::string RigBreweryHavel(int seconds, int want);
+		const int want = argv.size() > 3 ? (argv[3] == "kouri" ? 2 : 1) : 0;
+		IConsolePrint(CC_DEFAULT, "test3d: {}", RigBreweryHavel(number(2).value_or(0), want));
 	} else if (what == "tiky") {
 		/* 'tiky <n>': run the game n ticks now (the rig's scripts run their commands at once). */
 		int n = std::clamp(number(2).value_or(10), 1, 100000);

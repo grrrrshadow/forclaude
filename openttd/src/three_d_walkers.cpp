@@ -57,6 +57,8 @@
 #include "bridge_map.h"
 #include "walker_inventory.h"
 #include "cab_view.h"
+#include "industry.h"
+#include "industry_map.h"
 
 #include <cmath>
 #include <functional>
@@ -1501,11 +1503,193 @@ static void AddWalkerToEye(const Walker &w, float scale)
 	AddCabFigure(name, scale, w.x, w.y, w.zf, w.facing, frame);
 }
 
-/** The walkers in the view from the eyes, among its figures at their true size (AddCabFigure()): Mat and Lenny. */
+/** How long a round of Havel's is (ms): his way to a door, maybe by the car, and inside it the rest. */
+static constexpr uint64_t HAVEL_ROUND_MS = 150000;
+/** How far from the eye (tiles) Havel is drawn at a brewery. */
+static constexpr double HAVEL_REACH_TILES = 48;
+
+/** A number of the round of a brewery's Havel, the same everywhere (a hash, not the game's random: nothing of the game's state). */
+static uint32_t HavelHash(uint32_t brewery, uint64_t round, uint32_t salt)
+{
+	uint64_t x = (static_cast<uint64_t>(brewery) * 0x9E3779B97F4A7C15ULL) ^ (round * 0xC2B2AE3D27D4EB4FULL) ^ (static_cast<uint64_t>(salt) << 17);
+	x ^= x >> 31;
+	x *= 0xBF58476D1CE4E5B9ULL;
+	x ^= x >> 29;
+	x *= 0x94D049BB133111EBULL;
+	x ^= x >> 32;
+	return static_cast<uint32_t>(x);
+}
+
+/** Where along a way (metres) he is so far along it (metres), and which way he faces (degrees); whether he is still on it. */
+static bool HavelAlong(const ThreeDBreweryWalker::Way &way, double d, double &x, double &y, float &facing)
+{
+	for (size_t k = 1; k < way.size(); k++) {
+		const double dx = way[k][0] - way[k - 1][0], dy = way[k][1] - way[k - 1][1];
+		const double len = std::hypot(dx, dy);
+		if (len <= 0) continue;
+		facing = static_cast<float>(std::atan2(dy, dx) * 180.0 / M_PI);
+		if (d <= len) {
+			x = way[k - 1][0] + dx * d / len;
+			y = way[k - 1][1] + dy * d / len;
+			return true;
+		}
+		d -= len;
+	}
+	x = way.back()[0];
+	y = way.back()[1];
+	return false;
+}
+
+/** The way from one place to another: out of the first by its way to the lane, along it, in by the other's. */
+static ThreeDBreweryWalker::Way HavelWay(const ThreeDBreweryWalker::Way &from, const ThreeDBreweryWalker::Way &to)
+{
+	ThreeDBreweryWalker::Way w = from;
+	w.insert(w.end(), to.rbegin(), to.rend());
+	return w;
+}
+
+static double HavelLength(const ThreeDBreweryWalker::Way &w)
+{
+	double len = 0;
+	for (size_t k = 1; k < w.size(); k++) len += std::hypot(w[k][0] - w[k - 1][0], w[k][1] - w[k - 1][1]);
+	return len;
+}
+
+/** Where Havel of a brewery is (HavelOf()). */
+struct HavelState {
+	bool shown = false;   ///< out, not inside a door
+	bool walks = true;    ///< walking, else smoking by the car
+	double x = 0, y = 0;  ///< metres from the brewery's north corner
+	float facing = 0;     ///< degrees
+};
+
+/** The rig's shift of Havel's time (ms): his rounds seen at another moment; once the rig asks, from a fixed moment. */
+static int64_t _havel_shift_ms = 0;
+static bool _havel_fixed = false;
+
+/**
+ * Havel at a brewery (ThreeDBreweryWalker; the player, 29. 12.): in rounds of HAVEL_ROUND_MS, by the real time and the
+ * brewery's number alone -- nothing of the game's state, every player sees him alike --, out of the door he went into
+ * the round before, to another (inside it, not drawn, the rest of the round); one round in four, or when the round's
+ * door is the one he came out of, by the car first, smoking at its passenger's door half a minute.
+ */
+static HavelState HavelOf(const ThreeDBreweryWalker &h, uint32_t b, uint64_t now, bool car)
+{
+	HavelState st;
+	const uint32_t n = static_cast<uint32_t>(h.doors.size());
+	const uint64_t t = now + _havel_shift_ms + static_cast<uint64_t>(b) * 37000;
+	const uint64_t round = t / HAVEL_ROUND_MS;
+	const double in = static_cast<double>(t % HAVEL_ROUND_MS) / 1000.0; // seconds into the round
+	const uint32_t from = HavelHash(b, round - 1, 1) % n, to = HavelHash(b, round, 1) % n;
+	const bool by_car = car && (from == to || HavelHash(b, round, 2) % 1000 < h.to_car * 1000);
+	if (from == to && !by_car) return st; // the same door: inside all the round
+	if (by_car) {
+		const ThreeDBreweryWalker::Way there = HavelWay(h.doors[from], h.car), back = HavelWay(h.car, h.doors[to]);
+		const double t1 = HavelLength(there) / h.speed;
+		const double smoking = h.smoke_min_s + HavelHash(b, round, 3) % (h.smoke_max_s - h.smoke_min_s + 1);
+		if (in < t1) {
+			HavelAlong(there, in * h.speed, st.x, st.y, st.facing);
+		} else if (in < t1 + smoking) {
+			st.x = h.car.front()[0];
+			st.y = h.car.front()[1];
+			st.facing = h.car_facing;
+			st.walks = false;
+		} else if (!HavelAlong(back, (in - t1 - smoking) * h.speed, st.x, st.y, st.facing)) {
+			return st; // in at the door
+		}
+	} else if (!HavelAlong(HavelWay(h.doors[from], h.doors[to]), in * h.speed, st.x, st.y, st.facing)) {
+		return st;
+	}
+	st.shown = true;
+	return st;
+}
+
+/** Whether the car Havel smokes by stands at the breweries (its package is there). */
+static bool HavelCarStands(const ThreeDBreweryWalker &h)
+{
+	if (h.car.size() < 2) return false;
+	const ThreeDIndustryTileParts *north = GetThreeDOriginalIndustryTile(GFX_BREWERY_NORTH);
+	return north != nullptr && std::ranges::any_of(north->vehicles, [&](const ThreeDObjectFigure &f) {
+		return f.figure.starts_with("vozidlo:" + h.car_record + "|") || f.figure == "vozidlo:" + h.car_record;
+	});
+}
+
+static uint64_t HavelNow()
+{
+	if (_havel_fixed) return 0;
+	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+/** Havel at the breweries near the eye (HavelOf()), walking or smoking. */
+static void AddBreweryHavelToEye(float scale)
+{
+	const ThreeDBreweryWalker *h = GetThreeDBreweryWalker();
+	if (h == nullptr || Industry::industries[IT_BREWERY].empty()) return;
+	const std::string walk = h->figure + "/chuze", smoke = h->figure + "/kouri";
+	if (GetThreeDFigure(walk) == nullptr && GetThreeDFigure(h->figure) == nullptr) return;
+	const bool car = HavelCarStands(*h);
+	double ex = 0, ey = 0;
+	const bool eye = FirstPersonWalkerAt(ex, ey);
+	const uint64_t now = HavelNow();
+	for (IndustryID id : Industry::industries[IT_BREWERY]) {
+		const Industry *ind = Industry::Get(id);
+		const TileIndex north = ind->location.tile;
+		if (!IsTileType(north, TileType::Industry) || !IsIndustryCompleted(north)) continue;
+		const double ox = TileX(north) * TILE_SIZE, oy = TileY(north) * TILE_SIZE;
+		if (eye && std::hypot(ox - ex, oy - ey) > HAVEL_REACH_TILES * TILE_SIZE) continue;
+		const HavelState st = HavelOf(*h, id.base(), now, car);
+		if (!st.shown) continue;
+		const double x = ox + st.x * OBJECT_UNITS_PER_METRE, y = oy + st.y * OBJECT_UNITS_PER_METRE;
+		std::string name = st.walks ? walk : smoke;
+		const ThreeDVehicleObject *fig = GetThreeDFigure(name);
+		if (fig == nullptr) {
+			name = h->figure;
+			fig = GetThreeDFigure(name);
+		}
+		if (fig == nullptr) continue;
+		int frame = fig->frames >= 2 ? static_cast<int>((now / (27 * std::max(1, fig->frame_ticks)) + id.base() * 5) % fig->frames) : 0;
+		if (fig->TryGetShape(frame) == nullptr) frame = 0;
+		AddCabFigure(name, scale, x, y, FirstPersonGroundZ(x, y), st.facing, frame);
+	}
+}
+
+/**
+ * The rig ('test3d havel <seconds> [hledej]'): Havel's time shifted so far, and where he is at each brewery; with
+ * 'hledej' the shift moved on by seconds until he is out (walking) at the first brewery, or by the car.
+ */
+std::string RigBreweryHavel(int seconds, int want)
+{
+	_havel_shift_ms = static_cast<int64_t>(seconds) * 1000;
+	_havel_fixed = true;
+	const ThreeDBreweryWalker *h = GetThreeDBreweryWalker();
+	if (h == nullptr) return "havel: no record";
+	const bool car = HavelCarStands(*h);
+	const uint64_t now = HavelNow();
+	if (want != 0 && !Industry::industries[IT_BREWERY].empty()) {
+		const uint32_t b = Industry::industries[IT_BREWERY].begin()->base();
+		for (int k = 0; k < 3600; k++) {
+			const HavelState st = HavelOf(*h, b, now, car);
+			if (st.shown && (want == 1 ? st.walks : !st.walks)) break;
+			_havel_shift_ms += 1000;
+		}
+	}
+	std::string out = fmt::format("havel: figure {} ({}), {} doors, car {}, shift {} s", h->figure,
+			GetThreeDFigure(h->figure + "/chuze") != nullptr ? "chuze" : "no chuze", h->doors.size(), car ? "stands" : "none", _havel_shift_ms / 1000);
+	for (IndustryID id : Industry::industries[IT_BREWERY]) {
+		const HavelState st = HavelOf(*h, id.base(), now, car);
+		const TileIndex north = Industry::Get(id)->location.tile;
+		out += fmt::format("; brewery {} at {},{}: {}", id.base(), TileX(north), TileY(north),
+				!st.shown ? std::string("inside") : fmt::format("{} at {:.1f},{:.1f} m facing {:.0f}", st.walks ? "walks" : "smokes", st.x, st.y, st.facing));
+	}
+	return out;
+}
+
+/** The walkers in the view from the eyes, among its figures at their true size (AddCabFigure()): Mat and Lenny, Havel at the breweries. */
 void AddThreeDWalkersToEye(float scale)
 {
 	for (const Walker &w : _walkers) AddWalkerToEye(w, scale);
 	for (const Walker &w : _lennies) AddWalkerToEye(w, scale);
+	AddBreweryHavelToEye(scale);
 }
 
 /**

@@ -6889,6 +6889,10 @@ STR_INDUSTRY_NAME_SUBSTATION                                    :{G=f}Rozvodna
 STR_INDUSTRY_NAME_SUBSTATION.gen                                :rozvodny
 STR_INDUSTRY_NAME_SUBSTATION.loc                                :v rozvodně
 STR_INDUSTRY_NAME_SUBSTATION.small                              :rozvodna
+STR_INDUSTRY_NAME_BREWERY                                       :{G=m}Pivovar
+STR_INDUSTRY_NAME_BREWERY.gen                                   :pivovaru
+STR_INDUSTRY_NAME_BREWERY.loc                                   :v pivovaru
+STR_INDUSTRY_NAME_BREWERY.small                                 :pivovar
 
 ############ WARNING, using range 0x6000 for strings that are stored in the savegame
 ############ These strings may never get a new id, or savegames will break!

@@ -4032,6 +4032,7 @@ static IndustryType IndexIndustryType(std::string_view name)
 	if (name == "IT_MARIJUANA_PLANTATION") return IT_MARIJUANA_PLANTATION;
 	if (name == "lihovar" || name == "IT_DISTILLERY") return IT_DISTILLERY;
 	if (name == "hospoda" || name == "IT_PUB") return IT_PUB;
+	if (name == "pivovar" || name == "IT_BREWERY") return IT_BREWERY;
 	if (name == "draci_farma" || name == "IT_DRAGON_FARM") return IT_DRAGON_FARM;
 	if (name == "IT_PALM_PLANTATION") return IT_PALM_PLANTATION;
 	if (name == "IT_OIL_REFINERY") return 4; // the original game's, IT_OIL_REFINERY of table/build_industry.h
@@ -4838,6 +4839,53 @@ TileIndex ThreeDForestFireNear(double x, double y, double reach)
 	return best;
 }
 
+/** Havel of the brewery (ThreeDBreweryWalker), when a set has him. */
+static std::optional<ThreeDBreweryWalker> _three_d_brewery_walker;
+
+/** Havel of the brewery as the sets have him (ThreeDBreweryWalker), nullptr without him. */
+const ThreeDBreweryWalker *GetThreeDBreweryWalker()
+{
+	if (!_three_d_objects_read) ReadThreeDObjects();
+	return _three_d_brewery_walker.has_value() ? &*_three_d_brewery_walker : nullptr;
+}
+
+/** Havel's record of the brewery ("havel", ThreeDBreweryWalker). */
+static void ReadBreweryWalker(const nlohmann::json &h)
+{
+	if (!h.is_object() || !h.contains("cesty") || !h.at("cesty").is_object()) return;
+	ThreeDBreweryWalker w;
+	w.figure = h.value("postava", std::string("havel"));
+	w.speed = std::clamp(h.value("rychlost_m_s", 1.3f), 0.3f, 5.0f);
+	w.to_car = std::clamp(h.value("k_autu", 0.25f), 0.0f, 1.0f);
+	auto way = [](const nlohmann::json &a) {
+		ThreeDBreweryWalker::Way out;
+		if (!a.is_array()) return out;
+		for (const auto &p : a) {
+			if (p.is_array() && p.size() >= 2 && p.at(0).is_number() && p.at(1).is_number()) out.push_back({p.at(0).get<float>(), p.at(1).get<float>()});
+		}
+		return out;
+	};
+	for (const auto &[name, a] : h.at("cesty").items()) {
+		ThreeDBreweryWalker::Way wy = way(a);
+		if (wy.size() < 2) continue;
+		if (name == "auto") {
+			w.car = std::move(wy);
+		} else {
+			w.doors.push_back(std::move(wy));
+		}
+	}
+	if (h.contains("auto") && h.at("auto").is_object()) {
+		const auto &c = h.at("auto");
+		w.car_record = c.value("zaznam", std::string());
+		w.car_facing = c.value("otoceni", 0.0f);
+		if (c.contains("doba_s") && c.at("doba_s").is_array() && c.at("doba_s").size() == 2) {
+			w.smoke_min_s = std::clamp(c.at("doba_s").at(0).get<int>(), 1, 300);
+			w.smoke_max_s = std::clamp(c.at("doba_s").at(1).get<int>(), w.smoke_min_s, 300);
+		}
+	}
+	if (w.doors.size() >= 2) _three_d_brewery_walker = std::move(w);
+}
+
 /** A tile of the original industries ("druh": "prumysl_dlazdice"): its ground, its parts placed, its plants, for each of its gfx. */
 static void ReadOriginalIndustryTile(const nlohmann::json &e, const std::map<std::string, IndustryPartMesh> &parts)
 {
@@ -4915,6 +4963,7 @@ static void ReadOriginalIndustryTile(const nlohmann::json &e, const std::map<std
 		}
 	}
 	ReadStandingVehicles(e, tile.vehicles, &tile.vehicles_again);
+	if (e.contains("havel")) ReadBreweryWalker(e.at("havel"));
 	ThreeDObject plants;
 	plants.name = name + "/rostliny";
 	plants.variants = 0; // no house's
@@ -14407,6 +14456,8 @@ const ThreeDIndustryTileParts *GetThreeDOriginalIndustryTileAt(TileIndex tile)
 	IndustryGfx gfx = GetIndustryGfx(tile);
 	/* The substation (IT_SUBSTATION): the power station's tile of transformers by itself, its part. */
 	if (gfx == GFX_SUBSTATION) gfx = 10;
+	/* The brewery (IT_BREWERY): its tiles' records name its own numbers (pivovar_<x><y>). */
+	if (gfx >= GFX_BREWERY_LAST && gfx <= GFX_BREWERY_NORTH) return GetThreeDOriginalIndustryTile(gfx);
 	if (gfx >= NEW_INDUSTRYTILEOFFSET || GetIndustryTileSpec(gfx)->grf_prop.HasGrfFile()) return nullptr;
 	return GetThreeDOriginalIndustryTile(gfx);
 }

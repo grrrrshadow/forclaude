@@ -929,6 +929,22 @@ static void SetupPotatoChain()
 		power.input_cargo_multiplier[0][0] = 256;
 	}
 	SetupTownIndustry(IT_SUBSTATION, {IndustryTileLayoutTile{TileIndexDiffC{0, 0}, GFX_SUBSTATION}}, STR_INDUSTRY_NAME_SUBSTATION, 0xBF);
+
+	/* The brewery (the player, 29. 12.), 3x4 of the shared parts: its grain (the farms' grain, wheat or maize, whichever
+	 * the climate has) to alcohol, all of it, as the distillery its potatoes; in a town or out of one. */
+	IndustryTileLayout brewery;
+	for (int16_t y = 0; y < BREWERY_TILES_Y; y++) {
+		for (int16_t x = 0; x < BREWERY_TILES_X; x++) {
+			brewery.push_back({TileIndexDiffC{x, y}, static_cast<IndustryGfx>(GFX_BREWERY_NORTH - (BREWERY_TILES_X * y + x))});
+		}
+	}
+	SetupTownIndustry(IT_BREWERY, brewery, STR_INDUSTRY_NAME_BREWERY, 0xC2);
+	IndustrySpec &beer = _industry_specs[IT_BREWERY];
+	beer.behaviour.Reset(IndustryBehaviour::OnlyInTown);
+	beer.life_type = IndustryLifeType::Processing;
+	beer.produced_cargo_label[0] = CT_ALCOHOL;
+	beer.production_rate[0] = 0;
+	for (size_t k = 0; k < 3; k++) beer.input_cargo_multiplier[k][0] = 256;
 }
 
 /**
@@ -985,6 +1001,13 @@ static const DrawBuildingsTileStruct _game_own_draw_tile_data[][INDUSTRY_COMPLET
 	OWN_TILE_ON(0x81D, 0x81B, 39),              // GFX_GAME_FOREST: the original forest's trees, the parts drawn as 3D objects
 	OWN_TILE_ON(0x925, 0x926, 30),              // GFX_PALM_PLANTATION: the original fruit plantation's trees, the parts drawn as 3D objects
 	OWN_TILE_ON(0x7E6, 0x7E5, 30),              // GFX_SUBSTATION: the power station's transformers on their concrete (the original tile 10)
+	/* GFX_BREWERY_NORTH down to GFX_BREWERY_LAST, row by row: concrete, the warehouse (house 0x12) on the north tile; the
+	 * brewery itself drawn of the 3D parts. */
+	OWN_TILE_ON(SPR_CONCRETE_GROUND, 0x5C3, 31),
+	OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0), OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0), OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0),
+	OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0), OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0), OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0),
+	OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0), OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0), OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0),
+	OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0), OWN_TILE_ON(SPR_CONCRETE_GROUND, 0, 0),
 };
 static_assert(std::size(_game_own_draw_tile_data) == GFX_GYMNASIUM_NORTH - GFX_GAME_OWN_FIRST + 1);
 
@@ -1528,6 +1551,8 @@ static const std::array<CargoLabel, 1> PLANTATION_CARGOES{CT_STUDENTKY};
 
 /** What the distillery takes: the potatoes it makes alcohol of. */
 static const std::array<CargoLabel, 1> DISTILLERY_CARGOES{CT_POTATOES};
+/** The brewery's grain: the farms' of the climate (temperate grain, arctic wheat, tropic maize), those the game has. */
+static const std::array<CargoLabel, 3> BREWERY_CARGOES{CT_GRAIN, CT_WHEAT, CT_MAIZE};
 
 /** What the pub takes: the alcohol its guests drink, and the mushrooms of its goulash (PubCooksGoulash()). */
 static const std::array<CargoLabel, 2> PUB_CARGOES{CT_ALCOHOL, CT_MUSHROOMS};
@@ -1718,7 +1743,7 @@ void UpdateExtraIndustryCargoes()
 	if (!_settings_game.economy.extra_industries) return;
 	for (Industry *i : Industry::Iterate()) {
 		if (i->type != IT_OIL_REFINERY && i->type != IT_MARIJUANA_PLANTATION && i->type != IT_COFFEESHOP && i->type != IT_GYMNASIUM && i->type != IT_WEED_MACHINE && i->type != IT_STATUE &&
-				i->type != IT_POTATO_FIELD && i->type != IT_DISTILLERY && i->type != IT_PUB && i->type != IT_DRAGON_FARM && i->type != IT_GAME_FOREST && i->type != IT_SUBSTATION && i->type != IT_POWER_STATION &&
+				i->type != IT_POTATO_FIELD && i->type != IT_DISTILLERY && i->type != IT_PUB && i->type != IT_DRAGON_FARM && i->type != IT_GAME_FOREST && i->type != IT_SUBSTATION && i->type != IT_POWER_STATION && i->type != IT_BREWERY &&
 				i->type != IT_FRUIT_PLANTATION && i->type != IT_PALM_PLANTATION) continue;
 		const IndustrySpec *spec = GetIndustrySpec(i->type);
 		if (spec->grf_prop.HasGrfFile()) continue;
@@ -1789,6 +1814,7 @@ void ResolveExtraIndustryCargoes()
 	ResolveTownIndustryCargoes(IT_DISTILLERY, DISTILLERY_CARGOES);
 	ResolveTownIndustryCargoes(IT_PUB, PUB_CARGOES);
 	ResolveTownIndustryCargoes(IT_SUBSTATION, SUBSTATION_CARGOES);
+	ResolveTownIndustryCargoes(IT_BREWERY, BREWERY_CARGOES);
 	ResolveTownIndustryCargoes(IT_DRAGON_FARM, DRAGON_FARM_CARGOES);
 	ResolveTownIndustryCargoes(IT_GAME_FOREST, GAME_FOREST_CARGOES);
 	/* The palm plantation (the player, 2. 11.): worked by the girls. And the original fruit plantation, the palm

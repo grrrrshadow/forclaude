@@ -98,8 +98,14 @@ static const IndustryType IT_PALM_PLANTATION = NUM_INDUSTRYTYPES - 11;
  * take it"): takes the electricity the power station makes of its coal.
  */
 static const IndustryType IT_SUBSTATION = NUM_INDUSTRYTYPES - 12;
+/**
+ * The brewery (pivovar), 3x4 (economy.extra_industries; the player, 29. 12.: "make of the industry parts a new
+ * industry, the brewery; for now it is enough to take grain and make alcohol"): its grain to alcohol as the distillery
+ * its potatoes, laid of the shared parts of the original industries (grrrrf prumysl/pivovar.py), Havel walking about it.
+ */
+static const IndustryType IT_BREWERY = NUM_INDUSTRYTYPES - 13;
 /** The first of the game's own industry types (economy.extra_industries). */
-static const IndustryType IT_GAME_OWN_FIRST = IT_PALM_PLANTATION;
+static const IndustryType IT_GAME_OWN_FIRST = IT_BREWERY;
 
 static const IndustryGfx  NUM_INDUSTRYTILES_PER_GRF = 255;            ///< Maximum number of industry tiles per NewGRF; limited to 255 to allow extending Action3 with an extended byte later on.
 
@@ -156,7 +162,15 @@ static const IndustryGfx  GFX_PALM_PLANTATION = NUM_INDUSTRYTILES - 19;
 /** The first of the tiles of the game's own industries, which no set is given. */
 /** The tile of the substation (IT_SUBSTATION): the power station's tile of transformers (the original tile 10) by itself. */
 static const IndustryGfx  GFX_SUBSTATION = NUM_INDUSTRYTILES - 20;
-static const IndustryGfx  GFX_GAME_OWN_FIRST = GFX_SUBSTATION;
+/**
+ * The tiles of the brewery (IT_BREWERY), 3 along x by 4 along y: the tile at (x, y) of its north one is
+ * GFX_BREWERY_NORTH - (3 * y + x); the records of the 3D sets name these numbers (pivovar_<x><y>, "gfx").
+ */
+static const IndustryGfx  BREWERY_TILES_X = 3;
+static const IndustryGfx  BREWERY_TILES_Y = 4;
+static const IndustryGfx  GFX_BREWERY_NORTH = NUM_INDUSTRYTILES - 21;
+static const IndustryGfx  GFX_BREWERY_LAST = GFX_BREWERY_NORTH - (BREWERY_TILES_X * BREWERY_TILES_Y - 1);
+static const IndustryGfx  GFX_GAME_OWN_FIRST = GFX_BREWERY_LAST;
 
 static const int INDUSTRY_COMPLETED = 3; ///< final stage of industry construction.
 
