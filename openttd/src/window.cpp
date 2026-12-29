@@ -1372,6 +1372,10 @@ static uint GetWindowZPriority(WindowClass wc)
 
 		case WindowClass::ErrorMessage:
 		case WindowClass::ConfirmPopupQuery:
+		/* The offer of a meeting of two players over the view from the first person (the player, 29. 12.: "sem si omylem
+		 * ... zavřel okno stkání a druhý hráč ho nechal otevřené", "asi vyskočim do pip mode a spatky a zmizi"): a click
+		 * on the view (back from the picture in picture) brought the view, the size of the screen, over it. */
+		case WindowClass::WalkerMeet:
 			++z_priority;
 			[[fallthrough]];
 
