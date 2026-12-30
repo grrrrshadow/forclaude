@@ -2579,7 +2579,7 @@ STR_WALKER_STAKE_YES                                            :{GREEN}ano
 STR_WALKER_STAKE_NO                                             :{RED}ne
 STR_WALKER_STAKE_WIN                                            :Vítěz dostane {NUM} HOUBA (poplatek trezoru {STRING} %)
 STR_WALKER_STAKE_DECIMAL_SEP                                    :,
-STR_WALKER_STAKE_WALLET                                         :V peněžence potřebuješ HOUBA na sázku a trochu SOL (asi 0,003, většina se vrátí).
+STR_WALKER_STAKE_WALLET                                         :V peněžence potřebuješ HOUBA na sázku a trochu SOL (asi 0,003, většina SOL se vrátí).
 STR_WALKER_STAKE_TAKE_BACK                                      :Kdo už zaplatil, vezme si houby zpět na stejném odkazu: naskenuj stejný QR.
 STR_WALKER_STAKE_CANCEL                                         :Zrušit sázku
 STR_WALKER_STAKE_CANCEL_TOOLTIP                                 :Zrušit sázku oběma: nikdo nevyhraje, kdo zaplatil, vezme si houby zpět

@@ -2471,7 +2471,7 @@ STR_WALKER_STAKE_YES                                            :{GREEN}yes
 STR_WALKER_STAKE_NO                                             :{RED}no
 STR_WALKER_STAKE_WIN                                            :The winner gets {NUM} HOUBA (the vault's fee {RAW_STRING} %)
 STR_WALKER_STAKE_DECIMAL_SEP                                    :.
-STR_WALKER_STAKE_WALLET                                         :The wallet needs the HOUBA of the stake and a little SOL (about 0.003, most comes back).
+STR_WALKER_STAKE_WALLET                                         :The wallet needs the HOUBA of the stake and a little SOL (about 0.003, most of the SOL comes back).
 STR_WALKER_STAKE_TAKE_BACK                                      :Who paid already takes the HOUBA back on the same link: scan the same QR code.
 STR_WALKER_STAKE_CANCEL                                         :Call the stake off
 STR_WALKER_STAKE_CANCEL_TOOLTIP                                 :Call the stake off for both: nobody wins, who paid takes it back
