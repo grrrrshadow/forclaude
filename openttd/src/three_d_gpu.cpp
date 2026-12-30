@@ -1271,11 +1271,23 @@ GpuProgram _frame_tri_program, _frame_background_program, _frame_haze_program, _
 GpuProgram _frame_hull_haze_program; ///< the water's haze from within a hull (EYE_HULL_HAZE_FRAGMENT); program 0: not made, the far haze's instead
 GpuProgram _frame_night_program, _frame_lamps_program, _frame_blasts_program, _frame_glow_after_program, _frame_lay_program;
 GpuProgram _frame_glow_program, _frame_star_program, _frame_moon_program, _frame_copy_program;
-/* The pictures shown straight from the card (ThreeDGpuEyeFrame::shown): three in turn, the video driver drawing the
- * last while the next is made. */
-GLuint _frame_shown[3] = {0, 0, 0};
-int _frame_shown_w[3] = {0, 0, 0}, _frame_shown_h[3] = {0, 0, 0};
-int _frame_shown_next = 0;
+/**
+ * The pictures shown straight from the card (ThreeDGpuEyeFrame::shown): three in turn for each window of the eyes, the
+ * video driver drawing its last one (and the one before till the window is painted again) while its next is made. Three
+ * for all of them were taken in turn whatever window a frame was for (the player, 30. 12., the robot's view open beside
+ * the first person's: "the windows swap it between them, the photo window draws what I am to see first person and the
+ * first person window what is to be in the photo window, just a flicker"): a window still showing its picture of a
+ * moment ago had the other window's next frame drawn into it.
+ */
+struct FrameShownSet {
+	uintptr_t client = 0;             ///< whose (ThreeDGpuEyeFrame::show_client)
+	GLuint tex[3] = {0, 0, 0};
+	int w[3] = {0, 0, 0}, h[3] = {0, 0, 0};
+	int next = 0;                     ///< the one to draw into next
+	uint64_t used = 0;                ///< the frame it was last drawn for (_gpu_pictures): the oldest is a closed window's
+};
+static constexpr size_t FRAME_SHOWN_SETS = 4; ///< windows of the eyes at once (the first person's, a robot's, a cab's ...)
+std::vector<FrameShownSet> _frame_shown_sets;
 GLuint _frame_shown_fbo = 0;
 
 void StartEyeFrame();
@@ -8099,9 +8111,13 @@ struct ShownRead {
 /** A picture shown straight from the card read back, top row first: one of the three it is shown from, of its size. */
 bool ReadShownOnCard(const ShownRead &r)
 {
-	int k = 0;
-	while (k < 3 && (_frame_shown[k] == 0 || _frame_shown[k] != r.texture)) k++;
-	if (k == 3 || _frame_shown_w[k] != r.width || _frame_shown_h[k] != r.height) return false;
+	bool found = false;
+	for (const FrameShownSet &set : _frame_shown_sets) {
+		for (int k = 0; k < 3; k++) {
+			if (set.tex[k] != 0 && set.tex[k] == r.texture && set.w[k] == r.width && set.h[k] == r.height) found = true;
+		}
+	}
+	if (!found) return false;
 	Step("cteni ukazaneho snimku zpet (snimek obrazovky)");
 	r.pixels->resize(static_cast<size_t>(r.width) * r.height);
 	gl.glBindFramebuffer(GL_FRAMEBUFFER, _frame_shown_fbo);
@@ -8118,7 +8134,10 @@ void EndEyeFrame()
 {
 	const GLuint textures[] = {_frame_colour[0], _frame_colour[1], _frame_glow, _frame_depth, _frame_atlas, _frame_list, _frame_lay, _frame_lay_z, _frame_shadow_map};
 	for (GLuint t : textures) if (t != 0) gl.glDeleteTextures(1, &t);
-	for (GLuint t : _frame_shown) if (t != 0) gl.glDeleteTextures(1, &t);
+	for (const FrameShownSet &set : _frame_shown_sets) {
+		for (GLuint t : set.tex) if (t != 0) gl.glDeleteTextures(1, &t);
+	}
+	_frame_shown_sets.clear();
 	for (GLuint f : {_frame_geometry_fbo[0], _frame_geometry_fbo[1], _frame_pixel_fbo[0], _frame_pixel_fbo[1], _frame_shown_fbo}) if (f != 0) gl.glDeleteFramebuffers(1, &f);
 	for (GLuint b : {_frame_vbo, _frame_glow_vbo, _frame_star_vbo}) if (b != 0) gl.glDeleteBuffers(1, &b);
 	for (GLuint a : {_frame_vao, _frame_empty_vao, _frame_glow_vao, _frame_star_vao}) if (a != 0) gl.glDeleteVertexArrays(1, &a);
@@ -8641,14 +8660,28 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 	static const GLenum colour_only[1] = {GL_COLOR_ATTACHMENT0};
 	/* Where it goes: the picture shown (the next of three) or the pixels read back, both eyes' side by side. */
 	f.shown = 0;
-	int shown_k = -1;
+	GLuint shown_tex = 0;
 	if (f.show && _video_shared) {
-		shown_k = _frame_shown_next;
-		_frame_shown_next = (shown_k + 1) % 3;
-		const int k = shown_k;
-		if (_frame_shown[k] == 0) {
-			gl.glGenTextures(1, &_frame_shown[k]);
-			gl.glBindTexture(GL_TEXTURE_2D, _frame_shown[k]);
+		/* The window's own three (FrameShownSet); a new window's the oldest set's, a closed one's. */
+		FrameShownSet *set = nullptr;
+		for (FrameShownSet &s : _frame_shown_sets) {
+			if (s.client == f.show_client) set = &s;
+		}
+		if (set == nullptr) {
+			if (_frame_shown_sets.size() < FRAME_SHOWN_SETS) {
+				set = &_frame_shown_sets.emplace_back();
+			} else {
+				set = &*std::min_element(_frame_shown_sets.begin(), _frame_shown_sets.end(), [](const FrameShownSet &a, const FrameShownSet &b) { return a.used < b.used; });
+			}
+			set->client = f.show_client;
+		}
+		set->used = _gpu_pictures + 1;
+		const int k = set->next;
+		set->next = (k + 1) % 3;
+		GLuint &tex = set->tex[k];
+		if (tex == 0) {
+			gl.glGenTextures(1, &tex);
+			gl.glBindTexture(GL_TEXTURE_2D, tex);
 			gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 			gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 			gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -8656,13 +8689,14 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 			gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
 			gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
 		}
-		gl.glBindTexture(GL_TEXTURE_2D, _frame_shown[k]);
-		if (_frame_shown_w[k] != w * eyes || _frame_shown_h[k] != h) {
+		gl.glBindTexture(GL_TEXTURE_2D, tex);
+		if (set->w[k] != w * eyes || set->h[k] != h) {
 			gl.glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w * eyes, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, nullptr);
-			_frame_shown_w[k] = w * eyes;
-			_frame_shown_h[k] = h;
+			set->w[k] = w * eyes;
+			set->h[k] = h;
 		}
 		gl.glBindTexture(GL_TEXTURE_2D, 0);
+		shown_tex = tex;
 	} else {
 		f.pixels.resize(static_cast<size_t>(w) * eyes * h);
 	}
@@ -9123,11 +9157,11 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 	glass();
 	gl.glBindVertexArray(0);
 	clock.Mark(EYE_TIME_OUT);
-	if (shown_k >= 0) {
+	if (shown_tex != 0) {
 		/* Shown straight from the card: into the picture of the three not shown now, done before it is handed on. */
 		gl.glViewport(eye * w, 0, w, h);
 		gl.glBindFramebuffer(GL_FRAMEBUFFER, _frame_shown_fbo);
-		gl.glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, _frame_shown[shown_k], 0);
+		gl.glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, shown_tex, 0);
 		gl.glDrawBuffers(1, colour_only);
 		gl.glDisable(GL_DEPTH_TEST);
 		gl.glDisable(GL_BLEND);
@@ -9157,14 +9191,14 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 	}
 	_eye_reproject = EyeMatrixFloats(EyeMatrix{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
 	clock.Mark(EYE_TIMES);
-	if (shown_k >= 0) {
+	if (shown_tex != 0) {
 		/* Not glFinish(): fenced for the video driver, which waits for the fence on the card before it shows the
 		 * picture (ThreeDGpuViewPicturesWait()), and the card's thread goes on while the card draws it (the player's
 		 * #401: the card 14 ms a picture by its own clock, the picture 28-30 ms -- the processor and the card one
 		 * after the other). */
 		Step(fmt::format("snimek z oci {} dan karte (plot)", _gpu_pictures + 1));
 		ViewPicturesLaid(true);
-		f.shown = _frame_shown[shown_k];
+		f.shown = shown_tex;
 		f.pixels.clear();
 	}
 	clock.Read();

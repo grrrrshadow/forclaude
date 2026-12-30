@@ -88,8 +88,11 @@ static constexpr double ROBOT_PAIR_M = 15.0;           ///< a player logged in s
 static constexpr double ROBOT_PAIR_ANGLE = 0.9;        ///< if the two are no further apart as the robot sees them (the view is ~1.1 wide)
 static constexpr double ROBOT_CHEST_M = 1.2;           ///< it looks at a walker's chest
 static constexpr double ROBOT_HEAD_MAX = 80.0 * M_PI / 180; ///< the head turns from the body so far at most
-static constexpr double ROBOT_BODY_FROM = 45.0 * M_PI / 180; ///< the head turned more: the body turns after it
-static constexpr double ROBOT_BODY_TO = 5.0 * M_PI / 180;    ///< till it is so near the look
+/** The look further from the body than the head turns (the player, 30. 12.: "it does not turn its head after me, it
+ * is to turn its body only when the head is not enough" -- at 45 degrees its body turned already, its head hardly
+ * moved): only then the body turns after it, */
+static constexpr double ROBOT_BODY_FROM = ROBOT_HEAD_MAX;
+static constexpr double ROBOT_BODY_TO = 25.0 * M_PI / 180;   ///< till the look is so near its front (the head then easy)
 static constexpr double ROBOT_HEAD_TURN = 240.0 * M_PI / 180, ROBOT_BODY_TURN = 150.0 * M_PI / 180; ///< radians a second
 static constexpr uint64_t ROBOT_FLASH_MS = 300;        ///< a flash lasts
 static constexpr uint64_t ROBOT_PHOTO_AFTER_MS = 120;  ///< a photo saved so long after its click: the flash's light in it at night
@@ -350,8 +353,8 @@ std::optional<ClientID> WalkerRobotNear(double x, double y)
 /** A robot in the view from the eyes: its body, and its head on its neck turned its own way. */
 static void AddRobotToEye(const RobotPose &p)
 {
-	AddCabFigure("robot_fotograf", ROBOT_SCALE, p.x, p.y, p.z, static_cast<float>(p.body * 180.0 / M_PI), 0);
-	AddCabFigure("robot_fotograf_hlava", ROBOT_SCALE, p.x, p.y, p.z + ROBOT_NECK_M * HEIGHT * ROBOT_SCALE, static_cast<float>(p.head * 180.0 / M_PI), 0);
+	AddCabFigureWhole("robot_fotograf", ROBOT_SCALE, p.x, p.y, p.z, static_cast<float>(p.body * 180.0 / M_PI));
+	AddCabFigureWhole("robot_fotograf_hlava", ROBOT_SCALE, p.x, p.y, p.z + ROBOT_NECK_M * HEIGHT * ROBOT_SCALE, static_cast<float>(p.head * 180.0 / M_PI));
 }
 
 /** The robots in the view from the eyes: this player's and the others'; not the one whose view it is. */

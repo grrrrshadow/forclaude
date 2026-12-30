@@ -448,6 +448,7 @@ struct ThreeDGpuEyeFrame {
 	std::array<float, 2> grass_eye{};
 	std::array<float, 3 * THREE_D_GPU_GRASS_KINDS> grass_tint{};
 	bool show = false;               ///< to be shown straight from the card (ThreeDGpuShows()): no pixels read back
+	uintptr_t show_client = 0;       ///< whose window shows it (the window's camera): its own pictures to be shown from, not another window's
 	/** The eyes it is drawn for side by side, each into a picture width wide, the first on the left (VR, TEMATA 503:
 	 * two eyes from one collecting); none: the eye it was collected for alone. */
 	std::vector<ThreeDGpuEyeView> views;

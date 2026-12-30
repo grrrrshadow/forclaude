@@ -17160,6 +17160,7 @@ struct CabFigure {
 	double roll = 0;      ///< degrees it is turned about its own +x, its left side (+y) up (a figure thrown over a car, AddCabTumbler())
 	bool missile = false; ///< an arrow or a bolt: always by its triangles, however small
 	bool lies = false;    ///< lies along the ground (a piece of track, AddCabGroundFigure()): always by its triangles
+	bool whole = false;   ///< always by its triangles, its whole shape however far (the robot photographer, AddCabFigureWhole())
 	float rise_x = 0, rise_y = 0; ///< a plant sheared along the ground under it: units of height it rises a world unit along x and y (AddOurGrass())
 	std::shared_ptr<const ThreeDLikenessSolid> likeness; ///< a vehicle of sprites only: its likeness's solid (AddCabLikeness()), kept till the frame is drawn
 	double base = std::numeric_limits<double>::quiet_NaN(); ///< the height of the land it stands on when known (a building's it is on), else found where it stands (EyeBaseZ())
@@ -17227,6 +17228,18 @@ void AddCabFigure(std::string_view name, float size, double x, double y, double 
 {
 	CabFigure f{CabFigureName(name), size, x, y, z, facing, frame};
 	f.state = state;
+	_cab_figures.push_back(std::move(f));
+}
+
+/**
+ * A figure in the view from the eyes always by its triangles and never simpler, however far (the robot photographer of
+ * walker_robot.cpp, 19 thousand triangles: the player, 30. 12.: "the robot's body vanishes farther off from it" -- made
+ * simpler by its corners its thin limbs fell apart, the card left it out whole).
+ */
+void AddCabFigureWhole(std::string_view name, float size, double x, double y, double z, float facing)
+{
+	CabFigure f{CabFigureName(name), size, x, y, z, facing, 0};
+	f.whole = true;
 	_cab_figures.push_back(std::move(f));
 }
 
@@ -18161,7 +18174,7 @@ static bool CabFigureReady(const CabEye &eye, const CabFigure &fg, bool by_card,
 	/* A plant (our grass's tufts, 329 triangles, some 600 of them in a meadow's view, half its triangles) simpler however
 	 * few its triangles: the meadow 352 -> 291 thousand triangles, 0.9 % of its pixels other, far off. (Its corners
 	 * twice as far apart, 242 thousand, but the grass halfway off sparser to see.) */
-	model.shape = fg.own_cab || fg.missile ? whole : CabShapeAsBig(whole, pixels_per_metre, fg.plant);
+	model.shape = fg.own_cab || fg.missile || fg.whole ? whole : CabShapeAsBig(whole, pixels_per_metre, fg.plant);
 	/* The textures at the detail of its distance, a texel to a pixel (the player, 16. 10.: "save when they are far");
 	 * a vehicle's body painted as its state has it, its add-ons coloured -- by the graphics card as it draws them, the
 	 * textures as they are (the player, 29. 10.: "3 cars I see take the last 750 MB"); else painted by the processor. */
@@ -22495,7 +22508,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		 * player, 3. 11.: "the plants read back from the card are needed, it fell down for me among the trees"): the
 		 * same plant everywhere, drawn at once by the hundred; without the card only those at the walker's feet. */
 		const bool all_by_card = figures_by_card && _eye_figures_by_card;
-		fg.solid = fg.own_cab || fg.missile || fg.lies || small || all_by_card || (fg.plant ? foot.f < CAB_PLANT_SOLID : on_screen >= _cab_solid_pixels);
+		fg.solid = fg.own_cab || fg.missile || fg.lies || fg.whole || small || all_by_card || (fg.plant ? foot.f < CAB_PLANT_SOLID : on_screen >= _cab_solid_pixels);
 		if (fg.solid) {
 			/* What it needs, if it is there (CabFigureReady()): drawn by its triangles as a job of the frame, after the
 			 * billboards, all of them at once on every core (the depth sorts them out). */
@@ -23237,6 +23250,7 @@ static bool DrawEyeFrameOnCard(EyeFrame &f)
 	}
 	/* Shown straight from the card where the video driver can: not read back (ThreeDGpuShows()). */
 	c.show = ThreeDGpuShows();
+	c.show_client = reinterpret_cast<uintptr_t>(f.client);
 	/* The eye it is drawn for: turned to the head's newest look since it was collected (EyeLateLook()), and of two eyes
 	 * (VR) the left one half the way to the left along its right, the right one to the right: the card projects the
 	 * frame anew for each (ThreeDGpuEyeView). */
