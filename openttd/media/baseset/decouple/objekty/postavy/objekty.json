@@ -427,6 +427,30 @@
   "poznamka": "robot fotograf hráče (hráč 30. 12.: „robot fitograf, vyndám ho z inventáře … bude za mnou čumět a chodit“): tělo bez hlavy, počátek mezi chodidly na zemi, čelem k +x, metry; hlava robot_fotograf_hlava na krku 1,498 m nad zemí, 0,043 m vzad, 0,035 m vpravo; bez \"kde\", na ulice nechodí"
  },
  {
+  "soubor": "robot_fotograf_jde.glb",
+  "jmeno": "robot_fotograf_jde",
+  "druh": "postava",
+  "nazev": {
+   "cs": "Robot fotograf jde",
+   "en": "Robot photographer walking"
+  },
+  "vyska_m": 1.6,
+  "poza": "jde: 8 snímků chůze jako uzly snimek_00..07 (stehna kývají 25°, koleno nohy ve švihu pokrčené, nižší noha na zemi); jeden cyklus = dva kroky, asi 1,4 m; bez hlavy",
+  "trojuhelniku": 19158,
+  "autor": "Robot wanderer, efforya (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/robot-wanderer-345bd6dd849a4120b23d4357576b0660), převod postavy/robot_fotograf.py bez renderu",
+  "licence": "CC BY 4.0 (uvést efforya; změny: otočený, zmenšený na 1,7 m, hlava oddělená)",
+  "poznamka": "robot fotograf, když jde za hráčem (hráč 30. 12.: „robot nehejbe nohama“); snímky z dílů nohou zdroje, postavy/robot_fotograf.py",
+  "animace": {
+   "uzly": "snimek_",
+   "snimku": 8,
+   "tiku": 6,
+   "smycka": true,
+   "chuze": {
+    "krok_m": 1.4
+   }
+  }
+ },
+ {
   "soubor": "robot_fotograf_hlava.glb",
   "jmeno": "robot_fotograf_hlava",
   "druh": "postava",

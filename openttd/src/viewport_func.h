@@ -86,7 +86,7 @@ bool ThreeDTransmitterStandsOn(const TileInfo *ti);
 bool ThreeDCompanyHQStandsOn(const TileInfo *ti);
 bool ThreeDGrfObjectStandsOn(const TileInfo *ti);
 void AddCabFigure(std::string_view name, float size, double x, double y, double z, float facing, int frame = 0, int state = 0);
-void AddCabFigureWhole(std::string_view name, float size, double x, double y, double z, float facing);
+void AddCabFigureWhole(std::string_view name, float size, double x, double y, double z, float facing, int frame = 0);
 void AddCabGroundFigure(std::string_view name, double x, double y, double z, float facing);
 void AddCabGroundPlant(std::string_view name, float scale, double x, double y, double z, float facing);
 struct ThreeDObject;

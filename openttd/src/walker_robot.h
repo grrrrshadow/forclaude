@@ -22,6 +22,7 @@
 
 struct NetworkWalkerState;
 struct ThreeDWitchLight;
+struct ThreeDBlast;
 
 bool WalkerRobotOut();
 void WalkerRobotTakeOut(bool out);
@@ -36,6 +37,7 @@ bool WalkerRobotViewOpen();
 /* For the view from the eyes (viewport.cpp). */
 void AddWalkerRobotsToEye();
 void AddWalkerRobotLights(std::vector<ThreeDWitchLight> &out);
+void AddWalkerRobotGlows(std::vector<ThreeDBlast> &out);
 bool WalkerRobotViewDrawing();
 void AddWalkerRobotViewOwnWalker(float scale);
 

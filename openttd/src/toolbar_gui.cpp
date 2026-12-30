@@ -1192,6 +1192,13 @@ void ToggleNight()
 {
 	/* A network game: the server's night (economy.server_night), only its administrator may change it. */
 	if (_networking) {
+		/* A client: as the window of the server's admin does it, by rcon (the player, 30. 12., the admin of the server: "nejde
+		 * přepnout noc den, admin jsem, pausa z okna admina funguje" -- a client's change of a setting of the game is
+		 * the server's alone, refused even to its admin); a client not let in to rcon has it refused by the server. */
+		if (!_network_server) {
+			NetworkClientSendRcon({}, _settings_game.economy.server_night ? "setting economy.server_night false" : "setting economy.server_night true");
+			return;
+		}
 		SetSettingValue(GetSettingFromName("economy.server_night")->AsIntSetting(), _settings_game.economy.server_night ? 0 : 1);
 		return;
 	}

@@ -46,6 +46,7 @@ enum ServerAdminWidgets : WidgetID {
 	WID_SA_AUTOSAVES, ///< List the autosaves, to load one.
 	WID_SA_PAUSE, ///< Pause or go on.
 	WID_SA_SHARING, ///< The shared tracks on or off.
+	WID_SA_NIGHT, ///< The night of the game for all the players on or off (economy.server_night).
 	WID_SA_COMBAT, ///< The players' fights: forbidden, on a challenge, any time (economy.walker_combat).
 	WID_SA_CHEAT_SELF, ///< The cheat "take care of yourself" allowed or not (economy.cheat_iddqd; its code not shown).
 	WID_SA_CHEAT_BOMB, ///< The cheat "bombing" allowed or not (economy.cheat_miluju_karla; its code not shown).
@@ -128,6 +129,7 @@ struct ServerAdminWindow : Window {
 		switch (widget) {
 			case WID_SA_PAUSE: return GetString(_pause_mode.Any() ? STR_SERVER_ADMIN_UNPAUSE : STR_SERVER_ADMIN_PAUSE);
 			case WID_SA_SHARING: return GetString(_settings_game.economy.rail_sharing ? STR_SERVER_ADMIN_SHARING_ON : STR_SERVER_ADMIN_SHARING_OFF);
+			case WID_SA_NIGHT: return GetString(_settings_game.economy.server_night ? STR_SERVER_ADMIN_NIGHT_ON : STR_SERVER_ADMIN_NIGHT_OFF);
 			case WID_SA_COMBAT: return GetString(STR_SERVER_ADMIN_COMBAT, CombatName(_settings_game.economy.walker_combat));
 			case WID_SA_CHEAT_SELF: return GetString(_settings_game.economy.cheat_iddqd ? STR_SERVER_ADMIN_CHEAT_SELF_ON : STR_SERVER_ADMIN_CHEAT_SELF_OFF);
 			case WID_SA_CHEAT_BOMB: return GetString(_settings_game.economy.cheat_miluju_karla ? STR_SERVER_ADMIN_CHEAT_BOMB_ON : STR_SERVER_ADMIN_CHEAT_BOMB_OFF);
@@ -140,12 +142,12 @@ struct ServerAdminWindow : Window {
 		/* Rows and buttons tall enough for a finger on a phone. */
 		this->line_height = GetCharacterHeight(FontSize::Normal) * 2;
 		switch (widget) {
-			case WID_SA_SAVE: case WID_SA_SAVES: case WID_SA_AUTOSAVES: case WID_SA_PAUSE: case WID_SA_SHARING: case WID_SA_KICK: case WID_SA_COMBAT: case WID_SA_CHEAT_SELF: case WID_SA_CHEAT_BOMB: {
+			case WID_SA_SAVE: case WID_SA_SAVES: case WID_SA_AUTOSAVES: case WID_SA_PAUSE: case WID_SA_SHARING: case WID_SA_NIGHT: case WID_SA_KICK: case WID_SA_COMBAT: case WID_SA_CHEAT_SELF: case WID_SA_CHEAT_BOMB: {
 				Dimension d{};
 				for (StringID s : {STR_SERVER_ADMIN_CHEAT_SELF_ON, STR_SERVER_ADMIN_CHEAT_SELF_OFF, STR_SERVER_ADMIN_CHEAT_BOMB_ON, STR_SERVER_ADMIN_CHEAT_BOMB_OFF}) d = maxdim(d, GetStringBoundingBox(s));
 				for (uint8_t c = WALKER_COMBAT_FORBIDDEN; c <= WALKER_COMBAT_ANYTIME; c++) d = maxdim(d, GetStringBoundingBox(GetString(STR_SERVER_ADMIN_COMBAT, CombatName(c))));
 				for (StringID s : {STR_SERVER_ADMIN_SAVE, STR_SERVER_ADMIN_SAVES, STR_SERVER_ADMIN_AUTOSAVES, STR_SERVER_ADMIN_PAUSE,
-						STR_SERVER_ADMIN_UNPAUSE, STR_SERVER_ADMIN_SHARING_ON, STR_SERVER_ADMIN_SHARING_OFF, STR_SERVER_ADMIN_KICK}) {
+						STR_SERVER_ADMIN_UNPAUSE, STR_SERVER_ADMIN_SHARING_ON, STR_SERVER_ADMIN_SHARING_OFF, STR_SERVER_ADMIN_NIGHT_ON, STR_SERVER_ADMIN_NIGHT_OFF, STR_SERVER_ADMIN_KICK}) {
 					d = maxdim(d, GetStringBoundingBox(s));
 				}
 				size.width = std::max(size.width, d.width + padding.width);
@@ -197,6 +199,9 @@ struct ServerAdminWindow : Window {
 			case WID_SA_PAUSE: this->Send(_pause_mode.Any() ? "unpause" : "pause"); break;
 			case WID_SA_SHARING:
 				this->Send(_settings_game.economy.rail_sharing ? "setting economy.rail_sharing false" : "setting economy.rail_sharing true");
+				break;
+			case WID_SA_NIGHT:
+				this->Send(_settings_game.economy.server_night ? "setting economy.server_night false" : "setting economy.server_night true");
 				break;
 			case WID_SA_CHEAT_SELF:
 				this->Send(_settings_game.economy.cheat_iddqd ? "setting economy.cheat_iddqd false" : "setting economy.cheat_iddqd true");
@@ -269,6 +274,7 @@ struct ServerAdminWindow : Window {
 		}
 		this->SetWidgetDirty(WID_SA_PAUSE);
 		this->SetWidgetDirty(WID_SA_SHARING);
+		this->SetWidgetDirty(WID_SA_NIGHT);
 		this->SetWidgetDirty(WID_SA_COMBAT);
 		this->SetWidgetDirty(WID_SA_CHEAT_SELF);
 		this->SetWidgetDirty(WID_SA_CHEAT_BOMB);
@@ -279,6 +285,7 @@ struct ServerAdminWindow : Window {
 		/* The pause and the shared tracks change on the server; their buttons follow. */
 		this->SetWidgetDirty(WID_SA_PAUSE);
 		this->SetWidgetDirty(WID_SA_SHARING);
+		this->SetWidgetDirty(WID_SA_NIGHT);
 		this->SetWidgetDirty(WID_SA_COMBAT);
 		this->SetWidgetDirty(WID_SA_CHEAT_SELF);
 		this->SetWidgetDirty(WID_SA_CHEAT_BOMB);
@@ -302,6 +309,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_server_admin_widgets
 			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0),
 				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_SA_PAUSE), SetToolTip(STR_SERVER_ADMIN_PAUSE_TOOLTIP), SetFill(1, 0),
 				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_SA_SHARING), SetToolTip(STR_SERVER_ADMIN_SHARING_TOOLTIP), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_SA_NIGHT), SetToolTip(STR_SERVER_ADMIN_NIGHT_TOOLTIP), SetFill(1, 0),
 				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_SA_KICK), SetStringTip(STR_SERVER_ADMIN_KICK, STR_SERVER_ADMIN_KICK_TOOLTIP), SetFill(1, 0),
 			EndContainer(),
 			NWidget(WWT_DROPDOWN, Colours::Grey, WID_SA_COMBAT), SetToolTip(STR_SERVER_ADMIN_COMBAT_TOOLTIP), SetFill(1, 0),
@@ -369,7 +377,7 @@ void ServerAdminTest(std::span<std::string_view> argv)
 		return;
 	}
 	if (argv.size() == 3 && argv[1] == "klik") {
-		static const std::pair<std::string_view, WidgetID> names[] = {{"ulozit", WID_SA_SAVE}, {"savy", WID_SA_SAVES}, {"autosavy", WID_SA_AUTOSAVES}, {"pauza", WID_SA_PAUSE}, {"sdileni", WID_SA_SHARING}, {"vyhodit", WID_SA_KICK}, {"souboje", WID_SA_COMBAT}, {"cheat1", WID_SA_CHEAT_SELF}, {"cheat2", WID_SA_CHEAT_BOMB}};
+		static const std::pair<std::string_view, WidgetID> names[] = {{"ulozit", WID_SA_SAVE}, {"savy", WID_SA_SAVES}, {"autosavy", WID_SA_AUTOSAVES}, {"pauza", WID_SA_PAUSE}, {"sdileni", WID_SA_SHARING}, {"noc", WID_SA_NIGHT}, {"vyhodit", WID_SA_KICK}, {"souboje", WID_SA_COMBAT}, {"cheat1", WID_SA_CHEAT_SELF}, {"cheat2", WID_SA_CHEAT_BOMB}};
 		for (const auto &[name, widget] : names) {
 			if (argv[2] == name) {
 				w->OnClick({}, widget, 1);

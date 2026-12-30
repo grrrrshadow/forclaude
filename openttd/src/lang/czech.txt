@@ -3297,6 +3297,9 @@ STR_SERVER_ADMIN_PAUSE_TOOLTIP                                  :Zastaví nebo p
 STR_SERVER_ADMIN_SHARING_ON                                     :Sdílení: zapnuto
 STR_SERVER_ADMIN_SHARING_OFF                                    :Sdílení: vypnuto
 STR_SERVER_ADMIN_SHARING_TOOLTIP                                :Zapne nebo vypne sdílení kolejí na serveru
+STR_SERVER_ADMIN_NIGHT_ON                                       :Noc: zapnuta
+STR_SERVER_ADMIN_NIGHT_OFF                                      :Noc: vypnuta
+STR_SERVER_ADMIN_NIGHT_TOOLTIP                                  :Zapne nebo vypne noc všem hráčům na serveru
 STR_SERVER_ADMIN_COMBAT                                         :Souboje: {STRING}
 STR_SERVER_ADMIN_COMBAT_TOOLTIP                                 :Souboje hráčů na serveru: zakázané, na vyzvání (oba v okně setkání zvolí souboj), nebo kdykoli
 STR_SERVER_ADMIN_CHEATS                                         :{BLACK}Cheaty:

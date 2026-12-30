@@ -17236,9 +17236,9 @@ void AddCabFigure(std::string_view name, float size, double x, double y, double 
  * walker_robot.cpp, 19 thousand triangles: the player, 30. 12.: "the robot's body vanishes farther off from it" -- made
  * simpler by its corners its thin limbs fell apart, the card left it out whole).
  */
-void AddCabFigureWhole(std::string_view name, float size, double x, double y, double z, float facing)
+void AddCabFigureWhole(std::string_view name, float size, double x, double y, double z, float facing, int frame)
 {
-	CabFigure f{CabFigureName(name), size, x, y, z, facing, 0};
+	CabFigure f{CabFigureName(name), size, x, y, z, facing, frame};
 	f.whole = true;
 	_cab_figures.push_back(std::move(f));
 }
@@ -22813,9 +22813,16 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	/* What the walker holds (the hammer), before the night: the dark is over it too. A job of the frame: it draws
 	 * by its own means (DrawThreeDHeldThing()), from the thing's model, which stays. */
 	/* The smoke of the walker's rockets, before the night: the dark is over it too (DrawEyeBlasts()). */
+	/* The walker's rockets' blasts and smoke, and the robots' lenses glowing (their lamps, their flashes: the player,
+	 * 30. 12., "fotka, neblejskla robotova kamera ... z toho má vyjít záblesk, z čočky"). */
+	std::vector<ThreeDBlast> all_blasts;
+	if (walker != nullptr) {
+		all_blasts = walker->blasts;
+		AddWalkerRobotGlows(all_blasts);
+	}
 	auto blasts_job = [&](bool fire) {
 		/* Their heights from the eyes (EyeStandZ()). */
-		std::vector<ThreeDBlast> seen = walker->blasts;
+		std::vector<ThreeDBlast> seen = all_blasts;
 		for (ThreeDBlast &b : seen) b.z = EyeStandZ(b.x, b.y, b.z);
 		out.Job([eye, width, height, blasts = seen, fire](uint32_t *dst, float *zb) { DrawEyeBlasts(eye, dst, zb, width, height, blasts, fire); }, [eye, blasts = seen, fire](EyeCard &card) {
 			card.Step(ThreeDGpuEyeStep::Kind::Blasts).blasts = EyeBlastsSeen(eye, blasts, fire);
@@ -22828,7 +22835,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 			return true;
 		});
 	};
-	if (walker != nullptr && !walker->blasts.empty()) blasts_job(false);
+	if (!all_blasts.empty()) blasts_job(false);
 	if (walker != nullptr && !walker->held.thing.empty()) {
 		/* The fishing rod's line out to the hook on the water: that end as the thing in the hand is drawn -- metres from the
 		 * eye, x to the right, y up, z ahead, the picture's middle its (ThreeDHeldThingTriangles()), not the horizon's. */
@@ -22852,7 +22859,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	 * itself, and about the walker, DrawEyeWitchLight()). */
 	if (walker != nullptr && !walker->left.thing.empty() && !dark) held_job(walker->left);
 	/* The rockets' blasts, by day here, at night after the dark (they light themselves). */
-	if (walker != nullptr && !walker->blasts.empty() && !dark) blasts_job(true);
+	if (!all_blasts.empty() && !dark) blasts_job(true);
 	if (dark) {
 		/* The dark and the glows of the vehicles' lights: collected now, drawn with the frame. In a tunnel by day no dark
 		 * over the picture. */
@@ -23014,7 +23021,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 				return true;
 			});
 		}
-		if (walker != nullptr && !walker->blasts.empty()) blasts_job(true);
+		if (!all_blasts.empty()) blasts_job(true);
 		if (walker != nullptr && !walker->left.thing.empty()) held_job(walker->left);
 		if (walker != nullptr && !walker->held.thing.empty() && walker->held.hanging_glows) {
 			ThreeDHeldThing fish = walker->held;

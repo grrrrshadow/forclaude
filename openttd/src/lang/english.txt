@@ -3189,6 +3189,9 @@ STR_SERVER_ADMIN_PAUSE_TOOLTIP                                  :Pauses or resum
 STR_SERVER_ADMIN_SHARING_ON                                     :Sharing: on
 STR_SERVER_ADMIN_SHARING_OFF                                    :Sharing: off
 STR_SERVER_ADMIN_SHARING_TOOLTIP                                :Turns the shared tracks on the server on or off
+STR_SERVER_ADMIN_NIGHT_ON                                       :Night: on
+STR_SERVER_ADMIN_NIGHT_OFF                                      :Night: off
+STR_SERVER_ADMIN_NIGHT_TOOLTIP                                  :Turns the night on or off for all the players on the server
 STR_SERVER_ADMIN_COMBAT                                         :Fights: {STRING}
 STR_SERVER_ADMIN_COMBAT_TOOLTIP                                 :The players' fights on the server: forbidden, on a challenge (both choose to fight in the meeting window), or any time
 STR_SERVER_ADMIN_CHEATS                                         :{BLACK}Cheats:

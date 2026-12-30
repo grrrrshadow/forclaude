@@ -103,6 +103,19 @@ static constexpr uint64_t ROBOT_VIDEO_MAX_MS = 5 * 60 * 1000; ///< and five minu
 static constexpr int ROBOT_VIDEO_MAX_WIDTH = 960;      ///< pixels: a wider view is recorded smaller
 static constexpr uint64_t ROBOT_GONE_MS = 3000;        ///< a robot not seen so long: its view shut
 
+/** Its walk (the player, 30. 12.: "robot nehejbe nohama"): robot_fotograf_jde, 8 frames of two steps so long. */
+static constexpr int ROBOT_WALK_FRAMES = 8;
+static constexpr double ROBOT_WALK_ROUND_M = 1.4;
+static constexpr uint64_t ROBOT_WALK_STILL_MS = 250; ///< another's robot not moved so long: standing
+/** Its lens, the middle of the big square eye's blue glass (robot_fotograf_hlava, its front: 0.20 m before the neck,
+ * 0.07 to its left, 0.13 over it), where its lamp and its flash shine from (the player, 30. 12.: "z toho má vyjít
+ * záblesk, z čočky"). */
+static constexpr double ROBOT_LENS_AHEAD_M = 0.20, ROBOT_LENS_LEFT_M = 0.07, ROBOT_LENS_M = ROBOT_NECK_M + 0.13;
+
+/** Its lamp's beam at night: so wide, the whole walker in it from the head down at ROBOT_STOP_M (the player, 30. 12.:
+ * "kužel světla udělej větší ať pokreje celou postavu od hlavy dolů"), and so far down at least. */
+static constexpr double ROBOT_LAMP_HALF_ANGLE = 0.6, ROBOT_LAMP_TIP_MIN = 0.24;
+
 static constexpr double UNITS = OBJECT_UNITS_PER_METRE;
 static constexpr double HEIGHT = OBJECT_HEIGHT_PER_METRE;
 
@@ -113,13 +126,28 @@ struct RobotPose {
 	double body = 0;     ///< radians, the way its body faces
 	double head = 0;     ///< radians, the way its head looks
 	double tip = 0;      ///< radians its head looks down
+	int frame = -1;      ///< walking: its frame of robot_fotograf_jde (ROBOT_WALK_FRAMES); -1 standing
 };
+
+/** Where a robot's lens is, a little before it (its glow on the glass); world units and units of height. */
+static void RobotLens(const RobotPose &p, double before_m, double &x, double &y, double &z)
+{
+	const double ahead = (ROBOT_LENS_AHEAD_M + before_m) * UNITS, left = ROBOT_LENS_LEFT_M * UNITS;
+	x = p.x + std::cos(p.head) * ahead - std::sin(p.head) * left;
+	y = p.y + std::sin(p.head) * ahead + std::cos(p.head) * left;
+	z = p.z + ROBOT_LENS_M * HEIGHT;
+}
 
 static bool _robot_out = false;       ///< taken out of the inventory (kept while the view from the first person is shut)
 static bool _robot_placed = false;    ///< standing in the world by the walker
 static bool _robot_following = false; ///< walking after the walker
 static bool _robot_body_turning = false; ///< its body turning after its head
 static double _robot_stuck = 0;       ///< seconds it could not step after the walker
+static double _robot_walked_m = 0;    ///< metres it walked: its frame of the walk
+static bool _robot_walking = false;   ///< it stepped the last step
+/** The others' robots as last seen: where, how far they walked, when they last moved (their frames of the walk). */
+struct RemoteRobotWalk { double x = 0, y = 0, walked_m = 0; uint64_t moved_ms = 0; };
+static std::map<ClientID, RemoteRobotWalk> _remote_walks;
 static RobotPose _robot;              ///< this player's robot
 static NetworkWalkerState _me;        ///< this player's walker as last stepped (WalkerRobotStep())
 static uint64_t _own_flash_ms = 0;    ///< when this player's robot last flashed
@@ -237,6 +265,7 @@ void WalkerRobotStep(const NetworkWalkerState &me, double dt, bool riding)
 				break;
 			}
 			walking = stepped && step > 0;
+			if (walking) _robot_walked_m += step / UNITS;
 			_robot_stuck = stepped ? 0 : _robot_stuck + dt;
 			if (_robot_stuck > ROBOT_STUCK_S && d > 2 * ROBOT_FOLLOW_UNITS) PlaceRobot(me);
 		}
@@ -260,6 +289,8 @@ void WalkerRobotStep(const NetworkWalkerState &me, double dt, bool riding)
 			az = (me.z + st.z) / 2 + ROBOT_CHEST_M * HEIGHT;
 		}
 	}
+	_robot_walking = walking;
+	_robot.frame = walking ? static_cast<int>(_robot_walked_m / ROBOT_WALK_ROUND_M * ROBOT_WALK_FRAMES) % ROBOT_WALK_FRAMES : -1;
 	const double want = std::atan2(ay - _robot.y, ax - _robot.x);
 	if (walking) {
 		_robot.body = TurnToward(_robot.body, walk_dir, ROBOT_BODY_TURN * 2 * dt);
@@ -311,6 +342,19 @@ static bool RemoteRobot(const NetworkRemoteWalker &w, RobotPose &p)
 	p.body = st.robot_body * M_PI / 180.0;
 	p.head = st.robot_head * M_PI / 180.0;
 	p.tip = st.robot_tip;
+	/* Walking while it moves (its owner's frame is not sent): by how far it went. */
+	RemoteRobotWalk &rw = _remote_walks[w.client_id];
+	const double moved = std::hypot(p.x - rw.x, p.y - rw.y) / UNITS;
+	const uint64_t now = NowMs();
+	if (moved > 0.5) {
+		rw = {p.x, p.y, rw.walked_m, 0}; // put somewhere anew, not walked
+	} else if (moved > 0.001) {
+		rw.walked_m += moved;
+		rw.x = p.x;
+		rw.y = p.y;
+		rw.moved_ms = now;
+	}
+	p.frame = rw.moved_ms != 0 && now - rw.moved_ms < ROBOT_WALK_STILL_MS ? static_cast<int>(rw.walked_m / ROBOT_WALK_ROUND_M * ROBOT_WALK_FRAMES) % ROBOT_WALK_FRAMES : -1;
 	return true;
 }
 
@@ -353,7 +397,11 @@ std::optional<ClientID> WalkerRobotNear(double x, double y)
 /** A robot in the view from the eyes: its body, and its head on its neck turned its own way. */
 static void AddRobotToEye(const RobotPose &p)
 {
-	AddCabFigureWhole("robot_fotograf", ROBOT_SCALE, p.x, p.y, p.z, static_cast<float>(p.body * 180.0 / M_PI));
+	if (p.frame >= 0) {
+		AddCabFigureWhole("robot_fotograf_jde", ROBOT_SCALE, p.x, p.y, p.z, static_cast<float>(p.body * 180.0 / M_PI), p.frame);
+	} else {
+		AddCabFigureWhole("robot_fotograf", ROBOT_SCALE, p.x, p.y, p.z, static_cast<float>(p.body * 180.0 / M_PI));
+	}
 	AddCabFigureWhole("robot_fotograf_hlava", ROBOT_SCALE, p.x, p.y, p.z + ROBOT_NECK_M * HEIGHT * ROBOT_SCALE, static_cast<float>(p.head * 180.0 / M_PI));
 }
 
@@ -372,22 +420,23 @@ void AddWalkerRobotsToEye()
 /** A robot's lights about it: its lamp on the walker at night, its flash a moment. */
 static void AddRobotLights(const RobotPose &p, uint64_t flash_ms, bool night, std::vector<ThreeDWitchLight> &out)
 {
-	const double hx = p.x + std::cos(p.head) * ROBOT_CAMERA_AHEAD_M * UNITS, hy = p.y + std::sin(p.head) * ROBOT_CAMERA_AHEAD_M * UNITS;
-	const double hz = p.z + ROBOT_CAMERA_M * HEIGHT;
+	double hx, hy, hz;
+	RobotLens(p, 0.05, hx, hy, hz);
+	const double tip = std::max(p.tip, ROBOT_LAMP_TIP_MIN);
 	if (night) {
 		ThreeDWitchLight &l = out.emplace_back();
 		l.torch = true;
 		l.x = hx;
 		l.y = hy;
 		l.z = hz;
-		l.dx = std::cos(p.head) * std::cos(p.tip);
-		l.dy = std::sin(p.head) * std::cos(p.tip);
-		l.dz = -std::sin(p.tip);
+		l.dx = std::cos(p.head) * std::cos(tip);
+		l.dy = std::sin(p.head) * std::cos(tip);
+		l.dz = -std::sin(tip);
 		l.reach = ROBOT_LAMP_REACH_M * UNITS;
-		l.half_angle = 0.3;
+		l.half_angle = ROBOT_LAMP_HALF_ANGLE;
 		/* Where the beam falls on the ground, looking down. */
-		if (p.tip > 0.02) {
-			const double along = ROBOT_CAMERA_M / std::sin(p.tip) * UNITS;
+		{
+			const double along = ROBOT_LENS_M / std::sin(tip) * UNITS;
 			l.ground = along <= l.reach ? along : 0;
 		}
 		l.colour = Colour(235, 235, 220);
@@ -416,6 +465,44 @@ void AddWalkerRobotLights(std::vector<ThreeDWitchLight> &out)
 		if (!RemoteRobot(w, p)) continue;
 		const auto it = _remote_flash_ms.find(w.client_id);
 		AddRobotLights(p, it != _remote_flash_ms.end() ? it->second : 0, night, out);
+	}
+}
+
+/** A robot's lens glowing: its lamp at night, its flash a moment, seen from the eyes. */
+static void AddRobotGlows(const RobotPose &p, uint64_t flash_ms, bool night, std::vector<ThreeDBlast> &out)
+{
+	ThreeDBlast g;
+	RobotLens(p, 0.02, g.x, g.y, g.z);
+	g.light = true;
+	g.lights_about = false; // its lamp and its flash light about it (AddRobotLights())
+	const uint64_t now = NowMs();
+	if (flash_ms != 0 && now - flash_ms < ROBOT_FLASH_MS) {
+		const double fade = 1.0 - static_cast<double>(now - flash_ms) / ROBOT_FLASH_MS;
+		g.radius_m = 0.15 + 0.45 * fade;
+		g.alpha = static_cast<float>(0.4 + 0.6 * fade);
+		g.colour = 0xFFFFFF;
+		out.push_back(g);
+	} else if (night) {
+		g.radius_m = 0.05;
+		g.alpha = 0.9f;
+		g.colour = 0xDDEEFF;
+		out.push_back(g);
+	}
+}
+
+/** The robots' lenses glowing in the view from the eyes (DrawEyeBlasts()); not the one whose view it is. */
+void AddWalkerRobotGlows(std::vector<ThreeDBlast> &out)
+{
+	if (FirstPersonCell() != UINT32_MAX) return;
+	const bool night = IsNightNow();
+	if (OwnRobotShown() && !(_view_drawing && _view_drawing_owner == OwnClientID())) AddRobotGlows(_robot, _own_flash_ms, night, out);
+	if (!_networking) return;
+	for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
+		if (_view_drawing && _view_drawing_owner == w.client_id) continue;
+		RobotPose p;
+		if (!RemoteRobot(w, p)) continue;
+		const auto it = _remote_flash_ms.find(w.client_id);
+		AddRobotGlows(p, it != _remote_flash_ms.end() ? it->second : 0, night, out);
 	}
 }
 
