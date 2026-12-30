@@ -2536,6 +2536,19 @@ STR_WALKER_ITEM_DISCUS                                          :Discus
 STR_WALKER_ITEM_GOLDFISH                                        :Fancy goldfish
 STR_WALKER_ITEM_SHORT_ROD                                       :Short fishing rod
 STR_WALKER_ITEM_FISTS                                           :Fists
+STR_WALKER_ITEM_ROBOT                                           :Robot photographer
+STR_WALKER_ROBOT_TAKE_OUT                                       :[take out]
+STR_WALKER_ROBOT_PUT_AWAY                                       :[put away]
+STR_WALKER_ROBOT_E                                              :E: robot's view
+STR_WALKER_ROBOT_VIEW_CAPTION                                   :Robot photographer of {RAW_STRING}
+STR_WALKER_ROBOT_VIEW_CAPTION_OWN                               :My robot photographer
+STR_WALKER_ROBOT_PHOTO                                          :Photo
+STR_WALKER_ROBOT_PHOTO_TOOLTIP                                  :Take a photo: everyone logged in to this robot gets it in their saves folder as a PNG
+STR_WALKER_ROBOT_VIDEO                                          :Video
+STR_WALKER_ROBOT_VIDEO_STOP                                     :Stop
+STR_WALKER_ROBOT_VIDEO_TOOLTIP                                  :Record a video (animated PNG, plays in any web browser): only you get it, in your saves folder
+STR_WALKER_ROBOT_SAVED                                          :Saved: {RAW_STRING}
+STR_WALKER_ROBOT_RECORDING                                      :Recording {NUM} s
 STR_ERROR_WALKER_CAN_T_BUY                                      :{WHITE}Can't buy it...
 STR_ERROR_WALKER_CAN_T_USE                                      :{WHITE}Can't use it...
 STR_ERROR_WALKER_NOT_SOLD_HERE                                  :{WHITE}It is not sold here

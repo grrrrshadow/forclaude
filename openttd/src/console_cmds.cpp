@@ -186,6 +186,7 @@
 #include "timer/timer_game_calendar.h"
 
 #include "walker_cmd.h"
+#include "walker_robot.h"
 #include "houba_coin.h"
 #include "three_d_dragons.h"
 #include "three_d_animals.h"
@@ -10283,6 +10284,33 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			IConsolePrint(CC_DEFAULT, "test3d: dum {:#04x} na svahu {} na {},{}{}", GetHouseType(tile), to_underlying(GetTileSlope(tile)), TileX(tile), TileY(tile), water ? " u vody" : "");
 			left--;
 		}
+	} else if (what == "robot") {
+		/* The robot photographer (walker_robot.h): 'robot ven' takes it out, 'robot schovat' puts it away, 'robot krok
+		 * <n> [1 ahead, -1 back, 0 standing]' steps the walker and the robot, 'robot e' presses E, 'robot foto' saves its
+		 * view now, 'robot video zacni|konec' records; each then where the robot is. */
+		extern void RigFirstPersonRobotWalk(int steps, int ahead);
+		extern void RigFirstPersonE();
+		std::string path;
+		if (argv.size() > 2 && argv[2] == "ven") {
+			WalkerRobotTakeOut(true);
+			RigFirstPersonRobotWalk(1, 0);
+		} else if (argv.size() > 2 && argv[2] == "schovat") {
+			WalkerRobotTakeOut(false);
+		} else if (argv.size() > 3 && argv[2] == "krok") {
+			RigFirstPersonRobotWalk(number(3).value_or(1), argv.size() > 4 ? number(4).value_or(0) : 0);
+		} else if (argv.size() > 2 && argv[2] == "e") {
+			RigFirstPersonE();
+			IConsolePrint(CC_DEFAULT, "test3d: robot e: okno pohledu {}", WalkerRobotViewOpen() ? "otevrene" : "zadne");
+		} else if (argv.size() > 2 && argv[2] == "klik") {
+			const std::string whose = WalkerRobotRigClickPhoto();
+			IConsolePrint(CC_DEFAULT, "test3d: robot klik foto {}", whose.empty() ? std::string("zadne okno") : whose);
+		} else if (argv.size() > 2 && argv[2] == "foto") {
+			IConsolePrint(CC_DEFAULT, "test3d: robot foto {}", WalkerRobotRigPhoto(path) ? path : std::string("neulozena"));
+		} else if (argv.size() > 3 && argv[2] == "video") {
+			const bool ok = WalkerRobotRigVideo(argv[3] == "zacni", path);
+			IConsolePrint(CC_DEFAULT, "test3d: robot video {} {}", argv[3], ok ? (path.empty() ? std::string("natacim") : path) : std::string("ne"));
+		}
+		IConsolePrint(CC_DEFAULT, "test3d: {}", DescribeWalkerRobot());
 	} else if (what == "chodec") {
 		/* The view from the first person (first_person_gui.cpp): 'chodec' opens it where the main view looks;
 		 * 'chodec krok <n> <ahead> <aside> <turn> [pitch degrees]' walks n steps as if the keys were held. */

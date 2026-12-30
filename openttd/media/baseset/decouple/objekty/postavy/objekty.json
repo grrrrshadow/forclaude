@@ -410,5 +410,35 @@
   "autor": "Lenny Gesture (animated) simpsons, vicente betoret ferrero (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/lenny-gesture-animated-simpsons-b3aeb2286a1a4757adf06f4f590894a6), převod postavy/springfield.py bez renderu",
   "licence": "CC BY 4.0 (uvést vicente betoret ferrero; změny: otočený, zmenšený na skutečnou velikost)",
   "poznamka": "jen v cestě auta, které hráč řídí z kabiny (hráč 19. 11.: „lennyho bysme mohli spawnout do cesty“, „lenny je hotovej, ale nechci ho potkávat když neřídím“, „max 2x za jízdu“, „leny dopadne na zem a zmizí“): hra ho staví sama (three_d_walkers.cpp), bez \"kde\" na ulice nechodí; stojí a gestikuluje (gesto), sražený letí v klidu. Kostra a pohyb modelu (gesto z Mixama, klid = jeho první snímek); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná velikost (jako Mat)"
+ },
+ {
+  "soubor": "robot_fotograf.glb",
+  "jmeno": "robot_fotograf",
+  "druh": "postava",
+  "nazev": {
+   "cs": "Robot fotograf",
+   "en": "Robot photographer"
+  },
+  "vyska_m": 1.6,
+  "poza": "stojí, pravou ruku natáhnutou dopředu (bez hlavy: tu hra točí zvlášť)",
+  "trojuhelniku": 19158,
+  "autor": "Robot wanderer, efforya (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/robot-wanderer-345bd6dd849a4120b23d4357576b0660), převod postavy/robot_fotograf.py bez renderu",
+  "licence": "CC BY 4.0 (uvést efforya; změny: otočený, zmenšený na 1,7 m, hlava oddělená)",
+  "poznamka": "robot fotograf hráče (hráč 30. 12.: „robot fitograf, vyndám ho z inventáře … bude za mnou čumět a chodit“): tělo bez hlavy, počátek mezi chodidly na zemi, čelem k +x, metry; hlava robot_fotograf_hlava na krku 1,498 m nad zemí, 0,043 m vzad, 0,035 m vpravo; bez \"kde\", na ulice nechodí"
+ },
+ {
+  "soubor": "robot_fotograf_hlava.glb",
+  "jmeno": "robot_fotograf_hlava",
+  "druh": "postava",
+  "nazev": {
+   "cs": "Hlava robota fotografa",
+   "en": "Robot photographer's head"
+  },
+  "vyska_m": 0.2,
+  "poza": "hlava s kamerou, počátek v kouli krku",
+  "trojuhelniku": 801,
+  "autor": "Robot wanderer, efforya (Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/robot-wanderer-345bd6dd849a4120b23d4357576b0660), převod postavy/robot_fotograf.py bez renderu",
+  "licence": "CC BY 4.0 (uvést efforya; změny: otočený, zmenšený na 1,7 m, hlava oddělená)",
+  "poznamka": "hlava robota fotografa: hra ji točí za hráčem zvlášť od těla (robot_fotograf); počátek v kouli krku, čelem k +x, metry"
  }
 ]

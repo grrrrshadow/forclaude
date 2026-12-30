@@ -171,6 +171,8 @@ struct WPLRChunkHandler : ChunkHandler {
 			std::copy_n(_player_walker_items_sl.begin(), std::min(_player_walker_items_sl.size(), w.walker_items.size()), w.walker_items.begin());
 			/* A game from before the fists: the walker has them as a new one (WalkerStartItems()). */
 			if (IsSavegameVersionBefore(SaveLoadVersion::WalkerFists)) w.walker_items[to_underlying(WalkerItem::Fists)] = 1;
+			/* And from before the robot photographer: it has one too. */
+			if (IsSavegameVersionBefore(SaveLoadVersion::WalkerRobot)) w.walker_items[to_underlying(WalkerItem::Robot)] = 1;
 		}
 		_player_walker_items_sl.clear();
 		ForgetWalkerClients();

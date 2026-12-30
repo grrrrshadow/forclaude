@@ -130,6 +130,7 @@
 #include "three_d_witches.h"
 #include "three_d_ufo.h"
 #include "three_d_walkers.h"
+#include "walker_robot.h"
 #include "cab_view.h"
 #include "orbit_view.h"
 #include "cab_drive.h"
@@ -21537,6 +21538,9 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		AddFirstPersonMissilesToEye();
 		AddThreeDWalkersToEye(CAB_FIGURE_SCALE);
 		AddNetworkWalkersToEye(CAB_FIGURE_SCALE);
+		/* The robots photographers (walker_robot.h); in one's view this player's walker too, seen from aside. */
+		AddWalkerRobotsToEye();
+		AddWalkerRobotViewOwnWalker(CAB_FIGURE_SCALE);
 		AddThreeDDriversToEye();
 		ForWalkerPlantParts([](std::string_view name, float scale, float stretch, double x, double y, double z, float facing) { AddCabPlant(name, scale, stretch, x, y, z, facing); });
 	} else {
@@ -22987,6 +22991,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 				l.colour = Colour(255, 160, 70);
 			}
 		}
+		/* The robots' lamps on their walkers at night and their flashes (walker_robot.h). */
+		AddWalkerRobotLights(witch_lights);
 		/* Their heights from the eyes, over the land as it is from there (EyeStandZ()). */
 		for (ThreeDWitchLight &l : witch_lights) l.z = EyeStandZ(l.x, l.y, l.z);
 		if (!witch_lights.empty()) {
@@ -23713,6 +23719,28 @@ bool DrawFirstPersonView(const FirstPersonEye &walker, int width, int height, Ca
  * @param tip radians it looks down, the place in the middle of the picture
  * @param distance how far it is from the place, world units
  */
+/**
+ * The view of a robot photographer (walker_robot.cpp): from its camera so high over its feet, looking along its head
+ * and tipped down for real, as the camera going round a place is.
+ * @param x where its camera is, world units
+ * @param y where its camera is, world units
+ * @param z its feet, units of height
+ * @param up_m its camera over its feet, metres
+ * @param heading radians, the way it looks
+ * @param tip radians it looks down
+ */
+bool DrawWalkerRobotView(double x, double y, double z, double up_m, double heading, double tip, int width, int height, CabViewCamera &camera, CabViewPicture &out)
+{
+	FirstPersonEye eye;
+	eye.fly = true;
+	eye.tip = tip;
+	eye.heading = heading;
+	eye.x = x;
+	eye.y = y;
+	eye.eye_z = EyeStandZ(x, y, z) + up_m * OBJECT_HEIGHT_PER_METRE;
+	return EyeView(nullptr, &eye, width, height, camera, out);
+}
+
 bool DrawOrbitView(double x, double y, double z, double heading, double tip, double distance, int width, int height, CabViewCamera &camera, CabViewPicture &out)
 {
 	FirstPersonEye eye;

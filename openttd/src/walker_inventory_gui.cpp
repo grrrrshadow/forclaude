@@ -32,6 +32,7 @@
 #include "tile_map.h"
 #include "timer/timer_game_economy.h"
 #include "widgets/walker_inventory_widget.h"
+#include "walker_robot.h"
 
 #include "table/strings.h"
 
@@ -106,6 +107,7 @@ struct WalkerInventoryWindow : Window {
 		HoubaCoin, ///< draw the Houba coin into a wallet, or show the drawing waiting (houba_coin.h)
 		Gesture, ///< make a gesture, or end it (the others see it)
 		Give, ///< give it to the other player near (CmdGiveWalkerItem())
+		Robot, ///< take the robot photographer out, or put it away (walker_robot.h)
 	};
 	/** A line of the list a click acts on. */
 	struct Line {
@@ -315,6 +317,11 @@ struct WalkerInventoryWindow : Window {
 			} else if (IsWalkerTentItem(item) && FirstPersonOpen()) {
 				DrawString(ir.left, ir.right, y, STR_WALKER_PITCH, TextColour::Orange, AlignmentH::End);
 				this->lines.push_back({y, y + lh, item, LineDoes::Pitch});
+			} else if (item == WalkerItem::Robot && FirstPersonOpen()) {
+				/* The robot photographer taken out beside the walker, or put away (walker_robot.h). */
+				const bool out = WalkerRobotOut();
+				DrawString(ir.left, ir.right, y, out ? STR_WALKER_ROBOT_PUT_AWAY : STR_WALKER_ROBOT_TAKE_OUT, out ? TextColour::Green : TextColour::Orange, AlignmentH::End);
+				this->lines.push_back({y, y + lh, item, LineDoes::Robot});
 			} else if (key != 0 && FirstPersonOpen()) {
 				DrawString(ir.left, ir.right, y, item == hand ? STR_WALKER_IN_HAND : STR_WALKER_TAKE, item == hand ? TextColour::Green : TextColour::Orange, AlignmentH::End);
 				this->lines.push_back({y, y + lh, item, LineDoes::Hand});
@@ -444,7 +451,8 @@ struct WalkerInventoryWindow : Window {
 			for (uint8_t i = 0; i < to_underlying(WalkerItem::End); i++) {
 				const WalkerItem item = static_cast<WalkerItem>(i);
 				const uint count = pw->walker_items[i];
-				if (count == 0) continue;
+				/* Not what every walker has and cannot give (CmdGiveWalkerItem()): the fists, the robot. */
+				if (count == 0 || item == WalkerItem::Fists || item == WalkerItem::Robot) continue;
 				const uint n = std::min<uint>(count, GetWalkerItemSpec(item).kind == WalkerItemKind::Ammunition ? WalkerItemPack(item) : 1);
 				DrawString(ir.left + 8, ir.right, y, GetString(STR_WALKER_ITEM_COUNT, GetWalkerItemSpec(item).name, count), TextColour::White);
 				DrawString(ir.left, ir.right, y, GetString(STR_WALKER_GIVE, n), TextColour::Orange, AlignmentH::End);
@@ -568,6 +576,10 @@ struct WalkerInventoryWindow : Window {
 					if (n > 0) Command<Commands::GiveWalkerItem>::Post(STR_ERROR_WALKER_CAN_T_GIVE, static_cast<uint32_t>(to_underlying(this->near_player)), l.item, static_cast<uint16_t>(n));
 					break;
 				}
+				case LineDoes::Robot:
+					WalkerRobotTakeOut(!WalkerRobotOut());
+					this->SetWidgetDirty(WID_WI_LIST);
+					break;
 				case LineDoes::Gesture:
 					FirstPersonGesture(l.gesture);
 					this->SetWidgetDirty(WID_WI_LIST);

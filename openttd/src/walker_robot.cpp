@@ -1,0 +1,947 @@
+/*
+ * This file is part of ottd Decouple by Karel Mácha, a game built on OpenTTD.
+ * Copyright (C) 2026 Karel Mácha. All rights not granted by the licence below are reserved.
+ * This file is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2 only.
+ * It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with it. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
+ * The licence grants no right to the name "ottd Decouple" or its logo.
+ */
+
+/**
+ * @file walker_robot.cpp The robot photographer of the walker (the player, 30. 12.: "robot fitograf, vyndám ho z
+ * inventáře, bude v inventaři, bude za mnou čumět a chodit. v noci bude osvětlovat mou postavu. když pujdu dál než půl
+ * dlaždice pujde za mnou. jinak bude stát a otáčet hlavou, tělem za mnou. E u robota otevře okno a v okně bude pohled
+ * jak mě vidí robot ... vyjde záblesk ve dne i v noci silnější světlo. E u robota přihlásí i ostatní hráče, taky jim
+ * vyskočí okno pohledu, každý může potom fotit. robot sleduje mně, když druhy hrač pujde jinam tak robot sleduje
+ * prioritně majitele, jinak se snaží zachytit oba. přihlášeným se uloží png do saves. decouplebykm_čas.png"; and "do
+ * okna pohledu dej kliknutí na fotku nebo video. video jen tomu kdo spustí záznam. fotku všem přihlášeným k robotovi.
+ * každý ma inventař, v inventaři ma robota").
+ *
+ * Every walker carries one (WalkerItem::Robot); the inventory takes it out and puts it away. Out, it stands in the world
+ * by the walker: farther than half a tile it walks after it to some 3 m, else it stands and turns its head after it,
+ * its body too when the head would turn too far. At night its lamp lights the walker. It is this computer's alone, not
+ * of the game: moved here, sent to the others with the walker (NetworkWalkerState::robot), never in the savegame.
+ *
+ * E by a robot, one's own or another player's, opens its view (the window of this file): the walker as the robot sees
+ * it, and logs the player in to it (NetworkWalkerState::robot_login) -- the robot then tries to have both in the
+ * picture, its owner first. A photo taken there flashes the robot (on every computer that sees it) and each player
+ * logged in to it saves its own view as a PNG into its saves folder, decouplebykm_<date>_<time>.png; a video (an
+ * animated PNG, played by any web browser) is saved only by the one recording it.
+ */
+
+#include "stdafx.h"
+#include "walker_robot.h"
+#include "walker_inventory.h"
+#include "cab_view.h"
+#include "three_d_objects.h"
+#include "three_d_witches.h"
+#include "three_d_navigation.h"
+#include "three_d_gpu.h"
+#include "viewport_func.h"
+#include "window_gui.h"
+#include "window_func.h"
+#include "strings_func.h"
+#include "gfx_func.h"
+#include "zoom_func.h"
+#include "fileio_func.h"
+#include "tile_type.h"
+#include "timer/timer.h"
+#include "timer/timer_window.h"
+#include "network/network.h"
+#include "network/network_func.h"
+#include "network/network_walkers.h"
+#include "video/video_driver.hpp"
+#include "widgets/walker_robot_widget.h"
+#include "3rdparty/fmt/chrono.h"
+
+#include "table/strings.h"
+
+#include <chrono>
+#include <cmath>
+#include <ctime>
+#include <map>
+#include <memory>
+
+#if defined(WITH_ZLIB)
+#	include <zlib.h>
+#endif
+
+#include "safeguards.h"
+
+bool FirstPersonGroundWalkable(double x, double y);
+bool FirstPersonOpen();
+uint32_t FirstPersonCell();
+void AddOwnWalkerToEye(const NetworkWalkerState &st, float scale);
+bool DrawWalkerRobotView(double x, double y, double z, double up_m, double heading, double tip, int width, int height, CabViewCamera &camera, CabViewPicture &out);
+
+static constexpr float ROBOT_SCALE = 1.0f;            ///< drawn at its size: 1.7 m (postavy/robot_fotograf.py)
+static constexpr double ROBOT_NECK_M = 1.498;          ///< the ball of its neck over its feet, the head's origin
+static constexpr double ROBOT_CAMERA_M = 1.6;          ///< its camera, the eyes of its view
+static constexpr double ROBOT_CAMERA_AHEAD_M = 0.15;   ///< and so far before the neck
+static constexpr double ROBOT_FOLLOW_UNITS = TILE_SIZE / 2.0; ///< farther than half a tile from the walker it walks after it (the player)
+static constexpr double ROBOT_STOP_M = 3.0;            ///< and stops so near it
+static constexpr double ROBOT_JUMP_M = 60.0;           ///< left so far behind (a vehicle, the view moved): put beside the walker anew
+static constexpr double ROBOT_SPEED_MIN = 1.4, ROBOT_SPEED_MAX = 7.0; ///< metres a second walking: slow near, as a runner far
+static constexpr double ROBOT_STUCK_S = 3.0;           ///< stuck so long far from the walker: put beside it anew
+static constexpr double ROBOT_REACH_M = 3.5;           ///< E reaches a robot so near (its own one stands ROBOT_STOP_M off)
+static constexpr double ROBOT_PAIR_M = 15.0;           ///< a player logged in so near the owner: both in the picture
+static constexpr double ROBOT_PAIR_ANGLE = 0.9;        ///< if the two are no further apart as the robot sees them (the view is ~1.1 wide)
+static constexpr double ROBOT_CHEST_M = 1.2;           ///< it looks at a walker's chest
+static constexpr double ROBOT_HEAD_MAX = 80.0 * M_PI / 180; ///< the head turns from the body so far at most
+static constexpr double ROBOT_BODY_FROM = 45.0 * M_PI / 180; ///< the head turned more: the body turns after it
+static constexpr double ROBOT_BODY_TO = 5.0 * M_PI / 180;    ///< till it is so near the look
+static constexpr double ROBOT_HEAD_TURN = 240.0 * M_PI / 180, ROBOT_BODY_TURN = 150.0 * M_PI / 180; ///< radians a second
+static constexpr uint64_t ROBOT_FLASH_MS = 300;        ///< a flash lasts
+static constexpr uint64_t ROBOT_PHOTO_AFTER_MS = 120;  ///< a photo saved so long after its click: the flash's light in it at night
+static constexpr double ROBOT_LAMP_REACH_M = 16.0;     ///< its lamp at night
+static constexpr double ROBOT_FLASH_DAY_M = 8.0, ROBOT_FLASH_NIGHT_M = 18.0; ///< its flash lights so far about it
+static constexpr uint64_t ROBOT_VIDEO_FRAME_MS = 100;  ///< a video's frames: ten a second
+static constexpr uint64_t ROBOT_VIDEO_MAX_MS = 5 * 60 * 1000; ///< and five minutes at most
+static constexpr int ROBOT_VIDEO_MAX_WIDTH = 960;      ///< pixels: a wider view is recorded smaller
+static constexpr uint64_t ROBOT_GONE_MS = 3000;        ///< a robot not seen so long: its view shut
+
+static constexpr double UNITS = OBJECT_UNITS_PER_METRE;
+static constexpr double HEIGHT = OBJECT_HEIGHT_PER_METRE;
+
+/** Where a robot is and where it looks. */
+struct RobotPose {
+	double x = 0, y = 0; ///< world units
+	double z = 0;        ///< its feet, units of height
+	double body = 0;     ///< radians, the way its body faces
+	double head = 0;     ///< radians, the way its head looks
+	double tip = 0;      ///< radians its head looks down
+};
+
+static bool _robot_out = false;       ///< taken out of the inventory (kept while the view from the first person is shut)
+static bool _robot_placed = false;    ///< standing in the world by the walker
+static bool _robot_following = false; ///< walking after the walker
+static bool _robot_body_turning = false; ///< its body turning after its head
+static double _robot_stuck = 0;       ///< seconds it could not step after the walker
+static RobotPose _robot;              ///< this player's robot
+static NetworkWalkerState _me;        ///< this player's walker as last stepped (WalkerRobotStep())
+static uint64_t _own_flash_ms = 0;    ///< when this player's robot last flashed
+static std::map<ClientID, uint64_t> _remote_flash_ms; ///< and the other players' robots, by their owners
+static std::map<ClientID, uint8_t> _photo_seen; ///< the photo counts of the others last heard (NetworkWalkerState::photo_seq)
+static uint8_t _photo_seq = 0;        ///< this player's photos
+static ClientID _photo_robot = ClientID::Invalid; ///< of whose robot its last one was
+static bool _view_drawing = false;    ///< a robot's view is being collected now (WalkerRobotViewDrawing())
+static ClientID _view_drawing_owner = ClientID::Invalid; ///< and whose robot it is, not drawn in it
+
+static uint64_t NowMs()
+{
+	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+/** Turn an angle toward another, at most so far; radians. */
+static double TurnToward(double from, double to, double most)
+{
+	const double d = std::remainder(to - from, 2 * M_PI);
+	return std::remainder(from + std::clamp(d, -most, most), 2 * M_PI);
+}
+
+/** Whether this player's robot stands in the world now, where this player's walker is (not in a cell). */
+static bool OwnRobotShown()
+{
+	return _robot_out && _robot_placed && FirstPersonOpen() && FirstPersonCell() == UINT32_MAX;
+}
+
+/** Whether the robot photographer is taken out. */
+bool WalkerRobotOut()
+{
+	return _robot_out;
+}
+
+/** Take the robot photographer out (it stands by the walker the next step), or put it away. */
+void WalkerRobotTakeOut(bool out)
+{
+	_robot_out = out;
+	_robot_placed = false;
+	_robot_following = false;
+	if (!out) CloseWindowById(WindowClass::WalkerRobotView, OwnClientID());
+}
+
+/** The walker is gone from the world (the view from the first person shut, flying): its robot with it till it is back. */
+void WalkerRobotGone()
+{
+	_robot_placed = false;
+	CloseWindowById(WindowClass::WalkerRobotView, OwnClientID());
+}
+
+/** Put the robot beside the walker, behind it, looking at it. */
+static void PlaceRobot(const NetworkWalkerState &me)
+{
+	_robot.x = me.x - std::cos(me.heading) * ROBOT_STOP_M * UNITS;
+	_robot.y = me.y - std::sin(me.heading) * ROBOT_STOP_M * UNITS;
+	if (!FirstPersonGroundWalkable(_robot.x, _robot.y) && !NavNearestWalkable(_robot.x, _robot.y, 1)) {
+		_robot.x = me.x;
+		_robot.y = me.y;
+	}
+	_robot.z = FirstPersonGroundZ(_robot.x, _robot.y);
+	_robot.body = _robot.head = std::atan2(me.y - _robot.y, me.x - _robot.x);
+	_robot.tip = 0;
+	_robot_placed = true;
+	_robot_following = false;
+	_robot_stuck = 0;
+}
+
+/** Where a remote walker is now, if it is in the world (not riding, not in a cell). */
+static bool RemoteWalkerInWorld(const NetworkRemoteWalker &w, NetworkWalkerState &st)
+{
+	return NetworkRemoteWalkerNow(w, st, true) && st.cell == UINT32_MAX;
+}
+
+/**
+ * The robot's step after this player's walker (the view from the first person, every picture): it walks after it when
+ * the walker is farther than half a tile, to some 3 m; it turns its head after it, its body when the head would turn
+ * too far; a player logged in to it near the walker, it looks between the two.
+ * @param me the walker as it is now (its feet, its heading; a vehicle it rides)
+ * @param dt seconds since the last step
+ * @param riding in a vehicle: the robot stands and looks after it
+ */
+void WalkerRobotStep(const NetworkWalkerState &me, double dt, bool riding)
+{
+	_me = me;
+	if (!_robot_out) return;
+	const bool in_world = me.cell == UINT32_MAX;
+	if (!_robot_placed) {
+		if (!in_world || riding) return;
+		PlaceRobot(me);
+	}
+	if (!in_world) return; // in a cell: it waits outside where it is
+	double d = std::hypot(me.x - _robot.x, me.y - _robot.y);
+	bool walking = false;
+	double walk_dir = _robot.body;
+	if (!riding) {
+		if (d > ROBOT_JUMP_M * UNITS) {
+			PlaceRobot(me);
+			d = std::hypot(me.x - _robot.x, me.y - _robot.y);
+		}
+		if (!_robot_following && d > ROBOT_FOLLOW_UNITS) _robot_following = true;
+		if (_robot_following && d < ROBOT_STOP_M * UNITS) _robot_following = false;
+		if (_robot_following) {
+			const double speed = std::clamp((d / UNITS - ROBOT_STOP_M) * 1.2, ROBOT_SPEED_MIN, ROBOT_SPEED_MAX);
+			const double step = std::min(speed * dt * UNITS, d - ROBOT_STOP_M * UNITS);
+			const double dir = std::atan2(me.y - _robot.y, me.x - _robot.x);
+			bool stepped = false;
+			/* Straight at the walker, or round what stands between a little to either side. */
+			for (double off : {0.0, 0.6, -0.6, 1.2, -1.2}) {
+				const double nx = _robot.x + std::cos(dir + off) * step, ny = _robot.y + std::sin(dir + off) * step;
+				if (!FirstPersonGroundWalkable(nx, ny)) continue;
+				_robot.x = nx;
+				_robot.y = ny;
+				walk_dir = dir + off;
+				stepped = true;
+				break;
+			}
+			walking = stepped && step > 0;
+			_robot_stuck = stepped ? 0 : _robot_stuck + dt;
+			if (_robot_stuck > ROBOT_STUCK_S && d > 2 * ROBOT_FOLLOW_UNITS) PlaceRobot(me);
+		}
+		_robot.z = FirstPersonGroundZ(_robot.x, _robot.y);
+	}
+	/* Where it looks: the walker's chest; a player logged in to it near, between the two -- only if both fit in its
+	 * view, else the owner alone (the owner first: not followed). */
+	double ax = me.x, ay = me.y, az = me.z + ROBOT_CHEST_M * HEIGHT;
+	if (_networking) {
+		double best = ROBOT_PAIR_M * UNITS;
+		const double to_me = std::atan2(me.y - _robot.y, me.x - _robot.x);
+		for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
+			NetworkWalkerState st;
+			if (!RemoteWalkerInWorld(w, st) || st.robot_login != OwnClientID()) continue;
+			const double g = std::hypot(st.x - me.x, st.y - me.y);
+			if (g >= best) continue;
+			if (std::abs(std::remainder(std::atan2(st.y - _robot.y, st.x - _robot.x) - to_me, 2 * M_PI)) > ROBOT_PAIR_ANGLE) continue;
+			best = g;
+			ax = (me.x + st.x) / 2;
+			ay = (me.y + st.y) / 2;
+			az = (me.z + st.z) / 2 + ROBOT_CHEST_M * HEIGHT;
+		}
+	}
+	const double want = std::atan2(ay - _robot.y, ax - _robot.x);
+	if (walking) {
+		_robot.body = TurnToward(_robot.body, walk_dir, ROBOT_BODY_TURN * 2 * dt);
+		_robot_body_turning = false;
+	} else {
+		const double rel = std::abs(std::remainder(want - _robot.body, 2 * M_PI));
+		if (rel > ROBOT_BODY_FROM) _robot_body_turning = true;
+		if (_robot_body_turning) {
+			_robot.body = TurnToward(_robot.body, want, ROBOT_BODY_TURN * dt);
+			if (std::abs(std::remainder(want - _robot.body, 2 * M_PI)) < ROBOT_BODY_TO) _robot_body_turning = false;
+		}
+	}
+	const double head_rel = std::remainder(_robot.head - _robot.body, 2 * M_PI);
+	const double want_rel = std::clamp(std::remainder(want - _robot.body, 2 * M_PI), -ROBOT_HEAD_MAX, ROBOT_HEAD_MAX);
+	_robot.head = std::remainder(_robot.body + head_rel + std::clamp(want_rel - head_rel, -ROBOT_HEAD_TURN * dt, ROBOT_HEAD_TURN * dt), 2 * M_PI);
+	const double level_m = std::max(0.3, std::hypot(ax - _robot.x, ay - _robot.y) / UNITS);
+	const double down_m = (_robot.z + ROBOT_CAMERA_M * HEIGHT - az) / HEIGHT;
+	_robot.tip = std::clamp(std::atan2(down_m, level_m), -0.6, 1.2);
+}
+
+/** This player's robot and the photos it took, for the others (NetworkWalkerState). */
+void WalkerRobotForNetwork(NetworkWalkerState &st)
+{
+	st.robot = OwnRobotShown();
+	if (st.robot) {
+		st.robot_x = _robot.x;
+		st.robot_y = _robot.y;
+		st.robot_z = _robot.z;
+		st.robot_body = static_cast<float>(_robot.body * 180.0 / M_PI);
+		st.robot_head = static_cast<float>(_robot.head * 180.0 / M_PI);
+		st.robot_tip = static_cast<float>(_robot.tip);
+	}
+	st.robot_login = ClientID::Invalid;
+	if (const Window *w = FindWindowByClass(WindowClass::WalkerRobotView); w != nullptr && static_cast<ClientID>(w->window_number) != OwnClientID()) {
+		st.robot_login = static_cast<ClientID>(w->window_number);
+	}
+	st.photo_seq = _photo_seq;
+	st.photo_robot = _photo_robot;
+}
+
+/** Another player's robot as it is now (its owner's state); false not seen. */
+static bool RemoteRobot(const NetworkRemoteWalker &w, RobotPose &p)
+{
+	NetworkWalkerState st;
+	if (!NetworkRemoteWalkerNow(w, st, true) || !st.robot) return false;
+	p.x = st.robot_x;
+	p.y = st.robot_y;
+	p.z = st.robot_z;
+	p.body = st.robot_body * M_PI / 180.0;
+	p.head = st.robot_head * M_PI / 180.0;
+	p.tip = st.robot_tip;
+	return true;
+}
+
+/** A robot as it is now, by its owner; false not seen. */
+static bool RobotOf(ClientID owner, RobotPose &p)
+{
+	if (owner == OwnClientID()) {
+		if (!OwnRobotShown()) return false;
+		p = _robot;
+		return true;
+	}
+	if (!_networking) return false;
+	for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
+		if (w.client_id == owner) return RemoteRobot(w, p);
+	}
+	return false;
+}
+
+/** The robot nearest a point within the reach of E, its owner; none. */
+std::optional<ClientID> WalkerRobotNear(double x, double y)
+{
+	if (FirstPersonCell() != UINT32_MAX) return std::nullopt;
+	std::optional<ClientID> best;
+	double best_d = ROBOT_REACH_M * UNITS;
+	auto consider = [&](ClientID owner, const RobotPose &p) {
+		const double d = std::hypot(p.x - x, p.y - y);
+		if (d > best_d) return;
+		best_d = d;
+		best = owner;
+	};
+	if (OwnRobotShown()) consider(OwnClientID(), _robot);
+	if (_networking) {
+		for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
+			if (RobotPose p; RemoteRobot(w, p)) consider(w.client_id, p);
+		}
+	}
+	return best;
+}
+
+/** A robot in the view from the eyes: its body, and its head on its neck turned its own way. */
+static void AddRobotToEye(const RobotPose &p)
+{
+	AddCabFigure("robot_fotograf", ROBOT_SCALE, p.x, p.y, p.z, static_cast<float>(p.body * 180.0 / M_PI), 0);
+	AddCabFigure("robot_fotograf_hlava", ROBOT_SCALE, p.x, p.y, p.z + ROBOT_NECK_M * HEIGHT * ROBOT_SCALE, static_cast<float>(p.head * 180.0 / M_PI), 0);
+}
+
+/** The robots in the view from the eyes: this player's and the others'; not the one whose view it is. */
+void AddWalkerRobotsToEye()
+{
+	if (FirstPersonCell() != UINT32_MAX) return;
+	if (OwnRobotShown() && !(_view_drawing && _view_drawing_owner == OwnClientID())) AddRobotToEye(_robot);
+	if (!_networking) return;
+	for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
+		if (_view_drawing && _view_drawing_owner == w.client_id) continue;
+		if (RobotPose p; RemoteRobot(w, p)) AddRobotToEye(p);
+	}
+}
+
+/** A robot's lights about it: its lamp on the walker at night, its flash a moment. */
+static void AddRobotLights(const RobotPose &p, uint64_t flash_ms, bool night, std::vector<ThreeDWitchLight> &out)
+{
+	const double hx = p.x + std::cos(p.head) * ROBOT_CAMERA_AHEAD_M * UNITS, hy = p.y + std::sin(p.head) * ROBOT_CAMERA_AHEAD_M * UNITS;
+	const double hz = p.z + ROBOT_CAMERA_M * HEIGHT;
+	if (night) {
+		ThreeDWitchLight &l = out.emplace_back();
+		l.torch = true;
+		l.x = hx;
+		l.y = hy;
+		l.z = hz;
+		l.dx = std::cos(p.head) * std::cos(p.tip);
+		l.dy = std::sin(p.head) * std::cos(p.tip);
+		l.dz = -std::sin(p.tip);
+		l.reach = ROBOT_LAMP_REACH_M * UNITS;
+		l.half_angle = 0.3;
+		/* Where the beam falls on the ground, looking down. */
+		if (p.tip > 0.02) {
+			const double along = ROBOT_CAMERA_M / std::sin(p.tip) * UNITS;
+			l.ground = along <= l.reach ? along : 0;
+		}
+		l.colour = Colour(235, 235, 220);
+	}
+	const uint64_t now = NowMs();
+	if (flash_ms != 0 && now - flash_ms < ROBOT_FLASH_MS) {
+		const double fade = 1.0 - static_cast<double>(now - flash_ms) / ROBOT_FLASH_MS;
+		ThreeDWitchLight &l = out.emplace_back();
+		l.x = hx;
+		l.y = hy;
+		l.z = hz;
+		l.reach = (night ? ROBOT_FLASH_NIGHT_M : ROBOT_FLASH_DAY_M) * fade * UNITS;
+		l.colour = Colour(255, 255, 255);
+	}
+}
+
+/** The robots' lights in the view from the eyes (DrawEyeWitchLight()), z as the game's heights. */
+void AddWalkerRobotLights(std::vector<ThreeDWitchLight> &out)
+{
+	if (FirstPersonCell() != UINT32_MAX) return;
+	const bool night = IsNightNow();
+	if (OwnRobotShown()) AddRobotLights(_robot, _own_flash_ms, night, out);
+	if (!_networking) return;
+	for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
+		RobotPose p;
+		if (!RemoteRobot(w, p)) continue;
+		const auto it = _remote_flash_ms.find(w.client_id);
+		AddRobotLights(p, it != _remote_flash_ms.end() ? it->second : 0, night, out);
+	}
+}
+
+/** Whether a robot's view is being collected now: this player's walker drawn in it (AddWalkerRobotViewOwnWalker()). */
+bool WalkerRobotViewDrawing()
+{
+	return _view_drawing;
+}
+
+/** This player's walker in a robot's view, seen from aside as the others see it. */
+void AddWalkerRobotViewOwnWalker(float scale)
+{
+	if (!_view_drawing || !FirstPersonOpen() || _me.riding != UINT32_MAX || _me.cell != UINT32_MAX) return;
+	AddOwnWalkerToEye(_me, scale);
+}
+
+/* ---- PNG and animated PNG, written here (zlib): the photos and the videos ---- */
+
+#if defined(WITH_ZLIB)
+static void PngPut32(std::string &s, uint32_t v)
+{
+	for (int sh = 24; sh >= 0; sh -= 8) s += static_cast<char>((v >> sh) & 0xFF);
+}
+
+static void PngPut16(std::string &s, uint16_t v)
+{
+	s += static_cast<char>(v >> 8);
+	s += static_cast<char>(v & 0xFF);
+}
+
+/** A chunk of a PNG: its length, its type and data, their CRC. */
+static std::string PngChunk(std::string_view type, std::string_view data)
+{
+	std::string out;
+	PngPut32(out, static_cast<uint32_t>(data.size()));
+	out += type;
+	out += data;
+	const uLong crc = crc32(0, reinterpret_cast<const Bytef *>(out.data() + 4), static_cast<uInt>(out.size() - 4));
+	PngPut32(out, static_cast<uint32_t>(crc));
+	return out;
+}
+
+/** The signature and the header of a PNG of RGB pixels. */
+static std::string PngStart(int w, int h)
+{
+	std::string ihdr;
+	PngPut32(ihdr, static_cast<uint32_t>(w));
+	PngPut32(ihdr, static_cast<uint32_t>(h));
+	ihdr += static_cast<char>(8); // bits
+	ihdr += static_cast<char>(2); // RGB
+	ihdr += std::string(3, '\0'); // deflate, no filter method, no interlace
+	return std::string("\x89PNG\r\n\x1a\n", 8) + PngChunk("IHDR", ihdr);
+}
+
+/** The pixels (Colour::data) as a PNG's compressed rows: each row its filter (none) and its RGB. */
+static std::string PngImageData(const std::vector<uint32_t> &px, int w, int h, int level)
+{
+	std::string raw;
+	raw.reserve(static_cast<size_t>(h) * (1 + 3 * w));
+	for (int y = 0; y < h; y++) {
+		raw += '\0';
+		const uint32_t *row = px.data() + static_cast<size_t>(y) * w;
+		for (int x = 0; x < w; x++) {
+			const Colour c(row[x]);
+			raw += static_cast<char>(c.r);
+			raw += static_cast<char>(c.g);
+			raw += static_cast<char>(c.b);
+		}
+	}
+	uLongf n = compressBound(static_cast<uLong>(raw.size()));
+	std::string out(n, '\0');
+	if (compress2(reinterpret_cast<Bytef *>(out.data()), &n, reinterpret_cast<const Bytef *>(raw.data()), static_cast<uLong>(raw.size()), level) != Z_OK) return {};
+	out.resize(n);
+	return out;
+}
+
+/** A photo into a PNG file. */
+static bool WritePng(const std::string &path, const std::vector<uint32_t> &px, int w, int h)
+{
+	const std::string data = PngImageData(px, w, h, 6);
+	if (data.empty()) return false;
+	auto f = FileHandle::Open(path, "wb");
+	if (!f.has_value()) return false;
+	const std::string out = PngStart(w, h) + PngChunk("IDAT", data) + PngChunk("IEND", {});
+	return fwrite(out.data(), 1, out.size(), *f) == out.size();
+}
+
+/**
+ * A video into an animated PNG (APNG), frame by frame: its frames as many as written, its count put into its header
+ * at the end. Ten frames a second, played over and over.
+ */
+struct RobotVideo {
+	std::optional<FileHandle> f;
+	int w = 0, h = 0;
+	uint32_t frames = 0, seq = 0;
+	long actl_at = 0;
+	bool ok = true;
+
+	static std::string Actl(uint32_t frames)
+	{
+		std::string d;
+		PngPut32(d, frames);
+		PngPut32(d, 0); // played for ever
+		return PngChunk("acTL", d);
+	}
+
+	void Put(const std::string &s)
+	{
+		if (this->ok && fwrite(s.data(), 1, s.size(), *this->f) != s.size()) this->ok = false;
+	}
+
+	bool Open(const std::string &path, int width, int height)
+	{
+		this->f = FileHandle::Open(path, "wb");
+		if (!this->f.has_value()) return false;
+		this->w = width;
+		this->h = height;
+		this->Put(PngStart(width, height));
+		this->actl_at = ftell(*this->f);
+		this->Put(Actl(0));
+		return this->ok;
+	}
+
+	void Frame(const std::vector<uint32_t> &px)
+	{
+		std::string fc;
+		PngPut32(fc, this->seq++);
+		PngPut32(fc, static_cast<uint32_t>(this->w));
+		PngPut32(fc, static_cast<uint32_t>(this->h));
+		PngPut32(fc, 0);
+		PngPut32(fc, 0);
+		PngPut16(fc, static_cast<uint16_t>(ROBOT_VIDEO_FRAME_MS));
+		PngPut16(fc, 1000);
+		fc += '\0'; // dispose: none
+		fc += '\0'; // blend: source
+		this->Put(PngChunk("fcTL", fc));
+		const std::string data = PngImageData(px, this->w, this->h, 3);
+		if (this->frames == 0) {
+			this->Put(PngChunk("IDAT", data));
+		} else {
+			std::string fd;
+			PngPut32(fd, this->seq++);
+			fd += data;
+			this->Put(PngChunk("fdAT", fd));
+		}
+		this->frames++;
+	}
+
+	bool Close()
+	{
+		if (!this->f.has_value()) return false;
+		this->Put(PngChunk("IEND", {}));
+		if (this->ok && fseek(*this->f, this->actl_at, SEEK_SET) == 0) {
+			this->Put(Actl(this->frames));
+		} else {
+			this->ok = false;
+		}
+		this->f.reset();
+		return this->ok && this->frames > 0;
+	}
+};
+#else
+static bool WritePng(const std::string &, const std::vector<uint32_t> &, int, int) { return false; }
+struct RobotVideo {
+	bool Open(const std::string &, int, int) { return false; }
+	void Frame(const std::vector<uint32_t> &) {}
+	bool Close() { return false; }
+};
+#endif
+
+/** A new file in the saves folder: decouplebykm_<date>_<time><what>.png, a number after it when there is one already. */
+static std::string RobotFileName(std::string_view what)
+{
+	const std::string dir = FioFindDirectory(Subdirectory::Save);
+	const std::string stamp = fmt::format("{:%Y-%m-%d_%H-%M-%S}", fmt::localtime(std::time(nullptr)));
+	for (int n = 1;; n++) {
+		std::string path = n == 1 ? fmt::format("{}decouplebykm_{}{}.png", dir, stamp, what) : fmt::format("{}decouplebykm_{}{}_{}.png", dir, stamp, what, n);
+		if (!FileExists(path)) return path;
+	}
+}
+
+/** The name of a file without its folder. */
+static std::string FileNameOf(const std::string &path)
+{
+	const size_t at = path.find_last_of("/\\");
+	return at == std::string::npos ? path : path.substr(at + 1);
+}
+
+/* ---- The robot's view ---- */
+
+static constexpr NWidgetPart _nested_walker_robot_view_widgets[] = {
+	NWidget(NWID_HORIZONTAL),
+		NWidget(WWT_CLOSEBOX, Colours::Grey),
+		NWidget(WWT_CAPTION, Colours::Grey, WID_WRV_CAPTION), SetToolTip(STR_TOOLTIP_WINDOW_TITLE_DRAG_THIS),
+		NWidget(WWT_SHADEBOX, Colours::Grey),
+		NWidget(WWT_DEFSIZEBOX, Colours::Grey),
+		NWidget(WWT_STICKYBOX, Colours::Grey),
+	EndContainer(),
+	NWidget(WWT_PANEL, Colours::Grey),
+		NWidget(WWT_EMPTY, Colours::Invalid, WID_WRV_CANVAS), SetMinimalSize(320, 200), SetResize(1, 1), SetFill(1, 1),
+	EndContainer(),
+	NWidget(NWID_HORIZONTAL),
+		NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_WRV_PHOTO), SetStringTip(STR_WALKER_ROBOT_PHOTO, STR_WALKER_ROBOT_PHOTO_TOOLTIP), SetFill(1, 0), SetResize(1, 0),
+		NWidget(WWT_TEXTBTN, Colours::Grey, WID_WRV_VIDEO), SetToolTip(STR_WALKER_ROBOT_VIDEO_TOOLTIP), SetFill(1, 0), SetResize(1, 0),
+		NWidget(WWT_PANEL, Colours::Grey),
+			NWidget(WWT_TEXT, Colours::Invalid, WID_WRV_STATUS), SetMinimalSize(240, 0), SetFill(1, 1), SetResize(1, 0), SetPadding(WidgetDimensions::unscaled.framerect),
+		EndContainer(),
+		NWidget(WWT_RESIZEBOX, Colours::Grey),
+	EndContainer(),
+};
+
+/** The view of a robot photographer, this player's or another's; its number is the robot's owner. */
+struct WalkerRobotViewWindow : Window {
+	mutable CabViewCamera camera;
+	mutable CabViewPicture picture;
+	mutable bool picture_ok = false;
+	uint64_t flash_ms = 0;   ///< the flash seen over the picture
+	uint64_t save_at = 0;    ///< a photo to be saved then, 0 none
+	std::string status;      ///< what was saved last
+	std::unique_ptr<RobotVideo> video; ///< the video recorded, none
+	std::string video_path;
+	uint64_t video_start = 0, video_next = 0;
+	int video_step = 1;      ///< a pixel of the video so many of the view
+	uint64_t gone_since = 0; ///< the robot not seen since then, 0 seen
+
+	WalkerRobotViewWindow(WindowDesc &desc, WindowNumber number) : Window(desc)
+	{
+		this->InitNested(number);
+	}
+
+	ClientID Owner() const
+	{
+		return static_cast<ClientID>(this->window_number);
+	}
+
+	void Close(int data = 0) override
+	{
+		this->StopVideo();
+		DropEyeFrame(&this->camera);
+		VideoDriver::GetInstance()->HideThreeDPicture(this);
+		this->Window::Close(data);
+	}
+
+	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
+	{
+		switch (widget) {
+			case WID_WRV_CAPTION: {
+				if (this->Owner() == OwnClientID()) return GetString(STR_WALKER_ROBOT_VIEW_CAPTION_OWN);
+				const std::string name = NetworkWalkerName(this->Owner());
+				return GetString(STR_WALKER_ROBOT_VIEW_CAPTION, name.empty() ? std::string("-") : name);
+			}
+			case WID_WRV_VIDEO:
+				return GetString(this->video != nullptr ? STR_WALKER_ROBOT_VIDEO_STOP : STR_WALKER_ROBOT_VIDEO);
+			case WID_WRV_STATUS:
+				if (this->video != nullptr) return GetString(STR_WALKER_ROBOT_RECORDING, (NowMs() - this->video_start) / 1000);
+				return this->status;
+			default:
+				return this->Window::GetWidgetString(widget, stringid);
+		}
+	}
+
+	/** The picture from the robot's camera, as big as the canvas is now; false the robot not seen. */
+	bool MakePicture() const
+	{
+		RobotPose p;
+		if (!RobotOf(this->Owner(), p)) return false;
+		const NWidgetBase *canvas = this->GetWidget<NWidgetBase>(WID_WRV_CANVAS);
+		const int w = canvas->current_x, h = canvas->current_y;
+		if (w <= 0 || h <= 0) return true;
+		const double cx = p.x + std::cos(p.head) * ROBOT_CAMERA_AHEAD_M * UNITS, cy = p.y + std::sin(p.head) * ROBOT_CAMERA_AHEAD_M * UNITS;
+		_view_drawing = true;
+		_view_drawing_owner = this->Owner();
+		this->picture_ok = DrawWalkerRobotView(cx, cy, p.z, ROBOT_CAMERA_M * ROBOT_SCALE, p.head, p.tip, w, h, this->camera, this->picture);
+		_view_drawing = false;
+		_view_drawing_owner = ClientID::Invalid;
+		return true;
+	}
+
+	/** The picture's pixels (Colour::data), read back from the graphics card when it shows it. */
+	bool Grab(std::vector<uint32_t> &px, int &w, int &h) const
+	{
+		if (!this->picture_ok) return false;
+		w = this->picture.width;
+		h = this->picture.height;
+		if (w <= 0 || h <= 0) return false;
+		if (this->picture.shown != 0) return ThreeDGpuReadShown(this->picture.shown, w, h, px) && px.size() == static_cast<size_t>(w) * h;
+		if (this->picture.pixels.size() != static_cast<size_t>(w) * h) return false;
+		px = this->picture.pixels;
+		return true;
+	}
+
+	/** The view now into a PNG of the saves folder; its path, empty not saved. */
+	std::string SavePhoto()
+	{
+		std::vector<uint32_t> px;
+		int w = 0, h = 0;
+		if (!this->Grab(px, w, h)) return {};
+		const std::string path = RobotFileName("");
+		if (!WritePng(path, px, w, h)) return {};
+		this->status = GetString(STR_WALKER_ROBOT_SAVED, FileNameOf(path));
+		this->SetWidgetDirty(WID_WRV_STATUS);
+		return path;
+	}
+
+	/** A photo taken at this robot (by this player or another logged in): the flash, and the view saved a moment after. */
+	void PhotoTaken()
+	{
+		this->flash_ms = NowMs();
+		this->save_at = this->flash_ms + ROBOT_PHOTO_AFTER_MS;
+	}
+
+	bool StartVideo()
+	{
+		if (this->video != nullptr || !this->picture_ok) return false;
+		const int w = this->picture.width, h = this->picture.height;
+		if (w <= 0 || h <= 0) return false;
+		this->video_step = (w + ROBOT_VIDEO_MAX_WIDTH - 1) / ROBOT_VIDEO_MAX_WIDTH;
+		this->video_path = RobotFileName("_video");
+		auto v = std::make_unique<RobotVideo>();
+		if (!v->Open(this->video_path, w / this->video_step, h / this->video_step)) return false;
+		this->video = std::move(v);
+		this->video_start = this->video_next = NowMs();
+		this->SetWidgetDirty(WID_WRV_VIDEO);
+		return true;
+	}
+
+	/** The video ended and its file finished; its path, empty none. */
+	std::string StopVideo()
+	{
+		if (this->video == nullptr) return {};
+		const bool ok = this->video->Close();
+		this->video.reset();
+		if (this->window_class == WindowClass::WalkerRobotView) {
+			this->status = ok ? GetString(STR_WALKER_ROBOT_SAVED, FileNameOf(this->video_path)) : std::string{};
+			this->SetWidgetDirty(WID_WRV_VIDEO);
+			this->SetWidgetDirty(WID_WRV_STATUS);
+		}
+		return ok ? this->video_path : std::string{};
+	}
+
+	/** A frame of the video, the view now made as small as the video is (each its nearest pixel). */
+	void VideoFrame()
+	{
+		std::vector<uint32_t> px;
+		int w = 0, h = 0;
+		if (!this->Grab(px, w, h)) return;
+		const int vw = w / this->video_step, vh = h / this->video_step;
+		if (vw <= 0 || vh <= 0) return;
+#if defined(WITH_ZLIB)
+		if (vw != this->video->w || vh != this->video->h) {
+			/* The window resized meanwhile: the view into the video's size. */
+			std::vector<uint32_t> out(static_cast<size_t>(this->video->w) * this->video->h);
+			for (int y = 0; y < this->video->h; y++) {
+				for (int x = 0; x < this->video->w; x++) out[static_cast<size_t>(y) * this->video->w + x] = px[static_cast<size_t>(y * h / this->video->h) * w + x * w / this->video->w];
+			}
+			this->video->Frame(out);
+			return;
+		}
+#endif
+		if (this->video_step == 1) {
+			this->video->Frame(px);
+			return;
+		}
+		std::vector<uint32_t> out(static_cast<size_t>(vw) * vh);
+		for (int y = 0; y < vh; y++) {
+			for (int x = 0; x < vw; x++) out[static_cast<size_t>(y) * vw + x] = px[static_cast<size_t>(y * this->video_step) * w + x * this->video_step];
+		}
+		this->video->Frame(out);
+	}
+
+	/** Twenty-five times a second: the photos of the others heard, the picture anew, a photo or a frame saved. */
+	IntervalTimer<TimerWindow> step{std::chrono::milliseconds(40), [this](uint) {
+		WalkerRobotPoll();
+		const uint64_t now = NowMs();
+		if (!this->MakePicture()) {
+			if (this->gone_since == 0) this->gone_since = now;
+			if (now - this->gone_since > ROBOT_GONE_MS) this->Close();
+			return;
+		}
+		this->gone_since = 0;
+		if (this->save_at != 0 && now >= this->save_at) {
+			this->save_at = 0;
+			this->SavePhoto();
+		}
+		if (this->video != nullptr) {
+			if (now >= this->video_next) {
+				this->VideoFrame();
+				this->video_next += ROBOT_VIDEO_FRAME_MS;
+				if (this->video_next < now) this->video_next = now + ROBOT_VIDEO_FRAME_MS;
+			}
+			if (now - this->video_start > ROBOT_VIDEO_MAX_MS) this->StopVideo();
+			this->SetWidgetDirty(WID_WRV_STATUS);
+		}
+		this->SetWidgetDirty(WID_WRV_CANVAS);
+	}};
+
+	void DrawWidget(const Rect &r, WidgetID widget) const override
+	{
+		if (widget != WID_WRV_CANVAS) return;
+		const int w = r.Width(), h = r.Height();
+		if (w <= 0 || h <= 0) return;
+		if (this->picture.width != w || this->picture.height != h) this->MakePicture();
+		if (!this->picture_ok) {
+			GfxFillRect(r, GetColourGradient(Colours::Grey, Shade::Darkest));
+			return;
+		}
+		/* The flash: white over the picture, fading. */
+		const uint64_t age = NowMs() - this->flash_ms;
+		const uint32_t tint = this->flash_ms != 0 && age < ROBOT_FLASH_MS ? Colour(255, 255, 255, static_cast<uint8_t>(220 * (ROBOT_FLASH_MS - age) / ROBOT_FLASH_MS)).data : 0;
+		BlitEyePicture(*this, this->picture, r.left, r.top, tint);
+		/* Recording: a red dot in the corner. */
+		if (this->video != nullptr && (NowMs() / 500) % 2 == 0) {
+			const int d = ScaleGUITrad(6);
+			GfxFillRect(r.left + d, r.top + d, r.left + 3 * d, r.top + 3 * d, GetColourGradient(Colours::Red, Shade::Lightest));
+		}
+	}
+
+	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
+	{
+		switch (widget) {
+			case WID_WRV_PHOTO:
+				/* To everyone logged in to this robot: the others save their views when they hear of it. */
+				_photo_seq++;
+				_photo_robot = this->Owner();
+				if (this->Owner() == OwnClientID()) {
+					_own_flash_ms = NowMs();
+				} else {
+					_remote_flash_ms[this->Owner()] = NowMs();
+				}
+				this->PhotoTaken();
+				break;
+			case WID_WRV_VIDEO:
+				/* Only for this player. */
+				if (this->video != nullptr) {
+					this->StopVideo();
+				} else {
+					this->StartVideo();
+				}
+				break;
+			default:
+				break;
+		}
+	}
+};
+
+static WindowDesc _walker_robot_view_desc(
+	WindowPosition::Automatic, "walker_robot_view", 0, 0,
+	WindowClass::WalkerRobotView, WindowClass::None,
+	{},
+	_nested_walker_robot_view_widgets
+);
+
+/**
+ * The photos the others took heard of (NetworkWalkerState::photo_seq): their robots flash, and one taken at the robot
+ * whose view this player has open is saved here too. Each step of the view from the first person and of the robot's
+ * view.
+ */
+void WalkerRobotPoll()
+{
+	if (!_networking) return;
+	for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
+		auto [it, fresh] = _photo_seen.try_emplace(w.client_id, w.cur.photo_seq);
+		if (fresh || it->second == w.cur.photo_seq) continue;
+		it->second = w.cur.photo_seq;
+		const ClientID robot = w.cur.photo_robot;
+		if (robot == ClientID::Invalid) continue;
+		if (robot == OwnClientID()) {
+			_own_flash_ms = NowMs();
+		} else {
+			_remote_flash_ms[robot] = NowMs();
+		}
+		if (WalkerRobotViewWindow *v = static_cast<WalkerRobotViewWindow *>(FindWindowById(WindowClass::WalkerRobotView, robot)); v != nullptr) v->PhotoTaken();
+	}
+}
+
+/** Open the view of a robot, logged in to it; the view of another robot shut (logged in to one at a time). */
+void ShowWalkerRobotView(ClientID owner)
+{
+	if (Window *w = FindWindowByClass(WindowClass::WalkerRobotView); w != nullptr && static_cast<ClientID>(w->window_number) != owner) w->Close();
+	AllocateWindowDescFront<WalkerRobotViewWindow>(_walker_robot_view_desc, owner);
+}
+
+/** Whether a robot's view is open. */
+bool WalkerRobotViewOpen()
+{
+	return FindWindowByClass(WindowClass::WalkerRobotView) != nullptr;
+}
+
+/** The rig: this player's robot, where it is and where it looks. */
+std::string DescribeWalkerRobot()
+{
+	if (!_robot_out) return "robot schovany";
+	if (!OwnRobotShown()) return "robot vyndany, neni ve svete";
+	const double d = std::hypot(_me.x - _robot.x, _me.y - _robot.y) / UNITS;
+	return fmt::format("robot {:.2f},{:.2f} z{:.1f} telo {:.0f} hlava {:.0f} sklon {:.0f} od chodce {:.2f} m{}", _robot.x / TILE_SIZE, _robot.y / TILE_SIZE, _robot.z,
+			_robot.body * 180 / M_PI, _robot.head * 180 / M_PI, _robot.tip * 180 / M_PI, d, _robot_following ? " jde" : " stoji");
+}
+
+/** The rig: a photo of this player's robot's view now (the view opened, its picture made at once); its path. */
+bool WalkerRobotRigPhoto(std::string &path)
+{
+	if (!OwnRobotShown()) return false;
+	ShowWalkerRobotView(OwnClientID());
+	WalkerRobotViewWindow *v = static_cast<WalkerRobotViewWindow *>(FindWindowById(WindowClass::WalkerRobotView, OwnClientID()));
+	if (v == nullptr || !v->MakePicture() || !v->picture_ok) return false;
+	path = v->SavePhoto();
+	return !path.empty();
+}
+
+/** The rig ('robot klik'): the photo button of the robot's view open clicked, as the player does; whose robot it is. */
+std::string WalkerRobotRigClickPhoto()
+{
+	Window *w = FindWindowByClass(WindowClass::WalkerRobotView);
+	if (w == nullptr) return {};
+	w->OnClick({0, 0}, WID_WRV_PHOTO, 1);
+	return fmt::format("robot klienta {} (ja {}), fotek {}", to_underlying(static_cast<ClientID>(w->window_number)), to_underlying(OwnClientID()), _photo_seq);
+}
+
+/** The rig: a video of this player's robot's view begun, or ended (its path). */
+bool WalkerRobotRigVideo(bool start, std::string &path)
+{
+	WalkerRobotViewWindow *v = static_cast<WalkerRobotViewWindow *>(FindWindowById(WindowClass::WalkerRobotView, OwnClientID()));
+	if (start) {
+		if (!OwnRobotShown()) return false;
+		ShowWalkerRobotView(OwnClientID());
+		v = static_cast<WalkerRobotViewWindow *>(FindWindowById(WindowClass::WalkerRobotView, OwnClientID()));
+		return v != nullptr && v->MakePicture() && v->StartVideo();
+	}
+	if (v == nullptr) return false;
+	path = v->StopVideo();
+	return !path.empty();
+}

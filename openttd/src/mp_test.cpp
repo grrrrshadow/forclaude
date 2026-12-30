@@ -69,6 +69,8 @@ std::string RigWalkerInventoryScroll(int pos);
 #include "rail_sharing_gui.h"
 #include "company_gui.h"
 #include "three_d.h"
+#include "walker_robot.h"
+#include <filesystem>
 #include "safeguards.h"
 
 std::string RigWalkerDuelLog(); // walker_duel_gui.cpp
@@ -89,6 +91,8 @@ extern std::string RigFirstPersonToMushroom(bool pick);
 extern bool FirstPersonWalkerAt(double &x, double &y);
 extern double FirstPersonWalkerHeading();
 extern void ShowFirstPersonWindowAt(TileIndex tile, std::optional<Point> fract);
+void RigFirstPersonRobotWalk(int steps, int ahead);
+void RigFirstPersonE();
 
 namespace {
 
@@ -354,6 +358,35 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const auto k = number(2);
 		if (!k.has_value()) return false;
 		Say("mptest: zbran {}", RigFirstPersonWeapon(static_cast<int>(*k), static_cast<int>(number(3).value_or(0)), 10));
+		return true;
+	}
+	if (what == "robot" && argv.size() >= 3) {
+		/* The robot photographer (walker_robot.h), all outside the game's state: 'robot ven', 'robot krok <n> [1|-1|0]',
+		 * 'robot e' (E as the player presses it), 'robot klik' (the photo button of the view open), 'robot foto' (this
+		 * player's robot's view saved now), 'robot stav'; each then where the robot is and the files saved so far. */
+		std::string said;
+		if (argv[2] == "ven") {
+			WalkerRobotTakeOut(true);
+			RigFirstPersonRobotWalk(1, 0);
+		} else if (argv[2] == "krok") {
+			const auto n = number(3);
+			RigFirstPersonRobotWalk(static_cast<int>(n.value_or(1)), argv.size() > 4 ? static_cast<int>(number(4).value_or(0)) : 0);
+		} else if (argv[2] == "e") {
+			RigFirstPersonE();
+			said = WalkerRobotViewOpen() ? " okno pohledu otevrene" : " zadne okno";
+		} else if (argv[2] == "klik") {
+			said = WalkerRobotRigClickPhoto();
+			said = said.empty() ? std::string(" klik: zadne okno") : " klik: " + said;
+		} else if (argv[2] == "foto") {
+			std::string path;
+			said = WalkerRobotRigPhoto(path) ? " foto " + path : std::string(" foto neulozena");
+		}
+		int saved = 0;
+		std::error_code ec;
+		for (const auto &e : std::filesystem::directory_iterator(OTTD2FS(FioFindDirectory(Subdirectory::Save)), ec)) {
+			if (e.path().filename().string().starts_with("decouplebykm_")) saved++;
+		}
+		Say("mptest: robot {}{}; {}; fotek v saves {}", argv[2], said, DescribeWalkerRobot(), saved);
 		return true;
 	}
 	if (what == "chodci") {

@@ -635,6 +635,8 @@ struct PLYRChunkHandler : ChunkHandler {
 			}
 			/* A game from before the fists: its walker has them as a new one (WalkerStartItems()). */
 			if (IsSavegameVersionBefore(SaveLoadVersion::WalkerFists)) c->walker_items[to_underlying(WalkerItem::Fists)] = 1;
+			/* And from before the robot photographer: it has one too. */
+			if (IsSavegameVersionBefore(SaveLoadVersion::WalkerRobot)) c->walker_items[to_underlying(WalkerItem::Robot)] = 1;
 		}
 	}
 

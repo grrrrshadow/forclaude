@@ -1834,6 +1834,65 @@ static void AddNetworkWalkerHeld(const NetworkWalkerState &st, float scale)
 static constexpr std::string_view PLAYER_GRAVE_FIGURE = "hrob_hrac";
 
 /** The other players' walkers in the view from the eyes (AddCabFigure()), where they are as last heard of. */
+/**
+ * A player's walker in the view from the eyes, as it is now: its figure in the motion of what it does, and the thing
+ * in its hand.
+ * @param figure its figure (NetworkWalkerFigure())
+ * @param phase its frames this much apart from the others'
+ */
+static void AddPlayerWalkerFigureToEye(std::string_view figure, const NetworkWalkerState &st, float scale, uint64_t now, uint64_t phase)
+{
+	/* The frames of the motions it may go into at once (a blow lasts 0.6 s, a hit a second) asked for ahead: they are
+	 * made in the background the first time (ThreeDLoadInBackground()), the body was not there a whole first blow. */
+	for (const NetworkWalkerAction soon : {NetworkWalkerAction::Swings, NetworkWalkerAction::Hit}) {
+		if (soon == NetworkWalkerAction::Swings && st.held.empty()) continue;
+		const ThreeDVehicleObject *ahead = GetThreeDFigure(fmt::format("{}/{}", figure, NetworkWalkerMotion(soon)));
+		if (ahead != nullptr) {
+			for (int k = 0; k < std::max(1, ahead->frames); k++) ahead->TryGetShape(k);
+		}
+	}
+	std::string name = fmt::format("{}/{}", figure, NetworkWalkerMotion(st.action));
+	const ThreeDVehicleObject *fig = GetThreeDFigure(name);
+	if (fig == nullptr) {
+		name = std::string{figure};
+		fig = GetThreeDFigure(name);
+	}
+	if (fig == nullptr) {
+		name = std::string{WALKER_FIGURE};
+		fig = GetThreeDFigure(name);
+	}
+	if (fig == nullptr) return;
+	/* Its frame by the real time (a game tick is 27 ms), each walker a little apart from the others. */
+	int frame = 0;
+	if (fig->frames >= 2 && st.action == NetworkWalkerAction::Swings && name.ends_with("/mlati")) {
+		/* The blow's keys by how far it is, not by time (postavy/kostra_boj.py). */
+		frame = static_cast<int>(std::lround(SwingPart(st.swing) * (fig->frames - 1)));
+	} else if (fig->frames >= 2) {
+		frame = static_cast<int>((now / (27 * std::max(1, fig->frame_ticks)) + phase * 7) % fig->frames);
+	}
+	/* Its frame not made yet (in the background): standing meanwhile, not nothing. */
+	if (fig->TryGetShape(frame) == nullptr && name != figure) {
+		if (const ThreeDVehicleObject *standing = GetThreeDFigure(figure); standing != nullptr) {
+			name = std::string{figure};
+			frame = 0;
+		}
+	}
+	AddCabFigure(name, scale, st.x, st.y, st.z, static_cast<float>(st.heading * 180.0 / M_PI), frame);
+	if (!st.held.empty()) AddNetworkWalkerHeld(st, scale);
+}
+
+/**
+ * This player's own walker in the view of a robot photographer (walker_robot.h): seen from aside as the others see it,
+ * the figure its player chose (PlayerWalker::walker_figure; a spectator's the Zevl).
+ */
+void AddOwnWalkerToEye(const NetworkWalkerState &st, float scale)
+{
+	const uint64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+	const PlayerWalker *w = LocalWalker();
+	const std::string_view name = PlayerFigureName(w != nullptr ? w->walker_figure : PLAYER_FIGURE_SPECTATOR);
+	AddPlayerWalkerFigureToEye(GetThreeDFigure(name) != nullptr ? name : NETWORK_WALKER_FIGURE, st, scale, now, 0);
+}
+
 void AddNetworkWalkersToEye(float scale)
 {
 	if (!_networking) return;
@@ -1841,44 +1900,7 @@ void AddNetworkWalkersToEye(float scale)
 	for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
 		NetworkWalkerState st;
 		if (!NetworkRemoteWalkerNow(w, st)) continue;
-		const std::string_view figure = NetworkWalkerFigure(w.client_id);
-		/* The frames of the motions it may go into at once (a blow lasts 0.6 s, a hit a second) asked for ahead: they are
-		 * made in the background the first time (ThreeDLoadInBackground()), the body was not there a whole first blow. */
-		for (const NetworkWalkerAction soon : {NetworkWalkerAction::Swings, NetworkWalkerAction::Hit}) {
-			if (soon == NetworkWalkerAction::Swings && st.held.empty()) continue;
-			const ThreeDVehicleObject *ahead = GetThreeDFigure(fmt::format("{}/{}", figure, NetworkWalkerMotion(soon)));
-			if (ahead != nullptr) {
-				for (int k = 0; k < std::max(1, ahead->frames); k++) ahead->TryGetShape(k);
-			}
-		}
-		std::string name = fmt::format("{}/{}", figure, NetworkWalkerMotion(st.action));
-		const ThreeDVehicleObject *fig = GetThreeDFigure(name);
-		if (fig == nullptr) {
-			name = std::string{figure};
-			fig = GetThreeDFigure(name);
-		}
-		if (fig == nullptr) {
-			name = std::string{WALKER_FIGURE};
-			fig = GetThreeDFigure(name);
-		}
-		if (fig == nullptr) continue;
-		/* Its frame by the real time (a game tick is 27 ms), each walker a little apart from the others. */
-		int frame = 0;
-		if (fig->frames >= 2 && st.action == NetworkWalkerAction::Swings && name.ends_with("/mlati")) {
-			/* The blow's keys by how far it is, not by time (postavy/kostra_boj.py). */
-			frame = static_cast<int>(std::lround(SwingPart(st.swing) * (fig->frames - 1)));
-		} else if (fig->frames >= 2) {
-			frame = static_cast<int>((now / (27 * std::max(1, fig->frame_ticks)) + static_cast<uint64_t>(w.client_id) * 7) % fig->frames);
-		}
-		/* Its frame not made yet (in the background): standing meanwhile, not nothing. */
-		if (fig->TryGetShape(frame) == nullptr && name != figure) {
-			if (const ThreeDVehicleObject *standing = GetThreeDFigure(figure); standing != nullptr) {
-				name = std::string{figure};
-				frame = 0;
-			}
-		}
-		AddCabFigure(name, scale, st.x, st.y, st.z, static_cast<float>(st.heading * 180.0 / M_PI), frame);
-		if (!st.held.empty()) AddNetworkWalkerHeld(st, scale);
+		AddPlayerWalkerFigureToEye(NetworkWalkerFigure(w.client_id), st, scale, now, static_cast<uint64_t>(w.client_id));
 		/* Its dog and nurse, going on from the frame sent by the real time (8 states a second would jerk). */
 		for (const NetworkWalkerCompanion &c : st.companions) {
 			const ThreeDVehicleObject *cf = GetThreeDFigure(c.figure);

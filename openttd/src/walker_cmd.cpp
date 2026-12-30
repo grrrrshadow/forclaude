@@ -86,6 +86,7 @@ static const WalkerItemSpec _walker_items[] = {
 	{STR_WALKER_ITEM_GOLDFISH, 0, 0, WalkerItemKind::Thing},
 	{STR_WALKER_ITEM_SHORT_ROD, 0, 0, WalkerItemKind::Weapon},
 	{STR_WALKER_ITEM_FISTS, 0, 0, WalkerItemKind::Weapon},
+	{STR_WALKER_ITEM_ROBOT, 0, 0, WalkerItemKind::Thing},
 };
 static_assert(std::size(_walker_items) == to_underlying(WalkerItem::End));
 
@@ -554,7 +555,7 @@ CommandCost CmdGiveWalkerItem(DoCommandFlags flags, uint32_t other, WalkerItem i
 {
 	const ClientID me = CurrentCommandClient(), them = static_cast<ClientID>(other);
 	PlayerWalker *w = CommandWalker(), *t = WalkerOfClient(them);
-	if (w == nullptr || t == nullptr || me == them || item >= WalkerItem::End || item == WalkerItem::Fists || count == 0) return CMD_ERROR;
+	if (w == nullptr || t == nullptr || me == them || item >= WalkerItem::End || item == WalkerItem::Fists || item == WalkerItem::Robot || count == 0) return CMD_ERROR;
 	if (w->walker_health == 0 || t->walker_health == 0) return CMD_ERROR;
 	uint16_t &mine = w->walker_items[to_underlying(item)];
 	uint16_t &theirs = t->walker_items[to_underlying(item)];

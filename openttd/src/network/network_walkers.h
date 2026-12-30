@@ -76,6 +76,19 @@ struct NetworkWalkerState {
 	/* In an industry's cell (the pub's club, FirstPersonEye::cell): seen, hit and bumped into only by those in the same
 	 * one, x, y and z then the cell's own; never what the creatures go for. */
 	uint32_t cell = UINT32_MAX; ///< the industry (IndustryID), UINT32_MAX in the world
+	/* Its robot photographer (walker_robot.h; the player, 30. 12.: "robot fitograf ... bude za mnou čumět a chodit"),
+	 * moved by its own computer only: where it stands and where its body and its head look. */
+	bool robot = false;      ///< taken out, in the world
+	double robot_x = 0, robot_y = 0; ///< world units
+	double robot_z = 0;      ///< its feet, units of height
+	float robot_body = 0;    ///< degrees, as the figures count it
+	float robot_head = 0;    ///< degrees, its head
+	float robot_tip = 0;     ///< radians its head looks down
+	/* The robot whose view this player has open, logged in to it (the player: "E u robota přihlásí i ostatní hráče"):
+	 * its owner's robot tries to have it in the picture too, and its photos come to it. */
+	ClientID robot_login = ClientID::Invalid;
+	uint8_t photo_seq = 0;   ///< counts the photos this player took; a new one when it changes
+	ClientID photo_robot = ClientID::Invalid; ///< the robot of whose the last photo was (its owner)
 
 	void Send(Packet &p) const;
 	void Recv(Packet &p);

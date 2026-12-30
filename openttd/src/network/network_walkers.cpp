@@ -66,6 +66,20 @@ void NetworkWalkerState::Send(Packet &p) const
 		p.Send_uint16(static_cast<uint16_t>(std::lround(turn * 100.0f) % 36000));
 		p.Send_uint16(c.frame);
 	}
+	p.Send_bool(this->robot);
+	if (this->robot) {
+		p.Send_uint32(static_cast<uint32_t>(std::clamp(this->robot_x * 16.0, 0.0, 4294967295.0)));
+		p.Send_uint32(static_cast<uint32_t>(std::clamp(this->robot_y * 16.0, 0.0, 4294967295.0)));
+		p.Send_uint32(static_cast<uint32_t>(std::clamp(this->robot_z * 16.0, 0.0, 4294967295.0)));
+		for (float deg : {this->robot_body, this->robot_head}) {
+			float turn = std::remainder(deg, 360.0f); if (turn < 0) turn += 360.0f;
+			p.Send_uint16(static_cast<uint16_t>(std::lround(turn * 100.0f) % 36000));
+		}
+		p.Send_uint16(static_cast<uint16_t>(static_cast<int16_t>(std::clamp(this->robot_tip * 10000.0f, -32000.0f, 32000.0f))));
+	}
+	p.Send_uint32(static_cast<uint32_t>(this->robot_login));
+	p.Send_uint8(this->photo_seq);
+	p.Send_uint32(static_cast<uint32_t>(this->photo_robot));
 }
 
 void NetworkWalkerState::Recv(Packet &p)
@@ -102,6 +116,18 @@ void NetworkWalkerState::Recv(Packet &p)
 		c.facing = p.Recv_uint16() / 100.0f;
 		c.frame = p.Recv_uint16();
 	}
+	this->robot = p.Recv_bool();
+	if (this->robot) {
+		this->robot_x = p.Recv_uint32() / 16.0;
+		this->robot_y = p.Recv_uint32() / 16.0;
+		this->robot_z = p.Recv_uint32() / 16.0;
+		this->robot_body = p.Recv_uint16() / 100.0f;
+		this->robot_head = p.Recv_uint16() / 100.0f;
+		this->robot_tip = static_cast<int16_t>(p.Recv_uint16()) / 10000.0f;
+	}
+	this->robot_login = static_cast<ClientID>(p.Recv_uint32());
+	this->photo_seq = p.Recv_uint8();
+	this->photo_robot = static_cast<ClientID>(p.Recv_uint32());
 }
 
 /**
@@ -203,6 +229,15 @@ bool NetworkRemoteWalkerNow(const NetworkRemoteWalker &w, NetworkWalkerState &ou
 		c.x = p.x + (c.x - p.x) * t;
 		c.y = p.y + (c.y - p.y) * t;
 		c.z = p.z + (c.z - p.z) * t;
+	}
+	/* Its robot too, where it was there the time before and did not jump (put beside the walker anew). */
+	if (out.robot && w.prev.robot && std::hypot(w.cur.robot_x - w.prev.robot_x, w.cur.robot_y - w.prev.robot_y) < 16 * 8) {
+		out.robot_x = w.prev.robot_x + (w.cur.robot_x - w.prev.robot_x) * t;
+		out.robot_y = w.prev.robot_y + (w.cur.robot_y - w.prev.robot_y) * t;
+		out.robot_z = w.prev.robot_z + (w.cur.robot_z - w.prev.robot_z) * t;
+		out.robot_body = w.prev.robot_body + std::remainder(w.cur.robot_body - w.prev.robot_body, 360.0f) * static_cast<float>(t);
+		out.robot_head = w.prev.robot_head + std::remainder(w.cur.robot_head - w.prev.robot_head, 360.0f) * static_cast<float>(t);
+		out.robot_tip = w.prev.robot_tip + (w.cur.robot_tip - w.prev.robot_tip) * static_cast<float>(t);
 	}
 	return true;
 }

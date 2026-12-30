@@ -2644,6 +2644,19 @@ STR_WALKER_ITEM_DISCUS                                          :Terčovec
 STR_WALKER_ITEM_GOLDFISH                                        :Závojnatka
 STR_WALKER_ITEM_SHORT_ROD                                       :Krátký prut
 STR_WALKER_ITEM_FISTS                                           :Pěsti
+STR_WALKER_ITEM_ROBOT                                           :Robot fotograf
+STR_WALKER_ROBOT_TAKE_OUT                                       :[vyndat]
+STR_WALKER_ROBOT_PUT_AWAY                                       :[schovat]
+STR_WALKER_ROBOT_E                                              :E: pohled robota
+STR_WALKER_ROBOT_VIEW_CAPTION                                   :Robot fotograf hráče {STRING}
+STR_WALKER_ROBOT_VIEW_CAPTION_OWN                               :Můj robot fotograf
+STR_WALKER_ROBOT_PHOTO                                          :Fotka
+STR_WALKER_ROBOT_PHOTO_TOOLTIP                                  :Vyfotit: fotku dostane každý přihlášený k tomuto robotovi jako PNG do složky saves
+STR_WALKER_ROBOT_VIDEO                                          :Video
+STR_WALKER_ROBOT_VIDEO_STOP                                     :Stop
+STR_WALKER_ROBOT_VIDEO_TOOLTIP                                  :Natočit video (animované PNG, přehraje ho každý webový prohlížeč): dostaneš ho jen ty, do složky saves
+STR_WALKER_ROBOT_SAVED                                          :Uloženo: {STRING}
+STR_WALKER_ROBOT_RECORDING                                      :Natáčím {NUM} s
 STR_ERROR_WALKER_CAN_T_BUY                                      :{WHITE}Nelze koupit...
 STR_ERROR_WALKER_CAN_T_USE                                      :{WHITE}Nelze použít...
 STR_ERROR_WALKER_NOT_SOLD_HERE                                  :{WHITE}Tady se to neprodává

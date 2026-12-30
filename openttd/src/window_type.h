@@ -369,6 +369,12 @@ enum class WindowClass : uint16_t {
 	WalkerInventory,
 
 	/**
+	 * The view of a robot photographer (walker_robot.cpp); %Window numbers:
+	 *   - the robot's owner (ClientID)
+	 */
+	WalkerRobotView,
+
+	/**
 	 * Two walkers met: shake hands, fight, or nothing (walker_meet_gui.cpp); %Window numbers:
 	 *   - the other player's client
 	 */

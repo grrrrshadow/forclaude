@@ -54,6 +54,7 @@
 #include "company_func.h"
 #include "command_func.h"
 #include "walker_cmd.h"
+#include "walker_robot.h"
 #include <map>
 #include "network/network.h"
 #include "network/network_walkers.h"
@@ -1846,6 +1847,11 @@ struct FirstPersonWindow : Window {
 			this->EnterCell(cell);
 			return;
 		}
+		/* By a robot photographer, this player's or another's: its view, logged in to it (walker_robot.h). */
+		if (const auto robot = WalkerRobotNear(this->walker.x, this->walker.y); robot.has_value()) {
+			ShowWalkerRobotView(*robot);
+			return;
+		}
 		/* At a door: opened away from the walker, or shut. A wing that swings through the walker standing by its hinge
 		 * moves it aside (the player, 29. 10.: "the window of the hut has to push me away when I open it, it stopped
 		 * open through me and I could not leave"); with nowhere to go, the wing stays as it was. */
@@ -1946,7 +1952,7 @@ struct FirstPersonWindow : Window {
 			this->Fly(FIRST_PERSON_TICK_MS / 1000.0);
 		}
 		this->SeeBlasts();
-		this->TellOthers(rv != nullptr);
+		this->TellOthers(rv != nullptr, steps * FIRST_PERSON_TICK_MS / 1000.0);
 		if (rv != nullptr) {
 			/* Which seat: two got in at once (within 2 s), the higher client the passenger's; the driver out, the driver's. */
 			const ClientID other = OtherRiderOf(rv);
@@ -2117,20 +2123,24 @@ struct FirstPersonWindow : Window {
 		}
 	}
 
-	void TellOthers(bool in_vehicle)
+	void TellOthers(bool in_vehicle, double dt)
 	{
-		if (!_networking) return;
 		if (this->walker.fly) {
-			if (this->told_others) NetworkSendOwnWalkerGone();
+			if (_networking && this->told_others) NetworkSendOwnWalkerGone();
 			this->told_others = false;
+			WalkerRobotGone();
 			return;
 		}
 		NetworkWalkerState st;
 		if (in_vehicle) {
-			/* In a vehicle: only which (the others write the name over it; svézt). */
+			/* In a vehicle: only which (the others write the name over it; svézt). The robot photographer stands and
+			 * looks after it (walker_robot.h). */
 			if (const Vehicle *rv = this->Riding(); rv != nullptr) {
 				st.x = rv->x_pos; st.y = rv->y_pos; st.z = rv->z_pos;
 				st.riding = rv->First()->index.base();
+				WalkerRobotStep(st, dt, true);
+				WalkerRobotForNetwork(st);
+				if (!_networking) return;
 				NetworkSendOwnWalker(st);
 				this->told_others = true;
 			}
@@ -2171,6 +2181,11 @@ struct FirstPersonWindow : Window {
 		} else {
 			st.action = moved ? NetworkWalkerAction::Walks : NetworkWalkerAction::Stands;
 		}
+		/* The robot photographer after the walker (walker_robot.h), and with it to the others. */
+		WalkerRobotStep(st, dt, false);
+		WalkerRobotForNetwork(st);
+		WalkerRobotPoll();
+		if (!_networking) return;
 		NetworkSendOwnWalker(st);
 		this->told_others = true;
 		this->BumpOthers();
@@ -2277,6 +2292,8 @@ struct FirstPersonWindow : Window {
 			Command<Commands::LeaveGrave>::Post(static_cast<int32_t>(std::lround(this->walker.x)), static_cast<int32_t>(std::lround(this->walker.y)));
 		}
 		if (this->told_others) NetworkSendOwnWalkerGone();
+		/* The robot photographer gone with the walker till the view is open again (walker_robot.h). */
+		WalkerRobotGone();
 		/* Out of the vehicle the walker was in: let go of it, as the cab view closing does. */
 		CabLetGo(this->Riding());
 		DropEyeFrame(&this->camera);
@@ -3693,6 +3710,9 @@ struct FirstPersonWindow : Window {
 					} else if (this->WaterBeside(ev).has_value()) {
 						hint = GetString(STR_FIRST_PERSON_INTO_WATER_HERE);
 					}
+				} else if (WalkerRobotNear(this->walker.x, this->walker.y).has_value()) {
+					/* By a robot photographer: E shows its view. */
+					hint = GetString(STR_WALKER_ROBOT_E);
 				} else if (const WalkerPlant *plant = WalkerPlantNear(this->walker.x, this->walker.y, WALKER_PLANT_REACH_M); plant != nullptr) {
 					/* By the walker's plant: how long till the harvest, or E harvests it. */
 					switch (GetWalkerPlantStage(*plant)) {
@@ -5064,6 +5084,27 @@ void RigFirstPersonWalk(int steps, int ahead, int aside, int turn, double pitch)
 	}
 	w->MakePicture();
 	w->SetDirty();
+}
+
+/**
+ * The rig ('robot krok'): so many steps of the walker (ahead 1, back -1, or standing 0), each followed by the robot
+ * photographer's step (walker_robot.h), as Step() takes them.
+ */
+void RigFirstPersonRobotWalk(int steps, int ahead)
+{
+	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	if (w == nullptr) return;
+	for (int i = 0; i < steps; i++) {
+		if (ahead != 0) RigFirstPersonWalk(1, ahead, 0, 0, w->walker.pitch);
+		w->TellOthers(w->Riding() != nullptr, FIRST_PERSON_TICK_MS / 1000.0);
+	}
+}
+
+/** The rig ('robot e'): E pressed by the walker, as the key does. */
+void RigFirstPersonE()
+{
+	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	if (w != nullptr) w->BoardOrLeave();
 }
 
 /** The rig: the walker looking the way given, degrees from the map's x towards its y (as RigFirstPersonWalk() turns it); on board a boat from its bow. */
