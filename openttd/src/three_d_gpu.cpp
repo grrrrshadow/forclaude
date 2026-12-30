@@ -2480,6 +2480,11 @@ const char *const EYE_BACKGROUND_FRAGMENT = R"(
 uniform float u_horizon;
 void main()
 {
+	/* In a cell (a pub's, a family house's): dark, no sky. */
+	if (u_horizon < -0.5) {
+		Put(vec3(0.0));
+		return;
+	}
 	float y = floor(gl_FragCoord.y);
 	if (y < u_horizon) {
 		float t = y / u_horizon;
@@ -8831,7 +8836,7 @@ bool DrawEyeFrameOnCard(ThreeDGpuEyeFrame &f)
 		switch (s.kind) {
 			case Kind::Background:
 				job(_frame_background_program, "obloha");
-				gl.glUniform1f(UniformOf(_frame_background_program.program, "u_horizon"), reprojection.same ? s.horizon : EyeViewHorizon(view));
+				gl.glUniform1f(UniformOf(_frame_background_program.program, "u_horizon"), s.horizon < -0.5f || reprojection.same ? s.horizon : EyeViewHorizon(view));
 				done();
 				break;
 			case Kind::Triangles: {

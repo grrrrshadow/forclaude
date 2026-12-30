@@ -15145,6 +15145,7 @@ struct EyeFrame {
 	double near_plane = 0;                    ///< its near plane (_cab_near)
 	const void *client = nullptr;             ///< whose picture it is: the window's camera
 	bool depot = false;                       ///< nothing to draw: the picture was filled while collecting (hidden in a depot)
+	bool cell = false;                        ///< in a cell (a pub's, a family house's): no sky, no haze -- dark about its walls, nothing of the world drawn
 	uint64_t pin = UINT64_MAX;                ///< the pictures of the vehicles pinned for it (PinThreeDPictures()), UINT64_MAX none
 	double collect_ms = 0;                    ///< how long collecting took, under the lock
 	double draw_ms = 0;                       ///< and drawing, on the thread
@@ -15186,6 +15187,11 @@ static Colour EyeHaze()
 static void ClearEyeFrame(EyeFrame &f)
 {
 	std::fill(f.depth.begin(), f.depth.end(), 0.0f);
+	/* In a cell: dark where its walls are not (the player, 30. 12.: "interiery maj šetřit gpu" -- no sky there). */
+	if (f.cell) {
+		std::fill(f.pixels.begin(), f.pixels.end(), Colour(0, 0, 0).data);
+		return;
+	}
 	const Colour haze = EyeHaze();
 	uint32_t *dst = f.pixels.data();
 	for (int y = 0; y < f.height && static_cast<size_t>(y + 1) * f.width <= f.pixels.size(); y++) {
@@ -20726,6 +20732,7 @@ static void EyeHeldOnCard(EyeCard &card, const ThreeDHeldThing &held, int width,
  */
 static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int width, int height, CabViewCamera &camera, EyeFrame &out)
 {
+	out.cell = false;
 	if ((v == nullptr && walker == nullptr) || width <= 0 || height <= 0) return false;
 	if (BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 32) return false;
 	double t0 = TurnedNow();
@@ -21093,6 +21100,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	 * nejsou okna, nejsou otevřené dveře ven"): the cell alone, at the map's north corner, with the others in it --
 	 * no tiles, no vehicles, no creatures, no far land, no shadows of the sun. */
 	const ThreeDObject *cell = walker != nullptr && walker->cell != UINT32_MAX ? GetThreeDIndustryCell(walker->cell) : nullptr;
+	out.cell = cell != nullptr;
 	/* 1. The tiles ahead: within reach and the field of view, with a margin. */
 	struct CabTile {
 		int x, y;
@@ -22737,7 +22745,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	/* 6. The haze: the far fades into the sky at the horizon, the more the farther, to the far land's end (a stripe
 	 * of rows a core). */
 	const double haze_depth = CAB_FAR_TILES * TILE_SIZE * 0.4;
-	if (!in_tunnel.has_value() && !under_water) out.Job([width, height, haze, haze_depth](uint32_t *dst, float *zb) {
+	if (!in_tunnel.has_value() && !under_water && cell == nullptr) out.Job([width, height, haze, haze_depth](uint32_t *dst, float *zb) {
 		ParallelRows(height, [&](int lo, int hi) {
 			for (size_t i = static_cast<size_t>(lo) * width; i < static_cast<size_t>(hi) * width; i++) {
 				float z = zb[i];
@@ -22760,8 +22768,9 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	_vd.parent_sprites_to_draw.clear();
 	_vd.child_screen_sprites_to_draw.clear();
 	/* The haze far off (as OpenMW's fog): from 60 % of the far land's reach the picture fades into the colour of the
-	 * horizon, and the ground beyond it (past the map's edge) is all haze, so the view ends softly. */
-	{
+	 * horizon, and the ground beyond it (past the map's edge) is all haze, so the view ends softly. In a cell none:
+	 * nothing is far there. */
+	if (cell == nullptr) {
 		/* Under the water instead: its own haze near the eyes, the sky all of it (the surface seen from under it, the
 		 * bed and what is in the water fade into the water's colour within twenty metres). */
 		/* (From within a boat's hull the water begins at the hull, EyeHull: its haze half a metre past it, as the diver's.) */
@@ -23042,7 +23051,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 			fish.only_hanging = true;
 			held_job(fish);
 		}
-		if (night) {
+		if (night && cell == nullptr) {
+			/* The stars and the moon: not in a cell, it has no sky. */
 			const double t = static_cast<double>(TimerGameTick::counter) * 0.15;
 			/* The lighter the night (gui.night_light), the fewer stars are seen: towards the dawn only the brightest. */
 			const double seen = 1.0 - 0.2 * std::min<int>(NightLightLevel(), 4);
@@ -23300,7 +23310,8 @@ static bool DrawEyeFrameOnCard(EyeFrame &f)
 			c.views.push_back(view);
 		}
 	}
-	card.Step(ThreeDGpuEyeStep::Kind::Background).horizon = static_cast<float>(EyeHorizonY(f.eye));
+	/* The sky, or in a cell dark (EYE_BACKGROUND_FRAGMENT: a horizon under -0.5). */
+	card.Step(ThreeDGpuEyeStep::Kind::Background).horizon = f.cell ? -1.0f : static_cast<float>(EyeHorizonY(f.eye));
 	for (const EyePass &p : f.passes) {
 		if (!p.work) {
 			card.Triangles(p.triangles);
