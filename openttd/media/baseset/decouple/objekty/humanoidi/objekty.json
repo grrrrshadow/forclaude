@@ -163,23 +163,6 @@
   "role": "hrac"
  },
  {
-  "soubor": "zevl.glb",
-  "jmeno": "zevl",
-  "druh": "postava",
-  "kostra": "humanoid",
-  "vyska_m": 1.78,
-  "vyska_kycli": 0.9721,
-  "trojuhelniku": 20000,
-  "autor": "Hooded person with outstretched arms, zerckmod, https://sketchfab.com/3d-models/hooded-person-with-outstretched-arms-e31d783bb41044c4b88524a4cc353599; Head Lowpoly with Teeth, 00amza, https://sketchfab.com/3d-models/head-lowpoly-with-teeth-e77809ebb3b846ec91d5d7085eaf8b7a; Headphones, Art_bor, https://sketchfab.com/3d-models/headphones-75e64cb7afc0494c8f9164e8aca6863e; obličej z Head Lowpoly with Teeth vystřižený a vsazený do kapuce, původní obličej zatlačený dozadu; kůže světlá, oči zelené, vousy, sluchátka Headphones (Art_bor) bez mikrofonu (postavy/zevl_zdroj.py); kostra postavy/kostra_hry.py",
-  "licence": "CC-BY-4.0 (uvést zerckmod, 00amza a Art_bor)",
-  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
-  "nazev": {
-   "cs": "Zevl",
-   "en": "Zevl"
-  },
-  "role": "hrac"
- },
- {
   "soubor": "poutnik.glb",
   "jmeno": "poutnik",
   "druh": "postava",
@@ -212,6 +195,23 @@
    "en": "Havel"
   },
   "role": "havel"
+ },
+ {
+  "soubor": "zevl.glb",
+  "jmeno": "zevl",
+  "druh": "postava",
+  "kostra": "humanoid",
+  "vyska_m": 1.78,
+  "vyska_kycli": 0.9721,
+  "trojuhelniku": 20000,
+  "autor": "Hooded person with outstretched arms, zerckmod, https://sketchfab.com/3d-models/hooded-person-with-outstretched-arms-e31d783bb41044c4b88524a4cc353599; Head Lowpoly with Teeth, 00amza, https://sketchfab.com/3d-models/head-lowpoly-with-teeth-e77809ebb3b846ec91d5d7085eaf8b7a; Headphones, Art_bor, https://sketchfab.com/3d-models/headphones-75e64cb7afc0494c8f9164e8aca6863e; obličej z Head Lowpoly with Teeth vystřižený a vsazený do kapuce, původní obličej zatlačený dozadu; kůže světlá, oči zelené, vousy, sluchátka Headphones (Art_bor) bez mikrofonu (postavy/zevl_zdroj.py); ve hře se jmenuje Pajda (hráč 29. 12.), vousy souměrné s kotletami, delší bradka, boty červené (postavy/zevl_zdroj.py, postavy/pajda_boty.py); kostra postavy/kostra_hry.py",
+  "licence": "CC-BY-4.0 (uvést zerckmod, 00amza a Art_bor)",
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "nazev": {
+   "cs": "Zevl",
+   "en": "Zevl"
+  },
+  "role": "hrac"
  },
  {
   "soubor": "dzoint.glb",
