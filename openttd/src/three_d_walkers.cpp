@@ -1468,13 +1468,18 @@ static void AddWalkerToViewport(const Walker &w, ZoomLevel zoom, float scale)
 	AddThreeDFigureToViewport(name, scale, x, y, w.drawn_z, w.drawn_facing, zoom, tile, 0, frame);
 }
 
-/** Put the walkers on the turned view being drawn (after its vehicles; ViewportDoDrawTurned()): Mat and Lenny. */
+struct HavelDrawn;
+static std::map<uint32_t, HavelDrawn> _havel_drawn;
+static void AddBreweryHavelToViewport(ZoomLevel zoom, float scale);
+
+/** Put the walkers on the turned view being drawn (after its vehicles; ViewportDoDrawTurned()): Mat and Lenny, Havel. */
 void AddThreeDWalkersToViewport(ZoomLevel zoom)
 {
-	if ((_walkers.empty() && _lennies.empty()) || IsTransparencySet(TransparencyOption::Houses)) return;
+	if ((_walkers.empty() && _lennies.empty() && _havel_drawn.empty()) || IsTransparencySet(TransparencyOption::Houses)) return;
 	const float scale = WalkerScale();
 	for (const Walker &w : _walkers) AddWalkerToViewport(w, zoom, scale);
 	for (const Walker &w : _lennies) AddWalkerToViewport(w, zoom, scale);
+	AddBreweryHavelToViewport(zoom, scale);
 }
 
 /** A walker in the view from the eyes at its true size (AddThreeDWalkersToEye()): Mat, or Lenny. */
@@ -1698,6 +1703,81 @@ static void AddBreweryHavelToEye(float scale)
 	}
 }
 
+/** Where Havel of a brewery was drawn on the map last (MarkStandingDirty()), world units; by the brewery. */
+struct HavelDrawn {
+	bool shown = false;
+	double x = 0, y = 0;
+	int z = 0;
+	float facing = 0;
+	int frame = 0;
+	std::string name;
+	bool operator==(const HavelDrawn &) const = default;
+};
+
+/** Where Havel of a brewery is on the map now and in which frame of which figure (HavelOf()). */
+static HavelDrawn HavelOnMap(const ThreeDBreweryWalker &h, const Industry *ind, uint64_t now, bool car)
+{
+	HavelDrawn d;
+	const TileIndex north = ind->location.tile;
+	if (!IsTileType(north, TileType::Industry) || !IsIndustryCompleted(north)) return d;
+	const HavelState st = HavelOf(h, ind->index.base(), now, car);
+	if (!st.shown) return d;
+	d.name = st.walks ? h.figure + "/chuze" : h.figure + "/kouri";
+	const ThreeDVehicleObject *fig = GetThreeDFigure(d.name);
+	if (fig == nullptr) {
+		d.name = h.figure;
+		fig = GetThreeDFigure(d.name);
+	}
+	if (fig == nullptr) return d;
+	d.frame = fig->frames >= 2 ? static_cast<int>((now / (27 * std::max(1, fig->frame_ticks)) + ind->index.base() * 5) % fig->frames) : 0;
+	if (fig->TryGetShape(d.frame) == nullptr) d.frame = 0;
+	d.x = TileX(north) * TILE_SIZE + st.x * OBJECT_UNITS_PER_METRE;
+	d.y = TileY(north) * TILE_SIZE + st.y * OBJECT_UNITS_PER_METRE;
+	const int ix = std::clamp<int>(static_cast<int>(d.x), 0, Map::MaxX() * TILE_SIZE), iy = std::clamp<int>(static_cast<int>(d.y), 0, Map::MaxY() * TILE_SIZE);
+	d.z = GetSlopePixelZ(ix, iy);
+	d.facing = st.facing;
+	d.shown = true;
+	return d;
+}
+
+/**
+ * Every tick: Havel at the breweries drawn again on the turned map where he is now (the player, #431: "havel nechodil
+ * ... hledam havla deset minut" -- he was drawn only in the view from the eyes, and the player looks from above), as
+ * Mat is: the map where he was drawn last and where he is now.
+ */
+const IntervalTimer<TimerGameTick> _havel_timer({TimerGameTick::Priority::None, 1}, [](auto) {
+	const ThreeDBreweryWalker *h = GetThreeDBreweryWalker();
+	std::map<uint32_t, HavelDrawn> now_drawn;
+	if (h != nullptr && !Industry::industries[IT_BREWERY].empty()) {
+		const bool car = HavelCarStands(*h);
+		const uint64_t now = HavelNow();
+		for (IndustryID id : Industry::industries[IT_BREWERY]) {
+			HavelDrawn d = HavelOnMap(*h, Industry::Get(id), now, car);
+			if (d.shown) now_drawn[id.base()] = std::move(d);
+		}
+	}
+	auto mark = [](const HavelDrawn &d) { MarkStandingDirty(GetThreeDFigure(d.name), d.x, d.y, d.z, false); };
+	for (const auto &[id, d] : _havel_drawn) {
+		auto it = now_drawn.find(id);
+		if (it == now_drawn.end() || !(it->second == d)) mark(d);
+	}
+	for (const auto &[id, d] : now_drawn) {
+		auto it = _havel_drawn.find(id);
+		if (it == _havel_drawn.end() || !(it->second == d)) mark(d);
+	}
+	_havel_drawn = std::move(now_drawn);
+});
+
+/** Havel at the breweries on the turned view being drawn, where he was drawn last (_havel_drawn), as Mat. */
+static void AddBreweryHavelToViewport(ZoomLevel zoom, float scale)
+{
+	for (const auto &[id, d] : _havel_drawn) {
+		const int x = static_cast<int>(std::lround(d.x)), y = static_cast<int>(std::lround(d.y));
+		const TileIndex tile = TileVirtXY(std::clamp<int>(x, 0, Map::MaxX() * TILE_SIZE), std::clamp<int>(y, 0, Map::MaxY() * TILE_SIZE));
+		AddThreeDFigureToViewport(d.name, scale, x, y, d.z, d.facing, zoom, tile, 0, d.frame);
+	}
+}
+
 /**
  * The rig ('test3d havel <seconds> [hledej]'): Havel's time shifted so far, and where he is at each brewery; with
  * 'hledej' the shift moved on by seconds until he is out (walking) at the first brewery, or by the car.
@@ -1725,6 +1805,9 @@ std::string RigBreweryHavel(int seconds, int want)
 		const TileIndex north = Industry::Get(id)->location.tile;
 		out += fmt::format("; brewery {} at {},{}: {}", id.base(), TileX(north), TileY(north),
 				!st.shown ? std::string("inside") : fmt::format("{} at {:.1f},{:.1f} m facing {:.0f}", st.walks ? "walks" : "smokes", st.x, st.y, st.facing));
+		if (auto it = _havel_drawn.find(id.base()); it != _havel_drawn.end()) {
+			out += fmt::format(" (on the map {} at {:.1f},{:.1f} m)", it->second.name, (it->second.x - TileX(north) * TILE_SIZE) / OBJECT_UNITS_PER_METRE, (it->second.y - TileY(north) * TILE_SIZE) / OBJECT_UNITS_PER_METRE);
+		}
 	}
 	return out;
 }
