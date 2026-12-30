@@ -2568,7 +2568,7 @@ STR_WALKER_MEET_DUEL                                            :Souboj
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Souboj
 STR_WALKER_MEET_STAKE                                           :Souboj o HOUBA
 STR_WALKER_MEET_STAKE_THEIRS                                    :{GREEN}Souboj o {NUM} HOUBA
-STR_WALKER_MEET_STAKE_TOOLTIP                                   :Souboj o Houba coin: každý vsadí tolik HOUBA z peněženky, vítěz dostane obě sázky bez poplatku trezoru (kolik, ukazuje tlačítko). Oba musí zvolit stejnou sázku, pak každý zaplatí svůj QR Pro interakci se hrou nepoužívej svoji hlavní peněženku.{}Za ztrátu, krádež ani chybu peněženky, sítě nebo trezoru neručíme. Používáš na vlastní riziko.
+STR_WALKER_MEET_STAKE_TOOLTIP                                   :Souboj o Houba coin: každý vsadí tolik HOUBA z peněženky, vítěz dostane obě sázky bez poplatku trezoru (kolik, ukazuje tlačítko). Oba musí zvolit stejnou sázku, pak každý zaplatí svůj QR Pro interakci se hrou nepoužívej svoji hlavní peněženku. Vygeneruj nový seed pro svůj wallet hry.{}Za ztrátu, krádež ani chybu peněženky, sítě nebo trezoru neručíme. Používáš na vlastní riziko.
 STR_WALKER_MEET_STAKE_WIN                                       :Souboj o HOUBA (výhra {NUM}, poplatek {STRING} %)
 STR_WALKER_MEET_STAKE_SET                                       :HOUBA od každého
 STR_WALKER_MEET_STAKE_SET_TOOLTIP                               :Kolik HOUBA vsadí každý (nejméně 1, bez stropu)
@@ -2623,7 +2623,7 @@ STR_WALKER_HOUBA_COIN_TOO_FEW                                   :aspoň {NUM}
 STR_HOUBA_COIN_CAPTION                                          :{WHITE}Houba coin
 STR_HOUBA_COIN_DESCRIPTION                                      :Meme coin, absolutně k ničemu, suvenýr ze hry: houba.
 STR_HOUBA_COIN_MUSHROOMS                                        :Hub: {NUM}
-STR_HOUBA_COIN_SCAN                                             :Naskenuj v mobilu peněženkou Phantom nebo Solflare. Poplatek platíš ty: poprvé asi 0,001 SOL, potom skoro nic. Bez trochy SOL v peněžence to nepůjde. Pro interakci se hrou nepoužívej svoji hlavní peněženku.
+STR_HOUBA_COIN_SCAN                                             :Naskenuj v mobilu peněženkou Phantom. Poplatek platíš ty: poprvé asi 0,001 SOL, potom skoro nic. Bez trochy SOL v peněžence to nepůjde. Pro interakci se hrou nepoužívej svoji hlavní peněženku. Vygeneruj nový seed pro svůj wallet hry.
 STR_HOUBA_COIN_DISCLAIMER                                       :Za ztrátu, krádež ani chybu peněženky, sítě nebo trezoru neručíme. Používáš na vlastní riziko.
 STR_HOUBA_COIN_OFF                                              :Výběr zatím není zapnutý
 STR_HOUBA_COIN_NOTHING_WAITING                                  :Žádný výběr nečeká

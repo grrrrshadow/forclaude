@@ -64,7 +64,7 @@ std::string HoubaCoinServer()
 /**
  * The link of a drawing for a QR code: a plain web address of the server's page, "<server>/v?id=&n=&v=" (grrrrf
  * HOUBA-COIN-PRO-HRU.md, 3 and 7). A phone's camera offers to open it, the page sends the player into Phantom or
- * Solflare; the "solana:" link of before needed the wallet's own scanner. Made when shown, of the version of the game
+ * other wallets; the "solana:" link of before needed the wallet's own scanner. Made when shown, of the version of the game
  * running (HOUBA_COIN_VERZE), not saved: a drawing begun in an old version gets the new "v".
  * @param server the server, without a slash at its end
  * @param id the drawing's ID

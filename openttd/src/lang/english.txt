@@ -2460,7 +2460,7 @@ STR_WALKER_MEET_DUEL                                            :Fight
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Fight
 STR_WALKER_MEET_STAKE                                           :Fight for HOUBA
 STR_WALKER_MEET_STAKE_THEIRS                                    :{GREEN}Fight for {NUM} HOUBA
-STR_WALKER_MEET_STAKE_TOOLTIP                                   :A duel for the Houba coin: each puts in so many HOUBA from the wallet, the winner gets both stakes less the vault's fee (how much, the button shows). Both must choose the same stake, then each pays its own QR code Do not use your main wallet with the game.{}We are not liable for any loss, theft or fault of the wallet, the network or the vault. Use at your own risk.
+STR_WALKER_MEET_STAKE_TOOLTIP                                   :A duel for the Houba coin: each puts in so many HOUBA from the wallet, the winner gets both stakes less the vault's fee (how much, the button shows). Both must choose the same stake, then each pays its own QR code Do not use your main wallet with the game. Generate a new seed for your game wallet.{}We are not liable for any loss, theft or fault of the wallet, the network or the vault. Use at your own risk.
 STR_WALKER_MEET_STAKE_WIN                                       :Duel for HOUBA (win {NUM}, fee {RAW_STRING} %)
 STR_WALKER_MEET_STAKE_SET                                       :HOUBA each
 STR_WALKER_MEET_STAKE_SET_TOOLTIP                               :How many HOUBA each puts in (at least 1, no cap)
@@ -2515,7 +2515,7 @@ STR_WALKER_HOUBA_COIN_TOO_FEW                                   :{NUM} at least
 STR_HOUBA_COIN_CAPTION                                          :{WHITE}Houba coin
 STR_HOUBA_COIN_DESCRIPTION                                      :Meme coin, absolutely for nothing, a souvenir from the game: the mushroom.
 STR_HOUBA_COIN_MUSHROOMS                                        :Mushrooms: {NUM}
-STR_HOUBA_COIN_SCAN                                             :Scan it on your phone with the Phantom or Solflare wallet. You pay the fee: about 0.001 SOL the first time, then almost nothing. It will not work without a little SOL in the wallet. Do not use your main wallet with the game.
+STR_HOUBA_COIN_SCAN                                             :Scan it on your phone with the Phantom wallet. You pay the fee: about 0.001 SOL the first time, then almost nothing. It will not work without a little SOL in the wallet. Do not use your main wallet with the game. Generate a new seed for your game wallet.
 STR_HOUBA_COIN_DISCLAIMER                                       :We are not liable for any loss, theft or fault of the wallet, the network or the vault. Use at your own risk.
 STR_HOUBA_COIN_OFF                                              :Drawing not switched on yet
 STR_HOUBA_COIN_NOTHING_WAITING                                  :No drawing is waiting
