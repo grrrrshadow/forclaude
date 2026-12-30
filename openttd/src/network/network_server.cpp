@@ -1974,6 +1974,7 @@ struct ServerDuelWatch {
 	uint64_t cut_ms[2] = {0, 0};    ///< since when the connection of a / b is cut, till it is back (in the pub of the duel); 0 here
 	int cuts[2] = {0, 0};           ///< how many times the connection of a / b was cut in this duel
 	bool ended = false;             ///< CmdEndWalkerDuel() sent
+	uint64_t clock_ms = 0;          ///< when its time was told last (CmdWalkerDuelClock()), 0 never
 };
 static std::map<std::pair<ClientID, ClientID>, ServerDuelWatch> _server_duels;
 
@@ -2041,6 +2042,7 @@ static void NetworkServerWatchDuels()
 		if (dw.cut_ms[0] != 0 || dw.cut_ms[1] != 0) dw.stopped_ms += now - dw.last_ms;
 		dw.last_ms = now;
 		const ClientID who[2] = {m.a, m.b};
+		const bool was_cut[2] = {dw.cut_ms[0] != 0, dw.cut_ms[1] != 0};
 		std::optional<uint8_t> end;
 		bool too_long[2] = {false, false};
 		bool left[2] = {false, false};
@@ -2076,6 +2078,14 @@ static void NetworkServerWatchDuels()
 			if (dw.cut_ms[1 - i] == 0) end = i == 0 ? WALKER_DUEL_END_A_AWAY : WALKER_DUEL_END_B_AWAY;
 		}
 		if (!end.has_value() && now - dw.start_ms - dw.stopped_ms >= WALKER_DUEL_LONGEST_MS) end = WALKER_DUEL_END_TIME;
+		/* Its time to the players (the panel of the duel): as it begins, at a cut or a return, every half a minute. */
+		const bool changed = was_cut[0] != (dw.cut_ms[0] != 0) || was_cut[1] != (dw.cut_ms[1] != 0);
+		if (!end.has_value() && (dw.clock_ms == 0 || changed || now - dw.clock_ms >= 30000)) {
+			dw.clock_ms = now;
+			const bool running = dw.cut_ms[0] == 0 && dw.cut_ms[1] == 0;
+			Command<Commands::WalkerDuelClock>::Post(static_cast<uint32_t>(to_underlying(m.a)), static_cast<uint32_t>(to_underlying(m.b)),
+					static_cast<uint32_t>(now - dw.start_ms - dw.stopped_ms), running, static_cast<uint8_t>(std::min(dw.cuts[0], 255)), static_cast<uint8_t>(std::min(dw.cuts[1], 255)));
+		}
 		if (end.has_value()) {
 			dw.ended = true;
 			Command<Commands::EndWalkerDuel>::Post(static_cast<uint32_t>(to_underlying(m.a)), static_cast<uint32_t>(to_underlying(m.b)), *end);

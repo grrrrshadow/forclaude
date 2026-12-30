@@ -273,6 +273,7 @@ enum class Commands : uint8_t {
 	GiveWalkerItem, ///< the walker gives a thing of its inventory to another player's walker near (walker_cmd.h)
 	SetWalkerFigure, ///< the player chooses the figure its walker is seen as (PLAYER_FIGURES, the company window)
 	EndWalkerDuel,   ///< the server ends a duel of two players: one away too long, or its time up (NetworkServerWatchDuels())
+	WalkerDuelClock, ///< the server tells the time of a duel and the cuts of its players' connections (the panel of the duel, walker_cmd.h)
 	WalkerMeet, ///< two walkers met: the offer opened, a choice of it (shake hands, fight), or closed (WalkerMeeting)
 	HoubaCoinStartDrawing, ///< begin a drawing of the company's Houba coin into a wallet (houba_coin.h)
 	HoubaCoinDone, ///< the drawing of the Houba coin collected (houba_coin.h)

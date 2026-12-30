@@ -44,6 +44,18 @@ CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice, 
 CommandCost CmdGiveWalkerItem(DoCommandFlags flags, uint32_t other, WalkerItem item, uint16_t count);
 CommandCost CmdSetWalkerFigure(DoCommandFlags flags, uint8_t figure);
 CommandCost CmdEndWalkerDuel(DoCommandFlags flags, uint32_t a, uint32_t b, uint8_t result);
+CommandCost CmdWalkerDuelClock(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_t elapsed_ms, bool running, uint8_t cuts_a, uint8_t cuts_b);
+
+/** What the panel of a duel shows this player (the first person's view, top left): with whom, the time left, the stake, its cuts. */
+struct OwnDuelPanel {
+	std::string other;          ///< the other player's name
+	bool clock = false;         ///< the time known (told by the server since this computer joined)
+	uint32_t left_s = 0;        ///< the duel's time left, seconds
+	bool running = true;        ///< its time running (stopped: a connection cut)
+	uint32_t stake = 0;         ///< HOUBA each put in, 0 none
+	int cuts = 0;               ///< how many times this player's connection was cut in it
+};
+bool GetOwnDuelPanel(OwnDuelPanel &panel);
 bool WalkerDueling(ClientID client);
 uint PlayerHitDamage(WalkerItem weapon);
 double PlayerHitReachM(WalkerItem weapon);
@@ -113,6 +125,7 @@ DEF_CMD_TRAIT(Commands::WalkerMeet, CmdWalkerMeet, {}, CommandType::OtherManagem
 DEF_CMD_TRAIT(Commands::GiveWalkerItem, CmdGiveWalkerItem, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::SetWalkerFigure, CmdSetWalkerFigure, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::EndWalkerDuel, CmdEndWalkerDuel, CommandFlags({CommandFlag::Server, CommandFlag::Spectator}), CommandType::OtherManagement)
+DEF_CMD_TRAIT(Commands::WalkerDuelClock, CmdWalkerDuelClock, CommandFlags({CommandFlag::Server, CommandFlag::Spectator}), CommandType::OtherManagement)
 
 /** How near another player's walker must be to give it a thing, metres (the server checks it, network_server.cpp). */
 static constexpr double WALKER_GIVE_REACH_M = 3.0;

@@ -115,6 +115,7 @@ struct HoubaCoinWindow : Window {
 		height += this->CodePixels() + WidgetDimensions::scaled.vsep_wide;
 		height += 2 * GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.vsep_normal;
 		height += GetStringHeight(STR_HOUBA_COIN_SCAN, width);
+		height += WidgetDimensions::scaled.vsep_wide + GetStringHeight(STR_HOUBA_COIN_DISCLAIMER, width);
 		size.width = std::max<uint>(size.width, width + WidgetDimensions::scaled.framerect.Horizontal());
 		size.height = std::max<uint>(size.height, height + WidgetDimensions::scaled.framerect.Vertical());
 	}
@@ -166,7 +167,10 @@ struct HoubaCoinWindow : Window {
 		}
 		if (state != STR_NULL) DrawString(ir.left, ir.right, y, state, TextColour::Grey, AlignmentH::Centre);
 		y += GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.vsep_normal;
-		DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, STR_HOUBA_COIN_SCAN, TextColour::Silver, AlignmentH::Centre);
+		y = DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, STR_HOUBA_COIN_SCAN, TextColour::Silver, AlignmentH::Centre);
+		/* The small print (the player, 30. 12.: "drobným písmem ... zřeknutí odpovědnosti"): the small font cannot be read
+		 * on a phone, so the normal one, darker, under a gap. */
+		DrawStringMultiLine(ir.left, ir.right, y + WidgetDimensions::scaled.vsep_wide, INT32_MAX, STR_HOUBA_COIN_DISCLAIMER, TextColour::Black, AlignmentH::Centre);
 	}
 
 	void OnPaint() override

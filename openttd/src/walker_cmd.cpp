@@ -45,6 +45,9 @@
 #include "timer/timer_game_economy.h"
 #include "timer/timer_game_tick.h"
 
+#include <chrono>
+#include <map>
+
 #include "table/strings.h"
 
 #include "safeguards.h"
@@ -1434,6 +1437,71 @@ static const IntervalTimer<TimerGameTick> _walker_tents_evicted({TimerGameTick::
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 	}
 });
+
+/** A duel's time as the server told it last (CmdWalkerDuelClock()), with when this computer heard of it: not saved, drawn only. */
+struct WalkerDuelClock {
+	uint32_t elapsed_ms = 0;
+	bool running = true;
+	uint8_t cuts_a = 0, cuts_b = 0;
+	std::chrono::steady_clock::time_point heard;
+};
+static std::map<std::pair<ClientID, ClientID>, WalkerDuelClock> _walker_duel_clocks;
+
+/**
+ * The server tells the time of a duel (the player, 30. 12.: "v levo nahoře ... info o souboji. hráč uvidí s kým bojuje,
+ * čas minuty:vteřiny kolik je vsazeno počet svých přerušených spojení"): as it begins, at each cut of a connection and
+ * each return, and every half a minute; each computer counts on from it while it runs. Only drawn, no game state.
+ * @param flags operation to perform
+ * @param a the one player of the duel
+ * @param b the other
+ * @param elapsed_ms its time gone (not counting while a connection was cut)
+ * @param running whether its time runs now
+ * @param cuts_a the cuts of a's connection in it
+ * @param cuts_b the cuts of b's
+ * @return nothing, or an error: no such duel
+ */
+CommandCost CmdWalkerDuelClock(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_t elapsed_ms, bool running, uint8_t cuts_a, uint8_t cuts_b)
+{
+	const ClientID ca = static_cast<ClientID>(a), cb = static_cast<ClientID>(b);
+	if (!WalkersInDuel(ca, cb)) return CMD_ERROR;
+	if (flags.Test(DoCommandFlag::Execute)) {
+		std::erase_if(_walker_duel_clocks, [](const auto &c) { return !WalkersInDuel(c.first.first, c.first.second); });
+		_walker_duel_clocks[{ca, cb}] = {elapsed_ms, running, cuts_a, cuts_b, std::chrono::steady_clock::now()};
+	}
+	return CommandCost();
+}
+
+bool GetOwnDuelPanel(OwnDuelPanel &panel)
+{
+	if (!_networking) return false;
+	const ClientID me = OwnClientID();
+	const WalkerMeeting *m = nullptr;
+	for (const WalkerMeeting &x : _walker_meetings) {
+		if (x.duel && (x.a == me || x.b == me)) m = &x;
+	}
+	if (m == nullptr) return false;
+	const bool i_am_a = m->a == me;
+	const ClientID other = i_am_a ? m->b : m->a;
+	panel = {};
+	if (const PlayerWalker *w = WalkerOfClient(other); w != nullptr) {
+		panel.other = w->name;
+	} else if (const NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(other); ci != nullptr) {
+		panel.other = ci->client_name;
+	}
+	panel.stake = m->stake_a;
+	for (const auto &[key, c] : _walker_duel_clocks) {
+		const bool mine_ab = key.first == m->a && key.second == m->b;
+		if (!mine_ab && !(key.first == m->b && key.second == m->a)) continue;
+		uint64_t elapsed = c.elapsed_ms;
+		if (c.running) elapsed += std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - c.heard).count();
+		panel.clock = true;
+		panel.running = c.running;
+		panel.left_s = elapsed >= WALKER_DUEL_LONGEST_MS ? 0 : static_cast<uint32_t>((WALKER_DUEL_LONGEST_MS - elapsed + 999) / 1000);
+		const bool me_first = (key.first == me);
+		panel.cuts = me_first ? c.cuts_a : c.cuts_b;
+	}
+	return true;
+}
 
 /**
  * The server ends a duel (NetworkServerWatchDuels(); the player, 29. 12.: "kdo odejde nebo se odpojí, má 60 s na návrat,

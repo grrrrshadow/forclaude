@@ -3711,6 +3711,24 @@ struct FirstPersonWindow : Window {
 				if (const Vehicle *rv = this->Riding(); rv != nullptr) this->seat.Draw(rv, this->camera, r.left, r.top, w, h);
 				/* The other players' names over their walkers (network_walkers.h). */
 				if (_networking && this->Riding() == nullptr) this->DrawPlayerNames(r);
+				/* The panel of a duel, top left (the player, 30. 12.: "v levo nahoře obrazovky mame místo. dáme tam info o
+				 * souboji"): with whom, the time left, the stake, this player's cuts of its connection. */
+				if (OwnDuelPanel dp; GetOwnDuelPanel(dp)) {
+					int y = r.top + WidgetDimensions::scaled.framerect.top * 2;
+					const int x0 = r.left + WidgetDimensions::scaled.framerect.left * 2, x1 = r.left + w / 2;
+					auto put = [&](const std::string &s, TextColour colour) {
+						DrawString(x0, x1, y, s, colour);
+						y += GetCharacterHeight(FontSize::Normal);
+					};
+					put(GetString(STR_WALKER_DUEL_PANEL_WITH, dp.other), TextColour::Orange);
+					if (dp.clock) {
+						put(GetString(dp.running ? STR_WALKER_DUEL_PANEL_TIME : STR_WALKER_DUEL_PANEL_TIME_STOPPED, fmt::format("{}:{:02}", dp.left_s / 60, dp.left_s % 60)), dp.running ? TextColour::White : TextColour::Yellow);
+					} else {
+						put(GetString(STR_WALKER_DUEL_PANEL_TIME, std::string("--:--")), TextColour::White);
+					}
+					put(dp.stake != 0 ? GetString(STR_WALKER_DUEL_PANEL_STAKE, dp.stake) : GetString(STR_WALKER_DUEL_PANEL_NO_STAKE), TextColour::White);
+					put(GetString(STR_WALKER_DUEL_PANEL_CUTS, dp.cuts, WALKER_DUEL_MOST_CUTS), dp.cuts > 0 ? TextColour::Yellow : TextColour::White);
+				}
 				/* A dot in the middle, where it looks. */
 				const int cx = r.left + w / 2, cy = r.top + h / 2;
 				GfxFillRect(cx - 1, cy - 1, cx + 1, cy + 1, GetColourGradient(Colours::White, Shade::Lightest));
