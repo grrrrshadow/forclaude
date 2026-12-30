@@ -47,6 +47,7 @@
 #include "core/random_func.hpp"
 #include "timer/timer.h"
 #include "timer/timer_game_tick.h"
+#include "timer/timer_window.h"
 #include "settings_type.h"
 #include "transparency.h"
 #include "debug.h"
@@ -1469,17 +1470,21 @@ static void AddWalkerToViewport(const Walker &w, ZoomLevel zoom, float scale)
 }
 
 struct HavelDrawn;
+struct PlayerDrawn;
 static std::map<uint32_t, HavelDrawn> _havel_drawn;
+static std::map<uint64_t, PlayerDrawn> _players_drawn;
 static void AddBreweryHavelToViewport(ZoomLevel zoom, float scale);
 
 /** Put the walkers on the turned view being drawn (after its vehicles; ViewportDoDrawTurned()): Mat and Lenny, Havel. */
+static void AddPlayersToViewport(ZoomLevel zoom, float scale);
 void AddThreeDWalkersToViewport(ZoomLevel zoom)
 {
-	if ((_walkers.empty() && _lennies.empty() && _havel_drawn.empty()) || IsTransparencySet(TransparencyOption::Houses)) return;
+	if ((_walkers.empty() && _lennies.empty() && _havel_drawn.empty() && _players_drawn.empty()) || IsTransparencySet(TransparencyOption::Houses)) return;
 	const float scale = WalkerScale();
 	for (const Walker &w : _walkers) AddWalkerToViewport(w, zoom, scale);
 	for (const Walker &w : _lennies) AddWalkerToViewport(w, zoom, scale);
 	AddBreweryHavelToViewport(zoom, scale);
+	AddPlayersToViewport(zoom, scale);
 }
 
 /** A walker in the view from the eyes at its true size (AddThreeDWalkersToEye()): Mat, or Lenny. */
@@ -1923,7 +1928,7 @@ static constexpr std::string_view PLAYER_GRAVE_FIGURE = "hrob_hrac";
  * @param figure its figure (NetworkWalkerFigure())
  * @param phase its frames this much apart from the others'
  */
-static void AddPlayerWalkerFigureToEye(std::string_view figure, const NetworkWalkerState &st, float scale, uint64_t now, uint64_t phase)
+static bool PlayerWalkerFigureNow(std::string_view figure, const NetworkWalkerState &st, uint64_t now, uint64_t phase, std::string &name, int &frame)
 {
 	/* The frames of the motions it may go into at once (a blow lasts 0.6 s, a hit a second) asked for ahead: they are
 	 * made in the background the first time (ThreeDLoadInBackground()), the body was not there a whole first blow. */
@@ -1934,7 +1939,7 @@ static void AddPlayerWalkerFigureToEye(std::string_view figure, const NetworkWal
 			for (int k = 0; k < std::max(1, ahead->frames); k++) ahead->TryGetShape(k);
 		}
 	}
-	std::string name = fmt::format("{}/{}", figure, NetworkWalkerMotion(st.action));
+	name = fmt::format("{}/{}", figure, NetworkWalkerMotion(st.action));
 	const ThreeDVehicleObject *fig = GetThreeDFigure(name);
 	if (fig == nullptr) {
 		name = std::string{figure};
@@ -1944,9 +1949,9 @@ static void AddPlayerWalkerFigureToEye(std::string_view figure, const NetworkWal
 		name = std::string{WALKER_FIGURE};
 		fig = GetThreeDFigure(name);
 	}
-	if (fig == nullptr) return;
+	if (fig == nullptr) return false;
 	/* Its frame by the real time (a game tick is 27 ms), each walker a little apart from the others. */
-	int frame = 0;
+	frame = 0;
 	if (fig->frames >= 2 && st.action == NetworkWalkerAction::Swings && name.ends_with("/mlati")) {
 		/* The blow's keys by how far it is, not by time (postavy/kostra_boj.py). */
 		frame = static_cast<int>(std::lround(SwingPart(st.swing) * (fig->frames - 1)));
@@ -1960,6 +1965,14 @@ static void AddPlayerWalkerFigureToEye(std::string_view figure, const NetworkWal
 			frame = 0;
 		}
 	}
+	return true;
+}
+
+static void AddPlayerWalkerFigureToEye(std::string_view figure, const NetworkWalkerState &st, float scale, uint64_t now, uint64_t phase)
+{
+	std::string name;
+	int frame = 0;
+	if (!PlayerWalkerFigureNow(figure, st, now, phase, name, frame)) return;
 	AddCabFigure(name, scale, st.x, st.y, st.z, static_cast<float>(st.heading * 180.0 / M_PI), frame);
 	if (!st.held.empty()) AddNetworkWalkerHeld(st, scale);
 }
@@ -1998,6 +2011,82 @@ void AddNetworkWalkersToEye(float scale)
 	for (const PlayerGrave &g : _player_graves) {
 		if (GetThreeDFigure(PLAYER_GRAVE_FIGURE) == nullptr) break;
 		AddCabFigure(PLAYER_GRAVE_FIGURE, scale, g.x, g.y, FirstPersonGroundZ(g.x, g.y), 0.0f, 0);
+	}
+}
+
+/** Where a player's walker was drawn on the map last (MarkStandingDirty()), world units: in which frame of which figure. */
+struct PlayerDrawn {
+	double x = 0, y = 0;
+	int z = 0;
+	float facing = 0;
+	int frame = 0;
+	std::string name;
+	bool operator==(const PlayerDrawn &) const = default;
+};
+
+/** The key of this player's own walker among the others' (their client ids) in _players_drawn. */
+static constexpr uint64_t OWN_PLAYER_DRAWN = UINT64_MAX;
+
+bool OwnWalkerOnFoot(NetworkWalkerState &st);
+
+/**
+ * Every 30 ms of the real time: the players' walkers drawn on the turned map where they are now (the player, #432:
+ * "postava hráče není vidět seshora. je tam jen nápis jméno hráče" -- they were drawn only in the view from the eyes),
+ * the others out in the world on foot as last heard of and this player's own, as Havel: the map where each was drawn
+ * last and where it is now. By the real time, not the game's: they walk in a paused game too.
+ */
+static const IntervalTimer<TimerWindow> _players_drawn_timer(std::chrono::milliseconds(30), [](auto) {
+	std::map<uint64_t, PlayerDrawn> now_drawn;
+	const uint64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+	auto add = [&](uint64_t key, std::string_view figure, const NetworkWalkerState &st) {
+		PlayerDrawn d;
+		if (!PlayerWalkerFigureNow(figure, st, now, key == OWN_PLAYER_DRAWN ? 0 : key, d.name, d.frame)) return;
+		d.x = st.x;
+		d.y = st.y;
+		d.z = static_cast<int>(std::lround(st.z));
+		d.facing = static_cast<float>(st.heading * 180.0 / M_PI);
+		now_drawn[key] = std::move(d);
+	};
+	if (_networking) {
+		for (const NetworkRemoteWalker &w : NetworkRemoteWalkers()) {
+			NetworkWalkerState st;
+			if (!NetworkRemoteWalkerNow(w, st) || st.cell != UINT32_MAX || st.riding != UINT32_MAX) continue;
+			add(static_cast<uint64_t>(w.client_id), NetworkWalkerFigure(w.client_id), st);
+		}
+	}
+	if (NetworkWalkerState st; OwnWalkerOnFoot(st)) {
+		const PlayerWalker *w = LocalWalker();
+		const std::string_view name = PlayerFigureName(w != nullptr ? w->walker_figure : PLAYER_FIGURE_SPECTATOR);
+		add(OWN_PLAYER_DRAWN, GetThreeDFigure(name) != nullptr ? name : NETWORK_WALKER_FIGURE, st);
+	}
+	if (now_drawn == _players_drawn) return;
+	auto mark = [](const PlayerDrawn &d) { MarkStandingDirty(GetThreeDFigure(d.name), d.x, d.y, d.z, false); };
+	for (const auto &[key, d] : _players_drawn) {
+		auto it = now_drawn.find(key);
+		if (it == now_drawn.end() || !(it->second == d)) mark(d);
+	}
+	for (const auto &[key, d] : now_drawn) {
+		auto it = _players_drawn.find(key);
+		if (it == _players_drawn.end() || !(it->second == d)) mark(d);
+	}
+	_players_drawn = std::move(now_drawn);
+});
+
+/** The rig ('test3d chodec male'): the players' walkers drawn on the map now, which figure where. */
+std::string RigPlayersDrawn()
+{
+	std::string out = fmt::format("{} na mape:", _players_drawn.size());
+	for (const auto &[key, d] : _players_drawn) out += fmt::format(" {} {} snimek {} na {:.0f},{:.0f}", key == OWN_PLAYER_DRAWN ? std::string("ja") : fmt::format("#{}", key), d.name, d.frame, d.x / TILE_SIZE, d.y / TILE_SIZE);
+	return out;
+}
+
+/** The players' walkers on the turned view being drawn, where they were drawn last (_players_drawn), as Mat. */
+static void AddPlayersToViewport(ZoomLevel zoom, float scale)
+{
+	for (const auto &[key, d] : _players_drawn) {
+		const int x = static_cast<int>(std::lround(d.x)), y = static_cast<int>(std::lround(d.y));
+		const TileIndex tile = TileVirtXY(std::clamp<int>(x, 0, Map::MaxX() * TILE_SIZE), std::clamp<int>(y, 0, Map::MaxY() * TILE_SIZE));
+		AddThreeDFigureToViewport(d.name, scale, x, y, d.z, d.facing, zoom, tile, 0, d.frame);
 	}
 }
 

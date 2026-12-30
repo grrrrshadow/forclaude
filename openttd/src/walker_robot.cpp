@@ -150,6 +150,14 @@ struct RemoteRobotWalk { double x = 0, y = 0, walked_m = 0; uint64_t moved_ms = 
 static std::map<ClientID, RemoteRobotWalk> _remote_walks;
 static RobotPose _robot;              ///< this player's robot
 static NetworkWalkerState _me;        ///< this player's walker as last stepped (WalkerRobotStep())
+
+/** This player's own walker as last stepped, out in the world on foot (not in a vehicle, nor a cell): its map figure (three_d_walkers.cpp). */
+bool OwnWalkerOnFoot(NetworkWalkerState &st)
+{
+	if (!FirstPersonOpen() || _me.riding != UINT32_MAX || _me.cell != UINT32_MAX) return false;
+	st = _me;
+	return true;
+}
 static uint64_t _own_flash_ms = 0;    ///< when this player's robot last flashed
 static std::map<ClientID, uint64_t> _remote_flash_ms; ///< and the other players' robots, by their owners
 static std::map<ClientID, uint8_t> _photo_seen; ///< the photo counts of the others last heard (NetworkWalkerState::photo_seq)

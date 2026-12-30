@@ -10471,6 +10471,12 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			extern std::string RigForestGrill(TileIndex tile, std::string_view what);
 			auto x = number(3), y = number(4);
 			if (x.has_value() && y.has_value()) IConsolePrint(CC_DEFAULT, "test3d: gril: {}", RigForestGrill(TileXY(*x, *y), argv.size() > 5 ? argv[5] : std::string_view()));
+		} else if (argv.size() > 2 && argv[2] == "male") {
+			/* 'chodec male': its window small in the corner, the map about it (a picture of the map with the walker). */
+			extern void RigFirstPersonSmall();
+			RigFirstPersonSmall();
+			extern std::string RigPlayersDrawn();
+			IConsolePrint(CC_DEFAULT, "test3d: chodec male okno; hraci {}", RigPlayersDrawn());
 		} else if (argv.size() > 2 && argv[2] == "zavri") {
 			/* 'chodec zavri': the view from the first person closed, the map seen again (as Esc). */
 			CloseWindowById(WindowClass::FirstPerson, 0);

@@ -5006,6 +5006,18 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 			w->CellDoorToUse().has_value() ? "ano" : "ne", w->AtCellExit() ? "ano" : "ne", why);
 }
 
+/** The rig ('test3d chodec male'): the view from the first person a window mostly off the screen in its corner, the map seen about it. */
+void RigFirstPersonSmall()
+{
+	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	if (w == nullptr) return;
+	if (w->full) w->ToggleFull();
+	ResizeWindow(w, 480 - w->width, 300 - w->height);
+	w->left = _screen.width - 160; // mostly off the screen: the map about the walker seen
+	w->top = _screen.height - 160;
+	MarkWholeScreenDirty();
+}
+
 std::string RigFirstPersonAtHouse(TileIndex tile, double mx, double my, double heading_deg)
 {
 	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
