@@ -1188,7 +1188,7 @@ static CallBackFunction ToolbarHelpClick(Window *w)
 }
 
 /** The night on or off (gui.night), as the settings window would. */
-static void ToggleNight()
+void ToggleNight()
 {
 	/* A network game: the server's night (economy.server_night), only its administrator may change it. */
 	if (_networking) {

@@ -70,6 +70,8 @@ std::string RigWalkerInventoryScroll(int pos);
 #include "company_gui.h"
 #include "three_d.h"
 #include "walker_robot.h"
+#include "viewport_func.h"
+#include "settings_type.h"
 #include <filesystem>
 #include "safeguards.h"
 
@@ -93,6 +95,7 @@ extern double FirstPersonWalkerHeading();
 extern void ShowFirstPersonWindowAt(TileIndex tile, std::optional<Point> fract);
 void RigFirstPersonRobotWalk(int steps, int ahead);
 void RigFirstPersonE();
+void ToggleNight();
 
 namespace {
 
@@ -358,6 +361,13 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const auto k = number(2);
 		if (!k.has_value()) return false;
 		Say("mptest: zbran {}", RigFirstPersonWeapon(static_cast<int>(*k), static_cast<int>(number(3).value_or(0)), 10));
+		return true;
+	}
+	if (what == "noc") {
+		/* "mptest noc [prepni]": the night this player sees (IsNightNow()), the server's and the player's own setting;
+		 * with the word the help menu's night toggle pressed first, as the player does (only an administrator may). */
+		if (argv.size() >= 3) ToggleNight();
+		Say("mptest: noc vidim {} server {} (svetlo {}) moje gui.night {}", IsNightNow() ? "noc" : "den", _settings_game.economy.server_night ? "noc" : "den", _settings_game.economy.server_night_light, _settings_client.gui.night ? "noc" : "den");
 		return true;
 	}
 	if (what == "robot" && argv.size() >= 3) {
