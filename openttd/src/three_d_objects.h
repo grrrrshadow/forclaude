@@ -404,6 +404,10 @@ struct ThreeDObject {
 	std::array<float, 3> cell_out{};   ///< where one stands outside on leaving ("venku"): x, y world units, the way one faces, radians
 	std::array<float, 3> cell_in{};    ///< where one stands in the cell on entering ("vchod"), the same in the cell's frame
 	std::array<float, 2> cell_exit{};  ///< the door out in the cell ("vychod"), world units in the cell's frame
+	/* A family house's cell (the player, 30. 12.: "všechny nízké 3D domy rodinné domky, budou mít tenhle interier ... každý
+	 * dům má svůj interier"): one flat for all of them ("druh" "bunka_domu"), named by the house's record ("bunka_domu");
+	 * each house a cell of its own in a network game (WALKER_HOUSE_CELL), gone in at any of its doors (ThreeDObject::doors). */
+	std::string house_cell;            ///< a house's: the name of its cell's record, the cell (cell, cell_in, cell_exit) set when all is read
 	/* A cell's lights that shine on what is about them (the club's spotlights; the player, 30. 12.: "světla uděláme jako maj
 	 * majáky a auta. do budoucna takhle světla nikde nedělej"): as a lighthouse's beams, from its file's empty nodes
 	 * "svitilna_NN" towards "paprsek_NN" (beam_from, beam_aim), and its record ("bunka" "svetla" "svitilna": "barvy",
@@ -1748,7 +1752,12 @@ const ThreeDObject *GetThreeDObjectNumbered(size_t index);
 size_t GetThreeDObjectCount();
 const ThreeDObject *GetThreeDInterior(const ThreeDObject *house);
 const ThreeDObject *GetThreeDCell(const ThreeDObject *building);
-const ThreeDObject *GetThreeDIndustryCell(uint32_t industry);
+const ThreeDObject *GetThreeDIndustryCell(uint32_t cell);
+/** A walker's cell (NetworkWalkerState::cell) of a family house (ThreeDObject::house_cell): this bit and the house's north tile; without it an industry's. */
+static constexpr uint32_t WALKER_HOUSE_CELL = 0x80000000;
+/** Whether a walker's cell is an industry's (the pub's: its ring, the duels' rules there), not a house's nor the world. */
+inline bool IsWalkerIndustryCell(uint32_t cell) { return cell != UINT32_MAX && (cell & WALKER_HOUSE_CELL) == 0; }
+const ThreeDObject *GetThreeDCellBuilding(uint32_t cell, TileIndex &origin);
 const ThreeDObject *GetThreeDObjectToStandOnAt(TileIndex tile, TileIndex &origin);
 const ThreeDObject *GetThreeDObjectWithRoomsAt(TileIndex tile, TileIndex &origin);
 const ThreeDObject *GetThreeDOutsideOfInterior(const ThreeDObject *obj);

@@ -90,7 +90,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_hlinene.py (stavebnice render_dum.py; vzor jen styl hliněných domů a obřích hub z Morrowindu a Tamriel Rebuilt, nic odtud), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Dvě kulaté hliněné chýše s kopulemi, dvorek se zídkou, pec, džbány, obří houba; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x18 mírného klimatu v hliněném městě; 10348 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 7.45 m"
+  "poznamka": "Dvě kulaté hliněné chýše s kopulemi, dvorek se zídkou, pec, džbány, obří houba; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x18 mírného klimatu v hliněném městě; 10348 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 7.45 m",
+  "bunka_domu": "domek"
  },
  {
   "soubor": "hl_chyse.glb",
@@ -185,7 +186,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_hlinene.py (stavebnice render_dum.py; vzor jen styl hliněných domů a obřích hub z Morrowindu a Tamriel Rebuilt, nic odtud), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Dvě kulaté hliněné chýše s kopulemi, dvorek se zídkou, pec, džbány, obří houba; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x19 mírného klimatu v hliněném městě; 10348 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 7.45 m"
+  "poznamka": "Dvě kulaté hliněné chýše s kopulemi, dvorek se zídkou, pec, džbány, obří houba; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x19 mírného klimatu v hliněném městě; 10348 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 7.45 m",
+  "bunka_domu": "domek"
  },
  {
   "soubor": "hl_chyse.glb",
@@ -278,7 +280,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_hlinene.py (stavebnice render_dum.py; vzor jen styl hliněných domů a obřích hub z Morrowindu a Tamriel Rebuilt, nic odtud), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Dvě kulaté hliněné chýše s kopulemi, dvorek se zídkou, pec, džbány, obří houba; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x1A mírného klimatu v hliněném městě; 10348 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 7.45 m"
+  "poznamka": "Dvě kulaté hliněné chýše s kopulemi, dvorek se zídkou, pec, džbány, obří houba; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x1A mírného klimatu v hliněném městě; 10348 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 7.45 m",
+  "bunka_domu": "domek"
  },
  {
   "soubor": "hl_dvojdum.glb",
@@ -361,7 +364,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_hlinene.py (stavebnice render_dum.py; vzor jen styl hliněných domů a obřích hub z Morrowindu a Tamriel Rebuilt, nic odtud), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Patrový hliněný dům s přístavkem, venkovní schody na terasu, látková stříška a koberce na střeše; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x06 mírného klimatu v hliněném městě; 11214 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 8.83 m"
+  "poznamka": "Patrový hliněný dům s přístavkem, venkovní schody na terasu, látková stříška a koberce na střeše; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x06 mírného klimatu v hliněném městě; 11214 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 8.83 m",
+  "bunka_domu": "domek"
  },
  {
   "soubor": "hl_dvojdum.glb",
@@ -442,7 +446,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_hlinene.py (stavebnice render_dum.py; vzor jen styl hliněných domů a obřích hub z Morrowindu a Tamriel Rebuilt, nic odtud), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Patrový hliněný dům s přístavkem, venkovní schody na terasu, látková stříška a koberce na střeše; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x18 mírného klimatu v hliněném městě; 11214 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 8.83 m"
+  "poznamka": "Patrový hliněný dům s přístavkem, venkovní schody na terasu, látková stříška a koberce na střeše; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x18 mírného klimatu v hliněném městě; 11214 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 8.83 m",
+  "bunka_domu": "domek"
  },
  {
   "soubor": "hl_dvojdum.glb",
@@ -523,7 +528,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_hlinene.py (stavebnice render_dum.py; vzor jen styl hliněných domů a obřích hub z Morrowindu a Tamriel Rebuilt, nic odtud), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Patrový hliněný dům s přístavkem, venkovní schody na terasu, látková stříška a koberce na střeše; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x1A mírného klimatu v hliněném městě; 11214 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 8.83 m"
+  "poznamka": "Patrový hliněný dům s přístavkem, venkovní schody na terasu, látková stříška a koberce na střeše; hliněné město (hráč 15. 10.: „vem si tamriel rebuild jako příklad a udělej domy hliněné houby jako stromy, tematické město“), za dům 0x1A mírného klimatu v hliněném městě; 11214 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy: omitka = hliněné zdi, strecha = kopule, plot = dřevo), výška 8.83 m",
+  "bunka_domu": "domek"
  },
  {
   "soubor": "hl_terasy.glb",

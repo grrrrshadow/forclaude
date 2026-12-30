@@ -3720,6 +3720,49 @@ static void ReadCell(const nlohmann::json &e, const std::string &folder, ThreeDO
 	_three_d_objects.push_back(std::move(cell));
 }
 
+/** The family houses' cells read ("druh" "bunka_domu"), by their names: their objects (ThreeDObject::house_cell). */
+static std::map<std::string, size_t> _three_d_house_cells;
+
+/**
+ * A family houses' cell ("druh" "bunka_domu", objekty/interiery/): its file, where one stands in it on entering ("vchod",
+ * metres and degrees) and its door out ("vychod", metres), in its frame. Its floors ("podlaha") walked on, all else in
+ * the way, as an industry's cell (ReadCell()); the houses naming it ("bunka_domu") go in at their doors.
+ */
+static void ReadHouseCell(const nlohmann::json &e, const std::string &folder)
+{
+	const std::string name = e.value("jmeno", std::string());
+	const std::string file = e.value("soubor", std::string());
+	if (name.empty() || file.empty() || ReadWholeFile(folder + file).empty()) return;
+	auto numbers = [&e](const char *key, size_t n, std::array<float, 3> &to) {
+		if (!e.contains(key) || !e.at(key).is_array() || e.at(key).size() < n) return false;
+		for (size_t k = 0; k < n; k++) {
+			if (!e.at(key).at(k).is_number()) return false;
+			to[k] = e.at(key).at(k).get<float>();
+		}
+		return true;
+	};
+	std::array<float, 3> in{}, exit{};
+	if (!numbers("vchod", 3, in) || !numbers("vychod", 2, exit)) return;
+	ThreeDObject cell;
+	cell.file = file;
+	cell.name = name + "/bunka";
+	cell.variants = 0;
+	cell.tiles_x = 1;
+	cell.tiles_y = 1;
+	cell.glb_path = folder + file;
+	cell.is_interior = true;
+	ReadMaterialPictures(e, folder, cell);
+	auto units = [](float m) { return static_cast<float>(m * OBJECT_UNITS_PER_METRE); };
+	cell.cell_in = {units(in[0]), units(in[1]), static_cast<float>(in[2] * M_PI / 180.0)};
+	cell.cell_exit = {units(exit[0]), units(exit[1])};
+	if (!_three_d_house_cells.emplace(name, _three_d_objects.size()).second) {
+		Debug(misc, 0, "3D objects: the houses' cell {} has two records, the first is used", name);
+		return;
+	}
+	Debug(misc, 1, "3D objects: the houses' cell {}, {}", name, file);
+	_three_d_objects.push_back(std::move(cell));
+}
+
 /**
  * The name of a house that is a 3D object ("nazev"), shown in the land area information instead of the original house's
  * (the colleague's hra/3d/PROSBA-UV-KSC.md: house 0x1F is the ÚV KSČ building): one name, or one per language.
@@ -7154,6 +7197,7 @@ bool ThreeDObjectsIndexRead()
 static void ReadThreeDObjectsNow()
 {
 	_three_d_objects_reading = true;
+	_three_d_house_cells.clear();
 	ForgetMarginsFilled(MarginsOf::Buildings);
 	GlbFilesScope files;
 	const auto start = std::chrono::steady_clock::now();
@@ -7246,9 +7290,14 @@ static void ReadThreeDObjectsNow()
 					_three_d_objects.push_back(std::move(addon));
 					continue;
 				}
+				if (kind == "bunka_domu") {
+					ReadHouseCell(e, folder);
+					continue;
+				}
 				if (kind != "dum") continue;
 				ThreeDObject obj;
 				obj.file = e.at("soubor").get<std::string>();
+				obj.house_cell = e.value("bunka_domu", std::string());
 				obj.name = e.value("jmeno", obj.file);
 				if (e.contains("nahrazuje_grf") && e.contains("nahrazuje_house_grf")) {
 					/* A house of a set (NewGRF): the set's id as the game prints it ("524A450B", the Mars houses, the
@@ -7323,6 +7372,19 @@ static void ReadThreeDObjectsNow()
 	MakeRockTiles();
 	MakeStationObjects();
 	MakeAirportObjects();
+	/* The family houses into their cells (ThreeDObject::house_cell), the cell's places on the house as an industry's. */
+	for (ThreeDObject &o : _three_d_objects) {
+		if (o.house_cell.empty()) continue;
+		const auto it = _three_d_house_cells.find(o.house_cell);
+		if (it == _three_d_house_cells.end() || o.doors.empty()) {
+			Debug(misc, 0, "3D object {}: {}", o.name, o.doors.empty() ? "a cell, and no doors to go in at" : fmt::format("no houses' cell {}", o.house_cell));
+			o.house_cell.clear();
+			continue;
+		}
+		o.cell = it->second;
+		o.cell_in = _three_d_objects[it->second].cell_in;
+		o.cell_exit = _three_d_objects[it->second].cell_exit;
+	}
 	for (size_t i = 0; i < _three_d_objects.size(); i++) {
 		const ThreeDObject &o = _three_d_objects[i];
 		if (o.industry != 0xFF && (o.variant_paint[0] >= 0 || o.variant_paint[1] >= 0)) {
@@ -14072,10 +14134,37 @@ const ThreeDObject *GetThreeDCell(const ThreeDObject *building)
 }
 
 /** The cell of an industry (IndustryID, FirstPersonEye::cell), nullptr when it is gone or has none. */
-const ThreeDObject *GetThreeDIndustryCell(uint32_t industry)
+const ThreeDObject *GetThreeDIndustryCell(uint32_t cell)
 {
-	if (industry >= Industry::Pool::MAX_SIZE) return nullptr;
-	return GetThreeDCell(GetThreeDIndustryObjectOf(Industry::GetIfValid(industry)));
+	TileIndex origin;
+	return GetThreeDCell(GetThreeDCellBuilding(cell, origin));
+}
+
+/**
+ * The building a walker's cell is in (NetworkWalkerState::cell): an industry's, or a family house's (WALKER_HOUSE_CELL
+ * and its north tile), as long as it stands there with its cell.
+ * @param[out] origin its north tile, as GetThreeDIndustryObjectOrigin() for an industry
+ * @return nullptr none (gone, or no cell)
+ */
+const ThreeDObject *GetThreeDCellBuilding(uint32_t cell, TileIndex &origin)
+{
+	if (cell == UINT32_MAX) return nullptr;
+	if ((cell & WALKER_HOUSE_CELL) != 0) {
+		const TileIndex tile{cell & ~WALKER_HOUSE_CELL};
+		if (tile.base() >= Map::Size() || !IsTileType(tile, TileType::House) || !IsHouseCompleted(tile)) return nullptr;
+		HouseID north = GetHouseType(tile);
+		if (tile + GetHouseNorthPart(north) != tile) return nullptr;
+		const ThreeDObject *house = GetThreeDHouseObjectAt(north, tile);
+		if (house == nullptr || house->house_cell.empty() || GetThreeDCell(house) == nullptr) return nullptr;
+		origin = tile;
+		return house;
+	}
+	if (cell >= Industry::Pool::MAX_SIZE) return nullptr;
+	const Industry *ind = Industry::GetIfValid(cell);
+	const ThreeDObject *obj = GetThreeDIndustryObjectOf(ind);
+	if (GetThreeDCell(obj) == nullptr) return nullptr;
+	origin = GetThreeDIndustryObjectOrigin(ind);
+	return obj;
 }
 
 /** An industry with an interior without what lies in the interior's box (ThreeDObject::outside), drawn near with it; else it as it is. */

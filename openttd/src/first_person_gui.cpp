@@ -940,6 +940,8 @@ static constexpr double FIRST_PERSON_CELL_GAP_M = 0.3;
 static constexpr double FIRST_PERSON_CELL_STOREY_UP_M = 0.125;
 /** How near the door of a cell (outside on the building, inside its way out) E is for it, metres. */
 static constexpr double FIRST_PERSON_CELL_DOOR_M = 2.0;
+/** Out of a family house's cell: so far before the door it went in at, metres (FirstPersonWindow::CellDoorToUse()). */
+static constexpr double FIRST_PERSON_HOUSE_OUT_M = 1.0;
 
 /** Whether a body stands free in a cell at a place and the height of its feet: within it, nothing of its in the way. */
 static bool FirstPersonCellFree(const ThreeDObject &cell, double x, double y, double feet)
@@ -1004,8 +1006,9 @@ struct FirstPersonWindow : Window {
 	double gesture_time = 0;             ///< seconds more of it
 	std::map<ClientID, bool> bump_armed; ///< whether bumping into each other player would offer a meeting now (BumpOthers())
 	double told_x = 0, told_y = 0;       ///< where it was at the last step, whether it walks
-	IndustryID cell_entered = IndustryID::Invalid(); ///< the industry whose door the walker went in at: out again there (economy.pub_one_interior)
-	double cell_left_x = 0, cell_left_y = 0; ///< before the door of the cell the walker is in, in the world: out there if the cell is gone (LeaveCell())
+	IndustryID cell_entered = IndustryID::Invalid(); ///< the industry whose door the walker went in at: out again there (economy.pub_one_interior); a house's cell none
+	double cell_left_x = 0, cell_left_y = 0; ///< before the door of the cell the walker is in, in the world: out there if the cell is gone (LeaveCell()), a house's always
+	double cell_left_heading = 0;          ///< and the way it faces there, away from the door
 	mutable CabViewCamera camera{};      ///< the eye between frames
 	mutable CabViewPicture picture{};    ///< the last picture
 	mutable bool picture_ok = true;       ///< whether the last picture could be made (32 bpp)
@@ -1648,43 +1651,78 @@ struct FirstPersonWindow : Window {
 				const ThreeDObject *house = GetThreeDObjectWithRoomsAt(TileXY(tx + dx, ty + dy), origin);
 				if (house == nullptr || house->door_wings.empty()) continue;
 				const auto door = ThreeDDoorNear(house, origin, this->walker.x - TileX(origin) * TILE_SIZE, this->walker.y - TileY(origin) * TILE_SIZE, FIRST_PERSON_DOOR_M * OBJECT_UNITS_PER_METRE);
+				/* A family house's doors stay shut, its cell gone into instead (CellDoorToUse()); its windows open. */
+				if (door.has_value() && !house->house_cell.empty() && GetThreeDCell(house) != nullptr && !ThreeDDoorIsWindow(house, *door)) continue;
 				if (door.has_value()) return DoorAt{house, origin, *door};
 			}
 		}
 		return std::nullopt;
 	}
 
+	/** A door of a cell on a building within reach of the walker in the world: the cell (NetworkWalkerState::cell), and before the door outside. */
+	struct CellDoor {
+		uint32_t cell = UINT32_MAX; ///< an industry's index, or WALKER_HOUSE_CELL and a family house's north tile
+		double out_x = 0, out_y = 0; ///< where one stands out before it, world units
+		double out_heading = 0;      ///< facing away from it
+	};
+
 	/**
-	 * The door of an industry's cell within reach of the walker in the world (the pub's, ThreeDObject::cell): E goes
-	 * in, the door stays shut (the player, 29. 12.: "E vstoupit ne E otevřít, dveře se neotevřou"). Invalid none.
+	 * The door of a cell within reach of the walker in the world: an industry's (the pub's, ThreeDObject::cell) or any
+	 * door of a family house (ThreeDObject::house_cell; the player, 30. 12.: "dveře se neotvírají, ne otevřít E, bude
+	 * vstoupit E"). E goes in, the door stays shut (the player, 29. 12.: "E vstoupit ne E otevřít, dveře se neotevřou").
 	 */
-	IndustryID CellDoorToUse() const
+	std::optional<CellDoor> CellDoorToUse() const
 	{
-		if (this->walker.cell != UINT32_MAX || this->Riding() != nullptr || this->aboard != VehicleID::Invalid() || this->walker.swimming) return IndustryID::Invalid();
+		if (this->walker.cell != UINT32_MAX || this->Riding() != nullptr || this->aboard != VehicleID::Invalid() || this->walker.swimming) return std::nullopt;
 		const int tx = static_cast<int>(this->walker.x / TILE_SIZE), ty = static_cast<int>(this->walker.y / TILE_SIZE);
+		const double reach = FIRST_PERSON_CELL_DOOR_M * OBJECT_UNITS_PER_METRE;
+		std::optional<CellDoor> best;
+		double best_d = reach;
 		for (int dy = -2; dy <= 2; dy++) {
 			for (int dx = -2; dx <= 2; dx++) {
 				if (tx + dx < 1 || ty + dy < 1 || tx + dx >= static_cast<int>(Map::MaxX()) || ty + dy >= static_cast<int>(Map::MaxY())) continue;
 				const TileIndex tile = TileXY(tx + dx, ty + dy);
+				if (IsTileType(tile, TileType::House)) {
+					/* A family house: the nearest of its doors, from its north tile (each of its tiles leads there). */
+					if (!IsHouseCompleted(tile)) continue;
+					HouseID north = GetHouseType(tile);
+					const TileIndex origin = tile + GetHouseNorthPart(north);
+					if (origin != tile) continue;
+					const ThreeDObject *house = GetThreeDHouseObjectAt(north, origin);
+					if (house == nullptr || house->house_cell.empty() || GetThreeDCell(house) == nullptr) continue;
+					for (const ThreeDObjectDoor &door : house->doors) {
+						const double door_x = TileX(origin) * TILE_SIZE + door.at[0] * OBJECT_UNITS_PER_METRE, door_y = TileY(origin) * TILE_SIZE + door.at[1] * OBJECT_UNITS_PER_METRE;
+						const double d = std::hypot(door_x - this->walker.x, door_y - this->walker.y);
+						if (d >= best_d) continue;
+						const double n = std::max(1e-6, static_cast<double>(std::hypot(door.out[0], door.out[1])));
+						const double ox = door.out[0] / n, oy = door.out[1] / n;
+						best_d = d;
+						best = CellDoor{WALKER_HOUSE_CELL | origin.base(), door_x + ox * FIRST_PERSON_HOUSE_OUT_M * OBJECT_UNITS_PER_METRE, door_y + oy * FIRST_PERSON_HOUSE_OUT_M * OBJECT_UNITS_PER_METRE, std::atan2(oy, ox)};
+					}
+					continue;
+				}
 				if (!IsTileType(tile, TileType::Industry) || !IsIndustryCompleted(tile)) continue;
 				const Industry *ind = Industry::GetByTile(tile);
 				const ThreeDObject *obj = GetThreeDIndustryObjectOf(ind);
 				if (GetThreeDCell(obj) == nullptr) continue;
 				const TileIndex origin = GetThreeDIndustryObjectOrigin(ind);
 				const double door_x = TileX(origin) * TILE_SIZE + obj->cell_door[0], door_y = TileY(origin) * TILE_SIZE + obj->cell_door[1];
-				if (std::hypot(door_x - this->walker.x, door_y - this->walker.y) < FIRST_PERSON_CELL_DOOR_M * OBJECT_UNITS_PER_METRE) return ind->index;
+				const double d = std::hypot(door_x - this->walker.x, door_y - this->walker.y);
+				if (d >= best_d) continue;
+				best_d = d;
+				best = CellDoor{ind->index.base(), TileX(origin) * TILE_SIZE + obj->cell_out[0], TileY(origin) * TILE_SIZE + obj->cell_out[1], obj->cell_out[2]};
 			}
 		}
-		return IndustryID::Invalid();
+		return best;
 	}
 
 	/** Whether the walker in a cell is at its door out (ThreeDObject::cell_exit): E goes out (the player: "nezapomeň východ ven E"). */
 	bool AtCellExit() const
 	{
 		if (this->walker.cell == UINT32_MAX) return false;
-		const Industry *ind = Industry::GetIfValid(this->walker.cell);
-		const ThreeDObject *obj = ind != nullptr ? GetThreeDIndustryObjectOf(ind) : nullptr;
-		if (GetThreeDCell(obj) == nullptr) return true; // the cell gone: out anywhere
+		TileIndex origin;
+		const ThreeDObject *obj = GetThreeDCellBuilding(this->walker.cell, origin);
+		if (obj == nullptr) return true; // the cell gone: out anywhere
 		return std::hypot(obj->cell_exit[0] - this->walker.x, obj->cell_exit[1] - this->walker.y) < FIRST_PERSON_CELL_DOOR_M * OBJECT_UNITS_PER_METRE;
 	}
 
@@ -1703,24 +1741,29 @@ struct FirstPersonWindow : Window {
 		return industry;
 	}
 
-	/** Into an industry's cell: where one stands on entering it, facing in, on the floor there; nothing of the world about. */
-	void EnterCell(IndustryID industry)
+	/**
+	 * Into a cell (CellDoorToUse()): where one stands on entering it, facing in, on the floor there; nothing of the world
+	 * about. A pub's maybe the one of all the pubs (CellOf()); a house's its own, the same flat drawn in each but the
+	 * players of the same house alone together (the player, 30. 12.: "hráči musí vejít do stejného domu aby se potkali.
+	 * čudlik 1 interier pro všechny hospody platí jen pro hospody").
+	 */
+	void EnterCell(const CellDoor &door)
 	{
-		const Industry *ind = Industry::GetIfValid(industry);
-		const ThreeDObject *obj = ind != nullptr ? GetThreeDIndustryObjectOf(ind) : nullptr;
-		if (GetThreeDCell(obj) == nullptr) return;
-		/* Inside: the cell's (one for all the pubs, CellOf()); out again before this one's door. */
-		const IndustryID key = CellOf(industry);
-		const ThreeDObject *in = GetThreeDIndustryObjectOf(Industry::Get(key));
+		const bool house = (door.cell & WALKER_HOUSE_CELL) != 0;
+		TileIndex origin;
+		if (GetThreeDCellBuilding(door.cell, origin) == nullptr) return;
+		const uint32_t key = house ? door.cell : CellOf(static_cast<IndustryID>(door.cell)).base();
+		TileIndex key_origin;
+		const ThreeDObject *in = GetThreeDCellBuilding(key, key_origin);
 		const ThreeDObject *cell = GetThreeDCell(in);
 		if (cell == nullptr) return;
 		cell->Read();
-		const TileIndex origin = GetThreeDIndustryObjectOrigin(ind);
-		this->cell_entered = industry;
-		/* Out again where one stands before its door, if it is gone meanwhile (CellGone()). */
-		this->cell_left_x = TileX(origin) * TILE_SIZE + obj->cell_out[0];
-		this->cell_left_y = TileY(origin) * TILE_SIZE + obj->cell_out[1];
-		this->walker.cell = key.base();
+		this->cell_entered = house ? IndustryID::Invalid() : static_cast<IndustryID>(door.cell);
+		/* Out again where one stands before its door (a pub's own place, or if it is gone meanwhile: CellGone()). */
+		this->cell_left_x = door.out_x;
+		this->cell_left_y = door.out_y;
+		this->cell_left_heading = door.out_heading;
+		this->walker.cell = key;
 		this->walker.x = in->cell_in[0];
 		this->walker.y = in->cell_in[1];
 		this->walker.heading = in->cell_in[2];
@@ -1738,16 +1781,21 @@ struct FirstPersonWindow : Window {
 	void LeaveCell()
 	{
 		if (this->walker.cell == UINT32_MAX) return;
-		/* Out at the industry it went in at, not the one whose cell it was in (economy.pub_one_interior). */
-		const Industry *ind = Industry::GetIfValid(this->cell_entered != IndustryID::Invalid() ? this->cell_entered.base() : this->walker.cell);
-		const ThreeDObject *obj = ind != nullptr ? GetThreeDIndustryObjectOf(ind) : nullptr;
+		/* Out at the industry it went in at, not the one whose cell it was in (economy.pub_one_interior); a house's
+		 * before the door it went in at. */
+		const bool house = (this->walker.cell & WALKER_HOUSE_CELL) != 0;
+		TileIndex origin;
+		const ThreeDObject *obj = GetThreeDCellBuilding(house ? this->walker.cell : (this->cell_entered != IndustryID::Invalid() ? this->cell_entered.base() : this->walker.cell), origin);
 		this->walker.cell = UINT32_MAX;
 		this->cell_entered = IndustryID::Invalid();
 		this->walker.pitch = 0;
 		this->walker.stand_x = this->walker.stand_y = -1;
 		this->walk_on = 0;
-		if (GetThreeDCell(obj) != nullptr) {
-			const TileIndex origin = GetThreeDIndustryObjectOrigin(ind);
+		if (obj != nullptr && house) {
+			this->walker.x = this->cell_left_x;
+			this->walker.y = this->cell_left_y;
+			this->walker.heading = this->cell_left_heading;
+		} else if (obj != nullptr) {
 			this->walker.x = TileX(origin) * TILE_SIZE + obj->cell_out[0];
 			this->walker.y = TileY(origin) * TILE_SIZE + obj->cell_out[1];
 			this->walker.heading = obj->cell_out[2];
@@ -1856,8 +1904,8 @@ struct FirstPersonWindow : Window {
 			if (this->AtCellExit()) this->LeaveCell();
 			return;
 		}
-		if (const IndustryID cell = this->CellDoorToUse(); cell != IndustryID::Invalid()) {
-			this->EnterCell(cell);
+		if (const auto door = this->CellDoorToUse(); door.has_value()) {
+			this->EnterCell(*door);
 			return;
 		}
 		/* By a robot photographer, this player's or another's: its view, logged in to it (walker_robot.h). */
@@ -3686,7 +3734,8 @@ struct FirstPersonWindow : Window {
 				/* In a cell its x and y are the cell's own, not the world's: the town of the pub it went in at (the player,
 				 * 29. 12.: "v interieru hospody je špatne město napsané v rohu obrazovky"). */
 				const Industry *in_pub = this->walker.cell != UINT32_MAX ? Industry::GetIfValid(this->cell_entered) : nullptr;
-				const Town *town = in_pub != nullptr ? in_pub->town : ClosestTownFromTile(TileVirtXY(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y)), UINT_MAX);
+				const bool in_house = this->walker.cell != UINT32_MAX && (this->walker.cell & WALKER_HOUSE_CELL) != 0;
+				const Town *town = in_pub != nullptr ? in_pub->town : ClosestTownFromTile(in_house ? TileIndex{this->walker.cell & ~WALKER_HOUSE_CELL} : TileVirtXY(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y)), UINT_MAX);
 				std::string text;
 				/* A spectator's health is of this computer (HurtLocalSpectator()). */
 				const bool spectator = c == nullptr && !Company::IsValidID(_local_company);
@@ -3708,8 +3757,8 @@ struct FirstPersonWindow : Window {
 				} else if (this->walker.cell != UINT32_MAX) {
 					/* In a cell: at its door out, E goes out. */
 					if (this->AtCellExit()) hint = GetString(STR_FIRST_PERSON_CELL_LEAVE);
-				} else if (this->CellDoorToUse() != IndustryID::Invalid()) {
-					/* At a cell's door on a building (the pub's): E goes in. */
+				} else if (this->CellDoorToUse().has_value()) {
+					/* At a cell's door on a building (the pub's, a family house's): E goes in. */
 					hint = GetString(STR_FIRST_PERSON_CELL_ENTER);
 				} else if (this->fishing == FishingStage::Waiting) {
 					/* The hook on the water: a fish to bite, a click reels it in. */
@@ -3835,7 +3884,9 @@ struct FirstPersonWindow : Window {
 				/* The map shows again: the view a window. */
 				if (this->full) this->ToggleFull();
 				/* In a cell: to the building it is in. */
-				if (this->walker.cell != UINT32_MAX && Industry::IsValidID(this->cell_entered)) {
+				if (this->walker.cell != UINT32_MAX && (this->walker.cell & WALKER_HOUSE_CELL) != 0) {
+					ScrollMainWindowToTile(TileIndex{this->walker.cell & ~WALKER_HOUSE_CELL});
+				} else if (this->walker.cell != UINT32_MAX && Industry::IsValidID(this->cell_entered)) {
 					ScrollMainWindowToTile(Industry::Get(this->cell_entered)->location.tile);
 				} else {
 					ScrollMainWindowTo(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y), static_cast<int>(FirstPersonFeetZ(this->walker)));
@@ -4864,6 +4915,26 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 			w->walker.stand_x = w->walker.stand_y = -1;
 			break;
 		}
+	} else if (what == "domek") {
+		/* 'chodec bunka domek <n>': before the first door of the n-th family house with a cell (0 the first), facing it. */
+		int skip = static_cast<int>(a);
+		for (const auto t : Map::Iterate()) {
+			if (!IsTileType(t, TileType::House) || !IsHouseCompleted(t)) continue;
+			HouseID north = GetHouseType(t);
+			if (t + GetHouseNorthPart(north) != t) continue;
+			const ThreeDObject *house = GetThreeDHouseObjectAt(north, t);
+			if (house == nullptr || house->house_cell.empty() || GetThreeDCell(house) == nullptr || skip-- > 0) continue;
+			if (w->walker.cell != UINT32_MAX) w->LeaveCell();
+			const ThreeDObjectDoor &door = house->doors.front();
+			const double n = std::max(1e-6, static_cast<double>(std::hypot(door.out[0], door.out[1])));
+			w->walker.x = TileX(t) * TILE_SIZE + (door.at[0] + door.out[0] / n * 1.2) * OBJECT_UNITS_PER_METRE;
+			w->walker.y = TileY(t) * TILE_SIZE + (door.at[1] + door.out[1] / n * 1.2) * OBJECT_UNITS_PER_METRE;
+			w->walker.heading = std::atan2(-door.out[1], -door.out[0]);
+			w->walker.pitch = 0;
+			w->walker.stand_x = w->walker.stand_y = -1;
+			why = fmt::format(" (dum {} na {}x{})", house->name, TileX(t), TileY(t));
+			break;
+		}
 	} else if (what == "e") {
 		w->BoardOrLeave();
 	} else if (what == "vyska" && w->walker.cell != UINT32_MAX) {
@@ -4930,9 +5001,9 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 	if (in && w->cell_entered != IndustryID::Invalid() && w->cell_entered.base() != w->walker.cell) {
 		return fmt::format("v bunce prumyslu {} (vesel u {}) {:.2f} {:.2f} m", w->walker.cell, w->cell_entered.base(), w->walker.x / OBJECT_UNITS_PER_METRE, w->walker.y / OBJECT_UNITS_PER_METRE);
 	}
-	return fmt::format("{} {:.2f} {:.2f} m, vyska {:.2f} m, smer {:.0f}, u dveri bunky {}, u vychodu {}{}", in ? fmt::format("v bunce prumyslu {}", w->walker.cell) : std::string("venku"),
+	return fmt::format("{} {:.2f} {:.2f} m, vyska {:.2f} m, smer {:.0f}, u dveri bunky {}, u vychodu {}{}", in ? ((w->walker.cell & WALKER_HOUSE_CELL) != 0 ? fmt::format("v bunce domu na {}", w->walker.cell & ~WALKER_HOUSE_CELL) : fmt::format("v bunce prumyslu {}", w->walker.cell)) : std::string("venku"),
 			w->walker.x / OBJECT_UNITS_PER_METRE, w->walker.y / OBJECT_UNITS_PER_METRE, FirstPersonFeetZ(w->walker) / OBJECT_HEIGHT_PER_METRE, w->walker.heading * 180.0 / M_PI,
-			w->CellDoorToUse() != IndustryID::Invalid() ? "ano" : "ne", w->AtCellExit() ? "ano" : "ne", why);
+			w->CellDoorToUse().has_value() ? "ano" : "ne", w->AtCellExit() ? "ano" : "ne", why);
 }
 
 std::string RigFirstPersonAtHouse(TileIndex tile, double mx, double my, double heading_deg)

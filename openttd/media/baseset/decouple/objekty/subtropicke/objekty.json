@@ -82,7 +82,8 @@
      -0.19
     ]
    }
-  ]
+  ],
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_4f_domy.glb",
@@ -167,7 +168,8 @@
      -0.98
     ]
    }
-  ]
+  ],
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_50_domy.glb",
@@ -252,7 +254,8 @@
      0.98
     ]
    }
-  ]
+  ],
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_51_domy_0.glb",
@@ -328,7 +331,8 @@
      -0.64
     ]
    }
-  ]
+  ],
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_51_domy_1.glb",
@@ -410,7 +414,8 @@
      0.72
     ]
    }
-  ]
+  ],
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_51_domy_2.glb",
@@ -492,7 +497,8 @@
      -0.34
     ]
    }
-  ]
+  ],
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_51_domy_3.glb",
@@ -546,7 +552,8 @@
      -0.62
     ]
    }
-  ]
+  ],
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_52_byty.glb",
@@ -757,7 +764,8 @@
      0.47
     ]
    }
-  ]
+  ],
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_55_byty.glb",

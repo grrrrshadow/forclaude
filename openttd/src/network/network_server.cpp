@@ -1239,8 +1239,8 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientCommand(Packet &p
 			Debug(net, 1, "Dropping a hit of client #{} on #{}: {}", ci->client_id, target, from == _server_seen_walkers.end() ? "the hitter not seen" : to == _server_seen_walkers.end() ? "the hit one not seen" : now_ms - this->walker_hit_ms < NETWORK_HIT_MS ? "too fast" : from->second.cell != to->second.cell ? "not in the same place" : "too far");
 			return NetworkRecvStatus::Okay;
 		}
-		/* In the ring (a pub's cell): as often as the weapon goes, as near as a swung one reaches. */
-		if (from->second.cell != UINT32_MAX && weapon < WalkerItem::End) {
+		/* In the ring (a pub's cell, not a house's): as often as the weapon goes, as near as a swung one reaches. */
+		if (IsWalkerIndustryCell(from->second.cell) && weapon < WalkerItem::End) {
 			uint64_t &last = this->ring_hit_ms[to_underlying(weapon)];
 			const bool too_soon = now_ms - last < RingHitMs(weapon);
 			const bool too_far = RingSwung(weapon) && std::hypot(from->second.x - to->second.x, from->second.y - to->second.y) > RING_SWING_REACH_M * OBJECT_UNITS_PER_METRE;
@@ -1592,8 +1592,8 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientWalker(Packet &p)
 	const bool shot = seen == _server_seen_walkers.end() || seen->second.shot_seq != state.shot_seq;
 	if (now - this->walker_heard_ms < NETWORK_WALKER_SEND_MS / 4 || (!shot && now - this->walker_heard_ms < NETWORK_WALKER_SEND_MS / 2)) return NetworkRecvStatus::Okay;
 	if (state.x < 0 || state.y < 0 || state.x >= Map::SizeX() * TILE_SIZE || state.y >= Map::SizeY() * TILE_SIZE) return NetworkRecvStatus::Okay;
-	/* In the ring (the same pub's cell as when last heard): no farther than it runs since -- held back on the way. */
-	if (seen != _server_seen_walkers.end() && state.cell != UINT32_MAX && seen->second.cell == state.cell && this->walker_heard_ms != 0) {
+	/* In the ring (the same pub's cell as when last heard, not a house's): no farther than it runs since -- held back on the way. */
+	if (seen != _server_seen_walkers.end() && IsWalkerIndustryCell(state.cell) && seen->second.cell == state.cell && this->walker_heard_ms != 0) {
 		const double most = (RING_FASTEST_MS * static_cast<double>(now - this->walker_heard_ms) / 1000.0 + RING_SLACK_M) * OBJECT_UNITS_PER_METRE;
 		const double dx = state.x - seen->second.x, dy = state.y - seen->second.y, d = std::hypot(dx, dy);
 		if (d > most) {
@@ -2002,7 +2002,7 @@ static void NetworkServerWatchDuels()
 		if (fresh) {
 			dw.start_ms = now;
 			const auto sa = _server_seen_walkers.find(m.a), sb = _server_seen_walkers.find(m.b);
-			if (sa != _server_seen_walkers.end() && sb != _server_seen_walkers.end() && sa->second.cell == sb->second.cell) dw.cell = sa->second.cell;
+			if (sa != _server_seen_walkers.end() && sb != _server_seen_walkers.end() && sa->second.cell == sb->second.cell && IsWalkerIndustryCell(sa->second.cell)) dw.cell = sa->second.cell;
 			Debug(net, 1, "Duel of clients #{} and #{} begun{}", m.a, m.b, dw.cell != UINT32_MAX ? " in a pub (the ring)" : "");
 		}
 		if (dw.ended) continue;

@@ -75,7 +75,7 @@ struct NetworkWalkerState {
 	uint32_t riding = UINT32_MAX; ///< the vehicle's front (VehicleID), UINT32_MAX walking
 	/* In an industry's cell (the pub's club, FirstPersonEye::cell): seen, hit and bumped into only by those in the same
 	 * one, x, y and z then the cell's own; never what the creatures go for. */
-	uint32_t cell = UINT32_MAX; ///< the industry (IndustryID), UINT32_MAX in the world
+	uint32_t cell = UINT32_MAX; ///< the industry (IndustryID), or WALKER_HOUSE_CELL and a family house's north tile; UINT32_MAX in the world
 	/* Its robot photographer (walker_robot.h; the player, 30. 12.: "robot fitograf ... bude za mnou čumět a chodit"),
 	 * moved by its own computer only: where it stands and where its body and its head look. */
 	bool robot = false;      ///< taken out, in the world

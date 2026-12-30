@@ -1,0 +1,19 @@
+[
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "poznamka": "Byt 5,5 × 5,6 m, strop 2,2 m: ložnice s gaučem, kuchyň, koupelna; vchod = kde se hráč objeví (m, ° od +x), vychod = vchodové dveře v jižní zdi (E ven). Okna neprůhledná (není vidět ven)."
+ }
+]

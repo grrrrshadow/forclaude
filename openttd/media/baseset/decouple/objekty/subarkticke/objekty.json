@@ -81,7 +81,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (78 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_25_domy_1.glb",
@@ -122,7 +123,8 @@
    "den": "den",
    "svetla": 26,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (52 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_2c_byty.glb",
@@ -208,7 +210,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (80 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_30_domy.glb",
@@ -251,7 +254,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (74 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_32_vysoky.glb",
@@ -421,7 +425,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (80 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_38_domy_1.glb",
@@ -462,7 +467,8 @@
    "den": "den",
    "svetla": 19,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (38 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_3a_obchody.glb",
@@ -591,7 +597,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (76 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "domek"
  },
  {
   "soubor": "dum_40_obchody.glb",
