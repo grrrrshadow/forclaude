@@ -931,6 +931,8 @@ static void DiveTowards(const Vehicle *rv, double seconds)
 static constexpr double FIRST_PERSON_CELL_STEP_M = 0.55;
 /** How far down it steps off there; a deeper floor under it is no floor (over a railing, a gallery's edge), metres. */
 static constexpr double FIRST_PERSON_CELL_DROP_M = 0.8;
+/** Added to the feet in a cell for its footprints (FirstPersonCellFree()): half their storey, so rounded up. */
+static constexpr double FIRST_PERSON_CELL_STOREY_UP_M = 0.125;
 /** How near the door of a cell (outside on the building, inside its way out) E is for it, metres. */
 static constexpr double FIRST_PERSON_CELL_DOOR_M = 2.0;
 
@@ -941,7 +943,11 @@ static bool FirstPersonCellFree(const ThreeDObject &cell, double x, double y, do
 		const double px = k < 0 ? x : x + FIRST_PERSON_INDOOR_RADIUS * std::cos(k * M_PI / 4);
 		const double py = k < 0 ? y : y + FIRST_PERSON_INDOOR_RADIUS * std::sin(k * M_PI / 4);
 		if (px < 0 || py < 0 || px >= cell.tiles_x * TILE_SIZE || py >= cell.tiles_y * TILE_SIZE) return false;
-		if (cell.Blocks(px, py, feet)) return false;
+		/* The storey of the footprints rounded up, not to the nearest (ThreeDObject::Blocks(), FOOTPRINT_STOREY_M): the
+		 * knees 0.3 to 0.55 m over the feet, never under the top of the next stair (the club's stairs 0.24 m a step: rounded
+		 * down a storey, its edge came over the knees and the walker could go neither up nor down them, the player 30. 12.:
+		 * "uvnitř nemužu chodit po schodech nahoru ani dolu"); its step up is 0.55 m. */
+		if (cell.Blocks(px, py, feet + FIRST_PERSON_CELL_STOREY_UP_M * OBJECT_HEIGHT_PER_METRE)) return false;
 	}
 	return true;
 }
@@ -4809,6 +4815,7 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 {
 	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
 	if (w == nullptr) return "chodec neni";
+	std::string why; // where a step stopped: why
 	if (what == "dvere") {
 		/* Of the a-th of them (0 the first): two pubs, one interior (economy.pub_one_interior). */
 		int skip = static_cast<int>(a);
@@ -4832,7 +4839,8 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 		w->walker.x = a * OBJECT_UNITS_PER_METRE;
 		w->walker.y = b * OBJECT_UNITS_PER_METRE;
 		w->walker.heading = c * M_PI / 180.0;
-		w->walker.stand_z = cell->FloorAt(w->walker.x, w->walker.y, w->walker.stand_z + FIRST_PERSON_CELL_STEP_M * OBJECT_HEIGHT_PER_METRE).value_or(w->walker.stand_z);
+		/* On the floor within a step of where it was, else the highest there. */
+		w->walker.stand_z = cell->FloorAt(w->walker.x, w->walker.y, w->walker.stand_z + FIRST_PERSON_CELL_STEP_M * OBJECT_HEIGHT_PER_METRE).value_or(cell->FloorAt(w->walker.x, w->walker.y, 1e9).value_or(w->walker.stand_z));
 		w->walker.stand_x = w->walker.x;
 		w->walker.stand_y = w->walker.y;
 	} else if (what == "krok") {
@@ -4841,7 +4849,30 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 		const int pieces = std::max(1, static_cast<int>(std::ceil(std::abs(d) / FIRST_PERSON_SUBSTEP)));
 		const ThreeDObject *cell = w->walker.cell != UINT32_MAX ? GetThreeDIndustryCell(w->walker.cell) : nullptr;
 		for (int i = 0; i < pieces; i++) {
-			if (cell != nullptr ? !FirstPersonCellMove(*cell, w->walker, fx * d / pieces, fy * d / pieces) : !FirstPersonMove(w->walker, fx * d / pieces, fy * d / pieces)) break;
+			const double bx = w->walker.x, by = w->walker.y;
+			const bool moved = cell != nullptr ? FirstPersonCellMove(*cell, w->walker, fx * d / pieces, fy * d / pieces) : FirstPersonMove(w->walker, fx * d / pieces, fy * d / pieces);
+			if (!moved || std::hypot(w->walker.x - bx, w->walker.y - by) < std::abs(d) / pieces / 2) {
+				w->walker.x = bx;
+				w->walker.y = by;
+				if (cell != nullptr) {
+					/* Why it stopped there: no floor within a step, or a point of its body in the way (which, at what height). */
+					const double nx = w->walker.x + fx * d / pieces, ny = w->walker.y + fy * d / pieces;
+					const std::optional<double> floor = cell->FloorAt(nx, ny, w->walker.stand_z + FIRST_PERSON_CELL_STEP_M * OBJECT_HEIGHT_PER_METRE);
+					if (!floor.has_value() || *floor < w->walker.stand_z - FIRST_PERSON_CELL_DROP_M * OBJECT_HEIGHT_PER_METRE) {
+						why = fmt::format(" stoji: podlaha {}", floor.has_value() ? fmt::format("{:.2f} m", *floor / OBJECT_HEIGHT_PER_METRE) : std::string("zadna"));
+					} else {
+						for (int k = -1; k < 8; k++) {
+							const double px = k < 0 ? nx : nx + FIRST_PERSON_INDOOR_RADIUS * std::cos(k * M_PI / 4);
+							const double py = k < 0 ? ny : ny + FIRST_PERSON_INDOOR_RADIUS * std::sin(k * M_PI / 4);
+							if (cell->Blocks(px, py, *floor)) {
+								why = fmt::format(" stoji: bod {} ({:.2f} {:.2f}) zavazi, nohy {:.2f} m", k, px / OBJECT_UNITS_PER_METRE, py / OBJECT_UNITS_PER_METRE, *floor / OBJECT_HEIGHT_PER_METRE);
+								break;
+							}
+						}
+					}
+				}
+				break;
+			}
 			if (cell == nullptr) FirstPersonSettle(w->walker);
 		}
 	}
@@ -4852,9 +4883,9 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 	if (in && w->cell_entered != IndustryID::Invalid() && w->cell_entered.base() != w->walker.cell) {
 		return fmt::format("v bunce prumyslu {} (vesel u {}) {:.2f} {:.2f} m", w->walker.cell, w->cell_entered.base(), w->walker.x / OBJECT_UNITS_PER_METRE, w->walker.y / OBJECT_UNITS_PER_METRE);
 	}
-	return fmt::format("{} {:.2f} {:.2f} m, vyska {:.2f} m, smer {:.0f}, u dveri bunky {}, u vychodu {}", in ? fmt::format("v bunce prumyslu {}", w->walker.cell) : std::string("venku"),
+	return fmt::format("{} {:.2f} {:.2f} m, vyska {:.2f} m, smer {:.0f}, u dveri bunky {}, u vychodu {}{}", in ? fmt::format("v bunce prumyslu {}", w->walker.cell) : std::string("venku"),
 			w->walker.x / OBJECT_UNITS_PER_METRE, w->walker.y / OBJECT_UNITS_PER_METRE, FirstPersonFeetZ(w->walker) / OBJECT_HEIGHT_PER_METRE, w->walker.heading * 180.0 / M_PI,
-			w->CellDoorToUse() != IndustryID::Invalid() ? "ano" : "ne", w->AtCellExit() ? "ano" : "ne");
+			w->CellDoorToUse() != IndustryID::Invalid() ? "ano" : "ne", w->AtCellExit() ? "ano" : "ne", why);
 }
 
 std::string RigFirstPersonAtHouse(TileIndex tile, double mx, double my, double heading_deg)
