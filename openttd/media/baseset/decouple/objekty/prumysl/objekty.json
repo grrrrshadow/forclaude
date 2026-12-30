@@ -2217,7 +2217,7 @@
   },
   "autor": "grrrrf: vlastní model domy/hospoda.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "hospoda se zahrádkou: velké květináče, úzké slunečníky u budovy, výčep se sudem, gril s rožněm, girlanda (celá scéna dvakrát větší, 2 × 2 políčka, holky 2×); 15468 trojúhelníků (model 21144), atlas 4096 px jen barva bez světla, s normálami, výška 13.37 m. Průchozí (hra 23. 10.: „Ano, průchody ke všem budovám a mezery v plotech“): mezera v živém plotu na každé straně, kde byl plot (pruchody, 3); atlas světlejší (jas 0,85); stromy a keře jako společné doplňky (3); glb z gltfpacku, okraje textur 16.",
+  "poznamka": "hospoda se zahrádkou: velké květináče, úzké slunečníky u budovy, výčep se sudem, gril s rožněm, girlanda (celá scéna dvakrát větší, 2 × 2 políčka, holky 2×); 15000 trojúhelníků (model 21896), atlas 4096 px jen barva bez světla, s normálami, výška 13.37 m. Průchozí (hra 23. 10.: „Ano, průchody ke všem budovám a mezery v plotech“): mezera v živém plotu na každé straně, kde byl plot (pruchody, 3); atlas světlejší (jas 0,85); stromy a keře jako společné doplňky (3); glb z gltfpacku, okraje textur 16.",
   "pruchody": [
    {
     "poloha": [
