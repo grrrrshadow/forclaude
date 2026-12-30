@@ -3679,6 +3679,37 @@ static void ReadCell(const nlohmann::json &e, const std::string &folder, ThreeDO
 	cell.glb_path = folder + file;
 	cell.is_interior = true;
 	ReadMaterialPictures(c, folder, cell);
+	/* Its spotlights (ThreeDObject::beam_colours): the beams of its file, a colour of the record's each in turn. */
+	if (c.contains("svetla") && c.at("svetla").is_object() && c.at("svetla").contains("svitilna") && c.at("svetla").at("svitilna").is_object()) {
+		const auto &torch = c.at("svetla").at("svitilna");
+		std::vector<uint32_t> colours;
+		if (torch.contains("barvy") && torch.at("barvy").is_array()) {
+			for (const auto &b : torch.at("barvy")) {
+				if (!b.is_string()) continue;
+				if (auto colour = ParseInteger<uint32_t>(b.get<std::string>(), 16); colour.has_value()) colours.push_back(Colour(static_cast<uint8_t>(*colour >> 16), static_cast<uint8_t>(*colour >> 8), static_cast<uint8_t>(*colour)).data);
+			}
+		}
+		GlbMesh none;
+		GlbReadOptions po;
+		po.all_nodes = true;
+		po.only_node = "\x01";
+		po.points_only = true;
+		po.point_prefix = "svitilna_";
+		po.points = &cell.beam_from;
+		ReadGlbMesh(cell.glb_path, none, po);
+		po.point_prefix = "paprsek_";
+		po.points = &cell.beam_aim;
+		ReadGlbMesh(cell.glb_path, none, po);
+		if (cell.beam_from.size() != cell.beam_aim.size() || colours.empty()) {
+			Debug(misc, 0, "3D cell {}: {} beams and {} aims of them, {} colours: no beams", cell.name, cell.beam_from.size() / 3, cell.beam_aim.size() / 3, colours.size());
+			cell.beam_from.clear();
+			cell.beam_aim.clear();
+		} else {
+			for (size_t i = 0; i < cell.beam_from.size() / 3; i++) cell.beam_colours.push_back(colours[i % colours.size()]);
+			cell.beam_reach_m = std::clamp(torch.value("dosah_m", 0.0f), 0.0f, 200.0f);
+			cell.beam_angle = std::clamp(torch.value("uhel", 0.0f), 1.0f, 120.0f);
+		}
+	}
 	auto units = [](float m) { return static_cast<float>(m * OBJECT_UNITS_PER_METRE); };
 	obj.cell_door = {units(door[0]), units(door[1])};
 	obj.cell_out = {units(out[0]), units(out[1]), static_cast<float>(out[2] * M_PI / 180.0)};
@@ -14941,6 +14972,41 @@ static void LighthouseBeams(TileIndex tile, const ThreeDObject &lh, double turn,
 			const double over = (l.z - FirstPersonGroundZ(l.x, l.y)) / OBJECT_HEIGHT_PER_METRE * OBJECT_UNITS_PER_METRE;
 			const double ground = over / -l.dz;
 			if (over > 0 && ground < l.reach) l.ground = ground;
+		}
+	}
+}
+
+/**
+ * The lights of a cell at night (ThreeDObject::beam_colours), the cell at the map's north corner as it is drawn: each
+ * beam a witch's torch, falling on the cell's floors (not on the land's).
+ */
+void GetThreeDCellLights(const ThreeDObject &cell, std::vector<ThreeDWitchLight> &out)
+{
+	for (size_t i = 0; i + 2 < cell.beam_from.size() && i + 2 < cell.beam_aim.size() && i / 3 < cell.beam_colours.size(); i += 3) {
+		const double dx = cell.beam_aim[i] - cell.beam_from[i], dy = cell.beam_aim[i + 1] - cell.beam_from[i + 1], dz = cell.beam_aim[i + 2] - cell.beam_from[i + 2];
+		const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
+		if (len < 1e-6) continue;
+		ThreeDWitchLight &l = out.emplace_back();
+		l.torch = true;
+		l.dx = dx / len;
+		l.dy = dy / len;
+		l.dz = dz / len;
+		l.x = cell.beam_from[i] * OBJECT_UNITS_PER_METRE;
+		l.y = cell.beam_from[i + 1] * OBJECT_UNITS_PER_METRE;
+		l.z = cell.beam_from[i + 2] * OBJECT_HEIGHT_PER_METRE;
+		l.reach = cell.beam_reach_m * OBJECT_UNITS_PER_METRE;
+		l.half_angle = cell.beam_angle * M_PI / 360.0;
+		l.colour = Colour(cell.beam_colours[i / 3]);
+		/* Where it falls on a floor of the cell (FloorAt(), its floors read when it was first walked in), by steps of
+		 * a quarter of a metre along it. */
+		const double step = 0.25 * OBJECT_UNITS_PER_METRE, up = OBJECT_HEIGHT_PER_METRE / OBJECT_UNITS_PER_METRE;
+		for (double s = step; s < l.reach && l.dz < -0.01; s += step) {
+			const double z = l.z + l.dz * s * up;
+			const std::optional<double> floor = cell.FloorAt(l.x + l.dx * s, l.y + l.dy * s, z);
+			if (floor.has_value() && *floor >= z - step * up) {
+				l.ground = s;
+				break;
+			}
 		}
 	}
 }

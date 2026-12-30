@@ -19740,15 +19740,28 @@ struct EyeGlow {
  *        or turned there over a few frames), not the way the head looks
  * @param tunnel the tunnel the eye is in, else nullptr: the vehicles hidden in it shine there
  */
-static std::vector<EyeGlow> CollectEyeNightGlows(const CabEye &eye, const Vehicle *own, double body_fx, double body_fy, const CabTunnel *tunnel)
+/**
+ * The witches' lights seen from the eyes (GetThreeDWitchLights()); in a cell its own only (GetThreeDCellLights()), the
+ * world's not about it.
+ */
+static std::vector<ThreeDWitchLight> EyeWitchLights(const ThreeDObject *cell)
+{
+	if (cell == nullptr) return GetThreeDWitchLights(true);
+	std::vector<ThreeDWitchLight> out;
+	GetThreeDCellLights(*cell, out);
+	return out;
+}
+
+static std::vector<EyeGlow> CollectEyeNightGlows(const CabEye &eye, const Vehicle *own, double body_fx, double body_fy, const CabTunnel *tunnel, const ThreeDObject *cell)
 {
 	std::vector<EyeGlow> glows;
 	/* At a height from the eyes; glow() at one of the game's, lifted with the land under it (EyeStandZ()). */
 	auto glow_eye = [&](double wx, double wy, double ez, double radius, Colour colour, double strength, double squash, bool lamp, double before) {
 		glows.push_back({wx, wy, ez, radius, colour, strength, squash, lamp, before});
 	};
+	/* In a cell its own heights, the land at the map's corner not under it (its objects at co.ez 0). */
 	auto glow = [&](double wx, double wy, double wz, double radius, Colour colour, double strength, double squash, bool lamp = false, double before = 0) {
-		glow_eye(wx, wy, EyeStandZ(wx, wy, wz), radius, colour, strength, squash, lamp, before);
+		glow_eye(wx, wy, cell != nullptr ? wz : EyeStandZ(wx, wy, wz), radius, colour, strength, squash, lamp, before);
 	};
 	/*
 	 * A lamp shining one way (a headlight ahead, a red light back) is seen from before it and from its side, not from
@@ -19874,7 +19887,7 @@ static std::vector<EyeGlow> CollectEyeNightGlows(const CabEye &eye, const Vehicl
 	 * through the walls and through the trees"); their light all round reaches a little before them, the pool before
 	 * its middle as far as it is wide. */
 	const double up = OBJECT_HEIGHT_PER_METRE / OBJECT_UNITS_PER_METRE;
-	for (const ThreeDWitchLight &l : GetThreeDWitchLights(true)) {
+	for (const ThreeDWitchLight &l : EyeWitchLights(cell)) {
 		if (!l.torch) {
 			glow(l.x, l.y, l.z, l.reach, l.colour, 0.35, 1.0, true, l.reach * 0.25);
 			glow(l.x, l.y, l.z, std::max(0.15, l.reach * 0.1), l.colour, 1.0, 1.0, true);
@@ -22874,7 +22887,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 			const CabTunnel &t = *in_tunnel;
 			tube = {t.axis == Axis::X ? 0 : 1, t.s_lo, t.s_hi, t.c_mid, CAB_TUNNEL_HALF + 0.5, !night};
 		}
-		auto glows = std::make_shared<std::vector<EyeGlow>>(CollectEyeNightGlows(eye, own, bfx, bfy, in_tunnel.has_value() ? &*in_tunnel : nullptr));
+		auto glows = std::make_shared<std::vector<EyeGlow>>(CollectEyeNightGlows(eye, own, bfx, bfy, in_tunnel.has_value() ? &*in_tunnel : nullptr, cell));
 		/* By day in a tunnel only the glows in its tube: a car's pools out of its portal shone on the road in the sun. */
 		if (tube.day) {
 			std::erase_if(*glows, [&tube](const EyeGlow &g) {
@@ -22969,7 +22982,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		});
 		/* The witches' lanterns and torches lighting what is about them and where the beam falls (DrawEyeWitchLight()),
 		 * and the light in the walker's left hand about it, warm, from just before it at the height of the hand. */
-		std::vector<ThreeDWitchLight> witch_lights = GetThreeDWitchLights(true);
+		std::vector<ThreeDWitchLight> witch_lights = EyeWitchLights(cell);
 		if (walker != nullptr && walker->light_colour != 0 && walker->light_reach_m > 0) {
 			ThreeDWitchLight &l = witch_lights.emplace_back();
 			l.x = walker->x + std::cos(walker->heading) * 0.4 * OBJECT_UNITS_PER_METRE;
@@ -23013,8 +23026,9 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		}
 		/* The robots' lamps on their walkers at night and their flashes (walker_robot.h). */
 		AddWalkerRobotLights(witch_lights);
-		/* Their heights from the eyes, over the land as it is from there (EyeStandZ()). */
-		for (ThreeDWitchLight &l : witch_lights) l.z = EyeStandZ(l.x, l.y, l.z);
+		/* Their heights from the eyes, over the land as it is from there (EyeStandZ()); in a cell its own (the land at the
+		 * map's corner some 24 m up in the rig: the club's beams fell on its ceiling). */
+		if (cell == nullptr) for (ThreeDWitchLight &l : witch_lights) l.z = EyeStandZ(l.x, l.y, l.z);
 		if (!witch_lights.empty()) {
 			out.Job([eye, width, height, witch_lights, lit_from, tube](uint32_t *dst, float *zb) { DrawEyeWitchLight(eye, dst, zb, width, height, witch_lights, lit_from, tube); }, [eye, width, height, witch_lights, lights_step, lit_from, tube](EyeCard &card) {
 				lights_step(card, EyeWitchLightsLit(eye, width, height, witch_lights), lit_from, tube);

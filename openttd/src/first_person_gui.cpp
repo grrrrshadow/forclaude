@@ -932,6 +932,10 @@ static void DiveTowards(const Vehicle *rv, double seconds)
 static constexpr double FIRST_PERSON_CELL_STEP_M = 0.55;
 /** How far down it steps off there; a deeper floor under it is no floor (over a railing, a gallery's edge), metres. */
 static constexpr double FIRST_PERSON_CELL_DROP_M = 0.8;
+/** A gap in a cell's floor so narrow is stepped over (FirstPersonCellMove()), metres: the club's DJ stage, its edge 0.21 m of
+ * slanted tiles between the top stair and the stage no floor of the model (the player, 30. 12.: "úplně nahoře je dj pult,
+ * nevejdu se"), under it the gallery 1.7 m lower, a drop: the walker stopped on the top stair. */
+static constexpr double FIRST_PERSON_CELL_GAP_M = 0.3;
 /** Added to the feet in a cell for its footprints (FirstPersonCellFree()): half their storey, so rounded up. */
 static constexpr double FIRST_PERSON_CELL_STOREY_UP_M = 0.125;
 /** How near the door of a cell (outside on the building, inside its way out) E is for it, metres. */
@@ -961,8 +965,17 @@ static bool FirstPersonCellFree(const ThreeDObject &cell, double x, double y, do
 static bool FirstPersonCellMove(const ThreeDObject &cell, FirstPersonEye &w, double px, double py)
 {
 	auto go = [&cell, &w](double nx, double ny) {
-		const std::optional<double> floor = cell.FloorAt(nx, ny, w.stand_z + FIRST_PERSON_CELL_STEP_M * OBJECT_HEIGHT_PER_METRE);
-		if (!floor.has_value() || *floor < w.stand_z - FIRST_PERSON_CELL_DROP_M * OBJECT_HEIGHT_PER_METRE) return false;
+		const double up_to = w.stand_z + FIRST_PERSON_CELL_STEP_M * OBJECT_HEIGHT_PER_METRE;
+		const double lowest = w.stand_z - FIRST_PERSON_CELL_DROP_M * OBJECT_HEIGHT_PER_METRE;
+		std::optional<double> floor = cell.FloorAt(nx, ny, up_to);
+		if (!floor.has_value() || *floor < lowest) {
+			/* A narrow gap: the floor a little further on, within a step, is under the feet (as the walker's sole). */
+			const double dx = nx - w.x, dy = ny - w.y, d = std::hypot(dx, dy);
+			if (d <= 0) return false;
+			const double gap = FIRST_PERSON_CELL_GAP_M * OBJECT_UNITS_PER_METRE / d;
+			floor = cell.FloorAt(nx + dx * gap, ny + dy * gap, up_to);
+			if (!floor.has_value() || *floor < lowest) return false;
+		}
 		if (!FirstPersonCellFree(cell, nx, ny, *floor)) return false;
 		w.x = nx;
 		w.y = ny;
@@ -4853,6 +4866,20 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 		}
 	} else if (what == "e") {
 		w->BoardOrLeave();
+	} else if (what == "vyska" && w->walker.cell != UINT32_MAX) {
+		/* 'chodec bunka vyska <m>': the height the next 'chodec bunka <x> <y> <st>' takes the floor within a step of. */
+		w->walker.stand_z = a * OBJECT_HEIGHT_PER_METRE;
+	} else if (what == "podlahy" && w->walker.cell != UINT32_MAX) {
+		/* 'chodec bunka podlahy <x m> <y m>': the cell's floors there, from the highest down, metres. */
+		const ThreeDObject *cell = GetThreeDIndustryCell(w->walker.cell);
+		if (cell == nullptr) return "bunka neni";
+		std::string list = fmt::format("podlahy na {:.1f},{:.1f}:", a, b);
+		double up = 1e9;
+		while (auto z = cell->FloorAt(a * OBJECT_UNITS_PER_METRE, b * OBJECT_UNITS_PER_METRE, up)) {
+			list += fmt::format(" {:.2f}", *z / OBJECT_HEIGHT_PER_METRE);
+			up = *z - 0.05 * OBJECT_HEIGHT_PER_METRE;
+		}
+		return list;
 	} else if (what == "misto" && w->walker.cell != UINT32_MAX) {
 		const ThreeDObject *cell = GetThreeDIndustryCell(w->walker.cell);
 		if (cell == nullptr) return "bunka neni";

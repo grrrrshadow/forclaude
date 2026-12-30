@@ -853,9 +853,11 @@ static constexpr int RIVER_BANK_TREE_IN = 1;
  */
 void DrawRiverBankTreeFigures(const TileInfo *ti)
 {
-	/* From the eyes alone: on the map the river keeps its own round banks, with no band for them (the player, 6. 12.:
-	 * "from above we give up the trees on the bank and use the old pieces of the river"). */
-	if (!ViewportDrawingEye()) return;
+	/* From the eyes and from above (the turned view, the objects facing north): on the map the river keeps its own round
+	 * banks with no band of grass for them (the player, 6. 12.), the trees stand on them (the player, 30. 12.: "we can
+	 * turn the trees on the bank on again"). */
+	const bool eye = ViewportDrawingEye();
+	if (!eye && !ViewportDrawingTurned() && !ViewportDrawingNorthObjects()) return;
 	if (IsInvisibilitySet(TransparencyOption::Trees)) return;
 	TreeUse use = TreeUse::None;
 	switch (_settings_game.game_creation.landscape) {
@@ -893,7 +895,11 @@ void DrawRiverBankTreeFigures(const TileInfo *ti)
 			const int z = GetSlopePixelZ(x, y);
 			const ThreeDVehicleObject *fig = use != TreeUse::None ? GetThreeDFigure(tree.name) : nullptr;
 			const int state = fig != nullptr ? fig->TreeState(use, GB(hash, 25, 7)) : 0;
-			AddCabFigure(tree.name, size * tree.scale, x, y, z, facing, 0, state);
+			if (eye) {
+				AddCabFigure(tree.name, size * tree.scale, x, y, z, facing, 0, state);
+			} else {
+				AddThreeDFigureToViewport(tree.name, size * tree.scale, x, y, z, facing, _cur_dpi->zoom, ti->tile, 0, -1, state);
+			}
 		}
 	}
 }

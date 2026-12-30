@@ -404,6 +404,11 @@ struct ThreeDObject {
 	std::array<float, 3> cell_out{};   ///< where one stands outside on leaving ("venku"): x, y world units, the way one faces, radians
 	std::array<float, 3> cell_in{};    ///< where one stands in the cell on entering ("vchod"), the same in the cell's frame
 	std::array<float, 2> cell_exit{};  ///< the door out in the cell ("vychod"), world units in the cell's frame
+	/* A cell's lights that shine on what is about them (the club's spotlights; the player, 30. 12.: "světla uděláme jako maj
+	 * majáky a auta. do budoucna takhle světla nikde nedělej"): as a lighthouse's beams, from its file's empty nodes
+	 * "svitilna_NN" towards "paprsek_NN" (beam_from, beam_aim), and its record ("bunka" "svetla" "svitilna": "barvy",
+	 * "dosah_m", "uhel"), a colour each; drawn as the witches' torches (GetThreeDCellLights()). */
+	std::vector<uint32_t> beam_colours;       ///< a cell's: the colour of each beam, Colour::data
 	std::string door_node;                    ///< a door's wing: its node in the file, turned about the node's origin (the hinge)
 	std::string only_root;                    ///< a GRF's object (GetThreeDGrfObject()): this root node of its file alone, turned by scene_turns quarters about the tile's middle
 	int8_t door_turn = 0;                     ///< by 0, +90 or -90 degrees
@@ -1821,6 +1826,7 @@ bool ThreeDTrackWide();
 double ThreeDTrackWidth();
 struct ThreeDWitchLight;
 void AddThreeDLighthouseLights(bool eye, std::vector<ThreeDWitchLight> &out);
+void GetThreeDCellLights(const ThreeDObject &cell, std::vector<ThreeDWitchLight> &out);
 /**
  * The wing of a door of a depot as it stands now (GetThreeDDepot()): a gate open out while a vehicle is on the depot's
  * tile and not hidden in it (coming in, going out), else shut; a door for people always shut (the player, 10. 11.:

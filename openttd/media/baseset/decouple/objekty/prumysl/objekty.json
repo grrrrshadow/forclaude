@@ -2327,6 +2327,19 @@
   ],
   "bunka": {
    "soubor": "hospoda_klub.glb",
+   "svetla": {
+    "svitilna": {
+     "barvy": [
+      "801868",
+      "187080",
+      "408020",
+      "805810",
+      "483080"
+     ],
+     "dosah_m": 22,
+     "uhel": 14
+    }
+   },
    "dlazdic": [
     3,
     3
