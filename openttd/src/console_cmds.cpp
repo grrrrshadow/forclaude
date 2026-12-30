@@ -13159,7 +13159,8 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		AutoRestoreBackup at_once(_three_d_load_at_once, true);
 		/* The world generation progress window is still up at the first tick of a new game, and the last screenshot's message too. */
 		CloseWindowByClass(WindowClass::ModalProgress);
-		CloseWindowByClass(WindowClass::ErrorMessage);
+		/* 'snimek <name> okna chyba': the error message shown kept in the picture. */
+		if (!(argv.size() > 4 && argv[4] == "chyba")) CloseWindowByClass(WindowClass::ErrorMessage);
 		/* While the world generation counts as in progress, only the main window and the progress window are
 		 * drawn (MayBeShown()); at the first tick of a new game it still does, so the rig calls it over. */
 		if (HasModalProgress()) SetModalProgress(false);
@@ -13622,8 +13623,8 @@ static bool ConTest3D(std::span<std::string_view> argv)
 				arrows.Drive(u, DirectionKeys{up ? DirectionKey::Up : DirectionKey::Down}, 40);
 				arrows.Drive(u, DirectionKeys{}, 40);
 			}
-			IConsolePrint(CC_DEFAULT, "test3d: sipka {} {} {} {}x: omezeni {}, rychlost {}, stoji {}", *type, *unit, up ? "nahoru" : "dolu", times.value_or(1), u->cab_speed_limit, u->GetDisplaySpeed(),
-					u->vehstatus.Test(VehState::Stopped) ? "ano" : "ne");
+			IConsolePrint(CC_DEFAULT, "test3d: sipka {} {} {} {}x: omezeni {}, rychlost {}, stoji {}, chybove okno {}", *type, *unit, up ? "nahoru" : "dolu", times.value_or(1), u->cab_speed_limit, u->GetDisplaySpeed(),
+					u->vehstatus.Test(VehState::Stopped) ? "ano" : "ne", FindWindowById(WindowClass::ErrorMessage, 0) != nullptr ? "ano" : "ne");
 			return true;
 		}
 		IConsolePrint(CC_ERROR, "test3d: sipka: takove vozidlo neni.");

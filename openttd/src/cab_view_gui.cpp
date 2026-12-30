@@ -29,6 +29,7 @@
 #include "openttd.h"
 #include "company_func.h"
 #include "cab_drive.h"
+#include "error.h"
 #include "roadveh.h"
 #include "road.h"
 #include "station_map.h"
@@ -376,6 +377,15 @@ void CabArrows::Drive(const Vehicle *v, DirectionKeys now, int ms)
 			if (!pressed.Test(key) || this->held.Test(key)) continue;
 			this->route = false;
 			this->free_wait = 0;
+			break;
+		}
+	}
+	/* The game paused: an arrow pressed says so in red (the player, 30. 12.: "když je pausa a jsem v autě řídit a
+	 * zmačknu šipku že chci jezdit tak napiš červený error že je tam pausa"), once a press. */
+	if (mine && _pause_mode.Any()) {
+		for (DirectionKey key : {DirectionKey::Left, DirectionKey::Up, DirectionKey::Right, DirectionKey::Down}) {
+			if (!pressed.Test(key) || this->held.Test(key)) continue;
+			ShowErrorMessage(GetEncodedString(STR_ERROR_CAB_CAN_T_DRIVE), GetEncodedString(STR_ERROR_NOT_ALLOWED_WHILE_PAUSED), WarningLevel::Error);
 			break;
 		}
 	}
