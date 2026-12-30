@@ -315,136 +315,6 @@
   "poznamka": "Malá panelová bytovka s balkony a dvorkem s pískovištěm; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: balkony s oranžovými parapety: otevřené deštníky se suší, slunečník se židlí, sušák s prádlem; pískoviště se slunečníkem, kyblíkem a bábovkou, houpačka, prádlo, klepač, stolek se slunečníkem, popelnice, dvě kola, králíkárna, lavička, anténa, muškáty, dva stromy; 6864 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 12.27 m"
  },
  {
-  "soubor": "dum_07_hotel.glb",
-  "jmeno": "dum_07_hotel",
-  "druh": "dum",
-  "dlazdic_x": 1,
-  "dlazdic_y": 2,
-  "klima": "mirne",
-  "nahrazuje_house": 7,
-  "varianty": [
-   0,
-   1,
-   2,
-   3
-  ],
-  "barvy": [
-   {
-    "cast": "strecha",
-    "maska": "dum_07_hotel_maska_strecha.png",
-    "zacatek": 94,
-    "paleta": [
-     "8E3C28",
-     "6E4A3A",
-     "707478",
-     "A03028",
-     "4C6E4C",
-     "B8602A",
-     "3A3C40",
-     "8A3C5A",
-     "5A4A8A"
-    ]
-   },
-   {
-    "cast": "omitka",
-    "maska": "dum_07_hotel_maska_omitka.png",
-    "zacatek": 198,
-    "paleta": [
-     "E8E6DE",
-     "F0DCB0",
-     "E0ECFF",
-     "F4D2C4",
-     "E4F0D8",
-     "F2E6C8",
-     "E8DCF0",
-     "F0C8B0",
-     "D8E4EC"
-    ]
-   }
-  ],
-  "dvere": [
-   {
-    "poloha": [
-     10.15,
-     14.8,
-     0.0
-    ],
-    "smer": [
-     1,
-     0
-    ],
-    "sirka": 1.89
-   }
-  ],
-  "interier": true,
-  "pruchody": [],
-  "okraje_textur": 16,
-  "doplnky": [
-   {
-    "jmeno": "listnac_k0",
-    "poloha": [
-     13.009,
-     3.579,
-     0.0
-    ],
-    "otoceni": 141.0,
-    "meritko": 0.395
-   },
-   {
-    "jmeno": "listnac_k0",
-    "poloha": [
-     13.009,
-     25.831,
-     0.0
-    ],
-    "otoceni": 142.0,
-    "meritko": 0.404
-   },
-   {
-    "jmeno": "listnac_k0",
-    "poloha": [
-     12.18,
-     21.57,
-     0.0
-    ],
-    "otoceni": 314.0,
-    "meritko": 0.404
-   },
-   {
-    "jmeno": "listnac_p0",
-    "poloha": [
-     12.18,
-     7.84,
-     0.0
-    ],
-    "otoceni": 329.0,
-    "meritko": 0.696
-   }
-  ],
-  "postavy": [
-   {
-    "postava": "college_girl_kouri",
-    "poloha": [
-     9.14,
-     17.87,
-     15.71
-    ],
-    "otoceni": 90,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: kouřící holka u slunečníků na střeše hotelu (terasa před bazénem, slunečníky x 9,9, y 20,4 až 25,8)"
-   }
-  ],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 69,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (924 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Hotel (dům 0x07 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 10092 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 19.31 m"
- },
- {
   "soubor": "dum_09_socha.glb",
   "jmeno": "dum_09_socha",
   "druh": "dum",
@@ -897,565 +767,6 @@
   "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Park s kopečkem (dům 0x0c původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 4456 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 3.85 m"
- },
- {
-  "soubor": "dum_11_kancelare_moderni.glb",
-  "jmeno": "dum_11_kancelare_moderni",
-  "druh": "dum",
-  "dlazdic_x": 1,
-  "dlazdic_y": 1,
-  "klima": "mirne",
-  "nahrazuje_house": 17,
-  "varianty": [
-   0,
-   1,
-   2,
-   3
-  ],
-  "barvy": [
-   {
-    "cast": "strecha",
-    "maska": "dum_11_kancelare_moderni_maska_strecha.png",
-    "zacatek": 94,
-    "paleta": [
-     "8E3C28",
-     "6E4A3A",
-     "707478",
-     "A03028",
-     "4C6E4C",
-     "B8602A",
-     "3A3C40",
-     "8A3C5A",
-     "5A4A8A"
-    ]
-   },
-   {
-    "cast": "omitka",
-    "maska": "dum_11_kancelare_moderni_maska_omitka.png",
-    "zacatek": 232,
-    "paleta": [
-     "E8E6DE",
-     "F0DCB0",
-     "E0ECFF",
-     "F4D2C4",
-     "E4F0D8",
-     "F2E6C8",
-     "E8DCF0",
-     "F0C8B0",
-     "D8E4EC"
-    ]
-   }
-  ],
-  "dvere": [
-   {
-    "poloha": [
-     10.71,
-     6.39,
-     0.0
-    ],
-    "smer": [
-     1,
-     0
-    ],
-    "sirka": 2.3
-   }
-  ],
-  "interier": true,
-  "pruchody": [],
-  "okraje_textur": 16,
-  "doplnky": [
-   {
-    "jmeno": "listnac_p0",
-    "poloha": [
-     12.857,
-     2.456,
-     0.0
-    ],
-    "otoceni": 110.0,
-    "meritko": 0.631
-   },
-   {
-    "jmeno": "briza_k0",
-    "poloha": [
-     12.857,
-     7.256,
-     0.0
-    ],
-    "otoceni": 157.0,
-    "meritko": 0.26
-   },
-   {
-    "jmeno": "listnac_p0",
-    "poloha": [
-     12.857,
-     12.824,
-     0.0
-    ],
-    "otoceni": 204.0,
-    "meritko": 0.527
-   },
-   {
-    "jmeno": "lavicka_parkova",
-    "poloha": [
-     12.998,
-     9.752,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lavicka_parkova",
-    "poloha": [
-     12.998,
-     4.952,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   }
-  ],
-  "postavy": [],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 32,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (1000 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Moderní kanceláře (bílá věž s komíny) (dům 0x11 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 7248 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 37.85 m"
- },
- {
-  "soubor": "dum_13_kancelarsky_blok.glb",
-  "jmeno": "dum_13_kancelarsky_blok",
-  "druh": "dum",
-  "dlazdic_x": 1,
-  "dlazdic_y": 1,
-  "klima": "mirne",
-  "nahrazuje_house": 19,
-  "varianty": [
-   0,
-   1,
-   2,
-   3
-  ],
-  "barvy": [
-   {
-    "cast": "strecha",
-    "maska": "dum_13_kancelarsky_blok_maska_strecha.png",
-    "zacatek": 144,
-    "paleta": [
-     "8E3C28",
-     "6E4A3A",
-     "707478",
-     "A03028",
-     "4C6E4C",
-     "B8602A",
-     "3A3C40",
-     "8A3C5A",
-     "5A4A8A"
-    ],
-    "tapeta": [
-     {
-      "soubor": "../tapety/tasky_bobrovka.png",
-      "opakovani_m": 2.4,
-      "jen_sikme": true
-     },
-     {
-      "soubor": "../tapety/tasky_prejzy.png",
-      "opakovani_m": 2.6,
-      "jen_sikme": true
-     },
-     {
-      "soubor": "../tapety/bridlice.png",
-      "opakovani_m": 2.4,
-      "jen_sikme": true
-     }
-    ]
-   },
-   {
-    "cast": "podhled",
-    "maska": "dum_13_kancelarsky_blok_maska_podhled.png",
-    "zacatek": 144,
-    "paleta": [
-     "6E4A32",
-     "8A6A4A",
-     "E6E2D6",
-     "5A4636",
-     "A08A6A",
-     "4A4A4A",
-     "C8C2B4",
-     "7A5A44"
-    ]
-   },
-   {
-    "cast": "omitka",
-    "maska": "dum_13_kancelarsky_blok_maska_omitka.png",
-    "zacatek": 237,
-    "paleta": [
-     "E8E6DE",
-     "F0DCB0",
-     "E0ECFF",
-     "F4D2C4",
-     "E4F0D8",
-     "F2E6C8",
-     "E8DCF0",
-     "F0C8B0",
-     "D8E4EC"
-    ]
-   }
-  ],
-  "dvere": [
-   {
-    "poloha": [
-     11.6,
-     7.4,
-     0.0
-    ],
-    "smer": [
-     1,
-     0
-    ],
-    "sirka": 1.53
-   }
-  ],
-  "interier": true,
-  "pruchody": [],
-  "okraje_textur": 16,
-  "doplnky": [
-   {
-    "jmeno": "briza_k0",
-    "poloha": [
-     13.054,
-     2.48,
-     0.0
-    ],
-    "otoceni": 267.0,
-    "meritko": 0.299
-   },
-   {
-    "jmeno": "listnac_k0",
-    "poloha": [
-     13.054,
-     12.32,
-     0.0
-    ],
-    "otoceni": 180.0,
-    "meritko": 0.357
-   }
-  ],
-  "postavy": [],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 46,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (552 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Kancelářský blok s červenou střechou (dům 0x13 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 7200 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 15.86 m"
- },
- {
-  "soubor": "dum_1b_byty_cihlove.glb",
-  "jmeno": "dum_1b_byty_cihlove",
-  "druh": "dum",
-  "dlazdic_x": 1,
-  "dlazdic_y": 1,
-  "klima": "mirne",
-  "nahrazuje_house": 27,
-  "varianty": [
-   0,
-   1,
-   2,
-   3
-  ],
-  "barvy": [
-   {
-    "cast": "strecha",
-    "maska": "dum_1b_byty_cihlove_maska_strecha.png",
-    "zacatek": 93,
-    "paleta": [
-     "8E3C28",
-     "6E4A3A",
-     "707478",
-     "A03028",
-     "4C6E4C",
-     "B8602A",
-     "3A3C40",
-     "8A3C5A",
-     "5A4A8A"
-    ]
-   },
-   {
-    "cast": "omitka",
-    "maska": "dum_1b_byty_cihlove_maska_omitka.png",
-    "zacatek": 232,
-    "paleta": [
-     "E8E6DE",
-     "F0DCB0",
-     "E0ECFF",
-     "F4D2C4",
-     "E4F0D8",
-     "F2E6C8",
-     "E8DCF0",
-     "F0C8B0",
-     "D8E4EC"
-    ]
-   },
-   {
-    "cast": "plot",
-    "maska": "dum_1b_byty_cihlove_maska_plot.png",
-    "zacatek": 224,
-    "paleta": [
-     "E2DED2",
-     "8E6A4C",
-     "EAEAF0",
-     "5A7A4C",
-     "4A4A50",
-     "B4A890",
-     "A05A3C",
-     "7A8A9A"
-    ]
-   }
-  ],
-  "dvere": [
-   {
-    "poloha": [
-     3.83,
-     10.57,
-     0.0
-    ],
-    "smer": [
-     0,
-     1
-    ],
-    "sirka": 1.23
-   }
-  ],
-  "interier": true,
-  "pruchody": [],
-  "okraje_textur": 16,
-  "doplnky": [
-   {
-    "jmeno": "listnac_k0",
-    "poloha": [
-     10.25,
-     10.972,
-     0.0
-    ],
-    "otoceni": 347.0,
-    "meritko": 0.439
-   },
-   {
-    "jmeno": "listnac_p0",
-    "poloha": [
-     11.923,
-     1.995,
-     0.0
-    ],
-    "otoceni": 34.0,
-    "meritko": 0.746
-   },
-   {
-    "jmeno": "ker_v1",
-    "poloha": [
-     7.176,
-     11.571,
-     0.0
-    ],
-    "otoceni": 50.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "ker_v2",
-    "poloha": [
-     2.252,
-     12.169,
-     0.0
-    ],
-    "otoceni": 97.0,
-    "meritko": 0.8571
-   },
-   {
-    "jmeno": "ker_v0",
-    "poloha": [
-     12.536,
-     8.179,
-     0.0
-    ],
-    "otoceni": 144.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lavicka_99914b93",
-    "poloha": [
-     7.436,
-     12.967,
-     0.0
-    ],
-    "otoceni": 270.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "kos_99914b93",
-    "poloha": [
-     6.472,
-     12.967,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   }
-  ],
-  "postavy": [],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 19,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (228 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Cihlové byty se zahradou (dům 0x1b původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 7848 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 10.23 m"
- },
- {
-  "soubor": "dum_28_obchodni_stredisko.glb",
-  "jmeno": "dum_28_obchodni_stredisko",
-  "druh": "dum",
-  "dlazdic_x": 2,
-  "dlazdic_y": 2,
-  "klima": "mirne",
-  "nahrazuje_house": 40,
-  "varianty": [
-   0,
-   1,
-   2,
-   3
-  ],
-  "barvy": [
-   {
-    "cast": "strecha",
-    "maska": "dum_28_obchodni_stredisko_maska_strecha.png",
-    "zacatek": 94,
-    "paleta": [
-     "8E3C28",
-     "6E4A3A",
-     "707478",
-     "A03028",
-     "4C6E4C",
-     "B8602A",
-     "3A3C40",
-     "8A3C5A",
-     "5A4A8A"
-    ]
-   },
-   {
-    "cast": "omitka",
-    "maska": "dum_28_obchodni_stredisko_maska_omitka.png",
-    "zacatek": 237,
-    "paleta": [
-     "E8E6DE",
-     "F0DCB0",
-     "E0ECFF",
-     "F4D2C4",
-     "E4F0D8",
-     "F2E6C8",
-     "E8DCF0",
-     "F0C8B0",
-     "D8E4EC"
-    ]
-   }
-  ],
-  "dvere": [
-   {
-    "poloha": [
-     27.09,
-     14.81,
-     0.0
-    ],
-    "smer": [
-     1,
-     0
-    ],
-    "sirka": 5.19
-   }
-  ],
-  "interier": true,
-  "pruchody": [],
-  "okraje_textur": 16,
-  "doplnky": [
-   {
-    "jmeno": "listnac_k0",
-    "poloha": [
-     27.292,
-     5.985,
-     0.0
-    ],
-    "otoceni": 174.0,
-    "meritko": 0.346
-   },
-   {
-    "jmeno": "briza_k0",
-    "poloha": [
-     27.292,
-     10.972,
-     0.0
-    ],
-    "otoceni": 19.0,
-    "meritko": 0.276
-   },
-   {
-    "jmeno": "listnac_p0",
-    "poloha": [
-     27.292,
-     18.453,
-     0.0
-    ],
-    "otoceni": 303.0,
-    "meritko": 0.594
-   },
-   {
-    "jmeno": "briza_k0",
-    "poloha": [
-     27.292,
-     23.44,
-     0.0
-    ],
-    "otoceni": 148.0,
-    "meritko": 0.276
-   },
-   {
-    "jmeno": "lavicka_parkova",
-    "poloha": [
-     26.532,
-     8.977,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "lavicka_parkova",
-    "poloha": [
-     26.532,
-     20.448,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   }
-  ],
-  "postavy": [],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 24,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (740 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
-  },
-  "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Obchodní středisko s modrou střechou (dům 0x28 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 11388 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 9.12 m"
  },
  {
   "soubor": "dum_27_kino.glb",
@@ -8759,5 +8070,662 @@
   "autor": "grrrrf: vlastní model domy/uv_ksc.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Budova ÚV KSČ s rudou hvězdou na omítce a na střeše (domy/uv_ksc.py, hra/3d/PROSBA-UV-KSC.md); budova ÚV KSČ místo domu 0x1F (hráč 15. 10.: „budova napis uv ksč s rudou hvězdou na omítce a na střeše“); blbosti: tribuna nad vchodem s nápisem ÚV KSČ, rudé prapory, československá a rudá vlajka na stožárech, záhony s rudými květy, lípy, lampy, schody, asfaltové stání pro auto; 12136 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 20.26 m"
+ },
+ {
+  "soubor": "dum_07_hotel.glb",
+  "jmeno": "dum_07_hotel",
+  "druh": "dum",
+  "dlazdic_x": 1,
+  "dlazdic_y": 2,
+  "klima": "mirne",
+  "nahrazuje_house": 7,
+  "varianty": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_07_hotel_maska_strecha.png",
+    "zacatek": 94,
+    "paleta": [
+     "8E3C28",
+     "6E4A3A",
+     "707478",
+     "A03028",
+     "4C6E4C",
+     "B8602A",
+     "3A3C40",
+     "8A3C5A",
+     "5A4A8A"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_07_hotel_maska_omitka.png",
+    "zacatek": 198,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "E0ECFF",
+     "F4D2C4",
+     "E4F0D8",
+     "F2E6C8",
+     "E8DCF0",
+     "F0C8B0",
+     "D8E4EC"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     10.15,
+     14.8,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.89
+   }
+  ],
+  "interier": true,
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "listnac_k0",
+    "poloha": [
+     13.009,
+     3.579,
+     0.0
+    ],
+    "otoceni": 141.0,
+    "meritko": 0.395
+   },
+   {
+    "jmeno": "listnac_k0",
+    "poloha": [
+     13.009,
+     25.831,
+     0.0
+    ],
+    "otoceni": 142.0,
+    "meritko": 0.404
+   },
+   {
+    "jmeno": "listnac_k0",
+    "poloha": [
+     12.18,
+     21.57,
+     0.0
+    ],
+    "otoceni": 314.0,
+    "meritko": 0.404
+   },
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     12.18,
+     7.84,
+     0.0
+    ],
+    "otoceni": 329.0,
+    "meritko": 0.696
+   }
+  ],
+  "postavy": [
+   {
+    "postava": "college_girl_kouri",
+    "poloha": [
+     9.14,
+     17.87,
+     15.71
+    ],
+    "otoceni": 90,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: kouřící holka u slunečníků na střeše hotelu (terasa před bazénem, slunečníky x 9,9, y 20,4 až 25,8)"
+   }
+  ],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 69,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (924 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Hotel (dům 0x07 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 10092 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 19.31 m"
+ },
+ {
+  "soubor": "dum_11_kancelare_moderni.glb",
+  "jmeno": "dum_11_kancelare_moderni",
+  "druh": "dum",
+  "dlazdic_x": 1,
+  "dlazdic_y": 1,
+  "klima": "mirne",
+  "nahrazuje_house": 17,
+  "varianty": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_11_kancelare_moderni_maska_strecha.png",
+    "zacatek": 94,
+    "paleta": [
+     "8E3C28",
+     "6E4A3A",
+     "707478",
+     "A03028",
+     "4C6E4C",
+     "B8602A",
+     "3A3C40",
+     "8A3C5A",
+     "5A4A8A"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_11_kancelare_moderni_maska_omitka.png",
+    "zacatek": 232,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "E0ECFF",
+     "F4D2C4",
+     "E4F0D8",
+     "F2E6C8",
+     "E8DCF0",
+     "F0C8B0",
+     "D8E4EC"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     10.71,
+     6.39,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 2.3
+   }
+  ],
+  "interier": true,
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     12.857,
+     2.456,
+     0.0
+    ],
+    "otoceni": 110.0,
+    "meritko": 0.631
+   },
+   {
+    "jmeno": "briza_k0",
+    "poloha": [
+     12.857,
+     7.256,
+     0.0
+    ],
+    "otoceni": 157.0,
+    "meritko": 0.26
+   },
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     12.857,
+     12.824,
+     0.0
+    ],
+    "otoceni": 204.0,
+    "meritko": 0.527
+   },
+   {
+    "jmeno": "lavicka_parkova",
+    "poloha": [
+     12.998,
+     9.752,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lavicka_parkova",
+    "poloha": [
+     12.998,
+     4.952,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   }
+  ],
+  "postavy": [],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 32,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (1000 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Moderní kanceláře (bílá věž s komíny) (dům 0x11 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 7344 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 37.85 m"
+ },
+ {
+  "soubor": "dum_13_kancelarsky_blok.glb",
+  "jmeno": "dum_13_kancelarsky_blok",
+  "druh": "dum",
+  "dlazdic_x": 1,
+  "dlazdic_y": 1,
+  "klima": "mirne",
+  "nahrazuje_house": 19,
+  "varianty": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_13_kancelarsky_blok_maska_strecha.png",
+    "zacatek": 144,
+    "paleta": [
+     "8E3C28",
+     "6E4A3A",
+     "707478",
+     "A03028",
+     "4C6E4C",
+     "B8602A",
+     "3A3C40",
+     "8A3C5A",
+     "5A4A8A"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_13_kancelarsky_blok_maska_omitka.png",
+    "zacatek": 237,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "E0ECFF",
+     "F4D2C4",
+     "E4F0D8",
+     "F2E6C8",
+     "E8DCF0",
+     "F0C8B0",
+     "D8E4EC"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     11.6,
+     7.4,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.53
+   }
+  ],
+  "interier": true,
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "briza_k0",
+    "poloha": [
+     13.054,
+     2.48,
+     0.0
+    ],
+    "otoceni": 267.0,
+    "meritko": 0.299
+   },
+   {
+    "jmeno": "listnac_k0",
+    "poloha": [
+     13.054,
+     12.32,
+     0.0
+    ],
+    "otoceni": 180.0,
+    "meritko": 0.357
+   }
+  ],
+  "postavy": [],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 45,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (540 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Kancelářský blok s červenou střechou (dům 0x13 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 7116 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 15.86 m"
+ },
+ {
+  "soubor": "dum_1b_byty_cihlove.glb",
+  "jmeno": "dum_1b_byty_cihlove",
+  "druh": "dum",
+  "dlazdic_x": 1,
+  "dlazdic_y": 1,
+  "klima": "mirne",
+  "nahrazuje_house": 27,
+  "varianty": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_1b_byty_cihlove_maska_strecha.png",
+    "zacatek": 93,
+    "paleta": [
+     "8E3C28",
+     "6E4A3A",
+     "707478",
+     "A03028",
+     "4C6E4C",
+     "B8602A",
+     "3A3C40",
+     "8A3C5A",
+     "5A4A8A"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_1b_byty_cihlove_maska_omitka.png",
+    "zacatek": 232,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "E0ECFF",
+     "F4D2C4",
+     "E4F0D8",
+     "F2E6C8",
+     "E8DCF0",
+     "F0C8B0",
+     "D8E4EC"
+    ]
+   },
+   {
+    "cast": "plot",
+    "maska": "dum_1b_byty_cihlove_maska_plot.png",
+    "zacatek": 224,
+    "paleta": [
+     "E2DED2",
+     "8E6A4C",
+     "EAEAF0",
+     "5A7A4C",
+     "4A4A50",
+     "B4A890",
+     "A05A3C",
+     "7A8A9A"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     3.83,
+     10.57,
+     0.0
+    ],
+    "smer": [
+     0,
+     1
+    ],
+    "sirka": 1.23
+   }
+  ],
+  "interier": true,
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "listnac_k0",
+    "poloha": [
+     10.221,
+     10.972,
+     0.0
+    ],
+    "otoceni": 347.0,
+    "meritko": 0.439
+   },
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     11.896,
+     1.995,
+     0.0
+    ],
+    "otoceni": 34.0,
+    "meritko": 0.746
+   },
+   {
+    "jmeno": "ker_v1",
+    "poloha": [
+     7.161,
+     11.571,
+     0.0
+    ],
+    "otoceni": 50.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "ker_v2",
+    "poloha": [
+     2.25,
+     12.169,
+     0.0
+    ],
+    "otoceni": 97.0,
+    "meritko": 0.8571
+   },
+   {
+    "jmeno": "ker_v0",
+    "poloha": [
+     12.501,
+     8.179,
+     0.0
+    ],
+    "otoceni": 144.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lavicka_99914b93",
+    "poloha": [
+     7.415,
+     12.967,
+     0.0
+    ],
+    "otoceni": 270.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "kos_99914b93",
+    "poloha": [
+     6.459,
+     12.967,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   }
+  ],
+  "postavy": [],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 18,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (216 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Cihlové byty se zahradou (dům 0x1b původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 7776 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 10.23 m"
+ },
+ {
+  "soubor": "dum_28_obchodni_stredisko.glb",
+  "jmeno": "dum_28_obchodni_stredisko",
+  "druh": "dum",
+  "dlazdic_x": 2,
+  "dlazdic_y": 2,
+  "klima": "mirne",
+  "nahrazuje_house": 40,
+  "varianty": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_28_obchodni_stredisko_maska_strecha.png",
+    "zacatek": 94,
+    "paleta": [
+     "8E3C28",
+     "6E4A3A",
+     "707478",
+     "A03028",
+     "4C6E4C",
+     "B8602A",
+     "3A3C40",
+     "8A3C5A",
+     "5A4A8A"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_28_obchodni_stredisko_maska_omitka.png",
+    "zacatek": 237,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "E0ECFF",
+     "F4D2C4",
+     "E4F0D8",
+     "F2E6C8",
+     "E8DCF0",
+     "F0C8B0",
+     "D8E4EC"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     27.09,
+     14.81,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 5.19
+   }
+  ],
+  "interier": true,
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "listnac_k0",
+    "poloha": [
+     27.292,
+     5.985,
+     0.0
+    ],
+    "otoceni": 174.0,
+    "meritko": 0.346
+   },
+   {
+    "jmeno": "briza_k0",
+    "poloha": [
+     27.292,
+     10.972,
+     0.0
+    ],
+    "otoceni": 19.0,
+    "meritko": 0.276
+   },
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     27.292,
+     18.453,
+     0.0
+    ],
+    "otoceni": 303.0,
+    "meritko": 0.594
+   },
+   {
+    "jmeno": "briza_k0",
+    "poloha": [
+     27.292,
+     23.44,
+     0.0
+    ],
+    "otoceni": 148.0,
+    "meritko": 0.276
+   },
+   {
+    "jmeno": "lavicka_parkova",
+    "poloha": [
+     26.532,
+     8.977,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "lavicka_parkova",
+    "poloha": [
+     26.532,
+     20.448,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   }
+  ],
+  "postavy": [],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 24,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (740 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Obchodní středisko s modrou střechou (dům 0x28 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 8508 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 9.25 m"
  }
 ]
