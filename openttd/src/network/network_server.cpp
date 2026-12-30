@@ -2008,14 +2008,24 @@ static void NetworkServerWatchDuels()
 		if (dw.ended) continue;
 		const ClientID who[2] = {m.a, m.b};
 		std::optional<uint8_t> end;
+		bool too_long[2] = {false, false};
 		for (int i = 0; i < 2; i++) {
 			if (DuelPlayerHere(who[i], dw.cell)) {
 				dw.away_ms[i] = 0;
 			} else if (dw.away_ms[i] == 0) {
 				dw.away_ms[i] = now;
-			} else if (now - dw.away_ms[i] >= WALKER_DUEL_AWAY_MS && !end.has_value()) {
-				end = i == 0 ? WALKER_DUEL_END_A_AWAY : WALKER_DUEL_END_B_AWAY;
+			} else if (now - dw.away_ms[i] >= WALKER_DUEL_AWAY_MS) {
+				too_long[i] = true;
 			}
+		}
+		/* One away too long loses (left, cut off: no running from a lost duel, the player 29. 12.); both away -- both
+		 * gone, the same moment -- nobody wins. */
+		if (too_long[0] && too_long[1]) {
+			end = WALKER_DUEL_END_BOTH_AWAY;
+		} else if (too_long[0] || too_long[1]) {
+			/* The other away too, not yet so long: wait the moment it would be, a draw if it comes. */
+			const int i = too_long[0] ? 0 : 1;
+			if (dw.away_ms[1 - i] == 0) end = i == 0 ? WALKER_DUEL_END_A_AWAY : WALKER_DUEL_END_B_AWAY;
 		}
 		if (!end.has_value() && now - dw.start_ms >= WALKER_DUEL_LONGEST_MS) end = WALKER_DUEL_END_TIME;
 		if (end.has_value()) {

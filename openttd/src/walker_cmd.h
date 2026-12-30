@@ -62,6 +62,7 @@ enum WalkerDuelEnd : uint8_t {
 	WALKER_DUEL_END_A_AWAY = 0, ///< a was away too long: b wins
 	WALKER_DUEL_END_B_AWAY = 1, ///< b was away too long: a wins
 	WALKER_DUEL_END_TIME = 2,   ///< the time up: the one of more health wins, the same health a draw
+	WALKER_DUEL_END_BOTH_AWAY = 3, ///< both away too long: nobody wins (a stake of the Houba coin back to both)
 	WALKER_DUEL_END_COUNT,
 };
 

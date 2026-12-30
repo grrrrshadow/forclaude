@@ -1438,6 +1438,7 @@ CommandCost CmdEndWalkerDuel(DoCommandFlags flags, uint32_t a, uint32_t b, uint8
 		if (result == WALKER_DUEL_END_A_AWAY) winner = cb;
 		if (result == WALKER_DUEL_END_B_AWAY) winner = ca;
 		if (result == WALKER_DUEL_END_TIME && ha != hb) winner = ha > hb ? ca : cb;
+		/* WALKER_DUEL_END_BOTH_AWAY: nobody. */
 		/* The referee's window to both (walker_duel_gui.cpp). */
 		WalkerDuelOver(ca, cb, winner, result == WALKER_DUEL_END_TIME ? STR_WALKER_DUEL_END_TIME : STR_WALKER_DUEL_END_AWAY);
 		Debug(misc, 1, "Duel of clients #{} and #{} ended ({}): winner #{}", a, b, result, to_underlying(winner));
