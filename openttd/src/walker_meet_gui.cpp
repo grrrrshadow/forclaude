@@ -99,6 +99,11 @@ struct WalkerMeetWindow : Window {
 				const uint8_t theirs = a ? m->choice_b : m->choice_a;
 				if (theirs == WALKER_MEET_DUEL_STAKE) return GetString(STR_WALKER_MEET_STAKE_THEIRS, a ? m->stake_b : m->stake_a);
 			}
+			/* What the winner gets of the written stake, by the vault's fee now (a duel keeps the fee it began with). */
+			uint32_t max = 0;
+			uint16_t fee = UINT16_MAX;
+			const uint32_t n = this->WrittenStake();
+			if (n != 0 && HoubaDuelStakesOffered(max, &fee) && fee != UINT16_MAX) return GetString(STR_WALKER_MEET_STAKE_WIN, HoubaDuelWin(n, fee), HoubaDuelFeeText(fee));
 			return GetString(STR_WALKER_MEET_STAKE);
 		}
 		return this->Window::GetWidgetString(widget, stringid);

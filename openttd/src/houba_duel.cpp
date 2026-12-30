@@ -92,10 +92,10 @@ void WalkerStakeAgreed(ClientID a, ClientID b, uint32_t n)
  * @param why WalkerStakeWhy, with WALKER_STAKE_CANCELLED
  * @return nothing, or an error: odd values
  */
-CommandCost CmdWalkerStake(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_t n, const std::string &id, uint8_t state, uint8_t paid, uint8_t why)
+CommandCost CmdWalkerStake(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_t n, const std::string &id, uint8_t state, uint8_t paid, uint8_t why, uint16_t fee, uint64_t win)
 {
 	const ClientID ca = static_cast<ClientID>(a), cb = static_cast<ClientID>(b);
-	if (ca >= cb || n == 0 || n > HOUBA_DUEL_STAKE_MAX || state >= WALKER_STAKE_END || why >= WALKER_STAKE_WHY_END || paid > 3) return CMD_ERROR;
+	if (ca >= cb || n == 0 || n > HOUBA_DUEL_STAKE_MAX || state >= WALKER_STAKE_END || why >= WALKER_STAKE_WHY_END || paid > 3 || (fee != UINT16_MAX && fee > 10000) || win > 2ULL * n) return CMD_ERROR;
 	if (!id.empty() && !IsHoubaCoinId(id)) return CMD_ERROR;
 	if (!flags.Test(DoCommandFlag::Execute)) return CommandCost();
 
@@ -103,7 +103,7 @@ CommandCost CmdWalkerStake(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_
 	const bool fresh = s == nullptr;
 	if (fresh) s = &_walker_stakes.emplace_back();
 	const uint8_t was = fresh ? WALKER_STAKE_END : s->state;
-	*s = WalkerStake{ca, cb, n, id, state, paid, why};
+	*s = WalkerStake{ca, cb, n, id, state, paid, why, fee, win};
 	if (state == WALKER_STAKE_LOCKED) {
 		/* The duel begins: both paid, the vault holds the stakes. */
 		std::erase_if(_walker_stakes, [&](const WalkerStake &x) { return x.a == ca && x.b == cb; });
@@ -146,7 +146,35 @@ CommandCost CmdWalkerStakeCancel(DoCommandFlags flags, uint32_t other)
 
 /* ---- The client: what the vault offers, the link to pay by. ---- */
 
-bool HoubaDuelStakesOffered(uint32_t &max)
+/** The fee in hundredths of a percent from the vault's "poplatek" (a percent, may be 2.5), UINT16_MAX when none or wrong. */
+static uint16_t FeeOf(const nlohmann::json &d)
+{
+	if (!d.contains("poplatek") || !d["poplatek"].is_number()) return UINT16_MAX;
+	const double p = d["poplatek"].get<double>();
+	if (!(p >= 0.0 && p <= 100.0)) return UINT16_MAX;
+	return static_cast<uint16_t>(std::lround(p * 100.0));
+}
+
+/** What the winner gets by the vault's rule: 2 * n * (100 - fee) / 100, rounded down (the vault's "vyhra" is the truth). */
+uint64_t HoubaDuelWin(uint32_t n, uint16_t fee)
+{
+	if (fee > 10000) return 0;
+	return 2ULL * n * (10000 - fee) / 10000;
+}
+
+/** The fee as a player reads it: "10", "2,5" (the decimal point of the language left to the strings: a comma here). */
+std::string HoubaDuelFeeText(uint16_t fee)
+{
+	std::string t = fmt::format("{}", fee / 100);
+	if (fee % 100 != 0) {
+		std::string f = fmt::format("{:02}", fee % 100);
+		while (f.back() == '0') f.pop_back();
+		t += GetString(STR_WALKER_STAKE_DECIMAL_SEP) + f;
+	}
+	return t;
+}
+
+bool HoubaDuelStakesOffered(uint32_t &max, uint16_t *fee)
 {
 	const std::string reply = HoubaCoinVersionReply();
 	if (reply.empty()) return false;
@@ -156,6 +184,7 @@ bool HoubaDuelStakesOffered(uint32_t &max)
 	if (!d.contains("zapnuto") || !d["zapnuto"].is_boolean() || !d["zapnuto"].get<bool>()) return false;
 	max = HOUBA_DUEL_STAKE_MAX;
 	if (d.contains("max") && d["max"].is_number_integer()) max = static_cast<uint32_t>(std::clamp<int64_t>(d["max"].get<int64_t>(), 1, HOUBA_DUEL_STAKE_MAX));
+	if (fee != nullptr) *fee = FeeOf(d);
 	return true;
 }
 
@@ -267,6 +296,8 @@ struct ServerStake {
 	std::string id;
 	uint32_t n = 0;
 	uint8_t paid = 0;
+	uint16_t fee = UINT16_MAX; ///< the vault's fee of this duel (it keeps the one it began with)
+	uint64_t win = 0;          ///< what the vault says the winner gets
 	uint64_t made_ms = 0;     ///< when the stake was agreed
 	uint64_t next_ms = 0;     ///< when to ask next
 	uint64_t ended_ms = 0;    ///< when its duel ended / when the result began to be told
@@ -283,7 +314,7 @@ static bool _vault_recalled = false;
 
 static void PostStake(ClientID a, ClientID b, const ServerStake &st, uint8_t state, uint8_t why = WALKER_STAKE_WHY_NONE)
 {
-	Command<Commands::WalkerStake>::Post(static_cast<uint32_t>(to_underlying(a)), static_cast<uint32_t>(to_underlying(b)), st.n, st.id, state, st.paid, why);
+	Command<Commands::WalkerStake>::Post(static_cast<uint32_t>(to_underlying(a)), static_cast<uint32_t>(to_underlying(b)), st.n, st.id, state, st.paid, why, st.fee, st.win);
 }
 
 /** Tell the vault nobody won / who won from now on (retried till it answers). */
@@ -411,8 +442,12 @@ void NetworkServerWatchStakes()
 					if (j["zaplaceno"][0].is_boolean() && j["zaplaceno"][0].get<bool>()) paid |= 1;
 					if (j["zaplaceno"][1].is_boolean() && j["zaplaceno"][1].get<bool>()) paid |= 2;
 				}
-				if (paid != st.paid) {
+				const uint16_t fee = FeeOf(j);
+				const uint64_t win = j.contains("vyhra") && j["vyhra"].is_number_unsigned() ? std::min<uint64_t>(j["vyhra"].get<uint64_t>(), 2ULL * st.n) : st.win;
+				if (paid != st.paid || (fee != UINT16_MAX && fee != st.fee) || win != st.win) {
 					st.paid = paid;
+					if (fee != UINT16_MAX) st.fee = fee;
+					st.win = win;
 					PostStake(s.a, s.b, st, WALKER_STAKE_PAYING);
 				}
 				if (stav == "zamceno") {
@@ -512,7 +547,7 @@ struct WalkerStakeWindow : Window {
 	{
 		if (widget != WID_WS_PANEL) return;
 		const int width = std::max(this->CodePixels(), ScaleGUITrad(340));
-		const int height = this->CodePixels() + 7 * GetCharacterHeight(FontSize::Normal) + 3 * WidgetDimensions::scaled.vsep_wide;
+		const int height = this->CodePixels() + 8 * GetCharacterHeight(FontSize::Normal) + 3 * WidgetDimensions::scaled.vsep_wide;
 		size.width = std::max<uint>(size.width, width + WidgetDimensions::scaled.framerect.Horizontal());
 		size.height = std::max<uint>(size.height, height + WidgetDimensions::scaled.framerect.Vertical());
 	}
@@ -545,6 +580,7 @@ struct WalkerStakeWindow : Window {
 		}
 		if (s.state == WALKER_STAKE_PAYING) {
 			const bool mine = (s.paid >> this->Side()) & 1, theirs = (s.paid >> (1 - this->Side())) & 1;
+			if (s.win != 0 && s.fee != UINT16_MAX) y = DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, GetString(STR_WALKER_STAKE_WIN, s.win, HoubaDuelFeeText(s.fee)), TextColour::Green, AlignmentH::Centre);
 			y = DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, GetString(STR_WALKER_STAKE_PAID, mine ? STR_WALKER_STAKE_YES : STR_WALKER_STAKE_NO, theirs ? STR_WALKER_STAKE_YES : STR_WALKER_STAKE_NO), TextColour::White, AlignmentH::Centre);
 			DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, STR_WALKER_STAKE_WALLET, TextColour::LightBlue, AlignmentH::Centre);
 		} else if (s.state == WALKER_STAKE_CANCELLED && !s.id.empty()) {
@@ -614,7 +650,7 @@ std::string RigWalkerStake(ClientID other)
 	const WalkerStakeWindow *w = static_cast<const WalkerStakeWindow *>(FindWindowById(WindowClass::WalkerStake, static_cast<WindowNumber>(to_underlying(other))));
 	if (s == nullptr && w == nullptr) return "nic";
 	const WalkerStake &x = s != nullptr ? *s : w->copy;
-	return fmt::format("sazka {} stav {} zaplaceno {} duvod {} id {} okno {} qr {}", x.n, x.state, x.paid, x.why, x.id.empty() ? std::string("-") : x.id.substr(0, 6), w != nullptr ? "ano" : "ne",
+	return fmt::format("sazka {} stav {} zaplaceno {} duvod {} poplatek {} vyhra {} id {} okno {} qr {}", x.n, x.state, x.paid, x.why, x.fee, x.win, x.id.empty() ? std::string("-") : x.id.substr(0, 6), w != nullptr ? "ano" : "ne",
 			w != nullptr && w->size != 0 ? HoubaDuelPayLink(x.id, w->Side()) : std::string("-"));
 }
 

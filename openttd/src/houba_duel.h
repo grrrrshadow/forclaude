@@ -59,19 +59,23 @@ struct WalkerStake {
 	uint8_t state = WALKER_STAKE_ASKING; ///< WalkerStakeState
 	uint8_t paid = 0;               ///< bit 0 a paid, bit 1 b
 	uint8_t why = WALKER_STAKE_WHY_NONE; ///< with WALKER_STAKE_CANCELLED
+	uint16_t fee = UINT16_MAX;      ///< the vault's fee of this duel in hundredths of a percent ("poplatek"), UINT16_MAX not known yet
+	uint64_t win = 0;               ///< HOUBA the winner gets, as the vault says ("vyhra"), 0 not known yet
 };
 extern std::vector<WalkerStake> _walker_stakes;
 const WalkerStake *FindWalkerStake(ClientID x, ClientID y);
 void WalkerStakeAgreed(ClientID a, ClientID b, uint32_t n);
 
-CommandCost CmdWalkerStake(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_t n, const std::string &id, uint8_t state, uint8_t paid, uint8_t why);
+CommandCost CmdWalkerStake(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_t n, const std::string &id, uint8_t state, uint8_t paid, uint8_t why, uint16_t fee, uint64_t win);
 CommandCost CmdWalkerStakeCancel(DoCommandFlags flags, uint32_t other);
 
 DEF_CMD_TRAIT(Commands::WalkerStake, CmdWalkerStake, CommandFlags({CommandFlag::Server, CommandFlag::Spectator}), CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::WalkerStakeCancel, CmdWalkerStakeCancel, {}, CommandType::OtherManagement)
 
 /* The client: what the vault offers (GET /verze "souboje"). */
-bool HoubaDuelStakesOffered(uint32_t &max);
+bool HoubaDuelStakesOffered(uint32_t &max, uint16_t *fee = nullptr);
+uint64_t HoubaDuelWin(uint32_t n, uint16_t fee);
+std::string HoubaDuelFeeText(uint16_t fee);
 std::string HoubaDuelPayLink(std::string_view id, int side);
 void ShowWalkerStakeWindow(ClientID other);
 

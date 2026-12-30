@@ -2560,7 +2560,8 @@ STR_WALKER_MEET_DUEL                                            :Souboj
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Souboj
 STR_WALKER_MEET_STAKE                                           :Souboj o HOUBA
 STR_WALKER_MEET_STAKE_THEIRS                                    :{GREEN}Souboj o {NUM} HOUBA
-STR_WALKER_MEET_STAKE_TOOLTIP                                   :Souboj o Houba coin: každý vsadí tolik HOUBA z peněženky, vítěz dostane 90 % z obou (10 % poplatek). Oba musí zvolit stejnou sázku, pak každý zaplatí svůj QR
+STR_WALKER_MEET_STAKE_TOOLTIP                                   :Souboj o Houba coin: každý vsadí tolik HOUBA z peněženky, vítěz dostane obě sázky bez poplatku trezoru (kolik, ukazuje tlačítko). Oba musí zvolit stejnou sázku, pak každý zaplatí svůj QR
+STR_WALKER_MEET_STAKE_WIN                                       :Souboj o HOUBA (výhra {NUM}, poplatek {STRING} %)
 STR_WALKER_MEET_STAKE_SET                                       :HOUBA od každého
 STR_WALKER_MEET_STAKE_SET_TOOLTIP                               :Kolik HOUBA vsadí každý (nejméně 1, bez stropu)
 STR_WALKER_STAKE_CAPTION                                        :Sázka s {STRING}: {NUM} HOUBA od každého
@@ -2576,6 +2577,8 @@ STR_WALKER_STAKE_WHY_GONE                                       :Druhý hráč o
 STR_WALKER_STAKE_PAID                                           :Zaplaceno: ty {STRING}, soupeř {STRING}
 STR_WALKER_STAKE_YES                                            :{GREEN}ano
 STR_WALKER_STAKE_NO                                             :{RED}ne
+STR_WALKER_STAKE_WIN                                            :Vítěz dostane {NUM} HOUBA (poplatek trezoru {STRING} %)
+STR_WALKER_STAKE_DECIMAL_SEP                                    :,
 STR_WALKER_STAKE_WALLET                                         :V peněžence potřebuješ HOUBA na sázku a trochu SOL (asi 0,003, většina se vrátí).
 STR_WALKER_STAKE_TAKE_BACK                                      :Kdo už zaplatil, vezme si houby zpět na stejném odkazu: naskenuj stejný QR.
 STR_WALKER_STAKE_CANCEL                                         :Zrušit sázku

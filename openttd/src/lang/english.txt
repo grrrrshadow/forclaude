@@ -2452,7 +2452,8 @@ STR_WALKER_MEET_DUEL                                            :Fight
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Fight
 STR_WALKER_MEET_STAKE                                           :Fight for HOUBA
 STR_WALKER_MEET_STAKE_THEIRS                                    :{GREEN}Fight for {NUM} HOUBA
-STR_WALKER_MEET_STAKE_TOOLTIP                                   :A duel for the Houba coin: each puts in so many HOUBA from the wallet, the winner gets 90 % of both (10 % fees). Both must choose the same stake, then each pays its own QR code
+STR_WALKER_MEET_STAKE_TOOLTIP                                   :A duel for the Houba coin: each puts in so many HOUBA from the wallet, the winner gets both stakes less the vault's fee (how much, the button shows). Both must choose the same stake, then each pays its own QR code
+STR_WALKER_MEET_STAKE_WIN                                       :Duel for HOUBA (win {NUM}, fee {RAW_STRING} %)
 STR_WALKER_MEET_STAKE_SET                                       :HOUBA each
 STR_WALKER_MEET_STAKE_SET_TOOLTIP                               :How many HOUBA each puts in (at least 1, no cap)
 STR_WALKER_STAKE_CAPTION                                        :Stake with {RAW_STRING}: {NUM} HOUBA each
@@ -2468,6 +2469,8 @@ STR_WALKER_STAKE_WHY_GONE                                       :The other playe
 STR_WALKER_STAKE_PAID                                           :Paid: you {STRING}, the other {STRING}
 STR_WALKER_STAKE_YES                                            :{GREEN}yes
 STR_WALKER_STAKE_NO                                             :{RED}no
+STR_WALKER_STAKE_WIN                                            :The winner gets {NUM} HOUBA (the vault's fee {RAW_STRING} %)
+STR_WALKER_STAKE_DECIMAL_SEP                                    :.
 STR_WALKER_STAKE_WALLET                                         :The wallet needs the HOUBA of the stake and a little SOL (about 0.003, most comes back).
 STR_WALKER_STAKE_TAKE_BACK                                      :Who paid already takes the HOUBA back on the same link: scan the same QR code.
 STR_WALKER_STAKE_CANCEL                                         :Call the stake off
