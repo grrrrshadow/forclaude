@@ -17,6 +17,7 @@
 #include "network_server.h"
 #include "../walker_cmd.h"
 #include "../walker_inventory.h"
+#include "../houba_duel.h"
 #include "network_udp.h"
 #include "network_base.h"
 #include "../console_func.h"
@@ -2027,6 +2028,7 @@ static void NetworkServerWatchDuels()
 void NetworkServer_Tick(bool send_frame)
 {
 	NetworkServerWatchDuels();
+	NetworkServerWatchStakes();
 
 #ifndef ENABLE_NETWORK_SYNC_EVERY_FRAME
 	bool send_sync = false;

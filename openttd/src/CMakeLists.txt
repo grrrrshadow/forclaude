@@ -590,6 +590,8 @@ add_files(
     houba_coin.cpp
     houba_coin.h
     houba_coin_gui.cpp
+    houba_duel.cpp
+    houba_duel.h
     three_d_vehicle.cpp
     three_d_vehicle_object.cpp
     three_d_vehicle_object.h

@@ -60,6 +60,7 @@
 #include "walker_cmd.h"
 #include "rail_sharing.h"
 #include "houba_coin.h"
+#include "houba_duel.h"
 #include "misc/endian_buffer.hpp"
 #include "string_func.h"
 

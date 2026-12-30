@@ -49,5 +49,6 @@ void WalkerDuelHitLogged(ClientID by, ClientID on, WalkerItem weapon, uint damag
 void WalkerDuelOver(ClientID a, ClientID b, ClientID winner, StringID why);
 void ShowWalkerDuelLogWindow(const WalkerDuelLog &log);
 const WalkerDuelLog *LastWalkerDuelLog();
+void WalkerDuelStake(ClientID a, ClientID b, uint32_t stake);
 
 #endif /* WALKER_DUEL_H */

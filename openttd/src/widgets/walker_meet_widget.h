@@ -20,6 +20,9 @@ enum WalkerMeetWidgets : WidgetID {
 	WID_WM_DUEL,      ///< Fight.
 	WID_WM_GIVE,      ///< Give things: both inventories open.
 	WID_WM_CANCEL,    ///< Nothing.
+	WID_WM_STAKE_ROW, ///< The duel for the Houba coin: shown only when the vault takes duels (NWID_SELECTION).
+	WID_WM_STAKE_SET, ///< How many HOUBA each (an edit box).
+	WID_WM_STAKE,     ///< Fight for so many HOUBA.
 };
 
 #endif /* WIDGETS_WALKER_MEET_WIDGET_H */

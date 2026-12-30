@@ -23,6 +23,13 @@ struct HTTPCallback {
 	virtual void OnFailure() = 0;
 
 	/**
+	 * The server answered with an error (a status of 400 or more), told just before OnFailure() (the duels for the Houba
+	 * coin: some errors are not to be asked again). Nothing by default.
+	 * @param status the HTTP status
+	 */
+	virtual void OnFailureStatus([[maybe_unused]] int status) {}
+
+	/**
 	 * We're receiving data.
 	 * @param data   the received data, nullptr when all data has been received.
 	 * @param length the amount of received data, 0 when all data has been received.

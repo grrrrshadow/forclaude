@@ -2450,6 +2450,29 @@ STR_WALKER_MEET_HANDSHAKE_THEIRS                                :{GREEN}Shake ha
 STR_WALKER_MEET_HANDSHAKE_TOOLTIP                               :Both shake hands: your companies share their tracks
 STR_WALKER_MEET_DUEL                                            :Fight
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Fight
+STR_WALKER_MEET_STAKE                                           :Fight for HOUBA
+STR_WALKER_MEET_STAKE_THEIRS                                    :{GREEN}Fight for {NUM} HOUBA
+STR_WALKER_MEET_STAKE_TOOLTIP                                   :A duel for the Houba coin: each puts in so many HOUBA from the wallet, the winner gets 90 % of both (10 % fees). Both must choose the same stake, then each pays its own QR code
+STR_WALKER_MEET_STAKE_SET                                       :HOUBA each
+STR_WALKER_MEET_STAKE_SET_TOOLTIP                               :How many HOUBA each puts in (at least 1, no cap)
+STR_WALKER_STAKE_CAPTION                                        :Stake with {RAW_STRING}: {NUM} HOUBA each
+STR_WALKER_STAKE_ASKING                                         :The server makes the duel for {NUM} HOUBA...
+STR_WALKER_STAKE_PAY                                            :Scan your QR code in the wallet and pay {NUM} HOUBA. The duel begins when you both paid (within 5 minutes).
+STR_WALKER_STAKE_WHY_PLAYER                                     :The stake was called off.
+STR_WALKER_STAKE_WHY_NO_SERVER                                  :This server takes no duels for the Houba coin (only our dedicated server does).
+STR_WALKER_STAKE_WHY_TOO_MUCH                                   :The stake is over what the vault takes.
+STR_WALKER_STAKE_WHY_NOT_PAID                                   :You did not both pay within 5 minutes: the stake is called off.
+STR_WALKER_STAKE_WHY_LATE                                       :Paid too late: the vault would not hold the stakes long enough. Called off.
+STR_WALKER_STAKE_WHY_VAULT                                      :The vault called the duel off.
+STR_WALKER_STAKE_WHY_GONE                                       :The other player left the game: the stake is called off.
+STR_WALKER_STAKE_PAID                                           :Paid: you {STRING}, the other {STRING}
+STR_WALKER_STAKE_YES                                            :{GREEN}yes
+STR_WALKER_STAKE_NO                                             :{RED}no
+STR_WALKER_STAKE_WALLET                                         :The wallet needs the HOUBA of the stake and a little SOL (about 0.003, most comes back).
+STR_WALKER_STAKE_TAKE_BACK                                      :Who paid already takes the HOUBA back on the same link: scan the same QR code.
+STR_WALKER_STAKE_CANCEL                                         :Call the stake off
+STR_WALKER_STAKE_CANCEL_TOOLTIP                                 :Call the stake off for both: nobody wins, who paid takes it back
+STR_WALKER_STAKE_LOCKED                                         :{WHITE}The HOUBA are locked ({NUM} each): the duel begins!
 STR_WALKER_MEET_DUEL_TOOLTIP                                    :Both choose to fight: you may hit each other till one falls, with any weapon, the fists too. Rules: none else may hit you or be hit by you; no healing (food, beer, the nurse) and no cheats. Who goes off the game, or out of the pub the duel began in, has 60 seconds to come back, then has lost. A duel lasts 15 minutes at most: then the one of more health wins, the same health is a draw
 STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP                          :The server's admin forbade fights (in the Server admin window: Fights)
 STR_WALKER_MEET_CANCEL                                          :Nothing

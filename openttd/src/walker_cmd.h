@@ -40,7 +40,7 @@ bool WalkerInsured(const PlayerWalker &w);
 CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name);
 CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapon, uint8_t share);
 CommandCost CmdLeaveGrave(DoCommandFlags flags, int32_t x, int32_t y);
-CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice);
+CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice, uint32_t stake);
 CommandCost CmdGiveWalkerItem(DoCommandFlags flags, uint32_t other, WalkerItem item, uint16_t count);
 CommandCost CmdSetWalkerFigure(DoCommandFlags flags, uint8_t figure);
 CommandCost CmdEndWalkerDuel(DoCommandFlags flags, uint32_t a, uint32_t b, uint8_t result);

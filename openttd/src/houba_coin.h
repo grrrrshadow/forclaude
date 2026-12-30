@@ -59,6 +59,7 @@ enum class HoubaCoinStatus : uint8_t {
 
 void AskHoubaCoinVersion(std::string_view server);
 HoubaCoinVersion HoubaCoinVersionAnswer();
+std::string HoubaCoinVersionReply();
 void AskHoubaCoinStatus(std::string_view server, std::string_view id);
 HoubaCoinStatus HoubaCoinStatusAnswer(std::string_view id);
 HoubaCoinVersion ParseHoubaCoinVersion(std::string_view reply);

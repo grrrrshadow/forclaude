@@ -328,6 +328,7 @@ enum WalkerMeetChoice : uint8_t {
 	WALKER_MEET_DUEL = 2,      ///< fight: both, and they may hit each other (combat on a challenge)
 	WALKER_MEET_CANCEL = 3,    ///< nothing: the offer closes for both; they must bump again
 	WALKER_MEET_GIVE = 4,      ///< give things: one of them is enough, the offer closes and both inventories open, each giving to the other at any distance (the player, 29. 12.: "mně se to často neotevře na 3m, dej to do menu setkání, předat věci a oboum se otevře inventář")
+	WALKER_MEET_DUEL_STAKE = 5, ///< fight for the Houba coin: both, the same stake (stake_a, stake_b); then each pays its QR code (houba_duel.h)
 	WALKER_MEET_END,
 };
 
@@ -341,6 +342,8 @@ struct WalkerMeeting {
 	uint8_t choice_a = WALKER_MEET_OPEN; ///< what a chose (WalkerMeetChoice)
 	uint8_t choice_b = WALKER_MEET_OPEN; ///< what b chose
 	bool duel = false; ///< not an offer: they agreed to fight, till one of them falls
+	uint32_t stake_a = 0; ///< with WALKER_MEET_DUEL_STAKE: HOUBA a would fight for (both the same: agreed); of a duel, its stake
+	uint32_t stake_b = 0; ///< the same of b
 };
 extern std::vector<WalkerMeeting> _walker_meetings;
 const WalkerMeeting *FindWalkerMeeting(ClientID x, ClientID y, bool duel);

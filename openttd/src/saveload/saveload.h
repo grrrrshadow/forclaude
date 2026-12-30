@@ -451,6 +451,7 @@ enum class SaveLoadVersion : uint16_t {
 	ServerNight, ///< Saveload version: 395\n The night of a network game, the server's administrator's (economy.server_night, economy.server_night_light).
 	WalkerFists, ///< Saveload version: 396\n The bare fists, a weapon every walker has (WalkerItem::Fists).
 	WalkerRobot, ///< Saveload version: 397\n The robot photographer every walker has (WalkerItem::Robot).
+	WalkerDuelStake, ///< Saveload version: 398\n The stakes of a duel for the Houba coin in the offer of a meeting (WalkerMeeting::stake_a, stake_b).
 
 	MaxVersion, ///< Highest possible saveload version.
 };

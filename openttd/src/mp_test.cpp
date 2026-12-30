@@ -70,6 +70,7 @@ std::string RigWalkerInventoryScroll(int pos);
 #include "company_gui.h"
 #include "three_d.h"
 #include "walker_robot.h"
+#include "walker_duel.h"
 #include "viewport_func.h"
 #include "settings_type.h"
 #include <filesystem>
@@ -96,6 +97,9 @@ extern void ShowFirstPersonWindowAt(TileIndex tile, std::optional<Point> fract);
 void RigFirstPersonRobotWalk(int steps, int ahead);
 void RigFirstPersonE();
 void ToggleNight();
+std::string RigWalkerStake(ClientID other);
+bool RigWalkerStakeCancel(ClientID other);
+bool RigWalkerStakePay(ClientID other);
 
 namespace {
 
@@ -361,6 +365,24 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const auto k = number(2);
 		if (!k.has_value()) return false;
 		Say("mptest: zbran {}", RigFirstPersonWeapon(static_cast<int>(*k), static_cast<int>(number(3).value_or(0)), 10));
+		return true;
+	}
+	if (what == "sazka") {
+		/* "mptest sazka [zrus]": this player's stake of a duel for the Houba coin with the first other player, as its
+		 * window shows it (houba_duel.h); with the word its cancel clicked first. And the duels of the game. */
+		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+			if (argv.size() >= 3 && argv[2] == "zrus") RigWalkerStakeCancel(rw.client_id);
+			if (argv.size() >= 3 && argv[2] == "zaplat") Say("mptest: sazka zaplat {}", RigWalkerStakePay(rw.client_id) ? "odkaz otevren" : "neni co");
+			std::string duels;
+			for (const WalkerMeeting &m : _walker_meetings) {
+				if (m.duel) duels += fmt::format(" [souboj {} {} sazka {}]", to_underlying(m.a), to_underlying(m.b), m.stake_a);
+			}
+			const WalkerDuelLog *log = LastWalkerDuelLog();
+			Say("mptest: sazka s {}: {}{}; posledni rozhodci {}", to_underlying(rw.client_id), RigWalkerStake(rw.client_id), duels,
+					log == nullptr ? std::string("-") : fmt::format("vitez {} sazka {} zasahu {}", log->winner, log->stake, log->hits.size()));
+			return true;
+		}
+		Say("mptest: sazka: nikdo dalsi");
 		return true;
 	}
 	if (what == "noc") {

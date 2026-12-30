@@ -21,6 +21,7 @@
 #include "network/network_func.h"
 #include "network/network_walkers.h"
 #include "widgets/walker_duel_widget.h"
+#include "houba_duel.h"
 
 #include "table/strings.h"
 
@@ -87,6 +88,8 @@ void WalkerDuelOver(ClientID a, ClientID b, ClientID winner, StringID why)
 	}
 	l->over = true;
 	l->winner = winner == l->a ? 0 : winner == l->b ? 1 : -1;
+	/* A duel for the Houba coin: the server tells the vault (houba_duel.h). */
+	HoubaDuelServerOver(l->a, l->b, winner);
 	l->why = why;
 	l->seconds = DuelSeconds(*l);
 	Debug(misc, 1, "Referee: {} vs {}, {} hits, winner {}", l->name_a, l->name_b, l->hits.size(), l->winner);
@@ -95,6 +98,13 @@ void WalkerDuelOver(ClientID a, ClientID b, ClientID winner, StringID why)
 		ShowWalkerDuelLogWindow(_walker_duel_last);
 	}
 	std::erase_if(_walker_duel_logs, [&](const WalkerDuelLog &x) { return &x == l; });
+}
+
+/** The stake of a duel for the Houba coin begun (CmdWalkerStake()), for the referee. */
+void WalkerDuelStake(ClientID a, ClientID b, uint32_t stake)
+{
+	WalkerDuelLog *l = FindDuelLog(a, b);
+	if (l != nullptr) l->stake = stake;
 }
 
 const WalkerDuelLog *LastWalkerDuelLog()

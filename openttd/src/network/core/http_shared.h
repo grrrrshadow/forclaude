@@ -34,16 +34,17 @@ private:
 		std::unique_ptr<char[]> data{}; ///< The data of the callback.
 		size_t length = 0; ///< The length of the data.
 		bool failure = true; ///< Whether the callback denotes a failure.
+		int status = 0; ///< With a failure, the HTTP status the server answered, 0 none.
 	};
 
 public:
 	/**
 	 * Similar to HTTPCallback::OnFailure, but thread-safe.
 	 */
-	void OnFailure()
+	void OnFailure(int status = 0)
 	{
 		std::lock_guard<std::mutex> lock(this->mutex);
-		this->queue.emplace_back();
+		this->queue.emplace_back().status = status;
 	}
 
 	/**
@@ -69,6 +70,7 @@ public:
 
 		for (auto &item : this->queue) {
 			if (item.failure) {
+				if (item.status >= 400) this->callback->OnFailureStatus(item.status);
 				this->callback->OnFailure();
 			} else {
 				this->callback->OnReceiveData(std::move(item.data), item.length);

@@ -152,7 +152,7 @@ void NetworkHTTPRequest::WinHttpCallback(DWORD code, void *info, DWORD length)
 			if (status_code >= 400) {
 				/* No need to be verbose about rate limiting. */
 				Debug(net, status_code == HTTP_429_TOO_MANY_REQUESTS ? 1 : 0, "HTTP request failed: status-code {}", status_code);
-				this->callback.OnFailure();
+				this->callback.OnFailure(static_cast<int>(status_code));
 				this->finished = true;
 				return;
 			}

@@ -2558,6 +2558,29 @@ STR_WALKER_MEET_HANDSHAKE_THEIRS                                :{GREEN}Podat ru
 STR_WALKER_MEET_HANDSHAKE_TOOLTIP                               :Oba podáte ruku: vaše firmy budou sdílet koleje
 STR_WALKER_MEET_DUEL                                            :Souboj
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Souboj
+STR_WALKER_MEET_STAKE                                           :Souboj o HOUBA
+STR_WALKER_MEET_STAKE_THEIRS                                    :{GREEN}Souboj o {NUM} HOUBA
+STR_WALKER_MEET_STAKE_TOOLTIP                                   :Souboj o Houba coin: každý vsadí tolik HOUBA z peněženky, vítěz dostane 90 % z obou (10 % poplatek). Oba musí zvolit stejnou sázku, pak každý zaplatí svůj QR
+STR_WALKER_MEET_STAKE_SET                                       :HOUBA od každého
+STR_WALKER_MEET_STAKE_SET_TOOLTIP                               :Kolik HOUBA vsadí každý (nejméně 1, bez stropu)
+STR_WALKER_STAKE_CAPTION                                        :Sázka s {STRING}: {NUM} HOUBA od každého
+STR_WALKER_STAKE_ASKING                                         :Server zakládá souboj o {NUM} HOUBA…
+STR_WALKER_STAKE_PAY                                            :Naskenuj svůj QR v peněžence a zaplať {NUM} HOUBA. Souboj začne, až zaplatíte oba (do 5 minut).
+STR_WALKER_STAKE_WHY_PLAYER                                     :Sázka je zrušená.
+STR_WALKER_STAKE_WHY_NO_SERVER                                  :Tenhle server souboje o Houba coin nebere (jen náš dedikovaný server).
+STR_WALKER_STAKE_WHY_TOO_MUCH                                   :Sázka je vyšší, než trezor bere.
+STR_WALKER_STAKE_WHY_NOT_PAID                                   :Nezaplatili jste oba do 5 minut: sázka je zrušená.
+STR_WALKER_STAKE_WHY_LATE                                       :Zaplaceno pozdě: trezor by houby nedržel dost dlouho. Zrušeno.
+STR_WALKER_STAKE_WHY_VAULT                                      :Trezor souboj zrušil.
+STR_WALKER_STAKE_WHY_GONE                                       :Druhý hráč odešel ze hry: sázka je zrušená.
+STR_WALKER_STAKE_PAID                                           :Zaplaceno: ty {STRING}, soupeř {STRING}
+STR_WALKER_STAKE_YES                                            :{GREEN}ano
+STR_WALKER_STAKE_NO                                             :{RED}ne
+STR_WALKER_STAKE_WALLET                                         :V peněžence potřebuješ HOUBA na sázku a trochu SOL (asi 0,003, většina se vrátí).
+STR_WALKER_STAKE_TAKE_BACK                                      :Kdo už zaplatil, vezme si houby zpět na stejném odkazu: naskenuj stejný QR.
+STR_WALKER_STAKE_CANCEL                                         :Zrušit sázku
+STR_WALKER_STAKE_CANCEL_TOOLTIP                                 :Zrušit sázku oběma: nikdo nevyhraje, kdo zaplatil, vezme si houby zpět
+STR_WALKER_STAKE_LOCKED                                         :{WHITE}Houby zamčené ({NUM} HOUBA od každého): souboj začíná!
 STR_WALKER_MEET_DUEL_TOOLTIP                                    :Oba zvolíte souboj: můžete se mlátit, dokud jeden nepadne, jakoukoli zbraní, i pěstmi. Pravidla: nikdo třetí do souboje nezasáhne a vy nezasáhnete nikoho jiného; žádné léčení (jídlo, pivo, sestřička) ani cheaty. Kdo se odpojí nebo odejde z hospody, kde souboj začal, má 60 sekund na návrat, pak prohrál. Souboj trvá nejvýš 15 minut, potom vyhrává ten, kdo má víc zdraví, stejné zdraví je remíza
 STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP                          :Souboje zakázal admin serveru (v okně Admin serveru: Souboje)
 STR_WALKER_MEET_CANCEL                                          :Nic

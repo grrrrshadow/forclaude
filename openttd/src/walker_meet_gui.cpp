@@ -24,7 +24,13 @@
 #include "settings_type.h"
 #include "network/network_func.h"
 #include "network/network_walkers.h"
+#include "network/network.h"
 #include "widgets/walker_meet_widget.h"
+#include "houba_coin.h"
+#include "houba_duel.h"
+#include "querystring_gui.h"
+#include "core/string_consumer.hpp"
+#include "3rdparty/fmt/format.h"
 
 #include "table/strings.h"
 
@@ -44,6 +50,13 @@ static constexpr NWidgetPart _nested_walker_meet_widgets[] = {
 				NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_WM_GIVE), SetFill(1, 0), SetStringTip(STR_WALKER_MEET_GIVE, STR_WALKER_MEET_GIVE_TOOLTIP),
 				NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_WM_CANCEL), SetFill(1, 0), SetStringTip(STR_WALKER_MEET_CANCEL, STR_WALKER_MEET_CANCEL_TOOLTIP),
 			EndContainer(),
+			/* The duel for the Houba coin (houba_duel.h): only when the vault takes duels. */
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_WM_STAKE_ROW),
+				NWidget(NWID_HORIZONTAL), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0),
+					NWidget(WWT_EDITBOX, Colours::Brown, WID_WM_STAKE_SET), SetMinimalSize(90, 12), SetFill(0, 1), SetStringTip(STR_WALKER_MEET_STAKE_SET, STR_WALKER_MEET_STAKE_SET_TOOLTIP),
+					NWidget(WWT_TEXTBTN, Colours::Brown, WID_WM_STAKE), SetFill(1, 0), SetStringTip(STR_WALKER_MEET_STAKE, STR_WALKER_MEET_STAKE_TOOLTIP),
+				EndContainer(),
+			EndContainer(),
 		EndContainer(),
 	EndContainer(),
 };
@@ -51,11 +64,27 @@ static constexpr NWidgetPart _nested_walker_meet_widgets[] = {
 /** The offer of a meeting with one other player; its number is that player's client. */
 struct WalkerMeetWindow : Window {
 	bool gone = false; ///< the offer is over in the game: closed, nothing to tell
+	QueryString stake_text; ///< HOUBA each, as written
+	uint32_t theirs_shown = 0; ///< the other's stake last written into the box
 
-	WalkerMeetWindow(WindowDesc &desc, WindowNumber number) : Window(desc)
+	WalkerMeetWindow(WindowDesc &desc, WindowNumber number) : Window(desc), stake_text(8)
 	{
+		this->querystrings[WID_WM_STAKE_SET] = &this->stake_text;
+		this->stake_text.text.Assign("10");
 		this->InitNested(number);
+		/* Whether the vault takes duels now (GET /verze "souboje"): its answer redraws this. */
+		AskHoubaCoinVersion(HoubaCoinServer());
 		this->OnInvalidateData();
+	}
+
+	/** HOUBA each as written in the box, 0 none (not a number, 0, over the vault's most). */
+	uint32_t WrittenStake() const
+	{
+		uint32_t max = 0;
+		if (!HoubaDuelStakesOffered(max)) return 0;
+		const auto n = ParseInteger<uint64_t>(this->stake_text.text.GetText(), 10, true);
+		if (!n.has_value() || *n == 0 || *n > max) return 0;
+		return static_cast<uint32_t>(*n);
 	}
 
 	ClientID Other() const { return static_cast<ClientID>(this->window_number); }
@@ -63,13 +92,27 @@ struct WalkerMeetWindow : Window {
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
 		if (widget == WID_WM_CAPTION) return GetString(STR_WALKER_MEET_CAPTION, NetworkWalkerName(this->Other()));
+		if (widget == WID_WM_STAKE) {
+			const WalkerMeeting *m = FindWalkerMeeting(OwnClientID(), this->Other(), false);
+			if (m != nullptr) {
+				const bool a = OwnClientID() == m->a;
+				const uint8_t theirs = a ? m->choice_b : m->choice_a;
+				if (theirs == WALKER_MEET_DUEL_STAKE) return GetString(STR_WALKER_MEET_STAKE_THEIRS, a ? m->stake_b : m->stake_a);
+			}
+			return GetString(STR_WALKER_MEET_STAKE);
+		}
 		return this->Window::GetWidgetString(widget, stringid);
 	}
 
 	/** Tell the game this player's choice. */
-	void Choose(WalkerMeetChoice choice)
+	void Choose(WalkerMeetChoice choice, uint32_t stake = 0)
 	{
-		Command<Commands::WalkerMeet>::Post(STR_ERROR_WALKER_MEET_CANT, static_cast<uint32_t>(to_underlying(this->Other())), static_cast<uint8_t>(choice));
+		Command<Commands::WalkerMeet>::Post(STR_ERROR_WALKER_MEET_CANT, static_cast<uint32_t>(to_underlying(this->Other())), static_cast<uint8_t>(choice), stake);
+	}
+
+	void OnEditboxChanged(WidgetID widget) override
+	{
+		if (widget == WID_WM_STAKE_SET) this->SetWidgetDisabledState(WID_WM_STAKE, this->WrittenStake() == 0), this->SetWidgetDirty(WID_WM_STAKE);
 	}
 
 	void OnInvalidateData([[maybe_unused]] int data = 0, [[maybe_unused]] bool gui_scope = true) override
@@ -97,6 +140,24 @@ struct WalkerMeetWindow : Window {
 		 * "souboj je zatmavený, v okně admina nejde povolit".) */
 		this->SetWidgetDisabledState(WID_WM_DUEL, _settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN);
 		this->GetWidget<NWidgetCore>(WID_WM_DUEL)->SetToolTip(_settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN ? STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP : STR_WALKER_MEET_DUEL_TOOLTIP);
+		/* The duel for the Houba coin: shown only in a network game the vault takes duels in; the other's stake written
+		 * into the box once it chose (the same, it is agreed; another one, not). */
+		uint32_t max = 0;
+		const bool stakes = _networking && HoubaDuelStakesOffered(max) && _settings_game.economy.walker_combat != WALKER_COMBAT_FORBIDDEN;
+		NWidgetStacked *row = this->GetWidget<NWidgetStacked>(WID_WM_STAKE_ROW);
+		const int plane = stakes ? 0 : SZSP_NONE;
+		if (row->shown_plane != plane) {
+			row->SetDisplayedPlane(plane);
+			this->ReInit();
+		}
+		const uint32_t their_stake = me == m->a ? m->stake_b : m->stake_a;
+		if (theirs == WALKER_MEET_DUEL_STAKE && their_stake != this->theirs_shown) {
+			this->theirs_shown = their_stake;
+			this->stake_text.text.Assign(fmt::format("{}", their_stake));
+			this->SetWidgetDirty(WID_WM_STAKE_SET);
+		}
+		this->SetWidgetLoweredState(WID_WM_STAKE, mine == WALKER_MEET_DUEL_STAKE);
+		this->SetWidgetDisabledState(WID_WM_STAKE, this->WrittenStake() == 0);
 		this->SetDirty();
 	}
 
@@ -105,6 +166,7 @@ struct WalkerMeetWindow : Window {
 		switch (widget) {
 			case WID_WM_HANDSHAKE: if (!this->IsWidgetDisabled(widget)) this->Choose(WALKER_MEET_HANDSHAKE); break;
 			case WID_WM_DUEL: if (!this->IsWidgetDisabled(widget)) this->Choose(WALKER_MEET_DUEL); break;
+			case WID_WM_STAKE: if (!this->IsWidgetDisabled(widget)) this->Choose(WALKER_MEET_DUEL_STAKE, this->WrittenStake()); break;
 			case WID_WM_GIVE: this->Choose(WALKER_MEET_GIVE); break;
 			case WID_WM_CANCEL: this->Choose(WALKER_MEET_CANCEL); break;
 		}
@@ -146,6 +208,17 @@ std::string RigWalkerMeetClick(ClientID other, std::string_view what)
 	if (what == "prave") {
 		w->OnRightClick({}, WID_WM_TEXT);
 	} else {
+		if (what.starts_with("sazka")) {
+			/* 'sazka<n>': so many HOUBA written into the box, then its button. */
+			if (what.size() > 5) {
+				w->stake_text.text.Assign(what.substr(5));
+				w->OnEditboxChanged(WID_WM_STAKE_SET);
+			}
+			if (w->GetWidget<NWidgetStacked>(WID_WM_STAKE_ROW)->shown_plane != 0) return "sazka neni";
+			if (w->IsWidgetDisabled(WID_WM_STAKE)) return "sazka nejde";
+			w->OnClick({}, WID_WM_STAKE, 1);
+			return "klik";
+		}
 		const WidgetID id = what == "ruka" ? WID_WM_HANDSHAKE : what == "souboj" ? WID_WM_DUEL : WID_WM_CANCEL;
 		if (w->IsWidgetDisabled(id)) return "nejde";
 		w->OnClick({}, id, 1);

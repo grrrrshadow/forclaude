@@ -2218,7 +2218,7 @@ struct FirstPersonWindow : Window {
 				}
 			} else if (armed && d < FIRST_PERSON_BUMP_M && dz < 1.0) {
 				armed = false;
-				Command<Commands::WalkerMeet>::Post(static_cast<uint32_t>(to_underlying(rw.client_id)), static_cast<uint8_t>(WALKER_MEET_OPEN));
+				Command<Commands::WalkerMeet>::Post(static_cast<uint32_t>(to_underlying(rw.client_id)), static_cast<uint8_t>(WALKER_MEET_OPEN), 0u);
 			}
 		}
 	}

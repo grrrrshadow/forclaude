@@ -245,6 +245,8 @@ static const SaveLoad _walker_meeting_desc[] = {
 	SLE_VAR(WalkerMeeting, choice_a, VarTypes::U8),
 	SLE_VAR(WalkerMeeting, choice_b, VarTypes::U8),
 	SLE_VAR(WalkerMeeting, duel, VarTypes::BOOL),
+	SLE_CONDVAR(WalkerMeeting, stake_a, VarTypes::U32, SaveLoadVersion::WalkerDuelStake, SaveLoadVersion::MaxVersion),
+	SLE_CONDVAR(WalkerMeeting, stake_b, VarTypes::U32, SaveLoadVersion::WalkerDuelStake, SaveLoadVersion::MaxVersion),
 };
 
 /** The offers of walkers that met and the duels agreed (WalkerMeeting), for a client joining; a game saved before has none. */

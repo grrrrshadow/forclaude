@@ -203,6 +203,7 @@ struct HoubaCoinQuestion : HTTPCallback {
 		this->answered = this->asked;
 		this->answer.clear();
 		InvalidateWindowClassesData(WindowClass::HoubaCoin, 1);
+		InvalidateWindowClassesData(WindowClass::WalkerMeet);
 	}
 
 	void OnReceiveData(std::unique_ptr<char[]> data, size_t length) override
@@ -216,6 +217,7 @@ struct HoubaCoinQuestion : HTTPCallback {
 		this->answer = std::move(this->reply);
 		this->reply.clear();
 		InvalidateWindowClassesData(WindowClass::HoubaCoin, 1);
+		InvalidateWindowClassesData(WindowClass::WalkerMeet);
 	}
 
 	bool IsCancelled() const override
@@ -279,6 +281,13 @@ void AskHoubaCoinVersion(std::string_view server)
 }
 
 /** What the server said of this version of the game, the last time it was asked. */
+/** The server's whole answer of GET /verze, empty none yet (the duels for the Houba coin read it, houba_duel.h). */
+std::string HoubaCoinVersionReply()
+{
+	if (_houba_coin_version_question.answered != HoubaCoinVersionUri(_houba_coin_version_server)) return {};
+	return _houba_coin_version_question.answer;
+}
+
 HoubaCoinVersion HoubaCoinVersionAnswer()
 {
 	if (_houba_coin_version_question.answered != HoubaCoinVersionUri(_houba_coin_version_server)) return HoubaCoinVersion::Asking;

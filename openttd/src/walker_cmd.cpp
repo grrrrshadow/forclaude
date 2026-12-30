@@ -12,6 +12,7 @@
 #include "stdafx.h"
 #include "walker_cmd.h"
 #include "walker_duel.h"
+#include "houba_duel.h"
 #include "command_func.h"
 #include "company_base.h"
 #include "company_func.h"
@@ -584,9 +585,10 @@ CommandCost CmdGiveWalkerItem(DoCommandFlags flags, uint32_t other, WalkerItem i
  * @param flags operation to perform
  * @param other the other player's client
  * @param choice WalkerMeetChoice
+ * @param stake with WALKER_MEET_DUEL_STAKE: HOUBA each (houba_duel.h), else 0
  * @return nothing, or an error: no such walkers, no offer open, the choice not possible now
  */
-CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
+CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice, uint32_t stake)
 {
 	const ClientID me = CurrentCommandClient(), them = static_cast<ClientID>(other);
 	PlayerWalker *w = CommandWalker(), *t = WalkerOfClient(them);
@@ -611,6 +613,11 @@ CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
 		case WALKER_MEET_DUEL:
 			if (it == _walker_meetings.end() || _settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN) return CMD_ERROR;
 			break;
+		case WALKER_MEET_DUEL_STAKE:
+			/* Only in a network game (the vault is our dedicated server's: it calls a stake off it cannot make). */
+			if (it == _walker_meetings.end() || !_networking || _settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN || stake == 0 || stake > HOUBA_DUEL_STAKE_MAX) return CMD_ERROR;
+			if (WalkersInDuel(a, b)) return CMD_ERROR;
+			break;
 	}
 	if (!flags.Test(DoCommandFlag::Execute)) return CommandCost();
 
@@ -632,9 +639,14 @@ CommandCost CmdWalkerMeet(DoCommandFlags flags, uint32_t other, uint8_t choice)
 		}
 		default: {
 			(me == a ? it->choice_a : it->choice_b) = choice;
+			(me == a ? it->stake_a : it->stake_b) = choice == WALKER_MEET_DUEL_STAKE ? stake : 0;
 			if (it->choice_a != it->choice_b) break;
+			/* For the Houba coin only the same stake: another one is not agreed (the other sees it, chooses again). */
+			if (choice == WALKER_MEET_DUEL_STAKE && it->stake_a != it->stake_b) break;
 			_walker_meetings.erase(it);
-			if (choice == WALKER_MEET_DUEL) {
+			if (choice == WALKER_MEET_DUEL_STAKE) {
+				WalkerStakeAgreed(a, b, stake);
+			} else if (choice == WALKER_MEET_DUEL) {
 				if (!WalkersInDuel(a, b)) {
 					_walker_meetings.push_back({a, b, WALKER_MEET_DUEL, WALKER_MEET_DUEL, true});
 					WalkerDuelBegun(a, b);

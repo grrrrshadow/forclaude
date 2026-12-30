@@ -375,6 +375,12 @@ enum class WindowClass : uint16_t {
 	WalkerRobotView,
 
 	/**
+	 * The window of paying a stake of a duel for the Houba coin; %Window numbers:
+	 *   - #ClientID of the other player = #WalkerStakeWidgets
+	 */
+	WalkerStake,
+
+	/**
 	 * Two walkers met: shake hands, fight, or nothing (walker_meet_gui.cpp); %Window numbers:
 	 *   - the other player's client
 	 */
