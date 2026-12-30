@@ -1965,27 +1965,57 @@ static void NetworkHandleCommandQueue(NetworkClientSocket *cs)
  * This is called every tick if this is a _network_server
  * @param send_frame Whether to send the frame to the clients.
  */
-/** A duel as the server keeps it (outside the state of the game): since when, where it began, who is away since when. */
+/** A duel as the server keeps it (outside the state of the game): since when, where it began, whose connection is cut since when. */
 struct ServerDuelWatch {
 	uint64_t start_ms = 0;
+	uint64_t stopped_ms = 0;        ///< its time stopped so long, while a connection was cut (not counted to WALKER_DUEL_LONGEST_MS)
+	uint64_t last_ms = 0;           ///< when it was watched last
 	uint32_t cell = UINT32_MAX;     ///< the pub's cell both were in as it began (its ring), UINT32_MAX in the world
-	uint64_t away_ms[2] = {0, 0};   ///< since when a / b is away (0 here)
+	uint64_t cut_ms[2] = {0, 0};    ///< since when the connection of a / b is cut, till it is back (in the pub of the duel); 0 here
+	int cuts[2] = {0, 0};           ///< how many times the connection of a / b was cut in this duel
 	bool ended = false;             ///< CmdEndWalkerDuel() sent
 };
 static std::map<std::pair<ClientID, ClientID>, ServerDuelWatch> _server_duels;
 
-/** Whether a player of a duel is here: in the game, and in the pub it began in if it began in one. */
-static bool DuelPlayerHere(ClientID client, uint32_t cell)
+/**
+ * A player of a duel back with a new client (WalkerDuelClientBack()): its watch kept, of the new client -- the cut
+ * counted, the time it is gone still running till it is back where the duel is.
+ */
+void NetworkServerDuelClientBack(ClientID old, ClientID now)
 {
-	if (client != ClientID::Server && NetworkClientInfo::GetByClientID(client) == nullptr) return false;
+	for (auto it = _server_duels.begin(); it != _server_duels.end();) {
+		auto [a, b] = it->first;
+		if (a != old && b != old) {
+			++it;
+			continue;
+		}
+		if (a == old) a = now;
+		if (b == old) b = now;
+		auto node = _server_duels.extract(it++);
+		node.key() = {a, b};
+		_server_duels.insert(std::move(node));
+	}
+}
+
+/** Whether a player of a duel is connected (in the game). */
+static bool DuelPlayerConnected(ClientID client)
+{
+	return client == ClientID::Server || NetworkClientInfo::GetByClientID(client) != nullptr;
+}
+
+/** Whether a connected player of a duel is where the duel is: anywhere for one begun out in the world, else in its pub. */
+static bool DuelPlayerInRing(ClientID client, uint32_t cell)
+{
 	if (cell == UINT32_MAX) return true;
 	const auto seen = _server_seen_walkers.find(client);
 	return seen != _server_seen_walkers.end() && seen->second.cell == cell;
 }
 
 /**
- * The rules of the duels the server keeps (the player, 29. 12.; WALKER_DUEL_AWAY_MS, WALKER_DUEL_LONGEST_MS): once a
- * second, every duel of _walker_meetings; one away too long loses, at the time up the one of more health wins. Ended
+ * The rules of the duels the server keeps (WALKER_DUEL_AWAY_MS, WALKER_DUEL_MOST_CUTS, WALKER_DUEL_LONGEST_MS): once a
+ * second, every duel of _walker_meetings. Begun in a pub (the ring), who goes out of it loses at once; begun out in the
+ * world, it goes on anywhere. Whose connection is cut has 60 s to be back (in the pub of the duel, if one), the duel's
+ * time stopped meanwhile; past them, or cut the fifth time, it loses. At the time up the one of more health wins. Ended
  * by its command (CmdEndWalkerDuel()), the same on every computer.
  */
 static void NetworkServerWatchDuels()
@@ -2001,33 +2031,51 @@ static void NetworkServerWatchDuels()
 		ServerDuelWatch &dw = it->second;
 		if (fresh) {
 			dw.start_ms = now;
+			dw.last_ms = now;
 			const auto sa = _server_seen_walkers.find(m.a), sb = _server_seen_walkers.find(m.b);
 			if (sa != _server_seen_walkers.end() && sb != _server_seen_walkers.end() && sa->second.cell == sb->second.cell && IsWalkerIndustryCell(sa->second.cell)) dw.cell = sa->second.cell;
 			Debug(net, 1, "Duel of clients #{} and #{} begun{}", m.a, m.b, dw.cell != UINT32_MAX ? " in a pub (the ring)" : "");
 		}
 		if (dw.ended) continue;
+		/* Its time stopped while a connection is cut (since the last watch). */
+		if (dw.cut_ms[0] != 0 || dw.cut_ms[1] != 0) dw.stopped_ms += now - dw.last_ms;
+		dw.last_ms = now;
 		const ClientID who[2] = {m.a, m.b};
 		std::optional<uint8_t> end;
 		bool too_long[2] = {false, false};
+		bool left[2] = {false, false};
+		bool cut_out[2] = {false, false};
 		for (int i = 0; i < 2; i++) {
-			if (DuelPlayerHere(who[i], dw.cell)) {
-				dw.away_ms[i] = 0;
-			} else if (dw.away_ms[i] == 0) {
-				dw.away_ms[i] = now;
-			} else if (now - dw.away_ms[i] >= WALKER_DUEL_AWAY_MS) {
-				too_long[i] = true;
+			if (!DuelPlayerConnected(who[i])) {
+				/* The connection cut: counted once, its 60 s from now. */
+				if (dw.cut_ms[i] == 0) {
+					dw.cut_ms[i] = now;
+					dw.cuts[i]++;
+					Debug(net, 1, "Duel of clients #{} and #{}: the connection of #{} cut ({}.)", m.a, m.b, who[i], dw.cuts[i]);
+					if (dw.cuts[i] >= WALKER_DUEL_MOST_CUTS) cut_out[i] = true;
+				}
+			} else if (dw.cut_ms[i] != 0) {
+				/* Connected again: back once it is where the duel is (its walker heard of in the pub). */
+				if (DuelPlayerInRing(who[i], dw.cell)) dw.cut_ms[i] = 0;
+			} else if (!DuelPlayerInRing(who[i], dw.cell)) {
+				/* Went out of the pub (E, or the view closed): it knows what it does. */
+				left[i] = true;
 			}
+			if (dw.cut_ms[i] != 0 && now - dw.cut_ms[i] >= WALKER_DUEL_AWAY_MS) too_long[i] = true;
 		}
-		/* One away too long loses (left, cut off: no running from a lost duel, the player 29. 12.); both away -- both
-		 * gone, the same moment -- nobody wins. */
-		if (too_long[0] && too_long[1]) {
+		if (cut_out[0] || cut_out[1]) {
+			end = cut_out[0] && cut_out[1] ? WALKER_DUEL_END_BOTH_AWAY : cut_out[0] ? WALKER_DUEL_END_A_CUTS : WALKER_DUEL_END_B_CUTS;
+		} else if (left[0] || left[1]) {
+			end = left[0] && left[1] ? WALKER_DUEL_END_BOTH_AWAY : left[0] ? WALKER_DUEL_END_A_LEFT : WALKER_DUEL_END_B_LEFT;
+		} else if (too_long[0] && too_long[1]) {
+			/* Both cut too long -- both gone, the same moment -- nobody wins. */
 			end = WALKER_DUEL_END_BOTH_AWAY;
 		} else if (too_long[0] || too_long[1]) {
-			/* The other away too, not yet so long: wait the moment it would be, a draw if it comes. */
+			/* The other cut too, not yet so long: wait the moment it would be, a draw if it comes. */
 			const int i = too_long[0] ? 0 : 1;
-			if (dw.away_ms[1 - i] == 0) end = i == 0 ? WALKER_DUEL_END_A_AWAY : WALKER_DUEL_END_B_AWAY;
+			if (dw.cut_ms[1 - i] == 0) end = i == 0 ? WALKER_DUEL_END_A_AWAY : WALKER_DUEL_END_B_AWAY;
 		}
-		if (!end.has_value() && now - dw.start_ms >= WALKER_DUEL_LONGEST_MS) end = WALKER_DUEL_END_TIME;
+		if (!end.has_value() && now - dw.start_ms - dw.stopped_ms >= WALKER_DUEL_LONGEST_MS) end = WALKER_DUEL_END_TIME;
 		if (end.has_value()) {
 			dw.ended = true;
 			Command<Commands::EndWalkerDuel>::Post(static_cast<uint32_t>(to_underlying(m.a)), static_cast<uint32_t>(to_underlying(m.b)), *end);

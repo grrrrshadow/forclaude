@@ -101,6 +101,8 @@ std::string RigWalkerStake(ClientID other);
 bool RigWalkerStakeCancel(ClientID other);
 bool RigWalkerStakePay(ClientID other);
 
+std::string RigFirstPersonCell(std::string_view what, double a, double b, double c);
+
 namespace {
 
 /**
@@ -251,6 +253,21 @@ bool ConMpTest(std::span<std::string_view> argv)
 		if (!x.has_value() || !y.has_value() || *x >= Map::SizeX() || *y >= Map::SizeY()) return false;
 		ShowFirstPersonWindowAt(TileXY(static_cast<uint>(*x), static_cast<uint>(*y)), std::nullopt);
 		Say("mptest: chodec na {},{}", *x, *y);
+		return true;
+	}
+	if (what == "bunka") {
+		/* "mptest bunka": before the door of the first pub's cell; "mptest bunka e": E (in, or out at its door out);
+		 * "mptest bunka <x m> <y m> <degrees>": in the cell there (as 'test3d chodec bunka', forbidden in a network game). */
+		auto real = [&](size_t i) { return i < argv.size() ? std::strtod(std::string(argv[i]).c_str(), nullptr) : 0.0; };
+		const std::string_view w = argv.size() > 2 ? std::string_view(argv[2]) : std::string_view("dvere");
+		const bool place = argv.size() > 4;
+		Say("mptest: bunka {}", RigFirstPersonCell(place ? "misto" : w, place ? real(2) : 0.0, place ? real(3) : 0.0, place ? real(4) : 0.0));
+		return true;
+	}
+	if (what == "zavri") {
+		/* "mptest zavri": the view from the first person closed (as Esc). */
+		CloseWindowById(WindowClass::FirstPerson, 0);
+		Say("mptest: chodec zavren");
 		return true;
 	}
 	if (what == "pohled") {

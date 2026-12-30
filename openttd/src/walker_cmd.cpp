@@ -383,6 +383,23 @@ void ClaimLocalWalker()
 	Command<Commands::ClaimWalker>::Post(name);
 }
 
+void HoubaDuelClientBack(ClientID old, ClientID now);
+void NetworkServerDuelClientBack(ClientID old, ClientID now);
+
+/**
+ * A player of a duel back after its connection was cut (CmdClaimWalker(): a new client, the walker of its name): the
+ * duel and the stake are of its new client, where it was (the side of the vault kept), on every computer alike.
+ */
+void WalkerDuelClientBack(ClientID old, ClientID now)
+{
+	for (WalkerMeeting &m : _walker_meetings) {
+		if (m.a == old) m.a = now;
+		if (m.b == old) m.b = now;
+	}
+	HoubaDuelClientBack(old, now);
+	if (_network_server) NetworkServerDuelClientBack(old, now);
+}
+
 /** A game loaded anew: nobody plays the walkers yet, its players take theirs again by their names (not as a client joining it). */
 void ForgetWalkerClients()
 {
@@ -422,6 +439,8 @@ CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name)
 			}
 			it = std::prev(_player_walkers.end());
 		}
+		/* Back after its connection was cut (a new client of the same name): its duel and its stake are its again. */
+		if (it->client != ClientID::Invalid && it->client != client) WalkerDuelClientBack(it->client, client);
 		it->client = client;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
@@ -1435,12 +1454,16 @@ CommandCost CmdEndWalkerDuel(DoCommandFlags flags, uint32_t a, uint32_t b, uint8
 		const PlayerWalker *wa = WalkerOfClient(ca), *wb = WalkerOfClient(cb);
 		const uint ha = wa != nullptr ? wa->walker_health : 0, hb = wb != nullptr ? wb->walker_health : 0;
 		ClientID winner = ClientID::Invalid;
-		if (result == WALKER_DUEL_END_A_AWAY) winner = cb;
-		if (result == WALKER_DUEL_END_B_AWAY) winner = ca;
+		if (result == WALKER_DUEL_END_A_AWAY || result == WALKER_DUEL_END_A_LEFT || result == WALKER_DUEL_END_A_CUTS) winner = cb;
+		if (result == WALKER_DUEL_END_B_AWAY || result == WALKER_DUEL_END_B_LEFT || result == WALKER_DUEL_END_B_CUTS) winner = ca;
 		if (result == WALKER_DUEL_END_TIME && ha != hb) winner = ha > hb ? ca : cb;
 		/* WALKER_DUEL_END_BOTH_AWAY: nobody. */
 		/* The referee's window to both (walker_duel_gui.cpp). */
-		WalkerDuelOver(ca, cb, winner, result == WALKER_DUEL_END_TIME ? STR_WALKER_DUEL_END_TIME : STR_WALKER_DUEL_END_AWAY);
+		StringID why = STR_WALKER_DUEL_END_AWAY;
+		if (result == WALKER_DUEL_END_TIME) why = STR_WALKER_DUEL_END_TIME;
+		if (result == WALKER_DUEL_END_A_LEFT || result == WALKER_DUEL_END_B_LEFT) why = STR_WALKER_DUEL_END_LEFT;
+		if (result == WALKER_DUEL_END_A_CUTS || result == WALKER_DUEL_END_B_CUTS) why = STR_WALKER_DUEL_END_CUTS;
+		WalkerDuelOver(ca, cb, winner, why);
 		Debug(misc, 1, "Duel of clients #{} and #{} ended ({}): winner #{}", a, b, result, to_underlying(winner));
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);

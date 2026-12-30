@@ -54,7 +54,12 @@ static constexpr uint64_t NETWORK_HIT_MS = 150;
 
 /* The rules of a duel (the player, 29. 12.: the pub is the ring, "vypni cheaty po dobu souboje"): kept by the server
  * outside the state of the game (NetworkServerWatchDuels()), ended by it with CmdEndWalkerDuel(). */
-static constexpr uint64_t WALKER_DUEL_AWAY_MS = 60 * 1000;      ///< away so long (gone from the game, or out of the pub it began in) the other wins
+/* 30. 12. (the player: "kdo odejde ven prohrál. souboj který začne venku pokračuje kdekoli. 60 sekund na návrat zruš, ví
+ * co dělá když zmačkne E a odejde, přerušení spojení je něco jiného, má 60 sekund na návrat, souboj je pausnutý čas
+ * souboje dokud se nevrátí. 5 přerušení spojení u toho hráče ... prohrál"): out of the pub it began in, lost at once;
+ * the connection cut, 60 s to be back (in the pub of the duel), the duel's time stopped meanwhile; the fifth cut lost. */
+static constexpr uint64_t WALKER_DUEL_AWAY_MS = 60 * 1000;      ///< the connection cut so long (not back in the game, or not back in the pub it began in) the other wins
+static constexpr int WALKER_DUEL_MOST_CUTS = 5;                 ///< the connection cut so many times in one duel: lost
 static constexpr uint64_t WALKER_DUEL_LONGEST_MS = 15 * 60 * 1000; ///< a duel so long at most: then the one of more health wins, the same a draw
 
 /** How a duel ended (CmdEndWalkerDuel()). */
@@ -63,6 +68,10 @@ enum WalkerDuelEnd : uint8_t {
 	WALKER_DUEL_END_B_AWAY = 1, ///< b was away too long: a wins
 	WALKER_DUEL_END_TIME = 2,   ///< the time up: the one of more health wins, the same health a draw
 	WALKER_DUEL_END_BOTH_AWAY = 3, ///< both away too long: nobody wins (a stake of the Houba coin back to both)
+	WALKER_DUEL_END_A_LEFT = 4, ///< a left the pub the duel began in (went out): b wins
+	WALKER_DUEL_END_B_LEFT = 5, ///< b left it: a wins
+	WALKER_DUEL_END_A_CUTS = 6, ///< a's connection cut the WALKER_DUEL_MOST_CUTS-th time: b wins
+	WALKER_DUEL_END_B_CUTS = 7, ///< b's: a wins
 	WALKER_DUEL_END_COUNT,
 };
 

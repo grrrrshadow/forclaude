@@ -41,14 +41,24 @@
 
 std::vector<WalkerStake> _walker_stakes;
 
-/** The stake of two players, nullptr none; either order. */
+/**
+ * The stake of two players, nullptr none; either order. Its a is the vault's side 0: the lower client as it was agreed,
+ * not always after a player came back with a new client (WalkerDuelClientBack()).
+ */
 const WalkerStake *FindWalkerStake(ClientID x, ClientID y)
 {
-	const ClientID a = std::min(x, y), b = std::max(x, y);
 	for (const WalkerStake &s : _walker_stakes) {
-		if (s.a == a && s.b == b) return &s;
+		if ((s.a == x && s.b == y) || (s.a == y && s.b == x)) return &s;
 	}
 	return nullptr;
+}
+
+/** This computer's side of the vault in the stake with another (0 or 1). */
+static int OwnStakeSide(ClientID other)
+{
+	const WalkerStake *s = FindWalkerStake(OwnClientID(), other);
+	if (s != nullptr) return s->b == OwnClientID() ? 1 : 0;
+	return OwnClientID() < other ? 0 : 1;
 }
 
 static WalkerStake *FindWalkerStakeEdit(ClientID a, ClientID b)
@@ -95,7 +105,7 @@ void WalkerStakeAgreed(ClientID a, ClientID b, uint32_t n)
 CommandCost CmdWalkerStake(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_t n, const std::string &id, uint8_t state, uint8_t paid, uint8_t why, uint16_t fee, uint64_t win)
 {
 	const ClientID ca = static_cast<ClientID>(a), cb = static_cast<ClientID>(b);
-	if (ca >= cb || n == 0 || n > HOUBA_DUEL_STAKE_MAX || state >= WALKER_STAKE_END || why >= WALKER_STAKE_WHY_END || paid > 3 || (fee != UINT16_MAX && fee > 10000) || win > 2ULL * n) return CMD_ERROR;
+	if (ca == cb || n == 0 || n > HOUBA_DUEL_STAKE_MAX || state >= WALKER_STAKE_END || why >= WALKER_STAKE_WHY_END || paid > 3 || (fee != UINT16_MAX && fee > 10000) || win > 2ULL * n) return CMD_ERROR;
 	if (!id.empty() && !IsHoubaCoinId(id)) return CMD_ERROR;
 	if (!flags.Test(DoCommandFlag::Execute)) return CommandCost();
 
@@ -106,7 +116,7 @@ CommandCost CmdWalkerStake(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_
 	*s = WalkerStake{ca, cb, n, id, state, paid, why, fee, win};
 	if (state == WALKER_STAKE_LOCKED) {
 		/* The duel begins: both paid, the vault holds the stakes. */
-		std::erase_if(_walker_stakes, [&](const WalkerStake &x) { return x.a == ca && x.b == cb; });
+		std::erase_if(_walker_stakes, [&](const WalkerStake &x) { return (x.a == ca && x.b == cb) || (x.a == cb && x.b == ca); });
 		if (!WalkersInDuel(ca, cb)) {
 			_walker_meetings.push_back({ca, cb, WALKER_MEET_DUEL, WALKER_MEET_DUEL, true, n, n});
 			WalkerDuelBegun(ca, cb);
@@ -132,7 +142,7 @@ CommandCost CmdWalkerStake(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_
 CommandCost CmdWalkerStakeCancel(DoCommandFlags flags, uint32_t other)
 {
 	const ClientID me = CurrentCommandClient(), them = static_cast<ClientID>(other);
-	WalkerStake *s = FindWalkerStakeEdit(std::min(me, them), std::max(me, them));
+	WalkerStake *s = FindWalkerStakeEdit(me, them);
 	if (me == them || s == nullptr) return CMD_ERROR;
 	if (s->state == WALKER_STAKE_CANCELLED) return CommandCost();
 	if (s->state != WALKER_STAKE_ASKING && s->state != WALKER_STAKE_PAYING) return CMD_ERROR;
@@ -337,11 +347,37 @@ static void ReportStake(ServerStake &st, int winner, uint64_t now)
 void HoubaDuelServerOver(ClientID a, ClientID b, ClientID winner)
 {
 	if (!_network_server) return;
-	auto it = _server_stakes.find({std::min(a, b), std::max(a, b)});
+	auto it = _server_stakes.find({a, b});
+	if (it == _server_stakes.end()) it = _server_stakes.find({b, a});
 	if (it == _server_stakes.end() || it->second.phase != ServerStake::Dueling) return;
-	const ClientID lo = std::min(a, b);
-	ReportStake(it->second, winner == ClientID::Invalid ? 2 : winner == lo ? 0 : 1, StakeNowMs());
+	/* The key's first is the vault's side 0 (kept so when a player came back with a new client). */
+	ReportStake(it->second, winner == ClientID::Invalid ? 2 : winner == it->first.first ? 0 : 1, StakeNowMs());
 	Debug(net, 1, "Duel for the Houba coin {} over: winner {}", it->second.id, it->second.winner);
+}
+
+/**
+ * A player back with a new client (WalkerDuelClientBack()): its stake its again, on its side of the vault; on the
+ * server the vault's duel too.
+ */
+void HoubaDuelClientBack(ClientID old, ClientID now)
+{
+	for (WalkerStake &s : _walker_stakes) {
+		if (s.a == old) s.a = now;
+		if (s.b == old) s.b = now;
+	}
+	for (auto it = _server_stakes.begin(); it != _server_stakes.end();) {
+		auto [a, b] = it->first;
+		if (a != old && b != old) {
+			++it;
+			continue;
+		}
+		if (a == old) a = now;
+		if (b == old) b = now;
+		auto node = _server_stakes.extract(it++);
+		node.key() = {a, b};
+		_server_stakes.insert(std::move(node));
+	}
+	InvalidateWindowClassesData(WindowClass::WalkerStake);
 }
 
 /** Whether a client is still in the game. */
@@ -532,7 +568,7 @@ struct WalkerStakeWindow : Window {
 	}
 
 	ClientID Other() const { return static_cast<ClientID>(this->window_number); }
-	int Side() const { return OwnClientID() < this->Other() ? 0 : 1; }
+	int Side() const { return OwnStakeSide(this->Other()); }
 
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
@@ -674,6 +710,6 @@ bool RigWalkerStakePay(ClientID other)
 	static Ignore ignore;
 	const WalkerStake *s = FindWalkerStake(OwnClientID(), other);
 	if (s == nullptr || s->id.empty()) return false;
-	NetworkHTTPSocketHandler::Connect(HoubaDuelPayLink(s->id, OwnClientID() < other ? 0 : 1), &ignore);
+	NetworkHTTPSocketHandler::Connect(HoubaDuelPayLink(s->id, OwnStakeSide(other)), &ignore);
 	return true;
 }

@@ -2541,7 +2541,9 @@ STR_WALKER_DUEL_LOG_STAKE_BACK                                  :Sázka: {NUM} H
 STR_WALKER_DUEL_LOG_HIT                                         :{STRING}  {STRING} udeřil {STRING}: {STRING} -{NUM} zdraví (zbývá {NUM})
 STR_WALKER_DUEL_LOG_NO_HITS                                     :Žádný zásah
 STR_WALKER_DUEL_END_TIME                                        :Čas souboje vypršel (15 minut): vyhrává víc zdraví
-STR_WALKER_DUEL_END_AWAY                                        :Příliš dlouho pryč (60 sekund mimo hru nebo mimo hospodu)
+STR_WALKER_DUEL_END_AWAY                                        :Spojení přerušené déle než 60 sekund
+STR_WALKER_DUEL_END_LEFT                                        :Odešel z hospody, kde souboj začal
+STR_WALKER_DUEL_END_CUTS                                        :Spojení přerušené popáté
 STR_WALKER_MEET_SHARING_ON                                      :Sdílení kolejí zapnuto
 STR_PLAYER_FIGURE_COLLEGE_GIRL                                  :College Girl
 STR_PLAYER_FIGURE_WANDERER                                      :Poutník
@@ -2584,7 +2586,7 @@ STR_WALKER_STAKE_TAKE_BACK                                      :Kdo už zaplati
 STR_WALKER_STAKE_CANCEL                                         :Zrušit sázku
 STR_WALKER_STAKE_CANCEL_TOOLTIP                                 :Zrušit sázku oběma: nikdo nevyhraje, kdo zaplatil, vezme si houby zpět
 STR_WALKER_STAKE_LOCKED                                         :{WHITE}Houby zamčené ({NUM} HOUBA od každého): souboj začíná!
-STR_WALKER_MEET_DUEL_TOOLTIP                                    :Oba zvolíte souboj: můžete se mlátit, dokud jeden nepadne, jakoukoli zbraní, i pěstmi. Pravidla: nikdo třetí do souboje nezasáhne a vy nezasáhnete nikoho jiného; žádné léčení (jídlo, pivo, sestřička) ani cheaty. Kdo se odpojí nebo odejde z hospody, kde souboj začal, má 60 sekund na návrat, pak prohrál. Souboj trvá nejvýš 15 minut, potom vyhrává ten, kdo má víc zdraví, stejné zdraví je remíza
+STR_WALKER_MEET_DUEL_TOOLTIP                                    :Oba zvolíte souboj: můžete se mlátit, dokud jeden nepadne, jakoukoli zbraní, i pěstmi. Pravidla: nikdo třetí do souboje nezasáhne a vy nezasáhnete nikoho jiného; žádné léčení (jídlo, pivo, sestřička) ani cheaty. Interiér hospody a ring jsou lépe synchronizované pro souboje, kdo odejde ven, prohrál. Souboj, který začne venku, pokračuje kdekoli. Přerušení spojení: kdo vypadne ze hry, má 60 sekund na návrat (do hospody, pokud souboj začal v ní), čas souboje mezitím stojí; po 60 sekundách nebo při 5. přerušení spojení prohrál. Souboj trvá nejvýš 15 minut, potom vyhrává ten, kdo má víc zdraví, stejné zdraví je remíza
 STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP                          :Souboje zakázal admin serveru (v okně Admin serveru: Souboje)
 STR_WALKER_MEET_CANCEL                                          :Nic
 STR_WALKER_MEET_CANCEL_TOOLTIP                                  :Zavře nabídku i druhému hráči
