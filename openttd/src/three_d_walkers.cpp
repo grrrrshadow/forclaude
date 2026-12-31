@@ -1598,7 +1598,7 @@ static HavelState HavelOf(const ThreeDBreweryWalker &h, uint32_t b, uint64_t now
 	/* After so many places of the yard; first thing when he smokes at a place of the yard after it, so both fit the round. */
 	const uint32_t car_after = h.spot_smoke_max_s > 0 ? 0 : HavelHash(b, round, 4) % 3;
 	/* His round as it goes: walks (a way) and the smoking (no way), each so long. */
-	struct Leg { ThreeDBreweryWalker::Way way; double s; std::array<float, 2> at{}; float facing = 0; };
+	struct Leg { ThreeDBreweryWalker::Way way; double s; std::array<float, 2> at{}; float facing = 0; bool hidden = false; };
 	std::vector<Leg> legs;
 	double sum = 0;
 	const ThreeDBreweryWalker::Way *at = &from;
@@ -1606,7 +1606,9 @@ static HavelState HavelOf(const ThreeDBreweryWalker &h, uint32_t b, uint64_t now
 		return sum + more + HavelLength(HavelWay(next, to)) / h.speed + h.inside_min_s <= round_s;
 	};
 	bool smoked = !by_car;
-	bool smoke_spot = false; // the next place of the yard after the car: he smokes there too
+	/* The next place of the yard after the car: he smokes there too; in a round without the car at the first place of the
+	 * yard (the player, 31. 12., after a round or two of him only walking: "havel nekouřil"). */
+	bool smoke_spot = !by_car && h.spot_smoke_max_s > 0 && h.yard_spots > 0;
 	size_t last = SIZE_MAX;
 	for (uint32_t k = 0; k < 24; k++) {
 		if (!smoked && k >= car_after) {
@@ -1630,25 +1632,30 @@ static HavelState HavelOf(const ThreeDBreweryWalker &h, uint32_t b, uint64_t now
 		double walk = 0;
 		/* After the car a place of the yard's own (out in the open, not a door's front), where he smokes again. */
 		const double smoking = smoke_spot ? h.spot_smoke_min_s + HavelHash(b, round, 5) % (h.spot_smoke_max_s - h.spot_smoke_min_s + 1) : 0;
+		/* At a door's front he goes in a while (the player, 31. 12.: "havel vlez do budovy skladu a hned vylez, to je zase
+		 * moc rychle, jako pět tři vteřiny se tam muže schovat aby jako vešel vyšel"). */
+		const double in_door = 3 + HavelHash(b, round, 20 + k) % 3;
 		const size_t among = smoke_spot ? h.yard_spots : h.spots.size();
 		for (size_t q = 0; q < among && pick == SIZE_MAX; q++) {
 			const size_t c = (first + q) % among;
 			if (c == last) continue;
 			there = HavelWay(*at, h.spots[c]);
 			walk = HavelLength(there) / h.speed;
-			if (fits(walk + smoking, h.spots[c])) pick = c;
+			if (fits(walk + smoking + (c >= h.yard_spots ? in_door : 0), h.spots[c])) pick = c;
 		}
 		if (pick == SIZE_MAX) {
 			if (!smoke_spot) break;
 			smoke_spot = false; // no time for it: on with work
 			continue;
 		}
-		sum += walk + smoking;
+		const bool door_front = pick >= h.yard_spots;
+		sum += walk + smoking + (door_front ? in_door : 0);
 		float facing = 0;
 		double ex = 0, ey = 0;
 		HavelAlong(there, HavelLength(there), ex, ey, facing);
 		legs.push_back({std::move(there), walk});
 		if (smoke_spot) legs.push_back({{}, smoking, h.spots[pick].front(), facing});
+		if (door_front) legs.push_back({{}, in_door, h.spots[pick].front(), facing, true});
 		smoke_spot = false;
 		at = &h.spots[pick];
 		last = pick;
@@ -1658,6 +1665,7 @@ static HavelState HavelOf(const ThreeDBreweryWalker &h, uint32_t b, uint64_t now
 	double left = in;
 	for (const Leg &l : legs) {
 		if (left < l.s) {
+			if (l.hidden) return st; // in at a door a while
 			if (l.way.empty()) {
 				st.x = l.at[0];
 				st.y = l.at[1];
@@ -1684,9 +1692,12 @@ static bool HavelCarStands(const ThreeDBreweryWalker &h)
 	});
 }
 
+/** The rig's moment of Havel's motions (ms) once its time is fixed: a frame of his smoking to be seen ('havel <s> ms<n>'). */
+static uint64_t _havel_frame_ms = 0;
+
 static uint64_t HavelNow()
 {
-	if (_havel_fixed) return 0;
+	if (_havel_fixed) return _havel_frame_ms;
 	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
@@ -1804,6 +1815,10 @@ static void AddBreweryHavelToViewport(ZoomLevel zoom, float scale)
  */
 std::string RigBreweryHavel(int seconds, int want)
 {
+	if (want >= 1000) {
+		_havel_frame_ms = static_cast<uint64_t>(want - 1000);
+		return fmt::format("havel: motions at {} ms", _havel_frame_ms);
+	}
 	_havel_shift_ms = static_cast<int64_t>(seconds) * 1000;
 	_havel_fixed = true;
 	const ThreeDBreweryWalker *h = GetThreeDBreweryWalker();
@@ -1818,8 +1833,34 @@ std::string RigBreweryHavel(int seconds, int want)
 			_havel_shift_ms += 1000;
 		}
 	}
-	std::string out = fmt::format("havel: figure {} ({}), {} doors, car {}, shift {} s", h->figure,
-			GetThreeDFigure(h->figure + "/chuze") != nullptr ? "chuze" : "no chuze", h->doors.size(), car ? "stands" : "none", _havel_shift_ms / 1000);
+	if (want == 3 && !Industry::industries[IT_BREWERY].empty()) {
+		/* 'havel 0 kola': of 200 rounds those he smokes in, by the car and at all, a second at a time. */
+		const uint32_t b = Industry::industries[IT_BREWERY].begin()->base();
+		int smoking = 0, at_car = 0, inside_min = INT32_MAX, inside_sum = 0;
+		for (int r = 0; r < 200; r++) {
+			bool any = false, car_round = false;
+			int inside = 0;
+			for (uint64_t t = 0; t < HAVEL_ROUND_MS; t += 1000) {
+				_havel_shift_ms = static_cast<int64_t>(r * HAVEL_ROUND_MS + t) - static_cast<int64_t>(b) * 37000;
+				const HavelState st = HavelOf(*h, b, 0, car);
+				if (!st.shown) inside++;
+				if (st.shown && !st.walks) {
+					any = true;
+					if (std::abs(st.x - h->car.front()[0]) < 0.01 && std::abs(st.y - h->car.front()[1]) < 0.01) car_round = true;
+				}
+			}
+			smoking += any;
+			at_car += car_round;
+			inside_min = std::min(inside_min, inside);
+			inside_sum += inside;
+		}
+		_havel_shift_ms = 0;
+		return fmt::format("havel: of 200 rounds smokes in {}, by the car in {}; inside at least {} s, on average {} s", smoking, at_car, inside_min, inside_sum / 200);
+	}
+	const ThreeDVehicleObject *smoke_fig = GetThreeDFigure(h->figure + "/kouri");
+	std::string out = fmt::format("havel: figure {} ({}, kouri {} frames {} ticks each), {} doors, car {}, shift {} s", h->figure,
+			GetThreeDFigure(h->figure + "/chuze") != nullptr ? "chuze" : "no chuze", smoke_fig != nullptr ? smoke_fig->frames : -1, smoke_fig != nullptr ? smoke_fig->frame_ticks : -1,
+			h->doors.size(), car ? "stands" : "none", _havel_shift_ms / 1000);
 	for (IndustryID id : Industry::industries[IT_BREWERY]) {
 		const HavelState st = HavelOf(*h, id.base(), now, car);
 		const TileIndex north = Industry::Get(id)->location.tile;
