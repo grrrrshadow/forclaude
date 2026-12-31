@@ -58,7 +58,59 @@
   ],
   "autor": "noahm1216 (Sketchfab): Sci-Fi Interior Pack LowPoly (moduly na mřížce 3,5 m); nábytek a půdorysy grrrrf, skript 3d-z-obrazku/skripty/mars_interiery.py (zdroj modely-zipy/2026-12-31-mars-interiery)",
   "licence": "CC-BY-4.0 (uveď autora noahm1216)",
-  "poznamka": "Obytný blok 17,5 × 14 m: přechodová komora se skafandry, chodba se zavřenými dveřmi sousedů, otevřený byt (obývák s kuchyní a oknem na Mars, ložnice, koupelna), domovní hydroponická zahrada, technická místnost. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené."
+  "poznamka": "Obytný blok 17,5 × 14 m: přechodová komora se skafandry, chodba se zavřenými dveřmi sousedů, otevřený byt (obývák s kuchyní a oknem na Mars, ložnice, koupelna), domovní hydroponická zahrada, technická místnost. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené.",
+  "chodci": [
+   {
+    "postava": "ufon",
+    "trasa": [
+     [
+      1.5,
+      5.25
+     ],
+     [
+      16.5,
+      5.25
+     ]
+    ],
+    "rychlost": 0.7
+   },
+   {
+    "postava": "mimozemstan",
+    "trasa": [
+     [
+      11.0,
+      10.5
+     ],
+     [
+      16.8,
+      10.5
+     ]
+    ],
+    "rychlost": 0.7
+   },
+   {
+    "postava": "ufon",
+    "trasa": [
+     [
+      2.6,
+      8.4
+     ],
+     [
+      4.6,
+      8.4
+     ],
+     [
+      4.6,
+      10.0
+     ],
+     [
+      2.6,
+      10.0
+     ]
+    ],
+    "rychlost": 0.5
+   }
+  ]
  },
  {
   "druh": "bunka_domu",
@@ -80,7 +132,51 @@
   ],
   "autor": "noahm1216 (Sketchfab): Sci-Fi Interior Pack LowPoly (moduly na mřížce 3,5 m); nábytek a půdorysy grrrrf, skript 3d-z-obrazku/skripty/mars_interiery.py (zdroj modely-zipy/2026-12-31-mars-interiery)",
   "licence": "CC-BY-4.0 (uveď autora noahm1216)",
-  "poznamka": "Hotel 17,5 × 17,5 m: komora, hala s recepcí a sedačkami, bar se zahradou a okny na Mars, chodba pokojů (cizí dveře zavřené), otevřený pokoj s koupelnou. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené."
+  "poznamka": "Hotel 17,5 × 17,5 m: komora, hala s recepcí a sedačkami, bar se zahradou a okny na Mars, chodba pokojů (cizí dveře zavřené), otevřený pokoj s koupelnou. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené.",
+  "chodci": [
+   {
+    "postava": "ufon",
+    "trasa": [
+     [
+      4.5,
+      5.6
+     ],
+     [
+      12.5,
+      5.6
+     ]
+    ],
+    "rychlost": 0.7
+   },
+   {
+    "postava": "mimozemstan",
+    "trasa": [
+     [
+      11.0,
+      8.0
+     ],
+     [
+      11.0,
+      15.5
+     ]
+    ],
+    "rychlost": 0.7
+   },
+   {
+    "postava": "ufon",
+    "trasa": [
+     [
+      8.75,
+      8.0
+     ],
+     [
+      8.75,
+      12.5
+     ]
+    ],
+    "rychlost": 0.5
+   }
+  ]
  },
  {
   "druh": "bunka_domu",
@@ -102,7 +198,37 @@
   ],
   "autor": "noahm1216 (Sketchfab): Sci-Fi Interior Pack LowPoly (moduly na mřížce 3,5 m); nábytek a půdorysy grrrrf, skript 3d-z-obrazku/skripty/mars_interiery.py (zdroj modely-zipy/2026-12-31-mars-interiery)",
   "licence": "CC-BY-4.0 (uveď autora noahm1216)",
-  "poznamka": "Věž 14 × 14 m: velín s okny na Mars a pracovišti s terminály, sklad beden, technická místnost, komora. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené."
+  "poznamka": "Věž 14 × 14 m: velín s okny na Mars a pracovišti s terminály, sklad beden, technická místnost, komora. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené.",
+  "chodci": [
+   {
+    "postava": "ufon",
+    "trasa": [
+     [
+      1.5,
+      10.2
+     ],
+     [
+      12.5,
+      10.2
+     ]
+    ],
+    "rychlost": 0.7
+   },
+   {
+    "postava": "mimozemstan",
+    "trasa": [
+     [
+      7.0,
+      4.2
+     ],
+     [
+      7.0,
+      7.2
+     ]
+    ],
+    "rychlost": 0.4
+   }
+  ]
  },
  {
   "druh": "bunka_domu",
@@ -124,7 +250,59 @@
   ],
   "autor": "noahm1216 (Sketchfab): Sci-Fi Interior Pack LowPoly (moduly na mřížce 3,5 m); nábytek a půdorysy grrrrf, skript 3d-z-obrazku/skripty/mars_interiery.py (zdroj modely-zipy/2026-12-31-mars-interiery)",
   "licence": "CC-BY-4.0 (uveď autora noahm1216)",
-  "poznamka": "Arkologie 21 × 17,5 m: zahradní hala 6 × 3 dlaždice (regály se zeleninou, stromky, lavičky), salonek s oknem, jídelna s kuchyní. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené."
+  "poznamka": "Arkologie 21 × 17,5 m: zahradní hala 6 × 3 dlaždice (regály se zeleninou, stromky, lavičky), salonek s oknem, jídelna s kuchyní. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené.",
+  "chodci": [
+   {
+    "postava": "ufon",
+    "trasa": [
+     [
+      1.0,
+      10.0
+     ],
+     [
+      20.0,
+      10.0
+     ]
+    ],
+    "rychlost": 0.7
+   },
+   {
+    "postava": "mimozemstan",
+    "trasa": [
+     [
+      7.5,
+      13.5
+     ],
+     [
+      13.5,
+      13.5
+     ],
+     [
+      13.5,
+      15.8
+     ],
+     [
+      7.5,
+      15.8
+     ]
+    ],
+    "rychlost": 0.5
+   },
+   {
+    "postava": "ufon",
+    "trasa": [
+     [
+      9.0,
+      4.6
+     ],
+     [
+      12.0,
+      4.6
+     ]
+    ],
+    "rychlost": 0.4
+   }
+  ]
  },
  {
   "druh": "bunka_domu",
@@ -146,6 +324,50 @@
   ],
   "autor": "noahm1216 (Sketchfab): Sci-Fi Interior Pack LowPoly (moduly na mřížce 3,5 m); nábytek a půdorysy grrrrf, skript 3d-z-obrazku/skripty/mars_interiery.py (zdroj modely-zipy/2026-12-31-mars-interiery)",
   "licence": "CC-BY-4.0 (uveď autora noahm1216)",
-  "poznamka": "Náměstí 21 × 14 m: krytá tržnice (stánky s bednami, lavičky kolem zeleně, terminály města, okna na Mars). Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené."
+  "poznamka": "Náměstí 21 × 14 m: krytá tržnice (stánky s bednami, lavičky kolem zeleně, terminály města, okna na Mars). Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené.",
+  "chodci": [
+   {
+    "postava": "ufon",
+    "trasa": [
+     [
+      3.0,
+      4.5
+     ],
+     [
+      18.0,
+      4.5
+     ]
+    ],
+    "rychlost": 0.7
+   },
+   {
+    "postava": "mimozemstan",
+    "trasa": [
+     [
+      3.0,
+      11.0
+     ],
+     [
+      18.0,
+      11.0
+     ]
+    ],
+    "rychlost": 0.6
+   },
+   {
+    "postava": "ufon",
+    "trasa": [
+     [
+      8.0,
+      6.0
+     ],
+     [
+      8.0,
+      10.0
+     ]
+    ],
+    "rychlost": 0.4
+   }
+  ]
  }
 ]

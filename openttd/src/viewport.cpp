@@ -21582,8 +21582,42 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		AddThreeDDriversToEye();
 		ForWalkerPlantParts([](std::string_view name, float scale, float stretch, double x, double y, double z, float facing) { AddCabPlant(name, scale, stretch, x, y, z, facing); });
 	} else {
-		/* In a cell: the others in it (NetworkRemoteWalkerNow()), nothing of the world's. */
+		/* In a cell: the others in it (NetworkRemoteWalkerNow()), nothing of the world's; its own walkers (the aliens of
+		 * the Mars cells, "chodci"): each round its way by the game's ticks (the same for all players), walking. */
 		AddNetworkWalkersToEye(CAB_FIGURE_SCALE);
+		uint32_t phase = 0;
+		for (const ThreeDObject::CellWalker &w : cell->cell_walkers) {
+			phase++;
+			std::string name = w.figure;
+			float scale = CAB_FIGURE_SCALE;
+			if (const ThreeDAnimal *a = GetThreeDAnimal(w.figure); a != nullptr) {
+				name = a->Figure("chuze");
+				scale = a->scale * 0.5f; // a creature's "meritko" is its size on the map, twice its true one
+			}
+			const ThreeDVehicleObject *fig = GetThreeDFigure(name);
+			if (fig == nullptr) continue;
+			double length = 0;
+			for (size_t k = 0; k < w.way.size(); k++) {
+				const auto &p = w.way[k], &q = w.way[(k + 1) % w.way.size()];
+				length += std::hypot(q[0] - p[0], q[1] - p[1]);
+			}
+			if (length <= 0) continue;
+			const double metres = static_cast<double>(TimerGameTick::counter) * MILLISECONDS_PER_TICK / 1000.0 * w.speed;
+			double d = std::fmod(metres + phase * 7.3, length);
+			for (size_t k = 0; k < w.way.size(); k++) {
+				const auto &p = w.way[k], &q = w.way[(k + 1) % w.way.size()];
+				const double l = std::hypot(q[0] - p[0], q[1] - p[1]);
+				if (d > l && k + 1 < w.way.size()) {
+					d -= l;
+					continue;
+				}
+				const double t = l > 0 ? std::min(1.0, d / l) : 0.0;
+				const double x = (p[0] + (q[0] - p[0]) * t) * OBJECT_UNITS_PER_METRE, y = (p[1] + (q[1] - p[1]) * t) * OBJECT_UNITS_PER_METRE;
+				const float facing = static_cast<float>(std::atan2(q[1] - p[1], q[0] - p[0]) * 180.0 / M_PI);
+				AddCabFigure(name, scale, x, y, 0.0, facing, fig->frames > 1 ? fig->FrameAt(TimerGameTick::counter, phase) : 0);
+				break;
+			}
+		}
 	}
 	eye_stage(1);
 	/* Our grass of the ground marked, coloured where the picture is drawn from its picture (CAB_GRASS, CabGrassTexel()). */

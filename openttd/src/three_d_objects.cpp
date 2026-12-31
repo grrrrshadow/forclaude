@@ -3769,6 +3769,20 @@ static void ReadHouseCell(const nlohmann::json &e, const std::string &folder)
 	/* Its layout alone of a file of several ("uzel"): the Mars cells, the modules of one kit (the player 31. 12.: "ma to
 	 * byt modularni aby se šetřilo, umisťovat jeden objekt na více místech") stored once and placed in each. */
 	cell.cell_node = e.value("uzel", std::string());
+	/* Who walks about in it ("chodci", the player 31. 12.: "v interierech marsovskych měst by mohli chodit naši ufoni"):
+	 * each a figure going round its way, by the game's ticks. */
+	if (e.contains("chodci") && e.at("chodci").is_array()) {
+		for (const auto &w : e.at("chodci")) {
+			if (!w.is_object() || !w.contains("postava") || !w.contains("trasa") || !w.at("trasa").is_array()) continue;
+			ThreeDObject::CellWalker cw;
+			cw.figure = w.at("postava").get<std::string>();
+			cw.speed = std::clamp(w.value("rychlost", 0.7f), 0.1f, 5.0f);
+			for (const auto &p : w.at("trasa")) {
+				if (p.is_array() && p.size() >= 2 && p.at(0).is_number() && p.at(1).is_number()) cw.way.push_back({p.at(0).get<float>(), p.at(1).get<float>()});
+			}
+			if (cw.way.size() >= 2) cell.cell_walkers.push_back(std::move(cw));
+		}
+	}
 	ReadMaterialPictures(e, folder, cell);
 	auto units = [](float m) { return static_cast<float>(m * OBJECT_UNITS_PER_METRE); };
 	cell.cell_in = {units(in[0]), units(in[1]), static_cast<float>(in[2] * M_PI / 180.0)};
