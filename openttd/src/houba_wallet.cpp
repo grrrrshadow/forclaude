@@ -736,15 +736,70 @@ static std::string WalletPath()
 	return _personal_dir + std::string(WALLET_FILE);
 }
 
-/** Read the file: its words and whether they are written down; false none or broken. */
-static bool ReadFile(std::vector<std::string> &words, bool &copied)
+/**
+ * The words in the file not as plain text (the player, 31. 12.: "ten soubor lehce zašifrujem ať nejde aspoň číst z
+ * txt"): XOR with a stream of SHA-256 over the game's own key, the file's random salt and a counter. Light: the key is
+ * in the game, so it keeps the words from an eye opening the file, not from someone who takes the game apart; what
+ * matters are the words written down on paper. The same both ways (encrypt and decrypt).
+ */
+static void WalletCipher(std::span<uint8_t> data, std::span<const uint8_t> salt)
+{
+	static constexpr std::string_view KEY = "Decouple Houba coin penezenka 2026: slova nejsou k cteni";
+	uint8_t block[32];
+	for (size_t at = 0, n = 0; at < data.size(); n++) {
+		std::vector<uint8_t> in(KEY.begin(), KEY.end());
+		in.insert(in.end(), salt.begin(), salt.end());
+		for (int k = 0; k < 4; k++) in.push_back(static_cast<uint8_t>(n >> (8 * k)));
+		Sha256(in, block);
+		Wipe(in.data(), in.size());
+		for (size_t k = 0; k < 32 && at < data.size(); k++, at++) data[at] ^= block[k];
+	}
+	Wipe(block, sizeof(block));
+}
+
+static constexpr size_t WALLET_SALT = 16;
+
+static bool FromHex(std::string_view text, std::vector<uint8_t> &out)
+{
+	out.clear();
+	if (text.size() % 2 != 0) return false;
+	auto nib = [](char c) -> int { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; };
+	for (size_t i = 0; i < text.size(); i += 2) {
+		const int a = nib(text[i]), b = nib(text[i + 1]);
+		if (a < 0 || b < 0) return false;
+		out.push_back(static_cast<uint8_t>(a * 16 + b));
+	}
+	return true;
+}
+
+/**
+ * Read the file: its words and whether they are written down; false none or broken.
+ * @param plain set to whether its words were plain text (a file of a build before 31. 12.): to be written again ciphered
+ */
+static bool ReadFile(std::vector<std::string> &words, bool &copied, bool *plain = nullptr)
 {
 	std::ifstream in(WalletPath(), std::ios::binary);
 	if (!in) return false;
 	std::string line, text;
 	copied = false;
+	if (plain != nullptr) *plain = false;
 	while (std::getline(in, line)) {
-		if (line.starts_with("slova:")) text = line.substr(6);
+		if (!line.empty() && line.back() == '\r') line.pop_back();
+		if (line.starts_with("slova:")) {
+			text = line.substr(6);
+			if (plain != nullptr) *plain = true;
+		}
+		if (line.starts_with("sifra:")) {
+			std::string_view rest = std::string_view(line).substr(6);
+			while (rest.starts_with(' ')) rest.remove_prefix(1);
+			const size_t space = rest.find(' ');
+			std::vector<uint8_t> salt, data;
+			if (space != std::string_view::npos && FromHex(rest.substr(0, space), salt) && salt.size() == WALLET_SALT && FromHex(rest.substr(space + 1), data)) {
+				WalletCipher(data, salt);
+				text.assign(data.begin(), data.end());
+			}
+			Wipe(data.data(), data.size());
+		}
 		if (line.starts_with("opsano:")) copied = line.find('1') != std::string::npos;
 		Wipe(line.data(), line.size());
 	}
@@ -758,10 +813,18 @@ static bool ReadFile(std::vector<std::string> &words, bool &copied)
 static bool WriteFile(const std::vector<std::string> &words, bool copied)
 {
 	if (_network_dedicated) return false;
-	std::string text = "# Penezenka Houba coin ve hre. Tahle slova jsou klic k penezence: kdo je zna, ma tvoje houby. Nikomu je neukazuj.\n";
-	text += "# Funguji i v jinych penezenkach Solany (Phantom).\nslova:";
-	for (const std::string &w : words) text += " " + w;
+	/* The words ciphered (WalletCipher()), a new salt each time it is written. */
+	std::array<uint8_t, WALLET_SALT> salt{};
+	if (!SystemRandom(salt)) return false;
+	std::string plain;
+	for (const std::string &w : words) plain += (plain.empty() ? "" : " ") + w;
+	std::vector<uint8_t> data(plain.begin(), plain.end());
+	Wipe(plain.data(), plain.size());
+	WalletCipher(data, salt);
+	std::string text = "# Penezenka Houba coin ve hre (zasifrovana). Klic k penezence jsou tvoje opsana slova; tenhle soubor nikomu neposilej.\n";
+	text += "sifra: " + Hex(salt) + " " + Hex(data);
 	text += fmt::format("\nopsano: {}\n", copied ? 1 : 0);
+	Wipe(data.data(), data.size());
 	const std::string path = WalletPath();
 	bool ok = false;
 #if defined(_WIN32)
@@ -798,9 +861,12 @@ static void Load()
 	if (_copied >= 0) return;
 	std::vector<std::string> words;
 	bool copied = false;
-	if (!_network_dedicated && ReadFile(words, copied)) {
+	bool plain = false;
+	if (!_network_dedicated && ReadFile(words, copied, &plain)) {
 		_address = AddressOf(words);
 		_copied = copied ? 1 : 0;
+		/* A file of an older build with the words as plain text: written again ciphered. */
+		if (plain) WriteFile(words, copied);
 	} else {
 		_address.clear();
 		_copied = 0;
