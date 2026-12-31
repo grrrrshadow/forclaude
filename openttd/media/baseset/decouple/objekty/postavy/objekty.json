@@ -142,6 +142,28 @@
   "poznamka": "počátek na ose rožně uprostřed, rožeň podél +x (klika na +x), osa ve výšce 0: poloha z = výška rožně (u grilu hospody 0,95 m); asi 900 až 1400 trojúhelníků na zvíře, barvy bez textur, s normálami; nikdy nebledne"
  },
  {
+  "soubor": "disko_koule.glb",
+  "jmeno": "disko_koule",
+  "druh": "predmet",
+  "otaceni": {
+   "osa": [
+    0,
+    0,
+    1
+   ],
+   "stred": [
+    0,
+    0,
+    0
+   ],
+   "tiku_na_otacku": 519
+  },
+  "poza": "disko koule klubu hospody, otáčí ji hra plynule kolem svislé osy, otáčka 14 s jako její odlesky po zdech (hráč 31. 12.: „disko koule točit“)",
+  "autor": "Night Dance Club Lowpoly by 00amza (Sketchfab), vyříznutá z hospoda_klub.glb skriptem 3d-z-obrazku/skripty/disko_koule.py",
+  "licence": "CC-BY-4.0 (uvést 00amza)",
+  "poznamka": "počátek ve středu koule (průměr 1,82 m), metry; poloha = střed koule v buňce (záznam hospody \"koule\"); 960 trojúhelníků"
+ },
+ {
   "soubor": "galaxia_stoji.glb",
   "jmeno": "galaxia_stoji",
   "druh": "postava",

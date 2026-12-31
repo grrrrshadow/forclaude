@@ -3710,6 +3710,14 @@ static void ReadCell(const nlohmann::json &e, const std::string &folder, ThreeDO
 	cell.glb_path = folder + file;
 	cell.is_interior = true;
 	ReadMaterialPictures(c, folder, cell);
+	/* Things standing in it ("postavy"): the disco ball cut out of its file, turning (the player, 31. 12.: "disko koule
+	 * točit"; postavy/objekty.json "disko_koule"), drawn with it from the eyes. */
+	if (c.contains("postavy") && c.at("postavy").is_array()) {
+		for (const auto &f : c.at("postavy")) {
+			ThreeDObjectFigure fig;
+			if (ReadFigure(f, fig)) cell.figures.push_back(std::move(fig));
+		}
+	}
 	/* Its spotlights (ThreeDObject::beam_colours): the beams of its file, a colour of the record's each in turn. */
 	if (c.contains("svetla") && c.at("svetla").is_object() && c.at("svetla").contains("svitilna") && c.at("svetla").at("svitilna").is_object()) {
 		const auto &torch = c.at("svetla").at("svitilna");
