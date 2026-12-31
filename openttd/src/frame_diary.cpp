@@ -20,6 +20,7 @@
 #include "viewport_type.h"
 #include "three_d_gpu.h"
 #include "viewport_func.h"
+#include "network/network.h"
 #include "3rdparty/fmt/format.h"
 #if defined(_WIN32)
 #include "os/windows/win32.h"
@@ -48,6 +49,8 @@
 #include "safeguards.h"
 
 std::string TakeTurnedTimesForDiary(int frames); // viewport.cpp
+uint32_t FirstPersonCell(); // first_person_gui.cpp
+std::string TakeCellWalkersForDiary(uint32_t cell, int seconds); // network/network_walkers.cpp
 extern double _object_picture_ms, _object_picture_thread_ms, _likeness_picture_ms;
 extern uint64_t _object_pictures_made, _object_pictures_made_thread, _likeness_pictures_made;
 
@@ -231,6 +234,10 @@ std::string TakeWindowPaints()
 std::string Looking()
 {
 	std::string out = FindWindowById(WindowClass::FirstPerson, 0) != nullptr ? "oci" : "mapa";
+	/* In a cell from the eyes: which (a pub's industry, or a family house) and the others in it (TakeCellWalkersForDiary()). */
+	const uint32_t cell = FirstPersonCell();
+	if (cell != UINT32_MAX) out += (cell & 0x80000000) != 0 ? std::string(" domek") : fmt::format(" hospoda {}", cell);
+	if (_networking) out += TakeCellWalkersForDiary(cell, static_cast<int>(DIARY_EVERY.count()));
 	if (IsNightNow()) out += " noc";
 	if (const Window *main = FindMainWindow(); main != nullptr && main->viewport != nullptr) out += fmt::format(" z{}", to_underlying(main->viewport->zoom));
 	return out;
@@ -247,6 +254,7 @@ void WriteLine(std::chrono::steady_clock::time_point now)
 			return;
 		}
 		fmt::print(*_diary, "OpenTTD Decouple: denik snimku (kazdych 5 s). snimky/s = jak casto hra kresli a cte klavesy; nejdelsi snimek a z ceho byl:"
+				" za casem: oci/mapa, v bunce hospoda N (prumysl) nebo domek, hracu = ostatni ve stejne bunce, zprav = jejich polohy za sekundu, mezera nejvic = nejdelsi cas mezi dvema polohami jednoho, souboj = sam bojuje;"
 				" buffer = cekani na obrazovku, zamek = cekani na tik hry, klavesy, okna = okna a jejich kresleni (i sber pohledu z oci), obraz = predani obrazu karte;"
 				" zpravy = zpravy systemu (mys, klavesy) v klavesach: kolik na snimek a za kolik ms, odlozeno = snimky, ktere zbytek zprav nechaly dalsimu (jejich cas vyprsel);"
 				" rozpad okna: hodiny = hodiny oken (i krok chodce z oci se sberem), bloky = spinave kusy obrazovky kreslene, mapa = bloky herni plochy,"
@@ -588,4 +596,41 @@ double FrameDiaryThreadCpuMs()
 void FrameDiaryEyeDrawn(double ms)
 {
 	_eye_drawn.Add(ms);
+}
+
+/* ---- The diary of the fights (souboj.log). ---- */
+
+static std::optional<FileHandle> _duel_diary;
+static int _duel_lines = 0;
+
+/** The time for the diary of the fights: steady, milliseconds. */
+uint64_t DuelDiaryNowMs()
+{
+	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+/**
+ * A line of the diary of the fights, its clock to the millisecond: so the lines of the two players' computers and of the
+ * server can be laid side by side (their clocks set by the network). At most DIARY_LINES.
+ */
+void DuelDiary(const std::string &line)
+{
+	if (_duel_lines >= DIARY_LINES) return;
+	if (!_duel_diary.has_value()) {
+		_duel_diary = FileHandle::Open(FioDiaryPath("souboj.log"), "w");
+		if (!_duel_diary.has_value()) {
+			_duel_lines = DIARY_LINES;
+			return;
+		}
+		fmt::print(*_duel_diary, "OpenTTD Decouple: denik souboju. uder = tento hrac praštil (stisk = od stisku do odeslani ms), potvrzen = uder se vratil od serveru a provedl (za ms od odeslani);"
+				" rana = tento hrac dostal ranu (naprah videt = jak davno tu byl videt naprah nebo vystrel utocnika, poloha = jak stara je tu poloha utocnika); cas hodin s ms\n");
+	}
+	const auto now = std::chrono::system_clock::now();
+	const std::time_t t = std::chrono::system_clock::to_time_t(now);
+	const int ms = static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count() % 1000);
+	char clock[16];
+	std::strftime(clock, sizeof(clock), "%H:%M:%S", std::localtime(&t));
+	fmt::print(*_duel_diary, "{}.{:03} {}\n", clock, ms, line);
+	std::fflush(*_duel_diary);
+	_duel_lines++;
 }

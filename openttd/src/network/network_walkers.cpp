@@ -166,6 +166,29 @@ void NetworkSendOwnWalkerGone()
 void UpdatePlayerSign(ClientID client, double x, double y, double z, CompanyID company, std::string_view name);
 void ClearPlayerSigns();
 
+
+static uint64_t _cell_heard = 0;       ///< states heard of others in this player's cell since the diary's last line
+static uint64_t _cell_gap_longest = 0; ///< the longest time between two of them, ms
+
+/**
+ * For the diary of the frames (snimky.log; the player, 31. 12., of the pub: "až budeš koukat na logy z hospody tak
+ * uvidime"): in a cell, how many others are in it, how often they were heard and the longest gap, whether this
+ * player fights; empty in the world.
+ */
+std::string TakeCellWalkersForDiary(uint32_t cell, int seconds)
+{
+	std::string out;
+	if (cell != UINT32_MAX) {
+		int others = 0;
+		for (const NetworkRemoteWalker &w : _remote_walkers) if (w.cur.cell == cell && NowMs() - w.cur_ms < NETWORK_WALKER_GONE_MS) others++;
+		bool fights = false;
+		for (const WalkerMeeting &m : _walker_meetings) if (m.duel && (m.a == _network_own_client_id || m.b == _network_own_client_id)) fights = true;
+		out = fmt::format(" hracu {} zprav {:.1f}/s mezera nejvic {} ms{}", others, seconds > 0 ? static_cast<double>(_cell_heard) / seconds : 0.0, _cell_gap_longest, fights ? " souboj" : "");
+	}
+	_cell_heard = 0;
+	_cell_gap_longest = 0;
+	return out;
+}
 void NetworkRemoteWalkerHeard(ClientID client_id, const NetworkWalkerState &state)
 {
 	if (client_id == _network_own_client_id) return;
@@ -177,6 +200,14 @@ void NetworkRemoteWalkerHeard(ClientID client_id, const NetworkWalkerState &stat
 	uint64_t now = NowMs();
 	for (NetworkRemoteWalker &w : _remote_walkers) {
 		if (w.client_id != client_id) continue;
+		/* For the diary of the frames: how the others in this player's cell (the pub, the ring) are heard. */
+		extern uint32_t FirstPersonCell();
+		if (state.cell != UINT32_MAX && state.cell == w.cur.cell && state.cell == FirstPersonCell()) {
+			_cell_heard++;
+			_cell_gap_longest = std::max(_cell_gap_longest, now - w.cur_ms);
+		}
+		if (w.cur.swing == 0 && state.swing != 0) w.swing_seen_ms = now;
+		if (w.cur.shot_seq != state.shot_seq) w.shot_seen_ms = now;
 		w.prev = w.cur; w.prev_ms = w.cur_ms;
 		w.cur = state; w.cur_ms = now;
 		return;

@@ -517,6 +517,8 @@ CommandCost CmdHitPlayer(DoCommandFlags flags, uint32_t target, WalkerItem weapo
 			t->walker_health = static_cast<uint8_t>(t->walker_health > damage ? t->walker_health - damage : 0);
 			const ClientID me = CurrentCommandClient();
 			if (WalkersInDuel(me, to)) WalkerDuelHitLogged(me, to, weapon, before - t->walker_health, t->walker_health);
+			extern void FirstPersonHitDone(ClientID from, ClientID to, WalkerItem weapon, uint damage, uint health);
+			FirstPersonHitDone(me, to, weapon, before - t->walker_health, t->walker_health);
 			/* Fallen in a duel: the referee's result, the hitter won. */
 			if (alive && t->walker_health == 0 && WalkersInDuel(me, to)) WalkerDuelOver(me, to, me, STR_WALKER_DUEL_END_FALL);
 			/* Killed: counted for the killer's company against the killed one's, not one's own (KOTS). */

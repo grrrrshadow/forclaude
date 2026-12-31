@@ -1251,6 +1251,11 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientCommand(Packet &p
 			last = now_ms;
 		}
 		this->walker_hit_ms = now_ms;
+		/* For the diary of the fights: how old the server's knowing of both is as it takes the blow (the clients' souboj.log has the rest). */
+		uint64_t target_heard_ms = 0;
+		for (const NetworkClientSocket *cs : NetworkClientSocket::Iterate()) if (cs->client_id == static_cast<ClientID>(target)) target_heard_ms = cs->walker_heard_ms;
+		Debug(net, 1, "Hit of client #{} on #{} taken: weapon {}, distance {:.1f} m, the hitter heard {} ms ago, the hit one {} ms ago", ci->client_id, target, to_underlying(weapon),
+				std::hypot(from->second.x - to->second.x, from->second.y - to->second.y) / OBJECT_UNITS_PER_METRE, now_ms - this->walker_heard_ms, target_heard_ms != 0 ? static_cast<int64_t>(now_ms - target_heard_ms) : -1);
 	}
 
 	/* A fight without a stake chosen in a pub (its ring): there only a duel for the Houba coin (the player, 31. 12.: "v

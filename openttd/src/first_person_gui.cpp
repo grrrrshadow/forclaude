@@ -472,11 +472,51 @@ static ClientID PlayerAt(double x, double y, double z)
 	return ClientID::Invalid;
 }
 
+/* For the diary of the fights (souboj.log): when this player pressed its last swing, and its blows sent, not yet back. */
+static uint64_t _swing_pressed_ms = 0;
+struct HitSent {
+	ClientID to;
+	WalkerItem weapon;
+	uint64_t sent_ms;
+};
+static std::vector<HitSent> _hits_sent;
+
 /** This player's walker hits another (CmdHitPlayer()), so much of its weapon's damage. */
 static void HitPlayer(ClientID whom, WalkerItem weapon, uint share = 100)
 {
 	if (whom == ClientID::Invalid || weapon >= WalkerItem::End) return;
+	if (_networking) {
+		const uint64_t now = DuelDiaryNowMs();
+		const bool pressed = _swing_pressed_ms != 0 && now - _swing_pressed_ms < 3000;
+		DuelDiary(fmt::format("uder na {} ({}) {} sila {} % stisk {}", NetworkWalkerName(whom), to_underlying(whom), GetString(GetWalkerItemSpec(weapon).name), share,
+				pressed ? fmt::format("{} ms", now - _swing_pressed_ms) : std::string("- (strela)")));
+		_swing_pressed_ms = 0;
+		if (_hits_sent.size() > 32) _hits_sent.erase(_hits_sent.begin());
+		_hits_sent.push_back({whom, weapon, now});
+	}
 	Command<Commands::HitPlayer>::Post(static_cast<uint32_t>(to_underlying(whom)), weapon, static_cast<uint8_t>(std::min(share, 100u)));
+}
+
+/** A hit done on every computer (CmdHitPlayer()), for the diary of the fights: this player's blow back, or a blow on this player. */
+void FirstPersonHitDone(ClientID from, ClientID to, WalkerItem weapon, uint damage, uint health)
+{
+	if (!_networking) return;
+	const uint64_t now = DuelDiaryNowMs();
+	if (from == OwnClientID()) {
+		auto it = std::ranges::find_if(_hits_sent, [&](const HitSent &h) { return h.to == to && h.weapon == weapon; });
+		const std::string back = it != _hits_sent.end() ? fmt::format("{} ms", now - it->sent_ms) : std::string("-");
+		if (it != _hits_sent.end()) _hits_sent.erase(it);
+		DuelDiary(fmt::format("uder potvrzen na {} ({}) {} za {} od odeslani, ubral {} zdravi {}", NetworkWalkerName(to), to_underlying(to), GetString(GetWalkerItemSpec(weapon).name), back, damage, health));
+	} else if (to == OwnClientID()) {
+		std::string seen = "-", place = "-";
+		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
+			if (rw.client_id != from) continue;
+			const uint64_t at = std::max(rw.swing_seen_ms, rw.shot_seen_ms);
+			if (at != 0) seen = fmt::format("{} ms ({})", now - at, rw.shot_seen_ms > rw.swing_seen_ms ? "vystrel" : "naprah");
+			place = fmt::format("{} ms", now - rw.cur_ms);
+		}
+		DuelDiary(fmt::format("rana od {} ({}) {} ubral {} zdravi {} naprah videt pred {} poloha {}", NetworkWalkerName(from), to_underlying(from), GetString(GetWalkerItemSpec(weapon).name), damage, health, seen, place));
+	}
 }
 
 /** A puff of a rocket's smoke, or its blast: only the screen, never saved. */
@@ -2993,7 +3033,10 @@ struct FirstPersonWindow : Window {
 		const FirstPersonWeapon &w = _first_person_weapons[this->weapon];
 		switch (w.use) {
 			case WeaponUse::Swing:
-				if (this->swing_time < 0) this->swing_time = 0;
+				if (this->swing_time < 0) {
+					this->swing_time = 0;
+					_swing_pressed_ms = DuelDiaryNowMs();
+				}
 				break;
 			case WeaponUse::Bow:
 				if (this->draw_time >= 0) {

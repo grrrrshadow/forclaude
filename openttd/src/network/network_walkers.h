@@ -99,6 +99,8 @@ struct NetworkRemoteWalker {
 	ClientID client_id = ClientID::Invalid;
 	NetworkWalkerState prev, cur; ///< the last two states heard
 	uint64_t prev_ms = 0, cur_ms = 0; ///< when they were heard (the real time, milliseconds)
+	uint64_t swing_seen_ms = 0; ///< when its last swing was first heard of (the diary of the fights, souboj.log)
+	uint64_t shot_seen_ms = 0;  ///< when its last shot was first heard of
 };
 
 static constexpr uint NETWORK_WALKER_SEND_MS = 125;  ///< a walker's state goes out at most so often (8 times a second)

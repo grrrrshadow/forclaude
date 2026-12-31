@@ -58,4 +58,9 @@ void FrameDiaryMainProgress(uint32_t done, uint32_t all);
 void FrameDiaryMainWindow(int window_class);
 std::string FrameDiaryMainStepText();
 
+/* The diary of the fights, souboj.log (the player, 31. 12.: "souboj potřebujem měřit úder zásah, kdy jeden praštil a kdy
+ * druhý dostal ránu"): a line with the clock to the millisecond. */
+void DuelDiary(const std::string &line);
+uint64_t DuelDiaryNowMs();
+
 #endif /* FRAME_DIARY_H */
