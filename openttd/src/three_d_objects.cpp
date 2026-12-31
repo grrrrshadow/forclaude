@@ -3722,6 +3722,16 @@ static void ReadCell(const nlohmann::json &e, const std::string &folder, ThreeDO
 		obj.cell_dj = {units(dj[0].get<float>()), units(dj[1].get<float>()), units(dj[2].get<float>()), units(dj[3].get<float>()), static_cast<float>(dj[4].get<float>() * OBJECT_HEIGHT_PER_METRE)};
 		obj.has_cell_dj = true;
 	}
+	if (c.contains("koule") && c.at("koule").is_array() && c.at("koule").size() == 3 && std::ranges::all_of(c.at("koule"), [](const auto &v) { return v.is_number(); })) {
+		const auto &b = c.at("koule");
+		cell.cell_ball = {b[0].get<float>(), b[1].get<float>(), b[2].get<float>()};
+		cell.has_cell_ball = true;
+	}
+	if (c.contains("podium") && c.at("podium").is_array() && c.at("podium").size() == 3 && std::ranges::all_of(c.at("podium"), [](const auto &v) { return v.is_number(); })) {
+		const auto &b = c.at("podium");
+		cell.cell_stage = {b[0].get<float>(), b[1].get<float>(), b[2].get<float>()};
+		cell.has_cell_stage = true;
+	}
 	Debug(misc, 1, "3D object {}: cell {}, {} x {} tiles", obj.name, file, cell.tiles_x, cell.tiles_y);
 	obj.cell = _three_d_objects.size();
 	_three_d_objects.push_back(std::move(cell));
@@ -15128,10 +15138,61 @@ static void LighthouseBeams(TileIndex tile, const ThreeDObject &lh, double turn,
  * The lights of a cell at night (ThreeDObject::beam_colours), the cell at the map's north corner as it is drawn: each
  * beam a witch's torch, falling on the cell's floors (not on the land's).
  */
-void GetThreeDCellLights(const ThreeDObject &cell, std::vector<ThreeDWitchLight> &out)
+/** Where a torch's beam of a cell falls on its floor (FloorAt(), its floors read when it was first walked in), by steps of a quarter of a metre along it. */
+static void CellBeamGround(const ThreeDObject &cell, ThreeDWitchLight &l)
 {
+	const double step = 0.25 * OBJECT_UNITS_PER_METRE, up = OBJECT_HEIGHT_PER_METRE / OBJECT_UNITS_PER_METRE;
+	for (double s = step; s < l.reach && l.dz < -0.01; s += step) {
+		const double z = l.z + l.dz * s * up;
+		const std::optional<double> floor = cell.FloorAt(l.x + l.dx * s, l.y + l.dy * s, z);
+		if (floor.has_value() && *floor >= z - step * up) {
+			l.ground = s;
+			break;
+		}
+	}
+}
+
+/**
+ * The lights of a cell (its spotlights, "svitilna_NN" towards "paprsek_NN"), as its club's lights go (the player, 31. 12.:
+ * "budu mačkat E a varianty osvětlení se budou střídat. režim diskoteka, koule, světelný bugr zablesky , pestré, režim komik
+ * na podiu tak osvětline podium , režim hospoda , jen takovy lehky klidny osvětleni jako je v kině"). The spotlights over
+ * the hall (higher than 3 m) are the disco's, those low by the stage the comedian's. By the game's ticks: the same for all.
+ * @param cell the cell
+ * @param out the lights
+ * @param mode ClubLightsMode; -1 (a cell without a club) its spotlights all, steady
+ */
+void GetThreeDCellLights(const ThreeDObject &cell, std::vector<ThreeDWitchLight> &out, int mode)
+{
+	const double ms = static_cast<double>(TimerGameTick::counter) * MILLISECONDS_PER_TICK;
 	for (size_t i = 0; i + 2 < cell.beam_from.size() && i + 2 < cell.beam_aim.size() && i / 3 < cell.beam_colours.size(); i += 3) {
-		const double dx = cell.beam_aim[i] - cell.beam_from[i], dy = cell.beam_aim[i + 1] - cell.beam_from[i + 1], dz = cell.beam_aim[i + 2] - cell.beam_from[i + 2];
+		const size_t k = i / 3;
+		const bool hall = cell.beam_from[i + 2] > 3.0f;
+		Colour colour(cell.beam_colours[k]);
+		if (mode == 0) {
+			/* The disco: the hall's beams flash, each in its own beat, and change their colours. */
+			if (!hall) continue;
+			const int64_t beat = static_cast<int64_t>(ms / 180.0) + static_cast<int64_t>(k) * 3;
+			if (beat % 7 >= 4) continue;
+			colour = Colour(cell.beam_colours[(k + static_cast<size_t>(ms / 900.0)) % cell.beam_colours.size()]);
+			colour = Colour(static_cast<uint8_t>(std::min(255, colour.r * 2)), static_cast<uint8_t>(std::min(255, colour.g * 2)), static_cast<uint8_t>(std::min(255, colour.b * 2)));
+		} else if (mode == 1) {
+			/* The comedian: the stage's beams, warm white, steady, and onto the stage (cell_stage) when it is known. */
+			if (hall) continue;
+			colour = Colour(255, 236, 200);
+		}
+		std::array<float, 3> aim = {cell.beam_aim[i], cell.beam_aim[i + 1], cell.beam_aim[i + 2]};
+		if (mode == 1 && cell.has_cell_stage) aim = cell.cell_stage; else if (mode == 2) {
+			/* The pub: no beams; a soft warm glow at each spotlight over the hall, as in a cinema. */
+			if (!hall) continue;
+			ThreeDWitchLight &l = out.emplace_back();
+			l.x = cell.beam_from[i] * OBJECT_UNITS_PER_METRE;
+			l.y = cell.beam_from[i + 1] * OBJECT_UNITS_PER_METRE;
+			l.z = cell.beam_from[i + 2] * OBJECT_HEIGHT_PER_METRE;
+			l.reach = 7.0 * OBJECT_UNITS_PER_METRE;
+			l.colour = Colour(150, 110, 70);
+			continue;
+		}
+		const double dx = aim[0] - cell.beam_from[i], dy = aim[1] - cell.beam_from[i + 1], dz = aim[2] - cell.beam_from[i + 2];
 		const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
 		if (len < 1e-6) continue;
 		ThreeDWitchLight &l = out.emplace_back();
@@ -15143,18 +15204,49 @@ void GetThreeDCellLights(const ThreeDObject &cell, std::vector<ThreeDWitchLight>
 		l.y = cell.beam_from[i + 1] * OBJECT_UNITS_PER_METRE;
 		l.z = cell.beam_from[i + 2] * OBJECT_HEIGHT_PER_METRE;
 		l.reach = cell.beam_reach_m * OBJECT_UNITS_PER_METRE;
-		l.half_angle = cell.beam_angle * M_PI / 360.0;
-		l.colour = Colour(cell.beam_colours[i / 3]);
-		/* Where it falls on a floor of the cell (FloorAt(), its floors read when it was first walked in), by steps of
-		 * a quarter of a metre along it. */
-		const double step = 0.25 * OBJECT_UNITS_PER_METRE, up = OBJECT_HEIGHT_PER_METRE / OBJECT_UNITS_PER_METRE;
-		for (double s = step; s < l.reach && l.dz < -0.01; s += step) {
-			const double z = l.z + l.dz * s * up;
-			const std::optional<double> floor = cell.FloorAt(l.x + l.dx * s, l.y + l.dy * s, z);
-			if (floor.has_value() && *floor >= z - step * up) {
-				l.ground = s;
-				break;
-			}
+		l.half_angle = (mode == 1 ? 30.0 : cell.beam_angle) * M_PI / 360.0;
+		l.colour = colour;
+		CellBeamGround(cell, l);
+	}
+	/* The comedian: from above the stage too, a wide warm light on it. */
+	if (mode == 1 && cell.has_cell_stage) {
+		ThreeDWitchLight &l = out.emplace_back();
+		l.torch = true;
+		const double fx = cell.cell_stage[0] + 6.0, fy = cell.cell_stage[1], fz = cell.cell_stage[2] + 5.0;
+		const double dx = cell.cell_stage[0] - fx, dy = cell.cell_stage[1] - fy, dz = cell.cell_stage[2] - 0.8 - fz, len = std::sqrt(dx * dx + dy * dy + dz * dz);
+		l.dx = dx / len;
+		l.dy = dy / len;
+		l.dz = dz / len;
+		l.x = fx * OBJECT_UNITS_PER_METRE;
+		l.y = fy * OBJECT_UNITS_PER_METRE;
+		l.z = fz * OBJECT_HEIGHT_PER_METRE;
+		l.reach = 16.0 * OBJECT_UNITS_PER_METRE;
+		l.half_angle = 24.0 * M_PI / 180.0;
+		l.colour = Colour(255, 230, 190);
+		l.spot_only = true;
+		CellBeamGround(cell, l);
+	}
+	/* The disco ball: its spots turning about the hall, on its walls and floor, a turn in 14 s. */
+	if (mode == 0 && cell.has_cell_ball) {
+		static const Colour SPOTS[] = {Colour(255, 255, 255), Colour(255, 200, 240), Colour(200, 230, 255), Colour(255, 245, 190)};
+		constexpr int N = 28;
+		const double spin = ms / 14000.0 * 2 * M_PI;
+		for (int s = 0; s < N; s++) {
+			/* Down from the level by 5 to 55 degrees, each at its own place about the ball (the golden angle). */
+			const double down = (5.0 + 50.0 * ((s * 7) % N) / (N - 1)) * M_PI / 180.0, a = s * 2.39996 + spin;
+			ThreeDWitchLight &l = out.emplace_back();
+			l.torch = true;
+			l.dx = std::cos(down) * std::cos(a);
+			l.dy = std::cos(down) * std::sin(a);
+			l.dz = -std::sin(down);
+			l.x = cell.cell_ball[0] * OBJECT_UNITS_PER_METRE + l.dx * 0.9 * OBJECT_UNITS_PER_METRE;
+			l.y = cell.cell_ball[1] * OBJECT_UNITS_PER_METRE + l.dy * 0.9 * OBJECT_UNITS_PER_METRE;
+			l.z = (cell.cell_ball[2] + l.dz * 0.9) * OBJECT_HEIGHT_PER_METRE;
+			l.reach = 40.0 * OBJECT_UNITS_PER_METRE;
+			l.half_angle = 4.5 * M_PI / 180.0;
+			l.colour = SPOTS[s % 4];
+			l.spot_only = true;
+			CellBeamGround(cell, l);
 		}
 	}
 }

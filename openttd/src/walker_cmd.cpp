@@ -1090,18 +1090,7 @@ std::vector<ClubLights> _club_lights;
 ClubLightsMode ClubLightsOf(uint32_t cell)
 {
 	auto it = std::ranges::find(_club_lights, cell, &ClubLights::cell);
-	return it == _club_lights.end() ? CLUB_LIGHTS_NIGHT : static_cast<ClubLightsMode>(it->mode);
-}
-
-/** Whether the lights of a pub's club shine now. */
-bool ClubLightsLit(uint32_t cell)
-{
-	extern bool IsNightNow();
-	switch (ClubLightsOf(cell)) {
-		case CLUB_LIGHTS_ON: return true;
-		case CLUB_LIGHTS_OFF: return false;
-		default: return IsNightNow();
-	}
+	return it == _club_lights.end() || it->mode >= CLUB_LIGHTS_END ? CLUB_LIGHTS_DISCO : static_cast<ClubLightsMode>(it->mode);
 }
 
 /**
@@ -1116,7 +1105,7 @@ CommandCost CmdClubLights(DoCommandFlags flags, uint32_t cell, uint8_t mode)
 	if (mode >= CLUB_LIGHTS_END || cell >= Industry::Pool::MAX_SIZE || !Industry::IsValidID(cell)) return CMD_ERROR;
 	if (flags.Test(DoCommandFlag::Execute)) {
 		std::erase_if(_club_lights, [cell](const ClubLights &l) { return l.cell == cell; });
-		if (mode != CLUB_LIGHTS_NIGHT) _club_lights.push_back({cell, mode});
+		if (mode != CLUB_LIGHTS_DISCO) _club_lights.push_back({cell, mode});
 	}
 	return CommandCost();
 }

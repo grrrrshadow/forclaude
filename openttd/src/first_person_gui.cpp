@@ -1963,8 +1963,8 @@ struct FirstPersonWindow : Window {
 			if (this->AtCellExit()) {
 				this->LeaveCell();
 			} else if (this->AtClubDj()) {
-				/* Lit now: off; else on (by day too). */
-				Command<Commands::ClubLights>::Post(STR_ERROR_WALKER_CAN_T_CLUB_LIGHTS, this->walker.cell, static_cast<uint8_t>(ClubLightsLit(this->walker.cell) ? CLUB_LIGHTS_OFF : CLUB_LIGHTS_ON));
+				/* The next of the lights (ClubLightsMode): the disco, the comedian, the pub. */
+				Command<Commands::ClubLights>::Post(STR_ERROR_WALKER_CAN_T_CLUB_LIGHTS, this->walker.cell, static_cast<uint8_t>((ClubLightsOf(this->walker.cell) + 1) % CLUB_LIGHTS_END));
 			}
 			return;
 		}
@@ -3844,7 +3844,8 @@ struct FirstPersonWindow : Window {
 					if (this->AtCellExit()) {
 						hint = GetString(STR_FIRST_PERSON_CELL_LEAVE);
 					} else if (this->AtClubDj()) {
-						hint = GetString(ClubLightsLit(this->walker.cell) ? STR_FIRST_PERSON_CLUB_LIGHTS_OFF : STR_FIRST_PERSON_CLUB_LIGHTS_ON);
+						static const StringID NEXT[CLUB_LIGHTS_END] = {STR_FIRST_PERSON_CLUB_LIGHTS_COMEDY, STR_FIRST_PERSON_CLUB_LIGHTS_PUB, STR_FIRST_PERSON_CLUB_LIGHTS_DISCO};
+						hint = GetString(NEXT[ClubLightsOf(this->walker.cell)]);
 					}
 				} else if (this->CellDoorToUse().has_value()) {
 					/* At a cell's door on a building (the pub's, a family house's): E goes in. */
@@ -5041,13 +5042,14 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 			up = *z - 0.05 * OBJECT_HEIGHT_PER_METRE;
 		}
 		return list;
-	} else if (what == "misto" && w->walker.cell != UINT32_MAX) {
+	} else if ((what == "misto" || what == "nejvys") && w->walker.cell != UINT32_MAX) {
 		const ThreeDObject *cell = GetThreeDIndustryCell(w->walker.cell);
 		if (cell == nullptr) return "bunka neni";
 		w->walker.x = a * OBJECT_UNITS_PER_METRE;
 		w->walker.y = b * OBJECT_UNITS_PER_METRE;
 		w->walker.heading = c * M_PI / 180.0;
 		/* On the floor within a step of where it was, else the highest there. */
+		if (what == "nejvys") w->walker.stand_z = 1e9;
 		w->walker.stand_z = cell->FloorAt(w->walker.x, w->walker.y, w->walker.stand_z + FIRST_PERSON_CELL_STEP_M * OBJECT_HEIGHT_PER_METRE).value_or(cell->FloorAt(w->walker.x, w->walker.y, 1e9).value_or(w->walker.stand_z));
 		w->walker.stand_x = w->walker.x;
 		w->walker.stand_y = w->walker.y;

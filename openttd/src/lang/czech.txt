@@ -2498,8 +2498,9 @@ STR_FIRST_PERSON_DOOR_OPEN                                      :E: otevřít dv
 STR_FIRST_PERSON_DOOR_SHUT                                      :E: zavřít dveře
 STR_FIRST_PERSON_CELL_ENTER                                     :E: vstoupit
 STR_FIRST_PERSON_CELL_LEAVE                                     :E: vyjít ven
-STR_FIRST_PERSON_CLUB_LIGHTS_ON                                 :E: zapnout světla
-STR_FIRST_PERSON_CLUB_LIGHTS_OFF                                :E: vypnout světla
+STR_FIRST_PERSON_CLUB_LIGHTS_DISCO                              :E: světla – diskotéka
+STR_FIRST_PERSON_CLUB_LIGHTS_COMEDY                             :E: světla – komik na pódiu
+STR_FIRST_PERSON_CLUB_LIGHTS_PUB                                :E: světla – hospoda
 STR_FIRST_PERSON_WINDOW_OPEN                                    :E: otevřít okno
 STR_FIRST_PERSON_WINDOW_SHUT                                    :E: zavřít okno
 STR_FIRST_PERSON_TAKE_VEHICLE                                   :E: vzít si {ENGINE}

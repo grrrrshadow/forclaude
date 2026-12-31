@@ -425,6 +425,10 @@ struct ThreeDObject {
 	 * "svitilna_NN" towards "paprsek_NN" (beam_from, beam_aim), and its record ("bunka" "svetla" "svitilna": "barvy",
 	 * "dosah_m", "uhel"), a colour each; drawn as the witches' torches (GetThreeDCellLights()). */
 	std::vector<uint32_t> beam_colours;       ///< a cell's: the colour of each beam, Colour::data
+	std::array<float, 3> cell_ball{};         ///< a cell's disco ball ("koule": x, y, z metres), its spots turning on the walls (ClubLights)
+	bool has_cell_ball = false;
+	std::array<float, 3> cell_stage{};        ///< a cell's comedians' stage ("podium": x, y, z metres, at a comedian's chest), lit in its club's comedian lights
+	bool has_cell_stage = false;
 	std::string door_node;                    ///< a door's wing: its node in the file, turned about the node's origin (the hinge)
 	std::string only_root;                    ///< a GRF's object (GetThreeDGrfObject()): this root node of its file alone, turned by scene_turns quarters about the tile's middle
 	int8_t door_turn = 0;                     ///< by 0, +90 or -90 degrees
@@ -1848,7 +1852,7 @@ bool ThreeDTrackWide();
 double ThreeDTrackWidth();
 struct ThreeDWitchLight;
 void AddThreeDLighthouseLights(bool eye, std::vector<ThreeDWitchLight> &out);
-void GetThreeDCellLights(const ThreeDObject &cell, std::vector<ThreeDWitchLight> &out);
+void GetThreeDCellLights(const ThreeDObject &cell, std::vector<ThreeDWitchLight> &out, int mode = -1);
 /**
  * The wing of a door of a depot as it stands now (GetThreeDDepot()): a gate open out while a vehicle is on the depot's
  * tile and not hidden in it (coming in, going out), else shut; a door for people always shut (the player, 10. 11.:

@@ -2390,8 +2390,9 @@ STR_FIRST_PERSON_DOOR_OPEN                                      :E: open the doo
 STR_FIRST_PERSON_DOOR_SHUT                                      :E: shut the door
 STR_FIRST_PERSON_CELL_ENTER                                     :E: go in
 STR_FIRST_PERSON_CELL_LEAVE                                     :E: go out
-STR_FIRST_PERSON_CLUB_LIGHTS_ON                                 :E: switch the lights on
-STR_FIRST_PERSON_CLUB_LIGHTS_OFF                                :E: switch the lights off
+STR_FIRST_PERSON_CLUB_LIGHTS_DISCO                              :E: lights – disco
+STR_FIRST_PERSON_CLUB_LIGHTS_COMEDY                             :E: lights – comedian on the stage
+STR_FIRST_PERSON_CLUB_LIGHTS_PUB                                :E: lights – pub
 STR_FIRST_PERSON_WINDOW_OPEN                                    :E: open the window
 STR_FIRST_PERSON_WINDOW_SHUT                                    :E: shut the window
 STR_FIRST_PERSON_TAKE_VEHICLE                                   :E: take {ENGINE}

@@ -35,6 +35,7 @@ struct ThreeDWitchLight {
 	double reach = 0;          ///< how far it shines, world units along the ground
 	double half_angle = 0;     ///< a torch's cone: half its angle, radians
 	double ground = 0;         ///< a torch's beam: how far along it it falls on the ground, world units; 0 not within its reach
+	bool spot_only = false;    ///< a torch's: only its spot where it falls, no glow along its beam in the air (a disco ball's)
 	Colour colour;
 };
 

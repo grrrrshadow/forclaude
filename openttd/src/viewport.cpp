@@ -19754,11 +19754,10 @@ static std::vector<ThreeDWitchLight> EyeWitchLights(const ThreeDObject *cell)
 {
 	if (cell == nullptr) return GetThreeDWitchLights(true);
 	std::vector<ThreeDWitchLight> out;
-	/* Switched at the DJ's desk (ClubLights): off, none; on, by day too. A house's cell has none. */
+	/* As switched at the DJ's desk (ClubLights) in a pub's club; else its spotlights all. */
 	extern uint32_t FirstPersonCell();
 	const uint32_t id = FirstPersonCell();
-	if (IsWalkerIndustryCell(id) && !ClubLightsLit(id)) return out;
-	GetThreeDCellLights(*cell, out);
+	GetThreeDCellLights(*cell, out, IsWalkerIndustryCell(id) ? static_cast<int>(ClubLightsOf(id)) : -1);
 	return out;
 }
 
@@ -19903,6 +19902,7 @@ static std::vector<EyeGlow> CollectEyeNightGlows(const CabEye &eye, const Vehicl
 			glow(l.x, l.y, l.z, std::max(0.15, l.reach * 0.1), l.colour, 1.0, 1.0, true);
 			continue;
 		}
+		if (l.spot_only) continue;
 		glow(l.x, l.y, l.z, 0.25, l.colour, 1.0, 1.0, true);
 		const double len = l.ground > 0 ? l.ground : l.reach, spread = std::tan(l.half_angle);
 		/* A long beam (a lighthouse's, AddThreeDLighthouseLights()) more glows, closer where it is narrow, as bright in
@@ -22736,10 +22736,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 
 	/* 5b. The sun's shadows of the buildings about the eye, by day (DrawEyeShadows()): their shapes made now, as simple
 	 * as a texel of the map of the shadows allows; the map and the shadows as a job of the frame. */
-	/* In a pub's club with its lights switched on by day (ClubLights): the night's in it, its beams to be seen. */
-	extern uint32_t FirstPersonCell();
-	const bool club_lit = cell != nullptr && IsWalkerIndustryCell(FirstPersonCell()) && ClubLightsLit(FirstPersonCell());
-	const bool night = IsNightNow() || club_lit;
+	/* The night as the game's (the player's own in a pub's club too, 31. 12.: "ja si v hospodě zapnu noc den sam"). */
+	const bool night = IsNightNow();
 	/* In a tunnel by day it is dark too (the player, test5: "in the tunnel the train does not light, nor the lantern, the
 	 * torch"): the vehicles' lights and the walker's light in its hand as at night -- not the night's dark over the
 	 * picture (the tube is dark of itself, CabDrawTube()), nor the stars, the houses' lamps and their windows. */
