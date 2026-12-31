@@ -3715,6 +3715,11 @@ static void ReadCell(const nlohmann::json &e, const std::string &folder, ThreeDO
 	obj.cell_out = {units(out[0]), units(out[1]), static_cast<float>(out[2] * M_PI / 180.0)};
 	obj.cell_in = {units(in[0]), units(in[1]), static_cast<float>(in[2] * M_PI / 180.0)};
 	obj.cell_exit = {units(exit[0]), units(exit[1])};
+	if (c.contains("dj") && c.at("dj").is_array() && c.at("dj").size() == 5 && std::ranges::all_of(c.at("dj"), [](const auto &v) { return v.is_number(); })) {
+		const auto &dj = c.at("dj");
+		obj.cell_dj = {units(dj[0].get<float>()), units(dj[1].get<float>()), units(dj[2].get<float>()), units(dj[3].get<float>()), static_cast<float>(dj[4].get<float>() * OBJECT_HEIGHT_PER_METRE)};
+		obj.has_cell_dj = true;
+	}
 	Debug(misc, 1, "3D object {}: cell {}, {} x {} tiles", obj.name, file, cell.tiles_x, cell.tiles_y);
 	obj.cell = _three_d_objects.size();
 	_three_d_objects.push_back(std::move(cell));

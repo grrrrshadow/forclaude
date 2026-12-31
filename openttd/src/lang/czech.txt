@@ -2498,6 +2498,8 @@ STR_FIRST_PERSON_DOOR_OPEN                                      :E: otevřít dv
 STR_FIRST_PERSON_DOOR_SHUT                                      :E: zavřít dveře
 STR_FIRST_PERSON_CELL_ENTER                                     :E: vstoupit
 STR_FIRST_PERSON_CELL_LEAVE                                     :E: vyjít ven
+STR_FIRST_PERSON_CLUB_LIGHTS_ON                                 :E: zapnout světla
+STR_FIRST_PERSON_CLUB_LIGHTS_OFF                                :E: vypnout světla
 STR_FIRST_PERSON_WINDOW_OPEN                                    :E: otevřít okno
 STR_FIRST_PERSON_WINDOW_SHUT                                    :E: zavřít okno
 STR_FIRST_PERSON_TAKE_VEHICLE                                   :E: vzít si {ENGINE}
@@ -2559,6 +2561,7 @@ STR_PLAYER_FIGURE_PAJDA                                         :Zevl
 STR_COMPANY_VIEW_WALKER_FIGURE                                  :{BLACK}Postava: {STRING}
 STR_COMPANY_VIEW_WALKER_FIGURE_TOOLTIP                          :{BLACK}Jak tvou postavu ve hře po síti vidí ostatní hráči (pozorovatelé bez firmy jsou Pajda)
 STR_ERROR_WALKER_CAN_T_GIVE                                     :Nelze dát
+STR_ERROR_WALKER_CAN_T_CLUB_LIGHTS                              :Světla nejdou přepnout
 STR_ERROR_WALKER_GIVE_FULL                                      :Druhý hráč už víc neunese
 STR_WALKER_MEET_CAPTION                                         :Setkání: {STRING}
 STR_WALKER_MEET_TEXT                                            :Potkali jste se. Co teď? (pravé tlačítko: nic)

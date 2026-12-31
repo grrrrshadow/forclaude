@@ -1766,6 +1766,18 @@ struct FirstPersonWindow : Window {
 		return std::hypot(obj->cell_exit[0] - this->walker.x, obj->cell_exit[1] - this->walker.y) < FIRST_PERSON_CELL_DOOR_M * OBJECT_UNITS_PER_METRE;
 	}
 
+	/** Whether the walker in a pub's club stands on its DJ's stage (ThreeDObject::cell_dj): E switches its lights (ClubLights). */
+	bool AtClubDj() const
+	{
+		if (this->walker.cell == UINT32_MAX || !IsWalkerIndustryCell(this->walker.cell)) return false;
+		TileIndex origin;
+		const ThreeDObject *obj = GetThreeDCellBuilding(this->walker.cell, origin);
+		if (obj == nullptr || !obj->has_cell_dj) return false;
+		const auto &d = obj->cell_dj;
+		return this->walker.x >= d[0] && this->walker.x <= d[2] && this->walker.y >= d[1] && this->walker.y <= d[3] &&
+				std::abs(FirstPersonFeetZ(this->walker) - d[4]) < OBJECT_HEIGHT_PER_METRE;
+	}
+
 	/**
 	 * The cell an industry's door leads into: its own, or with one interior for all the pubs (economy.pub_one_interior)
 	 * the one of the lowest industry of its type that has a cell -- the same on every computer of a network game, the
@@ -1941,7 +1953,12 @@ struct FirstPersonWindow : Window {
 		}
 		/* In a cell: at its door out E goes out, nothing else of the world's there; at a cell's door on a building, in. */
 		if (this->walker.cell != UINT32_MAX) {
-			if (this->AtCellExit()) this->LeaveCell();
+			if (this->AtCellExit()) {
+				this->LeaveCell();
+			} else if (this->AtClubDj()) {
+				/* Lit now: off; else on (by day too). */
+				Command<Commands::ClubLights>::Post(STR_ERROR_WALKER_CAN_T_CLUB_LIGHTS, this->walker.cell, static_cast<uint8_t>(ClubLightsLit(this->walker.cell) ? CLUB_LIGHTS_OFF : CLUB_LIGHTS_ON));
+			}
 			return;
 		}
 		if (const auto door = this->CellDoorToUse(); door.has_value()) {
@@ -3817,7 +3834,11 @@ struct FirstPersonWindow : Window {
 					riding = true;
 				} else if (this->walker.cell != UINT32_MAX) {
 					/* In a cell: at its door out, E goes out. */
-					if (this->AtCellExit()) hint = GetString(STR_FIRST_PERSON_CELL_LEAVE);
+					if (this->AtCellExit()) {
+						hint = GetString(STR_FIRST_PERSON_CELL_LEAVE);
+					} else if (this->AtClubDj()) {
+						hint = GetString(ClubLightsLit(this->walker.cell) ? STR_FIRST_PERSON_CLUB_LIGHTS_OFF : STR_FIRST_PERSON_CLUB_LIGHTS_ON);
+					}
 				} else if (this->CellDoorToUse().has_value()) {
 					/* At a cell's door on a building (the pub's, a family house's): E goes in. */
 					hint = GetString(STR_FIRST_PERSON_CELL_ENTER);

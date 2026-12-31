@@ -1084,6 +1084,42 @@ static const IntervalTimer<TimerGameEconomy> _walker_plants_grow({TimerGameEcono
 
 /** The tents the walkers pitched (WalkerTent), saved with the game. */
 std::vector<WalkerTent> _walker_tents;
+std::vector<ClubLights> _club_lights;
+
+/** How the lights of a pub's club go (ClubLights), at night only none switched. */
+ClubLightsMode ClubLightsOf(uint32_t cell)
+{
+	auto it = std::ranges::find(_club_lights, cell, &ClubLights::cell);
+	return it == _club_lights.end() ? CLUB_LIGHTS_NIGHT : static_cast<ClubLightsMode>(it->mode);
+}
+
+/** Whether the lights of a pub's club shine now. */
+bool ClubLightsLit(uint32_t cell)
+{
+	extern bool IsNightNow();
+	switch (ClubLightsOf(cell)) {
+		case CLUB_LIGHTS_ON: return true;
+		case CLUB_LIGHTS_OFF: return false;
+		default: return IsNightNow();
+	}
+}
+
+/**
+ * The lights of a pub's club switched at its DJ's desk (ClubLights).
+ * @param flags type of operation
+ * @param cell the pub's cell (its IndustryID)
+ * @param mode ClubLightsMode
+ * @return the cost of this operation or an error
+ */
+CommandCost CmdClubLights(DoCommandFlags flags, uint32_t cell, uint8_t mode)
+{
+	if (mode >= CLUB_LIGHTS_END || cell >= Industry::Pool::MAX_SIZE || !Industry::IsValidID(cell)) return CMD_ERROR;
+	if (flags.Test(DoCommandFlag::Execute)) {
+		std::erase_if(_club_lights, [cell](const ClubLights &l) { return l.cell == cell; });
+		if (mode != CLUB_LIGHTS_NIGHT) _club_lights.push_back({cell, mode});
+	}
+	return CommandCost();
+}
 
 /** Where the things of a tent lie, metres in its frame: +x out of its entrance, from the middle of its floor. */
 struct WalkerTentLayout {

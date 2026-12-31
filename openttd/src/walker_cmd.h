@@ -45,6 +45,7 @@ CommandCost CmdGiveWalkerItem(DoCommandFlags flags, uint32_t other, WalkerItem i
 CommandCost CmdSetWalkerFigure(DoCommandFlags flags, uint8_t figure);
 CommandCost CmdEndWalkerDuel(DoCommandFlags flags, uint32_t a, uint32_t b, uint8_t result);
 CommandCost CmdWalkerDuelClock(DoCommandFlags flags, uint32_t a, uint32_t b, uint32_t elapsed_ms, bool running, uint8_t cuts_a, uint8_t cuts_b);
+CommandCost CmdClubLights(DoCommandFlags flags, uint32_t cell, uint8_t mode);
 
 /** What the panel of a duel shows this player (the first person's view, top left): with whom, the time left, the stake, its cuts. */
 struct OwnDuelPanel {
@@ -126,6 +127,8 @@ DEF_CMD_TRAIT(Commands::GiveWalkerItem, CmdGiveWalkerItem, {}, CommandType::Othe
 DEF_CMD_TRAIT(Commands::SetWalkerFigure, CmdSetWalkerFigure, {}, CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::EndWalkerDuel, CmdEndWalkerDuel, CommandFlags({CommandFlag::Server, CommandFlag::Spectator}), CommandType::OtherManagement)
 DEF_CMD_TRAIT(Commands::WalkerDuelClock, CmdWalkerDuelClock, CommandFlags({CommandFlag::Server, CommandFlag::Spectator}), CommandType::OtherManagement)
+/* A spectator walking in the club switches them too (the visitor). */
+DEF_CMD_TRAIT(Commands::ClubLights, CmdClubLights, CommandFlag::Spectator, CommandType::OtherManagement)
 
 /** How near another player's walker must be to give it a thing, metres (the server checks it, network_server.cpp). */
 static constexpr double WALKER_GIVE_REACH_M = 3.0;

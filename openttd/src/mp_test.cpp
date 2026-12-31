@@ -261,6 +261,11 @@ bool ConMpTest(std::span<std::string_view> argv)
 		auto real = [&](size_t i) { return i < argv.size() ? std::strtod(std::string(argv[i]).c_str(), nullptr) : 0.0; };
 		const std::string_view w = argv.size() > 2 ? std::string_view(argv[2]) : std::string_view("dvere");
 		const bool place = argv.size() > 4;
+		/* "mptest bunka vyska <m>": the floor the next place takes, within a step of it (the DJ's stage over the comedians'). */
+		if (w == "vyska") {
+			Say("mptest: bunka {}", RigFirstPersonCell("vyska", real(3), 0.0, 0.0));
+			return true;
+		}
 		Say("mptest: bunka {}", RigFirstPersonCell(place ? "misto" : w, place ? real(2) : 0.0, place ? real(3) : 0.0, place ? real(4) : 0.0));
 		return true;
 	}

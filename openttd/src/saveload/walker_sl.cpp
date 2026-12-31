@@ -83,6 +83,36 @@ struct WTNTChunkHandler : ChunkHandler {
 	}
 };
 
+static const SaveLoad _club_lights_desc[] = {
+	SLE_VAR(ClubLights, cell, VarTypes::U32),
+	SLE_VAR(ClubLights, mode, VarTypes::U8),
+};
+
+/** The lights of the pubs' clubs switched (ClubLights); a game saved before has none, all at night only. */
+struct WCLBChunkHandler : ChunkHandler {
+	WCLBChunkHandler() : ChunkHandler('WCLB', ChunkType::Table) {}
+
+	void Save() const override
+	{
+		SlTableHeader(_club_lights_desc);
+		int index = 0;
+		for (ClubLights &l : _club_lights) {
+			SlSetArrayIndex(index++);
+			SlObject(&l, _club_lights_desc);
+		}
+	}
+
+	void Load() const override
+	{
+		const std::vector<SaveLoad> slt = SlTableHeader(_club_lights_desc);
+		_club_lights.clear();
+		while (SlIterateArray() != -1) {
+			ClubLights &l = _club_lights.emplace_back();
+			SlObject(&l, slt);
+		}
+	}
+};
+
 /** A mushroom picked, as saved (ThreeDMushroomsPicked()). */
 struct PickedMushroom {
 	uint64_t key = 0;  ///< which (three_d_animals.cpp MushroomAt::key)
@@ -279,6 +309,7 @@ static const WPLRChunkHandler WPLR;
 static const WPLTChunkHandler WPLT;
 static const WTNTChunkHandler WTNT;
 static const WMSHChunkHandler WMSH;
+static const WCLBChunkHandler WCLB;
 static const ChunkHandlerRef walker_chunk_handlers[] = {
 	WPLT,
 	WTNT,
@@ -287,6 +318,7 @@ static const ChunkHandlerRef walker_chunk_handlers[] = {
 	WGRV,
 	WKOT,
 	WMET,
+	WCLB,
 };
 
 extern const ChunkHandlerTable _walker_chunk_handlers(walker_chunk_handlers);

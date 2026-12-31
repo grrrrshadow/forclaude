@@ -280,6 +280,7 @@ enum class Commands : uint8_t {
 	HoubaCoinDone, ///< the drawing of the Houba coin collected (houba_coin.h)
 	WalkerStake, ///< the server tells where a stake of a duel for the Houba coin is (houba_duel.h)
 	WalkerStakeCancel, ///< one of the two calls a stake off before its duel (houba_duel.h)
+	ClubLights, ///< the lights of a pub's club switched at its DJ's desk (walker_cmd.h)
 	ConfigureVehicle, ///< choose one of the details a vehicle's set offers -- who pulls the hand cart, pushed or pulled, a stripe, a colour (vehicle_config.h)
 	SendVehicleToDepot, ///< send a vehicle to a depot
 	SetVehicleVisibility, ///< hide or unhide a vehicle in the build vehicle and autoreplace GUIs

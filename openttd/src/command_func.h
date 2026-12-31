@@ -433,7 +433,10 @@ protected:
 		/* If we are in network, and the command is not from the network
 		 * send it to the command-queue and abort execution. */
 		if (send_net) {
-			::NetworkSendCommand(Tcmd, err_message, callback, _current_company, EndianBufferWriter<CommandDataBuffer>::FromValue(args));
+			/* As the company that posted it: a spectator's command (CommandFlag::Spectator) is tested as the spectator, but
+			 * the server takes it only from the company its player plays (Receive_CLIENT_COMMAND()), and runs it as the
+			 * spectator all the same -- a player of a company switching a club's lights was kicked. */
+			::NetworkSendCommand(Tcmd, err_message, callback, cur_company.GetOriginalValue(), EndianBufferWriter<CommandDataBuffer>::FromValue(args));
 			cur_company.Restore();
 
 			/* Don't return anything special here; no error, no costs.

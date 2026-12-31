@@ -248,6 +248,24 @@ struct WalkerTentPart {
 };
 
 extern std::vector<WalkerTent> _walker_tents;
+
+/*
+ * The lights of a pub's club switched at its DJ's desk (the player, 31. 12.: "už mužu na podium dj , dáme tam E zapnout
+ * světla"): by the night as they were, on by day too, or off at night; the same for all in it, in the state of the game.
+ */
+enum ClubLightsMode : uint8_t {
+	CLUB_LIGHTS_NIGHT = 0, ///< at night only (as before)
+	CLUB_LIGHTS_ON = 1,    ///< on, by day too
+	CLUB_LIGHTS_OFF = 2,   ///< off, at night too
+	CLUB_LIGHTS_END,
+};
+struct ClubLights {
+	uint32_t cell = UINT32_MAX; ///< the pub's cell (its IndustryID, FirstPersonEye::cell)
+	uint8_t mode = CLUB_LIGHTS_NIGHT;
+};
+extern std::vector<ClubLights> _club_lights;
+ClubLightsMode ClubLightsOf(uint32_t cell);
+bool ClubLightsLit(uint32_t cell);
 const WalkerTent *WalkerTentAt(TileIndex tile);
 const WalkerTent *WalkerTentEntranceNear(double x, double y, double reach_m);
 void ForWalkerTentParts(const WalkerTent &t, const std::function<void(const WalkerTentPart &)> &f);

@@ -2390,6 +2390,8 @@ STR_FIRST_PERSON_DOOR_OPEN                                      :E: open the doo
 STR_FIRST_PERSON_DOOR_SHUT                                      :E: shut the door
 STR_FIRST_PERSON_CELL_ENTER                                     :E: go in
 STR_FIRST_PERSON_CELL_LEAVE                                     :E: go out
+STR_FIRST_PERSON_CLUB_LIGHTS_ON                                 :E: switch the lights on
+STR_FIRST_PERSON_CLUB_LIGHTS_OFF                                :E: switch the lights off
 STR_FIRST_PERSON_WINDOW_OPEN                                    :E: open the window
 STR_FIRST_PERSON_WINDOW_SHUT                                    :E: shut the window
 STR_FIRST_PERSON_TAKE_VEHICLE                                   :E: take {ENGINE}
@@ -2451,6 +2453,7 @@ STR_PLAYER_FIGURE_PAJDA                                         :Zevl
 STR_COMPANY_VIEW_WALKER_FIGURE                                  :{BLACK}Figure: {RAW_STRING}
 STR_COMPANY_VIEW_WALKER_FIGURE_TOOLTIP                          :{BLACK}How the other players of a network game see your walker (spectators of no company are Pajda)
 STR_ERROR_WALKER_CAN_T_GIVE                                     :Can't give it
+STR_ERROR_WALKER_CAN_T_CLUB_LIGHTS                              :Can't switch the lights
 STR_ERROR_WALKER_GIVE_FULL                                      :The other player can carry no more of it
 STR_WALKER_MEET_CAPTION                                         :Meeting: {RAW_STRING}
 STR_WALKER_MEET_TEXT                                            :You have met. What now? (right click: nothing)

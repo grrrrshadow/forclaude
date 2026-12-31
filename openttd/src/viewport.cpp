@@ -19754,6 +19754,10 @@ static std::vector<ThreeDWitchLight> EyeWitchLights(const ThreeDObject *cell)
 {
 	if (cell == nullptr) return GetThreeDWitchLights(true);
 	std::vector<ThreeDWitchLight> out;
+	/* Switched at the DJ's desk (ClubLights): off, none; on, by day too. A house's cell has none. */
+	extern uint32_t FirstPersonCell();
+	const uint32_t id = FirstPersonCell();
+	if (IsWalkerIndustryCell(id) && !ClubLightsLit(id)) return out;
 	GetThreeDCellLights(*cell, out);
 	return out;
 }
@@ -22698,7 +22702,10 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 
 	/* 5b. The sun's shadows of the buildings about the eye, by day (DrawEyeShadows()): their shapes made now, as simple
 	 * as a texel of the map of the shadows allows; the map and the shadows as a job of the frame. */
-	const bool night = IsNightNow();
+	/* In a pub's club with its lights switched on by day (ClubLights): the night's in it, its beams to be seen. */
+	extern uint32_t FirstPersonCell();
+	const bool club_lit = cell != nullptr && IsWalkerIndustryCell(FirstPersonCell()) && ClubLightsLit(FirstPersonCell());
+	const bool night = IsNightNow() || club_lit;
 	/* In a tunnel by day it is dark too (the player, test5: "in the tunnel the train does not light, nor the lantern, the
 	 * torch"): the vehicles' lights and the walker's light in its hand as at night -- not the night's dark over the
 	 * picture (the tube is dark of itself, CabDrawTube()), nor the stars, the houses' lamps and their windows. */

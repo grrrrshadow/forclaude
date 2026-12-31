@@ -176,6 +176,7 @@ void InitializeGame(uint size_x, uint size_y, bool reset_date, bool reset_settin
 	InitializeAnimatedTiles();
 	_walker_plants.clear();
 	_walker_tents.clear();
+	_club_lights.clear();
 	_player_walkers.clear();
 	_player_graves.clear();
 	_walker_kots = {};

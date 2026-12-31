@@ -404,6 +404,9 @@ struct ThreeDObject {
 	std::array<float, 3> cell_out{};   ///< where one stands outside on leaving ("venku"): x, y world units, the way one faces, radians
 	std::array<float, 3> cell_in{};    ///< where one stands in the cell on entering ("vchod"), the same in the cell's frame
 	std::array<float, 2> cell_exit{};  ///< the door out in the cell ("vychod"), world units in the cell's frame
+	/* The DJ's stage of a pub's club ("dj": x0, y0, x1, y1 and its floor, metres), where E switches its lights (ClubLights). */
+	std::array<float, 5> cell_dj{};    ///< world units in the cell's frame, the floor units of height
+	bool has_cell_dj = false;
 	/* A family house's cell (the player, 30. 12.: "všechny nízké 3D domy rodinné domky, budou mít tenhle interier ... každý
 	 * dům má svůj interier"): one flat for all of them ("druh" "bunka_domu"), named by the house's record ("bunka_domu");
 	 * each house a cell of its own in a network game (WALKER_HOUSE_CELL), gone in at any of its doors (ThreeDObject::doors). */
