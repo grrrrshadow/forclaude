@@ -372,6 +372,7 @@ struct ThreeDObject {
 	std::vector<uint8_t> gate_ways;           ///< a depot's (ReadDepot()): of each of door_wings, the way its gate opens out as a vehicle passes (1, 2: door_wings' open states), 0 a door for people, always shut
 	std::vector<std::array<float, 5>> walkways; ///< a ship depot's ("lavky", ReadDepot()): each its x and y from, x and y to and its height, world units from the depot's north corner, turned with it
 	bool is_interior = false;                 ///< an interior: read with all its nodes, its floors ("podlaha") walked on, nothing solid but its walls
+	std::string cell_node;                    ///< a houses' cell, its root node alone of a file of several ("uzel": the Mars cells of one kit)
 	bool pub_rules = false;                   ///< a houses' cell with the pub's rules ("pravidla_hospody": the arena, IsWalkerPubRulesCell())
 	bool depot = false;                       ///< a depot (MakeDepots()): its scene read whole and solid, without the wings of its doors (its gates open)
 	std::vector<float> beam_from;             ///< a lighthouse's beams (AddThreeDLighthouseLights()): where each starts ("svitilna_NN" of its file), metres x, y, z

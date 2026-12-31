@@ -37,5 +37,115 @@
   "autor": "vslite (Sketchfab): Brutalist Interior; pro hru převedeno skriptem 3d-z-obrazku/skripty/arena_interier.py (uzly budova, podlaha), dveře s nápisem KOTS kots_dvere.py",
   "licence": "CC-BY-4.0 (uveď autora vslite)",
   "poznamka": "Aréna KOTS: betonová hala 40,4 × 35,6 m, strop 3,1 m se světlíky (zavřené světlou deskou); 3 × 3 dlaždice; vchod = kde se hráč objeví, vychod = ocelové dveře s nápisem KOTS uprostřed zdi u y 0,4 (E ven). Zdroj modely-zipy/2026-12-31-arena/brutalist_interior.glb."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "mars_byty",
+  "soubor": "mars_interiery.glb",
+  "uzel": "mars_byty",
+  "dlazdic": [
+   2,
+   1
+  ],
+  "vchod": [
+   5.25,
+   1.6,
+   90
+  ],
+  "vychod": [
+   5.25,
+   0.4
+  ],
+  "autor": "noahm1216 (Sketchfab): Sci-Fi Interior Pack LowPoly (moduly na mřížce 3,5 m); nábytek a půdorysy grrrrf, skript 3d-z-obrazku/skripty/mars_interiery.py (zdroj modely-zipy/2026-12-31-mars-interiery)",
+  "licence": "CC-BY-4.0 (uveď autora noahm1216)",
+  "poznamka": "Obytný blok 17,5 × 14 m: přechodová komora se skafandry, chodba se zavřenými dveřmi sousedů, otevřený byt (obývák s kuchyní a oknem na Mars, ložnice, koupelna), domovní hydroponická zahrada, technická místnost. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "mars_hotel",
+  "soubor": "mars_interiery.glb",
+  "uzel": "mars_hotel",
+  "dlazdic": [
+   2,
+   2
+  ],
+  "vchod": [
+   8.75,
+   1.6,
+   90
+  ],
+  "vychod": [
+   8.75,
+   0.4
+  ],
+  "autor": "noahm1216 (Sketchfab): Sci-Fi Interior Pack LowPoly (moduly na mřížce 3,5 m); nábytek a půdorysy grrrrf, skript 3d-z-obrazku/skripty/mars_interiery.py (zdroj modely-zipy/2026-12-31-mars-interiery)",
+  "licence": "CC-BY-4.0 (uveď autora noahm1216)",
+  "poznamka": "Hotel 17,5 × 17,5 m: komora, hala s recepcí a sedačkami, bar se zahradou a okny na Mars, chodba pokojů (cizí dveře zavřené), otevřený pokoj s koupelnou. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "mars_vez",
+  "soubor": "mars_interiery.glb",
+  "uzel": "mars_vez",
+  "dlazdic": [
+   1,
+   1
+  ],
+  "vchod": [
+   5.25,
+   1.6,
+   90
+  ],
+  "vychod": [
+   5.25,
+   0.4
+  ],
+  "autor": "noahm1216 (Sketchfab): Sci-Fi Interior Pack LowPoly (moduly na mřížce 3,5 m); nábytek a půdorysy grrrrf, skript 3d-z-obrazku/skripty/mars_interiery.py (zdroj modely-zipy/2026-12-31-mars-interiery)",
+  "licence": "CC-BY-4.0 (uveď autora noahm1216)",
+  "poznamka": "Věž 14 × 14 m: velín s okny na Mars a pracovišti s terminály, sklad beden, technická místnost, komora. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "mars_arkologie",
+  "soubor": "mars_interiery.glb",
+  "uzel": "mars_arkologie",
+  "dlazdic": [
+   2,
+   2
+  ],
+  "vchod": [
+   8.75,
+   1.6,
+   90
+  ],
+  "vychod": [
+   8.75,
+   0.4
+  ],
+  "autor": "noahm1216 (Sketchfab): Sci-Fi Interior Pack LowPoly (moduly na mřížce 3,5 m); nábytek a půdorysy grrrrf, skript 3d-z-obrazku/skripty/mars_interiery.py (zdroj modely-zipy/2026-12-31-mars-interiery)",
+  "licence": "CC-BY-4.0 (uveď autora noahm1216)",
+  "poznamka": "Arkologie 21 × 17,5 m: zahradní hala 6 × 3 dlaždice (regály se zeleninou, stromky, lavičky), salonek s oknem, jídelna s kuchyní. Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "mars_namesti",
+  "soubor": "mars_interiery.glb",
+  "uzel": "mars_namesti",
+  "dlazdic": [
+   2,
+   1
+  ],
+  "vchod": [
+   8.75,
+   1.6,
+   90
+  ],
+  "vychod": [
+   8.75,
+   0.4
+  ],
+  "autor": "noahm1216 (Sketchfab): Sci-Fi Interior Pack LowPoly (moduly na mřížce 3,5 m); nábytek a půdorysy grrrrf, skript 3d-z-obrazku/skripty/mars_interiery.py (zdroj modely-zipy/2026-12-31-mars-interiery)",
+  "licence": "CC-BY-4.0 (uveď autora noahm1216)",
+  "poznamka": "Náměstí 21 × 14 m: krytá tržnice (stánky s bednami, lavičky kolem zeleně, terminály města, okna na Mars). Moduly sady jsou v souboru jednou a stojí na více místech (uzly), textury sdílené."
  }
 ]

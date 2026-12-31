@@ -36,7 +36,7 @@
    "svetla": 25,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (50 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "domek"
+  "bunka_domu": "mars_byty"
  },
  {
   "soubor": "mars_0_inhab_bydleni_b.glb",
@@ -75,7 +75,7 @@
    "svetla": 23,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (46 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "domek"
+  "bunka_domu": "mars_byty"
  },
  {
   "soubor": "mars_1_inhab_byty_a.glb",
@@ -113,7 +113,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (78 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "mars_byty"
  },
  {
   "soubor": "mars_1_inhab_byty_b.glb",
@@ -151,7 +152,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (70 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "mars_byty"
  },
  {
   "soubor": "mars_2_inhab_kondominium_a.glb",
@@ -189,7 +191,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (130 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "mars_byty"
  },
  {
   "soubor": "mars_2_inhab_kondominium_b.glb",
@@ -227,7 +230,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (136 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "mars_byty"
  },
  {
   "soubor": "mars_3_inhab_vez_a.glb",
@@ -265,7 +269,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (220 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "mars_vez"
  },
  {
   "soubor": "mars_3_inhab_vez_b.glb",
@@ -303,7 +308,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (208 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "mars_vez"
  },
  {
   "soubor": "mars_4_luxurehab_arkologie.glb",
@@ -343,7 +349,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (296 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "mars_arkologie"
  },
  {
   "soubor": "mars_5_inhab_namesti.glb",
@@ -377,7 +384,8 @@
     "sirka": 1.5,
     "odhad": true
    }
-  ]
+  ],
+  "bunka_domu": "mars_namesti"
  },
  {
   "soubor": "mars_6_luxurehab_hotel_a.glb",
@@ -415,7 +423,8 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (208 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "mars_hotel"
  },
  {
   "soubor": "mars_6_luxurehab_hotel_b.glb",
@@ -453,6 +462,7 @@
    "den": "den",
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (210 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
-  }
+  },
+  "bunka_domu": "mars_hotel"
  }
 ]

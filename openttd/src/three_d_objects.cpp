@@ -2833,11 +2833,13 @@ static void TurnNightQuarters(ThreeDObject &obj, int quarter_turns)
  * as a house's) and the wings of its doors ("dvere_NN", objects of their own); its floors ("podlaha", "podlaha_N")
  * kept apart too, to be walked on (FloorAt()) and in no one's way (passable_tris).
  */
-static bool ReadGlbInterior(const std::string &path, ThreeDObject &obj, int quarter_turns = 0)
+static bool ReadGlbInterior(const std::string &path, ThreeDObject &obj, int quarter_turns = 0, const std::string &only_node = {})
 {
 	GlbMesh mesh;
 	GlbReadOptions o;
 	o.all_nodes = true;
+	/* One layout of a file of several (a houses' cell's "uzel": the Mars cells, one kit of modules placed in each). */
+	o.only_node = only_node;
 	o.skip_night = true;
 	o.skip_wings = true;
 	o.groups = &GLB_FLOORS;
@@ -3764,6 +3766,9 @@ static void ReadHouseCell(const nlohmann::json &e, const std::string &folder)
 	/* The pub's rules in it ("pravidla_hospody": the arena of the stadiums, the player 31. 12.: "děláme arenu a má stejný
 	 * pravidla jako hospoda jenom jinej objekt"): a fight only for the Houba coin, the ring's watch (IsWalkerPubRulesCell()). */
 	cell.pub_rules = e.value("pravidla_hospody", false);
+	/* Its layout alone of a file of several ("uzel"): the Mars cells, the modules of one kit (the player 31. 12.: "ma to
+	 * byt modularni aby se šetřilo, umisťovat jeden objekt na více místech") stored once and placed in each. */
+	cell.cell_node = e.value("uzel", std::string());
 	ReadMaterialPictures(e, folder, cell);
 	auto units = [](float m) { return static_cast<float>(m * OBJECT_UNITS_PER_METRE); };
 	cell.cell_in = {units(in[0]), units(in[1]), static_cast<float>(in[2] * M_PI / 180.0)};
@@ -16961,7 +16966,7 @@ bool ThreeDObject::Read() const
 		} else if (!this->only_root.empty()) {
 			ok = ReadGlbRoot(this->glb_path, this->only_root, read, std::max<int>(0, this->scene_turns));
 		} else if (this->is_interior) {
-			ok = ReadGlbInterior(this->glb_path, read, std::max<int>(0, this->scene_turns));
+			ok = ReadGlbInterior(this->glb_path, read, std::max<int>(0, this->scene_turns), this->cell_node);
 		} else if (this->scene_turns >= 0) {
 			ok = ReadGlbScene(this->glb_path, read, this->scene_turns);
 		} else {
