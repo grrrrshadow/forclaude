@@ -61,6 +61,7 @@
 #include <ctime>
 #include <map>
 #include <memory>
+#include <unordered_map>
 
 #if defined(WITH_ZLIB)
 #	include <zlib.h>
@@ -100,7 +101,7 @@ static constexpr double ROBOT_LAMP_REACH_M = 16.0;     ///< its lamp at night
 static constexpr double ROBOT_FLASH_DAY_M = 8.0, ROBOT_FLASH_NIGHT_M = 18.0; ///< its flash lights so far about it
 static constexpr uint64_t ROBOT_VIDEO_FRAME_MS = 100;  ///< a video's frames: ten a second
 static constexpr uint64_t ROBOT_VIDEO_MAX_MS = 5 * 60 * 1000; ///< and five minutes at most
-static constexpr int ROBOT_VIDEO_MAX_WIDTH = 960;      ///< pixels: a wider view is recorded smaller
+static constexpr int ROBOT_VIDEO_MAX_WIDTH = 640;      ///< pixels: a wider view is recorded smaller (a GIF: 640 keeps its file small)
 static constexpr uint64_t ROBOT_GONE_MS = 3000;        ///< a robot not seen so long: its view shut
 
 /** Its walk (the player, 30. 12.: "robot nehejbe nohama"): robot_fotograf_jde, 8 frames of two steps so long. */
@@ -598,96 +599,165 @@ static bool WritePng(const std::string &path, const std::vector<uint32_t> &px, i
 	return fwrite(out.data(), 1, out.size(), *f) == out.size();
 }
 
+#else
+static bool WritePng(const std::string &, const std::vector<uint32_t> &, int, int) { return false; }
+#endif
+
 /**
- * A video into an animated PNG (APNG), frame by frame: its frames as many as written, its count put into its header
- * at the end. Ten frames a second, played over and over.
+ * A video into an animated GIF (the player, 31. 12.: "u mě to má blbou koncovku obrázku png, mužem mít nějaký běžný
+ * formát?" -- the animated PNG played only in a web browser, a GIF in any viewer), frame by frame, ten a second, played
+ * over and over. One palette of 6 x 7 x 6 colours for all frames, ordered dithering so that the shades hold.
  */
 struct RobotVideo {
 	std::optional<FileHandle> f;
 	int w = 0, h = 0;
-	uint32_t frames = 0, seq = 0;
-	long actl_at = 0;
+	uint32_t frames = 0;
 	bool ok = true;
-
-	static std::string Actl(uint32_t frames)
-	{
-		std::string d;
-		PngPut32(d, frames);
-		PngPut32(d, 0); // played for ever
-		return PngChunk("acTL", d);
-	}
 
 	void Put(const std::string &s)
 	{
 		if (this->ok && fwrite(s.data(), 1, s.size(), *this->f) != s.size()) this->ok = false;
 	}
 
+	static void Put16(std::string &s, int v)
+	{
+		s += static_cast<char>(v & 0xFF);
+		s += static_cast<char>((v >> 8) & 0xFF);
+	}
+
 	bool Open(const std::string &path, int width, int height)
 	{
 		this->f = FileHandle::Open(path, "wb");
 		if (!this->f.has_value()) return false;
-		this->w = width;
-		this->h = height;
-		this->Put(PngStart(width, height));
-		this->actl_at = ftell(*this->f);
-		this->Put(Actl(0));
+		this->w = std::min(width, 0xFFFF);
+		this->h = std::min(height, 0xFFFF);
+		std::string head = "GIF89a";
+		Put16(head, this->w);
+		Put16(head, this->h);
+		head += static_cast<char>(0xF7); // a global palette of 256
+		head += '\0';
+		head += '\0';
+		for (int i = 0; i < 256; i++) {
+			const int r = i / 42, g = (i / 6) % 7, b = i % 6;
+			const bool used = i < 252;
+			head += static_cast<char>(used ? r * 255 / 5 : 0);
+			head += static_cast<char>(used ? g * 255 / 6 : 0);
+			head += static_cast<char>(used ? b * 255 / 5 : 0);
+		}
+		/* Played over and over (NETSCAPE2.0). */
+		head += std::string("\x21\xFF\x0BNETSCAPE2.0\x03\x01\x00\x00\x00", 19);
+		this->Put(head);
 		return this->ok;
+	}
+
+	/** The pixels as the palette's numbers, dithered (Bayer 4 x 4). */
+	std::vector<uint8_t> Indices(const std::vector<uint32_t> &px) const
+	{
+		static constexpr int BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+		std::vector<uint8_t> out(static_cast<size_t>(this->w) * this->h);
+		for (int y = 0; y < this->h; y++) {
+			for (int x = 0; x < this->w; x++) {
+				const Colour c(px[static_cast<size_t>(y) * this->w + x]);
+				const double t = (BAYER[y & 3][x & 3] + 0.5) / 16.0;
+				auto level = [t](int v, int levels) { return std::clamp(static_cast<int>(v * (levels - 1) / 255.0 + t), 0, levels - 1); };
+				out[static_cast<size_t>(y) * this->w + x] = static_cast<uint8_t>(level(c.r, 6) * 42 + level(c.g, 7) * 6 + level(c.b, 6));
+			}
+		}
+		return out;
+	}
+
+	/** The numbers compressed as GIF's LZW, codes of 9 to 12 bits, in sub-blocks of 255 bytes. */
+	static std::string Lzw(const std::vector<uint8_t> &in)
+	{
+		constexpr int CLEAR = 256, END = 257;
+		std::string bytes;
+		uint32_t acc = 0;
+		int bits = 0, size = 9, next = 258;
+		auto emit = [&](int code) {
+			acc |= static_cast<uint32_t>(code) << bits;
+			bits += size;
+			while (bits >= 8) {
+				bytes += static_cast<char>(acc & 0xFF);
+				acc >>= 8;
+				bits -= 8;
+			}
+		};
+		std::unordered_map<uint32_t, uint16_t> dict;
+		emit(CLEAR);
+		int prefix = -1;
+		for (uint8_t k : in) {
+			if (prefix < 0) {
+				prefix = k;
+				continue;
+			}
+			const uint32_t key = (static_cast<uint32_t>(prefix) << 8) | k;
+			auto it = dict.find(key);
+			if (it != dict.end()) {
+				prefix = it->second;
+				continue;
+			}
+			emit(prefix);
+			if (next < 4096) {
+				dict.emplace(key, static_cast<uint16_t>(next));
+				if (next == (1 << size) && size < 12) size++;
+				next++;
+			} else {
+				emit(CLEAR);
+				dict.clear();
+				size = 9;
+				next = 258;
+			}
+			prefix = k;
+		}
+		if (prefix >= 0) emit(prefix);
+		emit(END);
+		if (bits > 0) bytes += static_cast<char>(acc & 0xFF);
+		std::string out;
+		out += static_cast<char>(8); // the least code size
+		for (size_t at = 0; at < bytes.size(); at += 255) {
+			const size_t n = std::min<size_t>(255, bytes.size() - at);
+			out += static_cast<char>(n);
+			out.append(bytes, at, n);
+		}
+		out += '\0';
+		return out;
 	}
 
 	void Frame(const std::vector<uint32_t> &px)
 	{
-		std::string fc;
-		PngPut32(fc, this->seq++);
-		PngPut32(fc, static_cast<uint32_t>(this->w));
-		PngPut32(fc, static_cast<uint32_t>(this->h));
-		PngPut32(fc, 0);
-		PngPut32(fc, 0);
-		PngPut16(fc, static_cast<uint16_t>(ROBOT_VIDEO_FRAME_MS));
-		PngPut16(fc, 1000);
-		fc += '\0'; // dispose: none
-		fc += '\0'; // blend: source
-		this->Put(PngChunk("fcTL", fc));
-		const std::string data = PngImageData(px, this->w, this->h, 3);
-		if (this->frames == 0) {
-			this->Put(PngChunk("IDAT", data));
-		} else {
-			std::string fd;
-			PngPut32(fd, this->seq++);
-			fd += data;
-			this->Put(PngChunk("fdAT", fd));
-		}
+		if (px.size() < static_cast<size_t>(this->w) * this->h) return;
+		std::string fr = "\x21\xF9\x04";
+		fr += '\0'; // no transparency, dispose none
+		Put16(fr, static_cast<int>(ROBOT_VIDEO_FRAME_MS / 10));
+		fr += '\0';
+		fr += '\0';
+		fr += '\x2C';
+		Put16(fr, 0);
+		Put16(fr, 0);
+		Put16(fr, this->w);
+		Put16(fr, this->h);
+		fr += '\0'; // the global palette, not interlaced
+		fr += Lzw(this->Indices(px));
+		this->Put(fr);
 		this->frames++;
 	}
 
 	bool Close()
 	{
 		if (!this->f.has_value()) return false;
-		this->Put(PngChunk("IEND", {}));
-		if (this->ok && fseek(*this->f, this->actl_at, SEEK_SET) == 0) {
-			this->Put(Actl(this->frames));
-		} else {
-			this->ok = false;
-		}
+		this->Put(";");
 		this->f.reset();
 		return this->ok && this->frames > 0;
 	}
 };
-#else
-static bool WritePng(const std::string &, const std::vector<uint32_t> &, int, int) { return false; }
-struct RobotVideo {
-	bool Open(const std::string &, int, int) { return false; }
-	void Frame(const std::vector<uint32_t> &) {}
-	bool Close() { return false; }
-};
-#endif
 
-/** A new file in the saves folder: decouplebykm_<date>_<time><what>.png, a number after it when there is one already. */
-static std::string RobotFileName(std::string_view what)
+/** A new file in the saves folder: decouplebykm_<date>_<time><what>.png (a video .gif), a number after it when there is one already. */
+static std::string RobotFileName(std::string_view what, std::string_view ext = ".png")
 {
 	const std::string dir = FioFindDirectory(Subdirectory::Save);
 	const std::string stamp = fmt::format("{:%Y-%m-%d_%H-%M-%S}", fmt::localtime(std::time(nullptr)));
 	for (int n = 1;; n++) {
-		std::string path = n == 1 ? fmt::format("{}decouplebykm_{}{}.png", dir, stamp, what) : fmt::format("{}decouplebykm_{}{}_{}.png", dir, stamp, what, n);
+		std::string path = n == 1 ? fmt::format("{}decouplebykm_{}{}{}", dir, stamp, what, ext) : fmt::format("{}decouplebykm_{}{}_{}{}", dir, stamp, what, n, ext);
 		if (!FileExists(path)) return path;
 	}
 }
@@ -828,7 +898,7 @@ struct WalkerRobotViewWindow : Window {
 		const int w = this->picture.width, h = this->picture.height;
 		if (w <= 0 || h <= 0) return false;
 		this->video_step = (w + ROBOT_VIDEO_MAX_WIDTH - 1) / ROBOT_VIDEO_MAX_WIDTH;
-		this->video_path = RobotFileName("_video");
+		this->video_path = RobotFileName("_video", ".gif");
 		auto v = std::make_unique<RobotVideo>();
 		if (!v->Open(this->video_path, w / this->video_step, h / this->video_step)) return false;
 		this->video = std::move(v);
@@ -859,7 +929,6 @@ struct WalkerRobotViewWindow : Window {
 		if (!this->Grab(px, w, h)) return;
 		const int vw = w / this->video_step, vh = h / this->video_step;
 		if (vw <= 0 || vh <= 0) return;
-#if defined(WITH_ZLIB)
 		if (vw != this->video->w || vh != this->video->h) {
 			/* The window resized meanwhile: the view into the video's size. */
 			std::vector<uint32_t> out(static_cast<size_t>(this->video->w) * this->video->h);
@@ -869,7 +938,6 @@ struct WalkerRobotViewWindow : Window {
 			this->video->Frame(out);
 			return;
 		}
-#endif
 		if (this->video_step == 1) {
 			this->video->Frame(px);
 			return;
