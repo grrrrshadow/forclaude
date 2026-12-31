@@ -19897,6 +19897,11 @@ static std::vector<EyeGlow> CollectEyeNightGlows(const CabEye &eye, const Vehicl
 	 * its middle as far as it is wide. */
 	const double up = OBJECT_HEIGHT_PER_METRE / OBJECT_UNITS_PER_METRE;
 	for (const ThreeDWitchLight &l : EyeWitchLights(cell)) {
+		if (l.glint) {
+			glow(l.x, l.y, l.z, l.reach, l.colour, 0.6, 1.0, true);
+			glow(l.x, l.y, l.z, l.reach * 0.3, l.colour, 1.0, 1.0, true);
+			continue;
+		}
 		if (!l.torch) {
 			glow(l.x, l.y, l.z, l.reach, l.colour, 0.35, 1.0, true, l.reach * 0.25);
 			glow(l.x, l.y, l.z, std::max(0.15, l.reach * 0.1), l.colour, 1.0, 1.0, true);
@@ -23031,6 +23036,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		/* The witches' lanterns and torches lighting what is about them and where the beam falls (DrawEyeWitchLight()),
 		 * and the light in the walker's left hand about it, warm, from just before it at the height of the hand. */
 		std::vector<ThreeDWitchLight> witch_lights = EyeWitchLights(cell);
+		std::erase_if(witch_lights, [](const ThreeDWitchLight &l) { return l.glint; });
 		if (walker != nullptr && walker->light_colour != 0 && walker->light_reach_m > 0) {
 			ThreeDWitchLight &l = witch_lights.emplace_back();
 			l.x = walker->x + std::cos(walker->heading) * 0.4 * OBJECT_UNITS_PER_METRE;

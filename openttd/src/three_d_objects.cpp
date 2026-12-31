@@ -1160,8 +1160,11 @@ static ThreeDTextureLevels ThreeDTextureLevelsOf(const ThreeDTextureBytes &png, 
 		if (it != _texture_levels.end()) {
 			ThreeDTextureLevels known = it->second.levels.lock();
 			if (known != nullptr && it->second.bytes.lock() == png) {
-				if (HasLevel(*known, finest)) return known;
-				if (it->second.SameCover(cover)) before = std::move(known);
+				/* Made of the cover it has now only: one grown by another file of the picture since is made again. */
+				if (it->second.SameCover(cover)) {
+					if (HasLevel(*known, finest)) return known;
+					before = std::move(known);
+				}
 			}
 		}
 	}
@@ -1793,7 +1796,7 @@ static bool ReadGlbMesh(const std::string &path, GlbMesh &mesh, const GlbReadOpt
 		};
 		const bool margins_filled = MarginsFilled(path);
 		for (const auto &[image, bytes] : image_bytes) {
-			if (margins_filled || bytes == nullptr || TextureCover(bytes) != nullptr || !j.contains("meshes")) continue;
+			if (margins_filled || bytes == nullptr || !j.contains("meshes")) continue;
 			auto cover = std::make_shared<std::vector<float>>();
 			for (const auto &me : j.at("meshes")) {
 				for (const auto &p : me.at("primitives")) {
@@ -1816,8 +1819,24 @@ static bool ReadGlbMesh(const std::string &path, GlbMesh &mesh, const GlbReadOpt
 					}
 				}
 			}
+			/* One picture of more files (the robot photographer's body, its walk and its head: one texture): the cover of
+			 * all of them, else the coarser levels lost what the triangles of the other files draw from (the player, 31. 12.:
+			 * "na tuhle vzdalenost robotovi mizi hlava a pak zmizi i tělo" -- the head of the body's cover alone). */
 			std::lock_guard lock(_texture_bytes_mutex);
 			if (_texture_covers.size() > 256) std::erase_if(_texture_covers, [](const auto &e) { return e.second.bytes.expired(); });
+			auto known = _texture_covers.find(bytes.get());
+			if (known != _texture_covers.end() && known->second.bytes.lock() == bytes && known->second.cover != nullptr) {
+				const std::vector<float> &had = *known->second.cover;
+				std::set<std::array<float, 6>> have;
+				for (size_t i = 0; i + 5 < had.size(); i += 6) have.insert({had[i], had[i + 1], had[i + 2], had[i + 3], had[i + 4], had[i + 5]});
+				auto all = std::make_shared<std::vector<float>>(had);
+				for (size_t i = 0; i + 5 < cover->size(); i += 6) {
+					const std::array<float, 6> t{(*cover)[i], (*cover)[i + 1], (*cover)[i + 2], (*cover)[i + 3], (*cover)[i + 4], (*cover)[i + 5]};
+					if (have.insert(t).second) all->insert(all->end(), t.begin(), t.end());
+				}
+				if (all->size() == had.size()) continue; // nothing new of this file
+				cover = std::move(all);
+			}
 			_texture_covers[bytes.get()] = TextureCoverMade{bytes, std::move(cover)};
 		}
 		if (!normals || mesh.nrm.size() != mesh.pos.size()) mesh.nrm.clear();
@@ -15247,6 +15266,25 @@ void GetThreeDCellLights(const ThreeDObject &cell, std::vector<ThreeDWitchLight>
 			l.colour = SPOTS[s % 4];
 			l.spot_only = true;
 			CellBeamGround(cell, l);
+		}
+		/* The ball itself glittering (the player, 31. 12.: "ta koule diskoteky taky sviti, odraži paprsky tak se
+		 * třpiti"): its mirrors flashing as they turn, a few at a time, each a small bright point on its surface for a
+		 * moment -- those on its far side hidden by the ball. */
+		constexpr int GLINTS = 60;
+		constexpr double BALL_R = 0.8;
+		for (int g = 0; g < GLINTS; g++) {
+			/* Each mirror flashes for 160 ms of its own 700 to 1100 ms, at its own moment. */
+			const uint64_t period = 700 + (g * 173) % 400, at = (static_cast<uint64_t>(ms) + static_cast<uint64_t>(g) * 389) % period;
+			if (at >= 160) continue;
+			const double fade = 1.0 - std::abs(static_cast<double>(at) - 80.0) / 80.0;
+			const double down = (-60.0 + 120.0 * ((g * 11) % GLINTS) / (GLINTS - 1)) * M_PI / 180.0, a = g * 2.39996 + spin;
+			ThreeDWitchLight &l = out.emplace_back();
+			l.x = (cell.cell_ball[0] + BALL_R * std::cos(down) * std::cos(a)) * OBJECT_UNITS_PER_METRE;
+			l.y = (cell.cell_ball[1] + BALL_R * std::cos(down) * std::sin(a)) * OBJECT_UNITS_PER_METRE;
+			l.z = (cell.cell_ball[2] - BALL_R * std::sin(down)) * OBJECT_HEIGHT_PER_METRE;
+			l.reach = (0.15 + 0.25 * fade) * OBJECT_UNITS_PER_METRE;
+			l.colour = SPOTS[g % 4];
+			l.glint = true;
 		}
 	}
 }

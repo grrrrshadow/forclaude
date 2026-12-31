@@ -108,10 +108,15 @@ static constexpr uint64_t ROBOT_GONE_MS = 3000;        ///< a robot not seen so 
 static constexpr int ROBOT_WALK_FRAMES = 8;
 static constexpr double ROBOT_WALK_ROUND_M = 1.4;
 static constexpr uint64_t ROBOT_WALK_STILL_MS = 250; ///< another's robot not moved so long: standing
-/** Its lens, the middle of the big square eye's blue glass (robot_fotograf_hlava, its front: 0.20 m before the neck,
+/** Its lens, the middle of the big square eye's blue glass (robot_fotograf_hlava, turned by ROBOT_HEAD_MODEL_TURN_DEG; its glass in the model 0.155 m before the neck,
  * 0.07 to its left, 0.13 over it), where its lamp and its flash shine from (the player, 30. 12.: "z toho má vyjít
  * záblesk, z čočky"). */
-static constexpr double ROBOT_LENS_AHEAD_M = 0.20, ROBOT_LENS_LEFT_M = 0.07, ROBOT_LENS_M = ROBOT_NECK_M + 0.13;
+static constexpr double ROBOT_LENS_AHEAD_M = 0.17, ROBOT_LENS_LEFT_M = 0.0, ROBOT_LENS_M = ROBOT_NECK_M + 0.13;
+/** The lens's glass in the head's model looks 22.4 degrees to the left of its +x (its normal 0.92, 0.38): the model
+ * turned back by so much, the lens looks where the head does, as its view (the player, 31. 12.: "kouká mírně vedle mě
+ * na stejný místo, kdyby robot koukal trochu víc doprava tak bude koukat na mě. ale v okně focení mně sleduje dobře").
+ * Turned so, the glass's middle is 0.17 m before the neck and on its line (ROBOT_LENS_AHEAD_M, ROBOT_LENS_LEFT_M). */
+static constexpr double ROBOT_HEAD_MODEL_TURN_DEG = -22.4;
 
 /** Its lamp's beam at night: so wide, the whole walker in it from the head down at ROBOT_STOP_M (the player, 30. 12.:
  * "kužel světla udělej větší ať pokreje celou postavu od hlavy dolů"), and so far down at least. */
@@ -411,7 +416,7 @@ static void AddRobotToEye(const RobotPose &p)
 	} else {
 		AddCabFigureWhole("robot_fotograf", ROBOT_SCALE, p.x, p.y, p.z, static_cast<float>(p.body * 180.0 / M_PI));
 	}
-	AddCabFigureWhole("robot_fotograf_hlava", ROBOT_SCALE, p.x, p.y, p.z + ROBOT_NECK_M * HEIGHT * ROBOT_SCALE, static_cast<float>(p.head * 180.0 / M_PI));
+	AddCabFigureWhole("robot_fotograf_hlava", ROBOT_SCALE, p.x, p.y, p.z + ROBOT_NECK_M * HEIGHT * ROBOT_SCALE, static_cast<float>(p.head * 180.0 / M_PI + ROBOT_HEAD_MODEL_TURN_DEG));
 }
 
 /** The robots in the view from the eyes: this player's and the others'; not the one whose view it is. */
