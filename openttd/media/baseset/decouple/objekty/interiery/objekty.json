@@ -14,7 +14,8 @@
   ],
   "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
   "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
-  "poznamka": "Byt 5,5 × 5,6 m, strop 2,2 m: ložnice s gaučem, kuchyň, koupelna; vchod = kde se hráč objeví (m, ° od +x), vychod = vchodové dveře v jižní zdi (E ven). Okna neprůhledná (není vidět ven)."
+  "uzel": "domek",
+  "poznamka": "Byt 5,5 × 5,6 m, strop 2,2 m: ložnice s gaučem, kuchyň, koupelna; vchod = kde se hráč objeví (m, ° od +x), vychod = vchodové dveře v jižní zdi (E ven). Okna neprůhledná (není vidět ven). Barvy modelu; každý domek má svůj uzel domek_<dům> se svými barvami."
  },
  {
   "druh": "bunka_domu",
@@ -369,5 +370,581 @@
     "rychlost": 0.4
    }
   ]
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_06_mestske_0",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_06_mestske_0",
+  "poznamka": "Byt rodinného domku dum_06_mestske_0 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_06_mestske_2",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_06_mestske_2",
+  "poznamka": "Byt rodinného domku dum_06_mestske_2 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_18_stare_0",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_18_stare_0",
+  "poznamka": "Byt rodinného domku dum_18_stare_0 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_18_stare_1",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_18_stare_1",
+  "poznamka": "Byt rodinného domku dum_18_stare_1 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_18_stare_2",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_18_stare_2",
+  "poznamka": "Byt rodinného domku dum_18_stare_2 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_18_stare_3",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_18_stare_3",
+  "poznamka": "Byt rodinného domku dum_18_stare_3 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_19_chatky",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_19_chatky",
+  "poznamka": "Byt rodinného domku dum_19_chatky v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_1a_domy_0",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_1a_domy_0",
+  "poznamka": "Byt rodinného domku dum_1a_domy_0 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_1a_domy_1",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_1a_domy_1",
+  "poznamka": "Byt rodinného domku dum_1a_domy_1 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_1a_domy_2",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_1a_domy_2",
+  "poznamka": "Byt rodinného domku dum_1a_domy_2 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_1a_domy_3",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_1a_domy_3",
+  "poznamka": "Byt rodinného domku dum_1a_domy_3 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_25_domy_0",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_25_domy_0",
+  "poznamka": "Byt rodinného domku dum_25_domy_0 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_25_domy_1",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_25_domy_1",
+  "poznamka": "Byt rodinného domku dum_25_domy_1 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_2e_domy",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_2e_domy",
+  "poznamka": "Byt rodinného domku dum_2e_domy v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_30_domy",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_30_domy",
+  "poznamka": "Byt rodinného domku dum_30_domy v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_38_domy_0",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_38_domy_0",
+  "poznamka": "Byt rodinného domku dum_38_domy_0 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_38_domy_1",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_38_domy_1",
+  "poznamka": "Byt rodinného domku dum_38_domy_1 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_3e_domy",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_3e_domy",
+  "poznamka": "Byt rodinného domku dum_3e_domy v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_4e_domy",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_4e_domy",
+  "poznamka": "Byt rodinného domku dum_4e_domy v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_4f_domy",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_4f_domy",
+  "poznamka": "Byt rodinného domku dum_4f_domy v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_50_domy",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_50_domy",
+  "poznamka": "Byt rodinného domku dum_50_domy v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_51_domy_0",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_51_domy_0",
+  "poznamka": "Byt rodinného domku dum_51_domy_0 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_51_domy_1",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_51_domy_1",
+  "poznamka": "Byt rodinného domku dum_51_domy_1 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_51_domy_2",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_51_domy_2",
+  "poznamka": "Byt rodinného domku dum_51_domy_2 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_51_domy_3",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_51_domy_3",
+  "poznamka": "Byt rodinného domku dum_51_domy_3 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_dum_54_domy",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_dum_54_domy",
+  "poznamka": "Byt rodinného domku dum_54_domy v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_hl_chyse_18",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_hl_chyse_18",
+  "poznamka": "Byt rodinného domku hl_chyse_18 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_hl_chyse_19",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_hl_chyse_19",
+  "poznamka": "Byt rodinného domku hl_chyse_19 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_hl_chyse_1a",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_hl_chyse_1a",
+  "poznamka": "Byt rodinného domku hl_chyse_1a v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_hl_dvojdum_06",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_hl_dvojdum_06",
+  "poznamka": "Byt rodinného domku hl_dvojdum_06 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_hl_dvojdum_18",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_hl_dvojdum_18",
+  "poznamka": "Byt rodinného domku hl_dvojdum_18 v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "domek_hl_dvojdum_1a",
+  "soubor": "domek_interier.glb",
+  "vchod": [
+   2.75,
+   1.0,
+   90.0
+  ],
+  "vychod": [
+   2.75,
+   0.35
+  ],
+  "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
+  "uzel": "domek_hl_dvojdum_1a",
+  "poznamka": "Byt rodinného domku hl_dvojdum_1a v jeho barvách (stěny, gauč, koberečky, skříň, obrazy); jinak jako domek."
  }
 ]
