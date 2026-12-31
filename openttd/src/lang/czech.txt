@@ -2513,6 +2513,7 @@ STR_FOREST_GRILL_PIGLET                                         :Grilovat prasá
 STR_FOREST_GRILL_CALF                                           :Grilovat kravičku
 STR_FOREST_GRILL_EAT                                            :Sníst
 STR_WALKER_NO_COMPANY                                           :Divák nic nenese: přidej se k firmě
+STR_WALKER_GUIDE_NAME                                           :Claude (průvodce)
 STR_WALKER_HEALTH                                               :Zdraví: {NUM}/{NUM}
 STR_WALKER_CARRIED                                              :Neseš:
 STR_WALKER_ITEM_COUNT                                           :{STRING} × {NUM}

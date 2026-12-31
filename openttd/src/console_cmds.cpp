@@ -18884,6 +18884,23 @@ static bool ConSay(std::span<std::string_view> argv)
 	return true;
 }
 
+/** Claude's guide on the server (network_server.cpp, NetworkServerGuide()). @copydoc IConsoleCmdProc */
+static bool ConGuide(std::span<std::string_view> argv)
+{
+	if (argv.empty()) {
+		IConsolePrint(CC_HELP, "The server's guide walker. Usage: 'pruvodce [k|za <client>] [jdi <x> <y>] [stuj] [gesto mava|ruka|kouri|nic] [pryc]'.");
+		return true;
+	}
+	if (!_network_server) {
+		IConsolePrint(CC_ERROR, "Only the server has the guide.");
+		return true;
+	}
+	extern std::string NetworkServerGuide(std::span<const std::string_view> argv);
+	const std::string out = NetworkServerGuide(argv.subspan(1));
+	for (std::string_view line : std::views::split(std::string_view(out), '\n') | std::views::transform([](auto r) { return std::string_view(r.begin(), r.end()); })) IConsolePrint(CC_DEFAULT, "{}", line);
+	return true;
+}
+
 /** Say something to all clients in your company in a network game. @copydoc IConsoleCmdProc */
 static bool ConSayCompany(std::span<std::string_view> argv)
 {
@@ -21134,6 +21151,7 @@ void IConsoleStdLibRegister()
 
 	/*** Networking commands ***/
 	IConsole::CmdRegister("say",                     ConSay,              ConHookNeedNetwork);
+	IConsole::CmdRegister("pruvodce",                ConGuide,            ConHookNeedNetwork);
 	IConsole::CmdRegister("say_company",             ConSayCompany,       ConHookNeedNetwork);
 	IConsole::AliasRegister("say_player",            "say_company %+");
 	IConsole::CmdRegister("say_client",              ConSayClient,        ConHookNeedNetwork);

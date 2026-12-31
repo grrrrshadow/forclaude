@@ -2405,6 +2405,7 @@ STR_FOREST_GRILL_PIGLET                                         :Roast a piglet
 STR_FOREST_GRILL_CALF                                           :Roast a calf
 STR_FOREST_GRILL_EAT                                            :Eat it
 STR_WALKER_NO_COMPANY                                           :A spectator carries nothing: join a company
+STR_WALKER_GUIDE_NAME                                           :Claude (guide)
 STR_WALKER_HEALTH                                               :Health: {NUM}/{NUM}
 STR_WALKER_CARRIED                                              :You carry:
 STR_WALKER_ITEM_COUNT                                           :{STRING} × {NUM}

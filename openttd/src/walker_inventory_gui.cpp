@@ -272,6 +272,8 @@ struct WalkerInventoryWindow : Window {
 		if (c == nullptr || pw == nullptr) {
 			DrawString(ir.left, ir.right, y, STR_WALKER_NO_COMPANY, TextColour::White);
 			y += lh;
+			/* A spectator walking about (the Zevl) waves too (the player, 31. 12.: "pozorovatel muže mit gesta"). */
+			this->DrawGestures(ir, y);
 			return;
 		}
 

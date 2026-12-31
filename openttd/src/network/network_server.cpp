@@ -47,6 +47,9 @@
 #include "table/strings.h"
 
 #include "../three_d_objects.h"
+#include "../landscape.h"
+#include "../town.h"
+#include "../industry.h"
 
 #include "../safeguards.h"
 
@@ -263,6 +266,8 @@ ServerNetworkGameSocketHandler::~ServerNetworkGameSocketHandler()
 
 	if (_redirect_console_to_client == this->client_id) _redirect_console_to_client = ClientID::Invalid;
 	OrderBackup::ResetUser(this->client_id);
+	/* Its walker gone with it: not still where it last was for the hits, the duels and the guide. */
+	_server_seen_walkers.erase(this->client_id);
 
 	if (this->savegame != nullptr) {
 		this->savegame->Destroy();
@@ -2110,10 +2115,225 @@ static void NetworkServerWatchDuels()
 	}
 }
 
+/*
+ * Claude's guide (the player, 31. 12.: "jo udělej si pruvodce"): a walker of this server's own (ClientID::Server, a
+ * spectator: the Zevl) moved from its console ('pruvodce'), to show a visitor about. Only the others' pictures have it,
+ * as any player's walker; nothing of it is in the state of the game.
+ */
+struct ServerGuide {
+	bool on = false;
+	NetworkWalkerState st;
+	ClientID follow = ClientID::Invalid; ///< walks after this one's walker
+	ClientID look = ClientID::Invalid;   ///< standing, looks at this one
+	bool going = false;                  ///< walks to (tx, ty)
+	double tx = 0, ty = 0;
+	NetworkWalkerAction gesture = NetworkWalkerAction::Stands;
+	uint64_t gesture_until = 0;
+	uint64_t sent_ms = 0;
+};
+static ServerGuide _guide;
+static constexpr double GUIDE_WALK_MPS = 1.6;   ///< walking
+static constexpr double GUIDE_RUN_MPS = 5.0;    ///< catching up with the one it follows
+static constexpr double GUIDE_BEHIND_M = 1.8;   ///< follows this far behind
+static constexpr double GUIDE_JUMP_M = 60.0;    ///< farther than this from the followed: put next to it
+
+static uint64_t GuideNowMs()
+{
+	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+/** The guide put next to a walker heard, a little before it, looking at it. */
+static void GuidePutBy(const NetworkWalkerState &o)
+{
+	_guide.st.x = o.x + std::cos(o.heading) * GUIDE_BEHIND_M * OBJECT_UNITS_PER_METRE;
+	_guide.st.y = o.y + std::sin(o.heading) * GUIDE_BEHIND_M * OBJECT_UNITS_PER_METRE;
+	_guide.st.x = std::clamp(_guide.st.x, 0.0, Map::SizeX() * TILE_SIZE - 1.0);
+	_guide.st.y = std::clamp(_guide.st.y, 0.0, Map::SizeY() * TILE_SIZE - 1.0);
+	_guide.st.z = o.z;
+	_guide.st.cell = o.cell;
+	_guide.st.heading = std::atan2(o.y - _guide.st.y, o.x - _guide.st.x);
+}
+
+/** The guide's walk, 8 times a second to everyone (NetworkServer_Tick()). */
+static void NetworkServerWalkGuide()
+{
+	if (!_guide.on) return;
+	const uint64_t now = GuideNowMs();
+	if (now - _guide.sent_ms < NETWORK_WALKER_SEND_MS) return;
+	const double dt = _guide.sent_ms == 0 ? 0 : std::min<double>(now - _guide.sent_ms, 1000) / 1000.0;
+	_guide.sent_ms = now;
+	const double ox = _guide.st.x, oy = _guide.st.y;
+	double speed = GUIDE_WALK_MPS;
+	if (_guide.follow != ClientID::Invalid) {
+		const auto it = _server_seen_walkers.find(_guide.follow);
+		if (it == _server_seen_walkers.end() || it->second.riding != UINT32_MAX) {
+			_guide.going = false; // gone or in a vehicle: it waits
+		} else {
+			const NetworkWalkerState &o = it->second;
+			const double d = std::hypot(o.x - _guide.st.x, o.y - _guide.st.y) / OBJECT_UNITS_PER_METRE;
+			if (o.cell != _guide.st.cell || d > GUIDE_JUMP_M) {
+				GuidePutBy(o); // into the pub with it, or far: beside it at once
+				_guide.going = false;
+			} else if (d > GUIDE_BEHIND_M) {
+				_guide.tx = o.x + (_guide.st.x - o.x) * GUIDE_BEHIND_M / d;
+				_guide.ty = o.y + (_guide.st.y - o.y) * GUIDE_BEHIND_M / d;
+				_guide.going = d > GUIDE_BEHIND_M + 0.3;
+				speed = d > 6 ? GUIDE_RUN_MPS : GUIDE_WALK_MPS;
+				_guide.st.z = o.z;
+			} else {
+				_guide.going = false;
+			}
+			if (!_guide.going) _guide.st.heading = std::atan2(o.y - _guide.st.y, o.x - _guide.st.x);
+		}
+	}
+	if (_guide.going) {
+		const double dx = _guide.tx - _guide.st.x, dy = _guide.ty - _guide.st.y, d = std::hypot(dx, dy);
+		const double step = speed * dt * OBJECT_UNITS_PER_METRE;
+		if (d <= step || d < 1e-6) {
+			_guide.st.x = _guide.tx; _guide.st.y = _guide.ty;
+			if (_guide.follow == ClientID::Invalid) _guide.going = false;
+		} else {
+			_guide.st.x += dx / d * step; _guide.st.y += dy / d * step;
+			_guide.st.heading = std::atan2(dy, dx);
+		}
+		if (_guide.st.cell == UINT32_MAX && _guide.follow == ClientID::Invalid) {
+			_guide.st.z = GetSlopePixelZ(static_cast<int>(_guide.st.x), static_cast<int>(_guide.st.y));
+		}
+	} else if (_guide.follow == ClientID::Invalid && _guide.look != ClientID::Invalid) {
+		const auto it = _server_seen_walkers.find(_guide.look);
+		if (it != _server_seen_walkers.end()) _guide.st.heading = std::atan2(it->second.y - _guide.st.y, it->second.x - _guide.st.x);
+	}
+	const bool moved = std::hypot(_guide.st.x - ox, _guide.st.y - oy) > 0.02;
+	const bool gesturing = _guide.gesture != NetworkWalkerAction::Stands && now < _guide.gesture_until;
+	if (moved) {
+		_guide.st.action = gesturing && _guide.gesture == NetworkWalkerAction::Smokes ? NetworkWalkerAction::WalksSmoking : NetworkWalkerAction::Walks;
+	} else {
+		_guide.st.action = gesturing ? _guide.gesture : NetworkWalkerAction::Stands;
+	}
+	NetworkServerSendWalker(ClientID::Server, &_guide.st);
+}
+
+/**
+ * What a walker looks at (the player, 31. 12.: "koukni na co koukam a uvidiš o čem mluvime a nemusim dělat
+ * screenshoty"): where it looks, the town nearest, the industries before its eyes (within 35 degrees, 40 tiles), the
+ * nearest first.
+ */
+static std::string GuideLooksAt(const NetworkWalkerState &s)
+{
+	static const char *const sides[] = {"vychod", "jihovychod", "jih", "jihozapad", "zapad", "severozapad", "sever", "severovychod"};
+	/* The world's x goes to the south-west of the map's picture, y to the south-east: as the game's compass shows it. */
+	const double deg = std::fmod(s.heading * 180.0 / M_PI + 360.0, 360.0);
+	std::string out = fmt::format("\n   diva se {:.0f} st. ({} na mape), dolu/nahoru {:.0f} st.", deg, sides[static_cast<int>((deg + 22.5) / 45.0) % 8], s.pitch * 180.0 / M_PI);
+	if (s.cell != UINT32_MAX && IsWalkerIndustryCell(s.cell)) {
+		if (const Industry *i = Industry::GetIfValid(s.cell); i != nullptr) out += fmt::format("\n   uvnitr: {}", GetString(STR_INDUSTRY_NAME, i->index));
+		return out;
+	}
+	const TileIndex here = TileVirtXY(static_cast<int>(s.x), static_cast<int>(s.y));
+	if (const Town *t = ClosestTownFromTile(here, UINT_MAX); t != nullptr) out += fmt::format("\n   mesto {} ({} poli)", GetString(STR_TOWN_NAME, t->index), DistanceManhattan(here, t->xy));
+	std::vector<std::pair<double, std::string>> seen;
+	for (const Industry *i : Industry::Iterate()) {
+		const double cx = (TileX(i->location.tile) + i->location.w / 2.0) * TILE_SIZE, cy = (TileY(i->location.tile) + i->location.h / 2.0) * TILE_SIZE;
+		const double d = std::hypot(cx - s.x, cy - s.y) / TILE_SIZE;
+		if (d > 40) continue;
+		const double off = std::abs(std::remainder(std::atan2(cy - s.y, cx - s.x) - s.heading, 2 * M_PI)) * 180.0 / M_PI;
+		if (d > 2 && off > 35) continue;
+		seen.emplace_back(d, fmt::format("{} ({:.0f} poli{})", GetString(STR_INDUSTRY_NAME, i->index), d, d > 2 ? fmt::format(", {:.0f} st. {}", off, std::remainder(std::atan2(cy - s.y, cx - s.x) - s.heading, 2 * M_PI) > 0 ? "vpravo" : "vlevo") : std::string(", tady")));
+	}
+	std::ranges::sort(seen);
+	for (size_t k = 0; k < seen.size() && k < 4; k++) out += "\n   pred nim: " + seen[k].second;
+	if (seen.empty()) out += "\n   pred nim zadny prumysl do 40 poli";
+	return out;
+}
+
+/** A client named by its number ("10", "#10") or its name, nullptr none such. */
+static const NetworkClientInfo *GuideClient(std::string_view who)
+{
+	std::string_view n = who;
+	if (!n.empty() && n[0] == '#') n.remove_prefix(1);
+	if (auto id = ParseInteger<uint32_t>(n); id.has_value()) {
+		if (const NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(static_cast<ClientID>(*id)); ci != nullptr) return ci;
+	}
+	for (const NetworkClientInfo *ci : NetworkClientInfo::Iterate()) {
+		if (ci->client_name == who) return ci;
+	}
+	return nullptr;
+}
+
+/**
+ * The console's 'pruvodce' (console_cmds.cpp): what the guide does next, and where it and the players' walkers are.
+ * @param argv the words after 'pruvodce'
+ * @return what to print
+ */
+std::string NetworkServerGuide(std::span<const std::string_view> argv)
+{
+	const std::string_view what = argv.empty() ? std::string_view{} : argv[0];
+	std::string out;
+	auto where = [](const NetworkWalkerState &s) {
+		std::string cell = s.cell == UINT32_MAX ? std::string{} : IsWalkerIndustryCell(s.cell) ? fmt::format(" v hospode/budove {}", s.cell) : std::string(" v domku");
+		return fmt::format("pole {} {}{}{}", static_cast<int>(s.x) / TILE_SIZE, static_cast<int>(s.y) / TILE_SIZE, cell, s.riding != UINT32_MAX ? " ve vozidle" : "");
+	};
+	if (what == "k" || what == "za") {
+		if (argv.size() < 2) return "pruvodce k|za <klient>";
+		const NetworkClientInfo *ci = GuideClient(argv[1]);
+		if (ci == nullptr) return "takovy klient tu neni";
+		const auto it = _server_seen_walkers.find(ci->client_id);
+		if (it == _server_seen_walkers.end()) return fmt::format("{} nema chodce (nechodi z oci)", ci->client_name);
+		if (!_guide.on || _guide.st.cell != it->second.cell || std::hypot(it->second.x - _guide.st.x, it->second.y - _guide.st.y) > GUIDE_JUMP_M * OBJECT_UNITS_PER_METRE || what == "k") GuidePutBy(it->second);
+		_guide.on = true;
+		_guide.going = false;
+		_guide.follow = what == "za" ? ci->client_id : ClientID::Invalid;
+		_guide.look = ci->client_id;
+		out = fmt::format("pruvodce {} {}", what == "za" ? "jde za" : "stoji u", ci->client_name);
+	} else if (what == "jdi") {
+		if (argv.size() < 3) return "pruvodce jdi <x> <y> (pole)";
+		auto x = ParseInteger<uint32_t>(argv[1]), y = ParseInteger<uint32_t>(argv[2]);
+		if (!x.has_value() || !y.has_value() || *x >= Map::SizeX() || *y >= Map::SizeY()) return "spatne pole";
+		_guide.tx = (*x + 0.5) * TILE_SIZE; _guide.ty = (*y + 0.5) * TILE_SIZE;
+		if (!_guide.on || _guide.st.cell != UINT32_MAX) {
+			_guide.st = {};
+			_guide.st.x = _guide.tx; _guide.st.y = _guide.ty;
+			_guide.st.z = GetSlopePixelZ(static_cast<int>(_guide.tx), static_cast<int>(_guide.ty));
+		}
+		_guide.on = true;
+		_guide.follow = ClientID::Invalid;
+		_guide.going = true;
+		out = fmt::format("pruvodce jde na pole {} {}", *x, *y);
+	} else if (what == "stuj") {
+		_guide.follow = ClientID::Invalid;
+		_guide.going = false;
+		out = "pruvodce stoji";
+	} else if (what == "gesto") {
+		const std::string_view g = argv.size() < 2 ? std::string_view{} : argv[1];
+		if (g == "mava") { _guide.gesture = NetworkWalkerAction::Waves; _guide.gesture_until = GuideNowMs() + 20000; }
+		else if (g == "ruka") { _guide.gesture = NetworkWalkerAction::Handshake; _guide.gesture_until = GuideNowMs() + 10000; }
+		else if (g == "kouri") { _guide.gesture = NetworkWalkerAction::Smokes; _guide.gesture_until = UINT64_MAX; }
+		else if (g == "nic") { _guide.gesture = NetworkWalkerAction::Stands; }
+		else return "pruvodce gesto mava|ruka|kouri|nic";
+		out = fmt::format("gesto {}", g);
+	} else if (what == "pryc") {
+		if (_guide.on) NetworkServerSendWalker(ClientID::Server, nullptr);
+		_guide = {};
+		out = "pruvodce odesel";
+	} else if (!what.empty()) {
+		return "pruvodce [k|za <klient>] [jdi <x> <y>] [stuj] [gesto mava|ruka|kouri|nic] [pryc]";
+	}
+	if (!out.empty()) out += "\n";
+	out += _guide.on ? fmt::format("pruvodce: {}{}", where(_guide.st), _guide.follow != ClientID::Invalid ? " (jde za hracem)" : _guide.going ? " (jde)" : "") : std::string("pruvodce: neni venku");
+	for (const auto &[id, s] : _server_seen_walkers) {
+		if (id == ClientID::Server) continue;
+		const NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(id);
+		out += fmt::format("\n#{} {}: {}", to_underlying(id), ci != nullptr ? ci->client_name : std::string("?"), where(s));
+		if (_guide.on && s.cell == _guide.st.cell) out += fmt::format(", od pruvodce {:.0f} m", std::hypot(s.x - _guide.st.x, s.y - _guide.st.y) / OBJECT_UNITS_PER_METRE);
+		out += GuideLooksAt(s);
+	}
+	return out;
+}
+
 void NetworkServer_Tick(bool send_frame)
 {
 	NetworkServerWatchDuels();
 	NetworkServerWatchStakes();
+	NetworkServerWalkGuide();
 
 #ifndef ENABLE_NETWORK_SYNC_EVERY_FRAME
 	bool send_sync = false;

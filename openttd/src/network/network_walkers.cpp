@@ -16,6 +16,9 @@
 #include "network_internal.h"
 #include "network_base.h"
 #include "../walker_inventory.h"
+#include "../company_base.h"
+#include "../strings_func.h"
+#include "table/strings.h"
 
 #include <chrono>
 #include <cmath>
@@ -296,6 +299,8 @@ bool NetworkVehicleRiddenByOthers(uint32_t vehicle, CompanyID company)
 std::string NetworkWalkerName(ClientID client_id)
 {
 	const NetworkClientInfo *ci = NetworkClientInfo::GetByClientID(client_id);
+	/* The dedicated server's walker is Claude's guide (NetworkServerGuide()), its client info not sent to the clients; a server playing is in a company. */
+	if (client_id == ClientID::Server && (ci == nullptr || !Company::IsValidID(ci->client_playas))) return GetString(STR_WALKER_GUIDE_NAME);
 	return ci == nullptr ? std::string{} : ci->client_name;
 }
 
