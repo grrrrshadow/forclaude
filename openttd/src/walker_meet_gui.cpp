@@ -28,6 +28,9 @@
 #include "widgets/walker_meet_widget.h"
 #include "houba_coin.h"
 #include "houba_duel.h"
+#include "three_d_objects.h"
+#include "timer/timer.h"
+#include "timer/timer_window.h"
 #include "querystring_gui.h"
 #include "core/string_consumer.hpp"
 #include "3rdparty/fmt/format.h"
@@ -35,6 +38,8 @@
 #include "table/strings.h"
 
 #include "safeguards.h"
+
+uint32_t FirstPersonCell();
 
 static constexpr NWidgetPart _nested_walker_meet_widgets[] = {
 	NWidget(NWID_HORIZONTAL),
@@ -66,6 +71,12 @@ struct WalkerMeetWindow : Window {
 	bool gone = false; ///< the offer is over in the game: closed, nothing to tell
 	QueryString stake_text; ///< HOUBA each, as written
 	uint32_t theirs_shown = 0; ///< the other's stake last written into the box
+	bool in_pub = false; ///< this player in a pub when the offer was last shown (there only a duel for the Houba coin)
+
+	/** Into the pub or out of it with the offer open: the fight without a stake greyed or not. */
+	const IntervalTimer<TimerWindow> pub_timer = {std::chrono::milliseconds(500), [this](auto) {
+		if ((_networking && IsWalkerIndustryCell(FirstPersonCell())) != this->in_pub) this->OnInvalidateData();
+	}};
 
 	WalkerMeetWindow(WindowDesc &desc, WindowNumber number) : Window(desc), stake_text(8)
 	{
@@ -143,8 +154,12 @@ struct WalkerMeetWindow : Window {
 		this->SetWidgetDisabledState(WID_WM_HANDSHAKE, !_settings_game.economy.rail_sharing || a == nullptr || b == nullptr || a->company == b->company);
 		/* (Greyed only where the server forbids fights: the default "any time" greyed it too, the player, 28. 12.:
 		 * "souboj je zatmavený, v okně admina nejde povolit".) */
-		this->SetWidgetDisabledState(WID_WM_DUEL, _settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN);
-		this->GetWidget<NWidgetCore>(WID_WM_DUEL)->SetToolTip(_settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN ? STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP : STR_WALKER_MEET_DUEL_TOOLTIP);
+		/* In the pub (and its ring) a duel only for the Houba coin (the player, 31. 12.: "v chraněnych oblastich synchronizace
+		 * hospoda a budoucí ring budou souboje pouze o houby"); one begun outside may still be brought in. */
+		const bool forbidden = _settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN;
+		this->in_pub = _networking && IsWalkerIndustryCell(FirstPersonCell());
+		this->SetWidgetDisabledState(WID_WM_DUEL, forbidden || this->in_pub);
+		this->GetWidget<NWidgetCore>(WID_WM_DUEL)->SetToolTip(forbidden ? STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP : this->in_pub ? STR_WALKER_MEET_DUEL_PUB_TOOLTIP : STR_WALKER_MEET_DUEL_TOOLTIP);
 		/* The duel for the Houba coin: shown only in a network game the vault takes duels in; the other's stake written
 		 * into the box once it chose (the same, it is agreed; another one, not). */
 		uint32_t max = 0;

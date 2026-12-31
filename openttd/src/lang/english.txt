@@ -2460,7 +2460,7 @@ STR_WALKER_MEET_DUEL                                            :Fight
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Fight
 STR_WALKER_MEET_STAKE                                           :Fight for HOUBA
 STR_WALKER_MEET_STAKE_THEIRS                                    :{GREEN}Fight for {NUM} HOUBA
-STR_WALKER_MEET_STAKE_TOOLTIP                                   :A duel for the Houba coin: each puts in so many HOUBA from the wallet, the winner gets both stakes less the vault's fee (how much, the button shows). Both must choose the same stake, then each pays its own QR code Do not use your main wallet with the game.{}We are not liable for any loss, theft or fault of the wallet, the network or the vault. Use at your own risk.
+STR_WALKER_MEET_STAKE_TOOLTIP                                   :A duel for the Houba coin: each puts in so many HOUBA from the wallet, the winner gets both stakes less the vault's fee (how much, the button shows). Both must choose the same stake, then each stakes from the wallet of the game by the button in the stake window. Do not use your main wallet with the game.{}We are not liable for any loss, theft or fault of the wallet, the network or the vault. Use at your own risk.
 STR_WALKER_MEET_STAKE_WIN                                       :Duel for HOUBA (win {NUM}, fee {RAW_STRING} %)
 STR_WALKER_MEET_STAKE_SET                                       :HOUBA each
 STR_WALKER_MEET_STAKE_SET_TOOLTIP                               :How many HOUBA each puts in (at least 1, no cap)
@@ -2484,8 +2484,9 @@ STR_WALKER_STAKE_TAKE_BACK                                      :Who has staked 
 STR_WALKER_STAKE_CANCEL                                         :Call the stake off
 STR_WALKER_STAKE_CANCEL_TOOLTIP                                 :Call the stake off for both: nobody wins, who paid takes it back
 STR_WALKER_STAKE_LOCKED                                         :{WHITE}The HOUBA are locked ({NUM} each): the duel begins!
-STR_WALKER_MEET_DUEL_TOOLTIP                                    :Both choose to fight: you may hit each other till one falls, with any weapon, the fists too. Rules: none else may hit you or be hit by you; no healing (food, beer, the nurse) and no cheats. The pub's interior and the ring are better synchronised for duels: who goes out has lost. A duel begun outside goes on anywhere. Connection lost: who drops out of the game has 60 seconds to come back (into the pub, if the duel began in it), the duel's time stopped meanwhile; after 60 seconds, or at the 5th lost connection, has lost. A duel lasts 15 minutes at most, then more health wins, the same health is a draw
+STR_WALKER_MEET_DUEL_TOOLTIP                                    :Both choose to fight: you may hit each other till one falls, with any weapon, the fists too. Rules: none else may hit you or be hit by you; no healing (food, beer, the nurse) and no cheats. The pub's interior and the ring are better synchronised for duels: who goes out has lost. A duel begun outside goes on anywhere. In the pub and the ring only a duel for HOUBA can begin. Connection lost: who drops out of the game has 60 seconds to come back (into the pub, if the duel began in it), the duel's time stopped meanwhile; after 60 seconds, or at the 5th lost connection, has lost. A duel lasts 15 minutes at most, then more health wins, the same health is a draw
 STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP                          :The server's admin forbade fights (in the Server admin window: Fights)
+STR_WALKER_MEET_DUEL_PUB_TOOLTIP                                :In the pub and the ring only a duel for HOUBA (the stake on the right). A duel begun outside you may bring in
 STR_WALKER_MEET_CANCEL                                          :Nothing
 STR_WALKER_MEET_CANCEL_TOOLTIP                                  :Closes the offer for the other player too
 STR_WALKER_MEET_GIVE                                            :Give things

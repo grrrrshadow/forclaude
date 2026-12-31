@@ -2568,7 +2568,7 @@ STR_WALKER_MEET_DUEL                                            :Souboj
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Souboj
 STR_WALKER_MEET_STAKE                                           :Souboj o HOUBA
 STR_WALKER_MEET_STAKE_THEIRS                                    :{GREEN}Souboj o {NUM} HOUBA
-STR_WALKER_MEET_STAKE_TOOLTIP                                   :Souboj o Houba coin: každý vsadí tolik HOUBA z peněženky, vítěz dostane obě sázky bez poplatku trezoru (kolik, ukazuje tlačítko). Oba musí zvolit stejnou sázku, pak každý zaplatí svůj QR Pro interakci se hrou nepoužívej svoji hlavní peněženku.{}Za ztrátu, krádež ani chybu peněženky, sítě nebo trezoru neručíme. Používáš na vlastní riziko.
+STR_WALKER_MEET_STAKE_TOOLTIP                                   :Souboj o Houba coin: každý vsadí tolik HOUBA z peněženky, vítěz dostane obě sázky bez poplatku trezoru (kolik, ukazuje tlačítko). Oba musí zvolit stejnou sázku, pak každý vsadí z peněženky ve hře tlačítkem v okně sázky. Pro interakci se hrou nepoužívej svoji hlavní peněženku.{}Za ztrátu, krádež ani chybu peněženky, sítě nebo trezoru neručíme. Používáš na vlastní riziko.
 STR_WALKER_MEET_STAKE_WIN                                       :Souboj o HOUBA (výhra {NUM}, poplatek {STRING} %)
 STR_WALKER_MEET_STAKE_SET                                       :HOUBA od každého
 STR_WALKER_MEET_STAKE_SET_TOOLTIP                               :Kolik HOUBA vsadí každý (nejméně 1, bez stropu)
@@ -2592,8 +2592,9 @@ STR_WALKER_STAKE_TAKE_BACK                                      :Kdo už vsadil,
 STR_WALKER_STAKE_CANCEL                                         :Zrušit sázku
 STR_WALKER_STAKE_CANCEL_TOOLTIP                                 :Zrušit sázku oběma: nikdo nevyhraje, kdo zaplatil, vezme si houby zpět
 STR_WALKER_STAKE_LOCKED                                         :{WHITE}Houby zamčené ({NUM} HOUBA od každého): souboj začíná!
-STR_WALKER_MEET_DUEL_TOOLTIP                                    :Oba zvolíte souboj: můžete se mlátit, dokud jeden nepadne, jakoukoli zbraní, i pěstmi. Pravidla: nikdo třetí do souboje nezasáhne a vy nezasáhnete nikoho jiného; žádné léčení (jídlo, pivo, sestřička) ani cheaty. Interiér hospody a ring jsou lépe synchronizované pro souboje, kdo odejde ven, prohrál. Souboj, který začne venku, pokračuje kdekoli. Přerušení spojení: kdo vypadne ze hry, má 60 sekund na návrat (do hospody, pokud souboj začal v ní), čas souboje mezitím stojí; po 60 sekundách nebo při 5. přerušení spojení prohrál. Souboj trvá nejvýš 15 minut, potom vyhrává ten, kdo má víc zdraví, stejné zdraví je remíza
+STR_WALKER_MEET_DUEL_TOOLTIP                                    :Oba zvolíte souboj: můžete se mlátit, dokud jeden nepadne, jakoukoli zbraní, i pěstmi. Pravidla: nikdo třetí do souboje nezasáhne a vy nezasáhnete nikoho jiného; žádné léčení (jídlo, pivo, sestřička) ani cheaty. Interiér hospody a ring jsou lépe synchronizované pro souboje, kdo odejde ven, prohrál. Souboj, který začne venku, pokračuje kdekoli. V hospodě a v ringu jde začít jen souboj o HOUBA. Přerušení spojení: kdo vypadne ze hry, má 60 sekund na návrat (do hospody, pokud souboj začal v ní), čas souboje mezitím stojí; po 60 sekundách nebo při 5. přerušení spojení prohrál. Souboj trvá nejvýš 15 minut, potom vyhrává ten, kdo má víc zdraví, stejné zdraví je remíza
 STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP                          :Souboje zakázal admin serveru (v okně Admin serveru: Souboje)
+STR_WALKER_MEET_DUEL_PUB_TOOLTIP                                :V hospodě a v ringu je jen souboj o HOUBA (sázka vpravo). Souboj, který začal venku, sem můžete donést
 STR_WALKER_MEET_CANCEL                                          :Nic
 STR_WALKER_MEET_CANCEL_TOOLTIP                                  :Zavře nabídku i druhému hráči
 STR_WALKER_MEET_GIVE                                            :Předat věci

@@ -1253,6 +1253,18 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientCommand(Packet &p
 		this->walker_hit_ms = now_ms;
 	}
 
+	/* A fight without a stake chosen in a pub (its ring): there only a duel for the Houba coin (the player, 31. 12.: "v
+	 * chraněnych oblastich synchronizace hospoda a budoucí ring budou souboje pouze o houby"); the offer greys it, a
+	 * changed client's is dropped. A duel begun outside may be brought in (their risk). */
+	if (cp.cmd == Commands::WalkerMeet && _networking) {
+		const auto [other, choice, stake] = EndianBufferReader::ToValue<CommandTraits<Commands::WalkerMeet>::Args>(cp.data);
+		const auto from = _server_seen_walkers.find(ci->client_id);
+		if (choice == WALKER_MEET_DUEL && from != _server_seen_walkers.end() && IsWalkerIndustryCell(from->second.cell)) {
+			Debug(net, 1, "Dropping a fight without a stake of client #{} in a pub", ci->client_id);
+			return NetworkRecvStatus::Okay;
+		}
+	}
+
 	/* A thing given to another player (CmdGiveWalkerItem()): only as near as WALKER_GIVE_REACH_M, as the server last heard of both. */
 	if (cp.cmd == Commands::GiveWalkerItem) {
 		const auto [target, item, count] = EndianBufferReader::ToValue<CommandTraits<Commands::GiveWalkerItem>::Args>(cp.data);
