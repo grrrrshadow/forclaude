@@ -17922,6 +17922,7 @@ static const std::vector<EyeHouseWall> &EyeHouseIvyWalls(const ThreeDObject &o, 
 	struct Plane {
 		double nx = 0, ny = 0, d = 0, weight = 0, top = 0;
 		std::vector<std::pair<float, float>> feet;
+		std::vector<std::pair<float, float>> tall; ///< along it where its faces rise 0.8 m or more (a wall, not the edge of a path)
 	};
 	std::map<std::pair<int, int>, Plane> planes;
 	static constexpr double GROUND_M = 0.3;
@@ -17951,11 +17952,12 @@ static const std::vector<EyeHouseWall> &EyeHouseIvyWalls(const ThreeDObject &o, 
 		p.d += d * w;
 		p.weight += w;
 		p.top = std::max({p.top, a[2], b[2], c[2]});
+		auto along = [nx, ny](const std::array<double, 3> &q) { return -ny * q[0] + nx * q[1]; };
+		const double t0 = std::min({along(a), along(b), along(c)}), t1 = std::max({along(a), along(b), along(c)});
 		if (std::min({a[2], b[2], c[2]}) < GROUND_M) {
-			auto along = [nx, ny](const std::array<double, 3> &q) { return -ny * q[0] + nx * q[1]; };
-			const double t0 = std::min({along(a), along(b), along(c)}), t1 = std::max({along(a), along(b), along(c)});
 			if (t1 - t0 > 0.05) p.feet.emplace_back(static_cast<float>(t0), static_cast<float>(t1));
 		}
+		if (std::max({a[2], b[2], c[2]}) >= 0.8) p.tall.emplace_back(static_cast<float>(t0), static_cast<float>(t1));
 	}
 	static constexpr double MIN_TOP_M = 2.0, MIN_STRETCH_M = 1.0, DOOR_ROOM_M = 0.5;
 	for (auto &[key, p] : planes) {
@@ -17972,6 +17974,28 @@ static const std::vector<EyeHouseWall> &EyeHouseIvyWalls(const ThreeDObject &o, 
 			} else {
 				joined.push_back(s);
 			}
+		}
+		/* Only where the wall stands up over its foot (the player, 31. 12.: "tady jsou popinavky v cestě ke dveřim" -- the
+		 * edge of the path from a door and the door's frame beside it fell in one plane: a "wall" 2.4 m high along the
+		 * path, its foot the path's edge). */
+		{
+			std::sort(p.tall.begin(), p.tall.end());
+			std::vector<std::pair<float, float>> high;
+			for (const auto &s : p.tall) {
+				if (!high.empty() && s.first <= high.back().second + 1.5f) {
+					high.back().second = std::max(high.back().second, s.second);
+				} else {
+					high.push_back(s);
+				}
+			}
+			std::vector<std::pair<float, float>> under;
+			for (const auto &f : joined) {
+				for (const auto &h : high) {
+					const float lo = std::max(f.first, h.first), hi = std::min(f.second, h.second);
+					if (hi > lo) under.emplace_back(lo, hi);
+				}
+			}
+			joined = std::move(under);
 		}
 		for (const ThreeDObjectDoor &door : o.doors) {
 			if (std::abs(door.at[0] * wall.nx + door.at[1] * wall.ny - wall.d) > 0.8f) continue;
