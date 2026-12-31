@@ -348,6 +348,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_company_finances_wid
 			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_CF_INCREASE_LOAN), SetFill(1, 0), SetToolTip(STR_FINANCES_BORROW_TOOLTIP),
 			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_CF_REPAY_LOAN), SetFill(1, 0), SetToolTip(STR_FINANCES_REPAY_TOOLTIP),
 			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_CF_INFRASTRUCTURE), SetFill(1, 0), SetStringTip(STR_FINANCES_INFRASTRUCTURE_BUTTON, STR_COMPANY_VIEW_INFRASTRUCTURE_TOOLTIP),
+			NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_CF_HOUBA_WALLET), SetFill(1, 0), SetStringTip(STR_FINANCES_HOUBA_WALLET_BUTTON, STR_FINANCES_HOUBA_WALLET_TOOLTIP),
 		EndContainer(),
 	EndContainer(),
 };
@@ -533,6 +534,11 @@ struct CompanyFinancesWindow : Window {
 
 			case WID_CF_INFRASTRUCTURE: // show infrastructure details
 				ShowCompanyInfrastructure(this->window_number);
+				break;
+
+			case WID_CF_HOUBA_WALLET: // the wallet alone, from the map too, no mushrooms drawn (the player, 31. 12.: "aby se tam dostal
+				// i při pohledu shora. a tak se bude otvirat jen peněženka bez výběru natrhaných hub")
+				ShowHoubaWalletWindow();
 				break;
 		}
 	}

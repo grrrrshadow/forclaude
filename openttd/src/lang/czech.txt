@@ -4958,6 +4958,8 @@ STR_FINANCES_BORROW_TOOLTIP                                     :{BLACK}Půjčit
 STR_FINANCES_REPAY_BUTTON                                       :{BLACK}Vrátit {CURRENCY_LONG}
 STR_FINANCES_REPAY_TOOLTIP                                      :{BLACK}Splatit část dluhu. Klikni s Ctrl abys splatil maximální možné množství
 STR_FINANCES_INFRASTRUCTURE_BUTTON                              :{BLACK}Infrastruktura
+STR_FINANCES_HOUBA_WALLET_BUTTON                                :{BLACK}Houba wallet
+STR_FINANCES_HOUBA_WALLET_TOOLTIP                               :{BLACK}Otevřít peněženku Houba coin ve hře (zůstatek, seed, dobití SOL) bez výběru natrhaných hub
 
 # Company view
 STR_COMPANY_VIEW_CAPTION                                        :{WHITE}{COMPANY} {BLACK}{COMPANY_NUM}

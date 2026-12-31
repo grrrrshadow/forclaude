@@ -10036,7 +10036,14 @@ static bool ConTest3D(std::span<std::string_view> argv)
 	} else if (what == "okno" && argv.size() > 2) {
 		/* Open a window with a 3D preview beside it: 'okno nakup <vlak|auto|lod|letadlo>', 'okno prumysl <x> <y>'; or
 		 * 'okno vystavba', the construction toolbar of rails, which puts the view back to north (ThreeDViewForBuilding()). */
-		if (argv[2] == "newgrf") {
+		if (argv[2] == "finance") {
+			/* 'okno finance [klik]': the finances of this company; with "klik" its button of the Houba wallet pressed. */
+			extern void ShowCompanyFinances(CompanyID company);
+			ShowCompanyFinances(_local_company);
+			Window *w = FindWindowById(WindowClass::Finances, _local_company);
+			if (w != nullptr && argv.size() > 3 && argv[3] == "klik") w->OnClick({}, WID_CF_HOUBA_WALLET, 1);
+			IConsolePrint(CC_DEFAULT, "test3d: okno finance {}, penezenka {}", w != nullptr ? "otevreno" : "NEOTEVRENO", FindWindowByClass(WindowClass::HoubaWallet) != nullptr ? "otevrena" : "zavrena");
+		} else if (argv[2] == "newgrf") {
 			/* 'okno newgrf [klik]': the NewGRF window of a new game; with "klik" a click on the size of the 3D vehicle
 			 * sets on the bottom line of the active list's frame. */
 			Window *w = FindWindowById(WindowClass::GameOptions, GameOptionsWindowNumber::NewGRFState);
