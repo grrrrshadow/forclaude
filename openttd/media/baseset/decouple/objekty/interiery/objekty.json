@@ -15,5 +15,26 @@
   "autor": "midnight-smoke (Sketchfab): Simple Interior Room Free low-poly 3D model; pro hru převedeno skriptem 3d-z-obrazku/skripty/domek_interier.py (uzly budova, podlaha)",
   "licence": "CC-BY-4.0 (uveď autora midnight-smoke)",
   "poznamka": "Byt 5,5 × 5,6 m, strop 2,2 m: ložnice s gaučem, kuchyň, koupelna; vchod = kde se hráč objeví (m, ° od +x), vychod = vchodové dveře v jižní zdi (E ven). Okna neprůhledná (není vidět ven)."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "arena",
+  "soubor": "arena_interier.glb",
+  "dlazdic": [
+   3,
+   3
+  ],
+  "vchod": [
+   20.6,
+   1.4,
+   90.0
+  ],
+  "vychod": [
+   20.6,
+   0.4
+  ],
+  "autor": "vslite (Sketchfab): Brutalist Interior; pro hru převedeno skriptem 3d-z-obrazku/skripty/arena_interier.py (uzly budova, podlaha), dveře s nápisem KOTS kots_dvere.py",
+  "licence": "CC-BY-4.0 (uveď autora vslite)",
+  "poznamka": "Aréna KOTS: betonová hala 40,4 × 35,6 m, strop 3,1 m se světlíky (zavřené světlou deskou); 3 × 3 dlaždice; vchod = kde se hráč objeví, vychod = ocelové dveře s nápisem KOTS uprostřed zdi u y 0,4 (E ven). Zdroj modely-zipy/2026-12-31-arena/brutalist_interior.glb."
  }
 ]

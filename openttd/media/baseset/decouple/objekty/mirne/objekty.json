@@ -1039,7 +1039,68 @@
     ]
    }
   ],
-  "dvere": [],
+  "dvere": [
+   {
+    "poloha": [
+     1.77,
+     14.8,
+     0.0
+    ],
+    "smer": [
+     -1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     27.92,
+     8.3,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     27.92,
+     21.3,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     14.8,
+     1.5,
+     0.0
+    ],
+    "smer": [
+     0,
+     -1
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     14.8,
+     28.1,
+     0.0
+    ],
+    "smer": [
+     0,
+     1
+    ],
+    "sirka": 1.1
+   }
+  ],
   "interier": false,
   "pruchody": [
    {
@@ -1101,7 +1162,10 @@
   "postavy": [],
   "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Starý stadion s krytou tribunou (2×2, HouseID 0x14–0x17); bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: dvě kola u zdi; 3588 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 6.38 m"
+  "poznamka": "Starý stadion s krytou tribunou (2×2, HouseID 0x14–0x17); bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: dvě kola u zdi; 3588 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 6.38 m",
+  "bunka_domu": "arena",
+  "poznamka_kots": "Dveře do arény s nápisem KOTS na každé straně (hráč 31. 12.: „na stadiony dej dveře někam a nad ně nápis KOTS. dveře klidně patery“), E vstoupit do buňky arena; domy/stadion_kots.py",
+  "vsechny_uzly": true
  },
  {
   "soubor": "dum_00_vysoky_0.glb",
@@ -3212,7 +3276,56 @@
     ]
    }
   ],
-  "dvere": [],
+  "dvere": [
+   {
+    "poloha": [
+     1.54,
+     14.67,
+     0.0
+    ],
+    "smer": [
+     -1,
+     0
+    ],
+    "sirka": 2.16
+   },
+   {
+    "poloha": [
+     28.06,
+     14.67,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.8
+   },
+   {
+    "poloha": [
+     4.1,
+     2.76,
+     0.0
+    ],
+    "smer": [
+     0,
+     -1
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     4.1,
+     26.59,
+     0.0
+    ],
+    "smer": [
+     0,
+     1
+    ],
+    "sirka": 1.1
+   }
+  ],
   "interier": false,
   "pruchody": [
    {
@@ -3547,7 +3660,10 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Nový stadion s krytou tribunou, stožáry světel a stánky (2×2, HouseID 0x20–0x23); domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: čtyři stožáry světel, reklamní tabule kolem hřiště, branky, rohové praporky, lavičky střídačů, světelná tabule DOMÁCÍ 1:0 HOSTÉ, deštníky fanoušků na přední tribuně, stánek OBČERSTVENÍ s markýzou, stánek PIVO se čtvercovým slunečníkem, pět stolků se slunečníky, tři kola; 19128 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 21.35 m"
+  "poznamka": "Nový stadion s krytou tribunou, stožáry světel a stánky (2×2, HouseID 0x20–0x23); domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: čtyři stožáry světel, reklamní tabule kolem hřiště, branky, rohové praporky, lavičky střídačů, světelná tabule DOMÁCÍ 1:0 HOSTÉ, deštníky fanoušků na přední tribuně, stánek OBČERSTVENÍ s markýzou, stánek PIVO se čtvercovým slunečníkem, pět stolků se slunečníky, tři kola; 19128 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 21.35 m",
+  "bunka_domu": "arena",
+  "poznamka_kots": "Dveře do arény s nápisem KOTS na každé straně (hráč 31. 12.: „na stadiony dej dveře někam a nad ně nápis KOTS. dveře klidně patery“), E vstoupit do buňky arena; domy/stadion_kots.py",
+  "vsechny_uzly": true
  },
  {
   "soubor": "dum_24_valec.glb",

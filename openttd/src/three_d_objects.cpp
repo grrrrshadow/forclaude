@@ -3730,8 +3730,9 @@ static std::map<std::string, size_t> _three_d_house_cells;
 
 /**
  * A family houses' cell ("druh" "bunka_domu", objekty/interiery/): its file, where one stands in it on entering ("vchod",
- * metres and degrees) and its door out ("vychod", metres), in its frame. Its floors ("podlaha") walked on, all else in
- * the way, as an industry's cell (ReadCell()); the houses naming it ("bunka_domu") go in at their doors.
+ * metres and degrees), its door out ("vychod", metres) and how many tiles it spans ("dlazdic", 1 x 1 without), in its
+ * frame. Its floors ("podlaha") walked on, all else in the way, as an industry's cell (ReadCell()); the houses naming it
+ * ("bunka_domu") go in at their doors.
  */
 static void ReadHouseCell(const nlohmann::json &e, const std::string &folder)
 {
@@ -3748,12 +3749,16 @@ static void ReadHouseCell(const nlohmann::json &e, const std::string &folder)
 	};
 	std::array<float, 3> in{}, exit{};
 	if (!numbers("vchod", 3, in) || !numbers("vychod", 2, exit)) return;
+	/* How many tiles it spans ("dlazdic", as an industry's cell): the flat one, the arena of the stadiums three by three
+	 * (the player, 31. 12.: "mame arenu. na stadiony dej dveře"). */
+	std::array<float, 3> tiles{1, 1, 0};
+	if (e.contains("dlazdic") && (!numbers("dlazdic", 2, tiles) || tiles[0] < 1 || tiles[1] < 1 || tiles[0] > 8 || tiles[1] > 8)) return;
 	ThreeDObject cell;
 	cell.file = file;
 	cell.name = name + "/bunka";
 	cell.variants = 0;
-	cell.tiles_x = 1;
-	cell.tiles_y = 1;
+	cell.tiles_x = static_cast<int>(tiles[0]);
+	cell.tiles_y = static_cast<int>(tiles[1]);
 	cell.glb_path = folder + file;
 	cell.is_interior = true;
 	ReadMaterialPictures(e, folder, cell);
@@ -7311,6 +7316,12 @@ static void ReadThreeDObjectsNow()
 				obj.file = e.at("soubor").get<std::string>();
 				obj.house_cell = e.value("bunka_domu", std::string());
 				obj.name = e.value("jmeno", obj.file);
+				/* All the roots of its file, not only the first mesh ("vsechny_uzly": the stadiums' doors with the sign KOTS
+				 * added to the baked model, the player 31. 12.), but those of the day and the night as a house's. */
+				if (e.value("vsechny_uzly", false)) {
+					obj.all_roots = true;
+					obj.left_out = {"den"};
+				}
 				if (e.contains("nahrazuje_grf") && e.contains("nahrazuje_house_grf")) {
 					/* A house of a set (NewGRF): the set's id as the game prints it ("524A450B", the Mars houses, the
 					 * colleague's hra/3d/objekty/mars/) and the house's number in the set. */

@@ -5005,7 +5005,8 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 			break;
 		}
 	} else if (what == "domek") {
-		/* 'chodec bunka domek <n>': before the first door of the n-th family house with a cell (0 the first), facing it. */
+		/* 'chodec bunka domek <n> [<door>]': before the first (or that) door of the n-th house with a cell (0 the first),
+		 * facing it (the stadiums' doors into the arena, all of them). */
 		int skip = static_cast<int>(a);
 		for (const auto t : Map::Iterate()) {
 			if (!IsTileType(t, TileType::House) || !IsHouseCompleted(t)) continue;
@@ -5014,7 +5015,7 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 			const ThreeDObject *house = GetThreeDHouseObjectAt(north, t);
 			if (house == nullptr || house->house_cell.empty() || GetThreeDCell(house) == nullptr || skip-- > 0) continue;
 			if (w->walker.cell != UINT32_MAX) w->LeaveCell();
-			const ThreeDObjectDoor &door = house->doors.front();
+			const ThreeDObjectDoor &door = house->doors[std::min<size_t>(static_cast<size_t>(std::max(0.0, b)), house->doors.size() - 1)];
 			const double n = std::max(1e-6, static_cast<double>(std::hypot(door.out[0], door.out[1])));
 			w->walker.x = TileX(t) * TILE_SIZE + (door.at[0] + door.out[0] / n * 1.2) * OBJECT_UNITS_PER_METRE;
 			w->walker.y = TileY(t) * TILE_SIZE + (door.at[1] + door.out[1] / n * 1.2) * OBJECT_UNITS_PER_METRE;
