@@ -262,8 +262,9 @@ bool ConMpTest(std::span<std::string_view> argv)
 		const std::string_view w = argv.size() > 2 ? std::string_view(argv[2]) : std::string_view("dvere");
 		const bool place = argv.size() > 4;
 		/* "mptest bunka vyska <m>": the floor the next place takes, within a step of it (the DJ's stage over the comedians'). */
-		if (w == "vyska") {
-			Say("mptest: bunka {}", RigFirstPersonCell("vyska", real(3), 0.0, 0.0));
+		/* "mptest bunka krok <m>": that far ahead as it walks (why it stops, where); "podlahy <x> <y>": the floors there. */
+		if (w == "vyska" || w == "krok" || w == "podlahy") {
+			Say("mptest: bunka {}", RigFirstPersonCell(w, real(3), real(4), 0.0));
 			return true;
 		}
 		Say("mptest: bunka {}", RigFirstPersonCell(place ? "misto" : w, place ? real(2) : 0.0, place ? real(3) : 0.0, place ? real(4) : 0.0));
