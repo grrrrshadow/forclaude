@@ -5091,7 +5091,7 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 	if (in && w->cell_entered != IndustryID::Invalid() && w->cell_entered.base() != w->walker.cell) {
 		return fmt::format("v bunce prumyslu {} (vesel u {}) {:.2f} {:.2f} m", w->walker.cell, w->cell_entered.base(), w->walker.x / OBJECT_UNITS_PER_METRE, w->walker.y / OBJECT_UNITS_PER_METRE);
 	}
-	return fmt::format("{} {:.2f} {:.2f} m, vyska {:.2f} m, smer {:.0f}, u dveri bunky {}, u vychodu {}{}", in ? ((w->walker.cell & WALKER_HOUSE_CELL) != 0 ? fmt::format("v bunce domu na {}", w->walker.cell & ~WALKER_HOUSE_CELL) : fmt::format("v bunce prumyslu {}", w->walker.cell)) : std::string("venku"),
+	return fmt::format("{} {:.2f} {:.2f} m, vyska {:.2f} m, smer {:.0f}, u dveri bunky {}, u vychodu {}{}", in ? ((w->walker.cell & WALKER_HOUSE_CELL) != 0 ? fmt::format("v bunce domu na {}{}", w->walker.cell & ~WALKER_HOUSE_CELL, IsWalkerPubRulesCell(w->walker.cell) ? " (pravidla hospody)" : "") : fmt::format("v bunce prumyslu {}", w->walker.cell)) : std::string("venku"),
 			w->walker.x / OBJECT_UNITS_PER_METRE, w->walker.y / OBJECT_UNITS_PER_METRE, FirstPersonFeetZ(w->walker) / OBJECT_HEIGHT_PER_METRE, w->walker.heading * 180.0 / M_PI,
 			w->CellDoorToUse().has_value() ? "ano" : "ne", w->AtCellExit() ? "ano" : "ne", why);
 }

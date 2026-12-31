@@ -3761,6 +3761,9 @@ static void ReadHouseCell(const nlohmann::json &e, const std::string &folder)
 	cell.tiles_y = static_cast<int>(tiles[1]);
 	cell.glb_path = folder + file;
 	cell.is_interior = true;
+	/* The pub's rules in it ("pravidla_hospody": the arena of the stadiums, the player 31. 12.: "děláme arenu a má stejný
+	 * pravidla jako hospoda jenom jinej objekt"): a fight only for the Houba coin, the ring's watch (IsWalkerPubRulesCell()). */
+	cell.pub_rules = e.value("pravidla_hospody", false);
 	ReadMaterialPictures(e, folder, cell);
 	auto units = [](float m) { return static_cast<float>(m * OBJECT_UNITS_PER_METRE); };
 	cell.cell_in = {units(in[0]), units(in[1]), static_cast<float>(in[2] * M_PI / 180.0)};
@@ -14188,6 +14191,20 @@ const ThreeDObject *GetThreeDCellBuilding(uint32_t cell, TileIndex &origin)
 	if (GetThreeDCell(obj) == nullptr) return nullptr;
 	origin = GetThreeDIndustryObjectOrigin(ind);
 	return obj;
+}
+
+/**
+ * Whether a walker's cell has the pub's rules: a pub's (an industry's) cell, or a houses' cell so marked (the arena of
+ * the stadiums, ThreeDObject::pub_rules): a fight there only for the Houba coin, the server's watch of the ring.
+ */
+bool IsWalkerPubRulesCell(uint32_t cell)
+{
+	if (cell == UINT32_MAX) return false;
+	if (IsWalkerIndustryCell(cell)) return true;
+	TileIndex origin;
+	const ThreeDObject *house = GetThreeDCellBuilding(cell, origin);
+	const ThreeDObject *c = house != nullptr ? GetThreeDCell(house) : nullptr;
+	return c != nullptr && c->pub_rules;
 }
 
 /** An industry with an interior without what lies in the interior's box (ThreeDObject::outside), drawn near with it; else it as it is. */

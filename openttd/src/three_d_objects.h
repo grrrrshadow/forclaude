@@ -372,6 +372,7 @@ struct ThreeDObject {
 	std::vector<uint8_t> gate_ways;           ///< a depot's (ReadDepot()): of each of door_wings, the way its gate opens out as a vehicle passes (1, 2: door_wings' open states), 0 a door for people, always shut
 	std::vector<std::array<float, 5>> walkways; ///< a ship depot's ("lavky", ReadDepot()): each its x and y from, x and y to and its height, world units from the depot's north corner, turned with it
 	bool is_interior = false;                 ///< an interior: read with all its nodes, its floors ("podlaha") walked on, nothing solid but its walls
+	bool pub_rules = false;                   ///< a houses' cell with the pub's rules ("pravidla_hospody": the arena, IsWalkerPubRulesCell())
 	bool depot = false;                       ///< a depot (MakeDepots()): its scene read whole and solid, without the wings of its doors (its gates open)
 	std::vector<float> beam_from;             ///< a lighthouse's beams (AddThreeDLighthouseLights()): where each starts ("svitilna_NN" of its file), metres x, y, z
 	std::vector<float> beam_aim;              ///< and where each aims ("paprsek_NN")
@@ -1760,6 +1761,7 @@ const ThreeDObject *GetThreeDIndustryCell(uint32_t cell);
 static constexpr uint32_t WALKER_HOUSE_CELL = 0x80000000;
 /** Whether a walker's cell is an industry's (the pub's: its ring, the duels' rules there), not a house's nor the world. */
 inline bool IsWalkerIndustryCell(uint32_t cell) { return cell != UINT32_MAX && (cell & WALKER_HOUSE_CELL) == 0; }
+bool IsWalkerPubRulesCell(uint32_t cell);
 const ThreeDObject *GetThreeDCellBuilding(uint32_t cell, TileIndex &origin);
 const ThreeDObject *GetThreeDObjectToStandOnAt(TileIndex tile, TileIndex &origin);
 const ThreeDObject *GetThreeDObjectWithRoomsAt(TileIndex tile, TileIndex &origin);

@@ -75,7 +75,7 @@ struct WalkerMeetWindow : Window {
 
 	/** Into the pub or out of it with the offer open: the fight without a stake greyed or not. */
 	const IntervalTimer<TimerWindow> pub_timer = {std::chrono::milliseconds(500), [this](auto) {
-		if ((_networking && IsWalkerIndustryCell(FirstPersonCell())) != this->in_pub) this->OnInvalidateData();
+		if ((_networking && IsWalkerPubRulesCell(FirstPersonCell())) != this->in_pub) this->OnInvalidateData();
 	}};
 
 	WalkerMeetWindow(WindowDesc &desc, WindowNumber number) : Window(desc), stake_text(8)
@@ -157,7 +157,7 @@ struct WalkerMeetWindow : Window {
 		/* In the pub (and its ring) a duel only for the Houba coin (the player, 31. 12.: "v chraněnych oblastich synchronizace
 		 * hospoda a budoucí ring budou souboje pouze o houby"); one begun outside may still be brought in. */
 		const bool forbidden = _settings_game.economy.walker_combat == WALKER_COMBAT_FORBIDDEN;
-		this->in_pub = _networking && IsWalkerIndustryCell(FirstPersonCell());
+		this->in_pub = _networking && IsWalkerPubRulesCell(FirstPersonCell());
 		this->SetWidgetDisabledState(WID_WM_DUEL, forbidden || this->in_pub);
 		this->GetWidget<NWidgetCore>(WID_WM_DUEL)->SetToolTip(forbidden ? STR_WALKER_MEET_DUEL_FORBIDDEN_TOOLTIP : this->in_pub ? STR_WALKER_MEET_DUEL_PUB_TOOLTIP : STR_WALKER_MEET_DUEL_TOOLTIP);
 		/* The duel for the Houba coin: shown only in a network game the vault takes duels in; the other's stake written
