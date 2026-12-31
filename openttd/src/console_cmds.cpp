@@ -188,6 +188,8 @@
 #include "walker_cmd.h"
 #include "walker_robot.h"
 #include "houba_coin.h"
+#include "houba_wallet.h"
+#include "houba_wallet_gui.h"
 #include "three_d_dragons.h"
 #include "three_d_animals.h"
 #include "three_d_water_life.h"
@@ -660,6 +662,37 @@ static bool ConCztrTest(std::span<std::string_view> argv)
  * this rake for collection.
  * @copydoc IConsoleCmdProc
  */
+/**
+ * The wallet of the Houba coin in the game: 'penezenka test' checks the known seeds of the contract all the way to a
+ * signature (never the player's words; nothing of them is ever written to the console).
+ */
+static bool ConHoubaWallet(std::span<std::string_view> argv)
+{
+	if (argv.size() >= 2 && argv[1] == "test") {
+		std::string report;
+		const bool ok = HoubaWallet::SelfTest(report);
+		for (size_t a = 0, b; a < report.size(); a = b + 1) {
+			b = report.find('\n', a);
+			if (b == std::string::npos) b = report.size();
+			IConsolePrint(ok ? CC_DEFAULT : CC_ERROR, "penezenka: {}", report.substr(a, b - a));
+		}
+		IConsolePrint(ok ? CC_DEFAULT : CC_ERROR, "penezenka: test {}", ok ? "v poradku" : "CHYBA");
+		return true;
+	}
+	if (argv.size() >= 2 && argv[1] == "adresa") {
+		IConsolePrint(CC_DEFAULT, "penezenka: {}", HoubaWallet::Exists() ? HoubaWallet::Address() : std::string("zadna"));
+		return true;
+	}
+	if (argv.size() >= 2) {
+		std::string arg;
+		for (size_t i = 2; i < argv.size(); i++) arg += (i > 2 ? " " : "") + std::string(argv[i]);
+		IConsolePrint(CC_DEFAULT, "penezenka: {}", RigHoubaWallet(argv[1], arg));
+		return true;
+	}
+	IConsolePrint(CC_HELP, "Usage: 'penezenka test|adresa|okno|zadat|stav|adresy|daruj'.");
+	return true;
+}
+
 /**
  * The Houba coin (houba_coin.h): 'houbacoin' says how it stands -- to be drawn, the drawing waiting and its link;
  * 'houbacoin qr <file.png>' saves the drawing's QR code as a PNG, to test it with a reader; 'houbacoin okno' opens its
@@ -21238,6 +21271,7 @@ void IConsoleStdLibRegister()
 	IConsole::CmdRegister("testtunel",               ConTestTunnelSignal);
 	IConsole::CmdRegister("vlaksav",                 ConSaveConsoleLog);
 	IConsole::CmdRegister("houbacoin",               ConHoubaCoin);
+	IConsole::CmdRegister("penezenka",               ConHoubaWallet);
 	IConsole::CmdRegister("testza",                  ConTestAfter);
 	IConsole::CmdRegister("testzatik",               ConTestAfterTicks);
 	IConsole::CmdRegister("testefekty",              ConTestCountEffects);

@@ -398,6 +398,18 @@ enum class WindowClass : uint16_t {
 	 */
 	HoubaCoin,
 
+	/** The wallet of the Houba coin in the game (houba_wallet_gui.cpp); %Window numbers: 0 = #HoubaWalletWidgets */
+	HoubaWallet,
+
+	/** The words of the wallet's seed, shown or typed in (houba_wallet_gui.cpp): no screenshot of the windows while one is open; %Window numbers: 0 */
+	HoubaSeed,
+
+	/** Top up SOL: the wallet's address as a QR code (houba_wallet_gui.cpp); %Window numbers: 0 = #HoubaTopUpWidgets */
+	HoubaTopUp,
+
+	/** Give coins of the wallet to a player of a company (houba_wallet_gui.cpp); %Window numbers: the company = #HoubaGiftWidgets */
+	HoubaGift,
+
 	/**
 	 * Feeding a dragon of a dragon farm the walker of the view from the first person stands by (first_person_gui.cpp); %Window numbers:
 	 *   - 0 = #DragonFeedWidgets

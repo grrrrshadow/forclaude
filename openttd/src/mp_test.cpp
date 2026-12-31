@@ -389,7 +389,7 @@ bool ConMpTest(std::span<std::string_view> argv)
 		 * window shows it (houba_duel.h); with the word its cancel clicked first. And the duels of the game. */
 		for (const NetworkRemoteWalker &rw : NetworkRemoteWalkers()) {
 			if (argv.size() >= 3 && argv[2] == "zrus") RigWalkerStakeCancel(rw.client_id);
-			if (argv.size() >= 3 && argv[2] == "zaplat") Say("mptest: sazka zaplat {}", RigWalkerStakePay(rw.client_id) ? "odkaz otevren" : "neni co");
+			if (argv.size() >= 3 && argv[2] == "zaplat") Say("mptest: sazka zaplat {}", RigWalkerStakePay(rw.client_id) ? "z penezenky" : "neni co");
 			std::string duels;
 			for (const WalkerMeeting &m : _walker_meetings) {
 				if (m.duel) duels += fmt::format(" [souboj {} {} sazka {}]", to_underlying(m.a), to_underlying(m.b), m.stake_a);

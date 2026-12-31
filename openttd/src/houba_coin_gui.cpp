@@ -27,6 +27,8 @@
 #include "palette_func.h"
 #include "timer/timer.h"
 #include "timer/timer_window.h"
+#include "houba_wallet.h"
+#include "houba_wallet_gui.h"
 #include "widgets/houba_coin_widget.h"
 #include "table/strings.h"
 
@@ -39,7 +41,8 @@ static constexpr NWidgetPart _nested_houba_coin_widgets[] = {
 	EndContainer(),
 	NWidget(WWT_PANEL, Colours::Brown, WID_HC_PANEL), SetFill(1, 1), EndContainer(),
 	NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-		NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_HC_RECEIVED), SetStringTip(STR_HOUBA_COIN_RECEIVED, STR_HOUBA_COIN_RECEIVED_TOOLTIP), SetFill(1, 0),
+		NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_HC_RECEIVED), SetStringTip(STR_HOUBA_COIN_DRAW, STR_HOUBA_COIN_DRAW_TOOLTIP), SetFill(1, 0),
+		NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_HC_WALLET), SetStringTip(STR_HOUBA_COIN_WALLET, STR_HOUBA_COIN_WALLET_TOOLTIP), SetFill(1, 0),
 		NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_HC_CLOSE), SetStringTip(STR_HOUBA_COIN_CLOSE, STR_HOUBA_COIN_CLOSE_TOOLTIP), SetFill(1, 0),
 	EndContainer(),
 };
@@ -101,10 +104,10 @@ struct HoubaCoinWindow : Window {
 		return std::max(4, ScaleGUITrad(4));
 	}
 
-	/** The code's side with its quiet zone of 4 modules, pixels; the size of a code of version 7 when there is none, so the window keeps its size. */
+	/** The box where the code was (the player, 30. 12.: "scanování odpadlo"): what the drawing does, a few lines. */
 	int CodePixels() const
 	{
-		return ((this->size != 0 ? this->size : (this->shown_size != 0 ? this->shown_size : 45)) + 8) * ModulePixels();
+		return 5 * GetCharacterHeight(FontSize::Normal);
 	}
 
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
@@ -127,30 +130,25 @@ struct HoubaCoinWindow : Window {
 		int y = DrawStringMultiLine(ir.left, ir.right, ir.top, INT32_MAX, STR_HOUBA_COIN_DESCRIPTION, TextColour::Yellow, AlignmentH::Centre);
 		y += WidgetDimensions::scaled.vsep_wide;
 
-		/* The code: black on white, the white of the quiet zone about it. */
-		const int px = ModulePixels(), side = this->CodePixels();
-		const int left = ir.left + (ir.Width() - side) / 2;
-		GfxFillRect(left, y, left + side - 1, y + side - 1, PC_WHITE);
+		/* In place of the code: what the drawing does, sent into the wallet of the game. */
+		const int side = this->CodePixels();
 		const HoubaCoinVersion version = HoubaCoinVersionAnswer();
-		const Rect box = Rect{left, y, left + side - 1, y + side - 1}.Shrink(px * 4);
+		const Rect box{ir.left, y, ir.right, y + side - 1};
+		const std::string job = this->id.empty() ? std::string() : HoubaWalletJobText(WalletJobKind::Claim, this->id);
 		if (this->paid) {
-			DrawStringMultiLine(box, STR_HOUBA_COIN_PAID, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+			DrawStringMultiLine(box, STR_HOUBA_COIN_PAID, TextColour::Green, {AlignmentH::Centre, AlignmentV::Middle});
 		} else if (this->id.empty()) {
-			DrawStringMultiLine(box, HoubaCoinServer().empty() ? STR_HOUBA_COIN_OFF : STR_HOUBA_COIN_NOTHING_WAITING, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+			DrawStringMultiLine(box, HoubaCoinServer().empty() ? STR_HOUBA_COIN_OFF : STR_HOUBA_COIN_NOTHING_WAITING, TextColour::White, {AlignmentH::Centre, AlignmentV::Middle});
 		} else if (version == HoubaCoinVersion::Asking) {
-			DrawStringMultiLine(box, STR_HOUBA_COIN_ASKING, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+			DrawStringMultiLine(box, STR_HOUBA_COIN_ASKING, TextColour::White, {AlignmentH::Centre, AlignmentV::Middle});
 		} else if (version == HoubaCoinVersion::TooOld) {
-			DrawStringMultiLine(box, STR_HOUBA_COIN_TOO_OLD, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+			DrawStringMultiLine(box, STR_HOUBA_COIN_TOO_OLD, TextColour::Orange, {AlignmentH::Centre, AlignmentV::Middle});
 		} else if (version == HoubaCoinVersion::Stopped) {
-			DrawStringMultiLine(box, STR_HOUBA_COIN_STOPPED, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
-		} else {
-			for (int my = 0; my < this->size; my++) {
-				for (int mx = 0; mx < this->size; mx++) {
-					if (!this->modules[static_cast<size_t>(my) * this->size + mx]) continue;
-					const int x0 = left + (mx + 4) * px, y0 = y + (my + 4) * px;
-					GfxFillRect(x0, y0, x0 + px - 1, y0 + px - 1, PC_BLACK);
-				}
-			}
+			DrawStringMultiLine(box, STR_HOUBA_COIN_STOPPED, TextColour::Orange, {AlignmentH::Centre, AlignmentV::Middle});
+		} else if (!job.empty()) {
+			DrawStringMultiLine(box, job, TextColour::White, {AlignmentH::Centre, AlignmentV::Middle});
+		} else if (!HoubaWallet::Exists()) {
+			DrawStringMultiLine(box, STR_HOUBA_JOB_NO_WALLET, TextColour::Orange, {AlignmentH::Centre, AlignmentV::Middle});
 		}
 		y += side + WidgetDimensions::scaled.vsep_wide;
 
@@ -158,13 +156,7 @@ struct HoubaCoinWindow : Window {
 		y += GetCharacterHeight(FontSize::Normal);
 		/* What the server last said of the drawing: a network error changes nothing, only says so here. */
 		StringID state = STR_NULL;
-		if (this->ShowsCode()) {
-			switch (HoubaCoinStatusAnswer(this->id)) {
-				case HoubaCoinStatus::Waiting: state = STR_HOUBA_COIN_STATE_WAITING; break;
-				case HoubaCoinStatus::Error: state = STR_HOUBA_COIN_STATE_NO_ANSWER; break;
-				default: break;
-			}
-		}
+		if (this->ShowsCode() && HoubaCoinStatusAnswer(this->id) == HoubaCoinStatus::Error) state = STR_HOUBA_COIN_STATE_NO_ANSWER;
 		if (state != STR_NULL) DrawString(ir.left, ir.right, y, state, TextColour::Grey, AlignmentH::Centre);
 		y += GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.vsep_normal;
 		y = DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, STR_HOUBA_COIN_SCAN, TextColour::Silver, AlignmentH::Centre);
@@ -175,7 +167,7 @@ struct HoubaCoinWindow : Window {
 
 	void OnPaint() override
 	{
-		this->SetWidgetDisabledState(WID_HC_RECEIVED, this->id.empty() || this->paid);
+		this->SetWidgetDisabledState(WID_HC_RECEIVED, !this->ShowsCode() || HoubaWalletBusy());
 		this->DrawWidgets();
 	}
 
@@ -216,8 +208,17 @@ struct HoubaCoinWindow : Window {
 	{
 		switch (widget) {
 			case WID_HC_RECEIVED:
-				if (this->id.empty()) break;
-				ShowQuery(GetEncodedString(STR_HOUBA_COIN_CONFIRM_CAPTION), GetEncodedString(STR_HOUBA_COIN_CONFIRM), this, HoubaCoinWindow::ReceivedCallback);
+				/* Into the wallet of the game, no QR code: its server pays, the window sees it paid by GET /status. */
+				if (!this->ShowsCode()) break;
+				if (!HoubaWallet::Exists()) {
+					ShowHoubaWalletWindow();
+					break;
+				}
+				HoubaWalletStartClaim(this->id, this->mushrooms);
+				this->SetDirty();
+				break;
+			case WID_HC_WALLET:
+				ShowHoubaWalletWindow();
 				break;
 			case WID_HC_CLOSE:
 				this->Close();

@@ -189,7 +189,7 @@ void HttpThread()
 		CurlSetOption(curl, CURLOPT_BUFFERSIZE, 100L * 1024L);
 
 		/* Fail our call if we don't receive a 2XX return value. */
-		CurlSetOption(curl, CURLOPT_FAILONERROR, 1L);
+		CurlSetOption(curl, CURLOPT_FAILONERROR, request->callback.error_body ? 0L : 1L);
 
 		/* Prepare POST body and URI. */
 		if (!request->data.empty()) {
@@ -242,6 +242,11 @@ void HttpThread()
 
 		if (res == CURLE_OK) {
 			Debug(net, 1, "HTTP request succeeded");
+			if (request->callback.error_body) {
+				long status_code = 0;
+				curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status_code);
+				if (status_code >= 400) request->callback.OnErrorStatus(static_cast<int>(status_code));
+			}
 			request->callback.OnReceiveData(nullptr, 0);
 		} else {
 			long status_code = 0;

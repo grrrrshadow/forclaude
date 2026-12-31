@@ -41,6 +41,8 @@
 
 #include "table/strings.h"
 
+#include "houba_wallet_gui.h"
+
 #include "safeguards.h"
 
 static const std::string_view SCREENSHOT_NAME = "screenshot"; ///< Default filename of a saved screenshot.
@@ -564,6 +566,8 @@ static bool RealMakeScreenshot(ScreenshotType t, const std::string &name, uint32
  */
 bool MakeScreenshot(ScreenshotType t, const std::string &name, uint32_t width, uint32_t height)
 {
+	/* The words of a wallet's seed on the screen: no picture of the windows (a crash's goes out of the computer). */
+	if (t == SC_CRASHLOG && HoubaWalletSeedShown()) return false;
 	/* The null video driver (the test rig) never drains the main-thread queue:
 	 * a screenshot asked for there is made on the spot, or it is never made. */
 	extern bool _video_null_active;

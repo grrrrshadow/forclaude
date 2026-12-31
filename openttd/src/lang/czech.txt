@@ -2568,13 +2568,13 @@ STR_WALKER_MEET_DUEL                                            :Souboj
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Souboj
 STR_WALKER_MEET_STAKE                                           :Souboj o HOUBA
 STR_WALKER_MEET_STAKE_THEIRS                                    :{GREEN}Souboj o {NUM} HOUBA
-STR_WALKER_MEET_STAKE_TOOLTIP                                   :Souboj o Houba coin: každý vsadí tolik HOUBA z peněženky, vítěz dostane obě sázky bez poplatku trezoru (kolik, ukazuje tlačítko). Oba musí zvolit stejnou sázku, pak každý zaplatí svůj QR Pro interakci se hrou nepoužívej svoji hlavní peněženku. Vygeneruj nový seed pro svůj wallet hry.{}Za ztrátu, krádež ani chybu peněženky, sítě nebo trezoru neručíme. Používáš na vlastní riziko.
+STR_WALKER_MEET_STAKE_TOOLTIP                                   :Souboj o Houba coin: každý vsadí tolik HOUBA z peněženky, vítěz dostane obě sázky bez poplatku trezoru (kolik, ukazuje tlačítko). Oba musí zvolit stejnou sázku, pak každý zaplatí svůj QR Pro interakci se hrou nepoužívej svoji hlavní peněženku.{}Za ztrátu, krádež ani chybu peněženky, sítě nebo trezoru neručíme. Používáš na vlastní riziko.
 STR_WALKER_MEET_STAKE_WIN                                       :Souboj o HOUBA (výhra {NUM}, poplatek {STRING} %)
 STR_WALKER_MEET_STAKE_SET                                       :HOUBA od každého
 STR_WALKER_MEET_STAKE_SET_TOOLTIP                               :Kolik HOUBA vsadí každý (nejméně 1, bez stropu)
 STR_WALKER_STAKE_CAPTION                                        :Sázka s {STRING}: {NUM} HOUBA od každého
 STR_WALKER_STAKE_ASKING                                         :Server zakládá souboj o {NUM} HOUBA…
-STR_WALKER_STAKE_PAY                                            :Naskenuj svůj QR v peněžence a zaplať {NUM} HOUBA. Souboj začne, až zaplatíte oba (do 5 minut).
+STR_WALKER_STAKE_PAY                                            :Vsaď {NUM} HOUBA z peněženky ve hře. Souboj začne, až vsadíte oba (do 5 minut).
 STR_WALKER_STAKE_WHY_PLAYER                                     :Sázka je zrušená.
 STR_WALKER_STAKE_WHY_NO_SERVER                                  :Tenhle server souboje o Houba coin nebere (jen náš dedikovaný server).
 STR_WALKER_STAKE_WHY_TOO_MUCH                                   :Sázka je vyšší, než trezor bere.
@@ -2588,7 +2588,7 @@ STR_WALKER_STAKE_NO                                             :{RED}ne
 STR_WALKER_STAKE_WIN                                            :Vítěz dostane {NUM} HOUBA (poplatek trezoru {STRING} %)
 STR_WALKER_STAKE_DECIMAL_SEP                                    :,
 STR_WALKER_STAKE_WALLET                                         :V peněžence potřebuješ HOUBA na sázku a trochu SOL (asi 0,003, většina SOL se vrátí).
-STR_WALKER_STAKE_TAKE_BACK                                      :Kdo už zaplatil, vezme si houby zpět na stejném odkazu: naskenuj stejný QR.
+STR_WALKER_STAKE_TAKE_BACK                                      :Kdo už vsadil, vezme si houby zpět tlačítkem dole.
 STR_WALKER_STAKE_CANCEL                                         :Zrušit sázku
 STR_WALKER_STAKE_CANCEL_TOOLTIP                                 :Zrušit sázku oběma: nikdo nevyhraje, kdo zaplatil, vezme si houby zpět
 STR_WALKER_STAKE_LOCKED                                         :{WHITE}Houby zamčené ({NUM} HOUBA od každého): souboj začíná!
@@ -2623,8 +2623,63 @@ STR_WALKER_HOUBA_COIN_TOO_FEW                                   :aspoň {NUM}
 STR_HOUBA_COIN_CAPTION                                          :{WHITE}Houba coin
 STR_HOUBA_COIN_DESCRIPTION                                      :Meme coin, absolutně k ničemu, suvenýr ze hry: houba.
 STR_HOUBA_COIN_MUSHROOMS                                        :Hub: {NUM}
-STR_HOUBA_COIN_SCAN                                             :Naskenuj v mobilu peněženkou Phantom. Poplatek platíš ty: poprvé asi 0,001 SOL, potom skoro nic. Bez trochy SOL v peněžence to nepůjde. Pro interakci se hrou nepoužívej svoji hlavní peněženku. Vygeneruj nový seed pro svůj wallet hry.
+STR_HOUBA_COIN_SCAN                                             :Houby půjdou rovnou do tvé peněženky ve hře. Poplatek platíš ty: poprvé asi 0,001 SOL, potom skoro nic. Bez trochy SOL v peněžence to nepůjde. Pro interakci se hrou nepoužívej svoji hlavní peněženku.
 STR_HOUBA_COIN_DISCLAIMER                                       :Za ztrátu, krádež ani chybu peněženky, sítě nebo trezoru neručíme. Používáš na vlastní riziko.
+STR_HOUBA_WALLET_CAPTION                                        :{WHITE}Peněženka Houba coin
+STR_HOUBA_WALLET_FIRST                                          :Peněženka na Houba coin přímo ve hře. Založ si novou, nebo zadej seed (12 slov), který už máš.
+STR_HOUBA_WALLET_WARN                                           :Pro interakci se hrou nepoužívej svoji hlavní peněženku. Vygeneruj nový seed pro svůj wallet hry.
+STR_HOUBA_WALLET_CREATE                                         :{BLACK}Vytvořit novou
+STR_HOUBA_WALLET_IMPORT                                         :{BLACK}Zadat seed
+STR_HOUBA_WALLET_HOUBA                                          :HOUBA: {STRING}
+STR_HOUBA_WALLET_SOL                                            :SOL: {STRING}
+STR_HOUBA_WALLET_ASKING                                         :Ptám se na zůstatek...
+STR_HOUBA_WALLET_NO_ANSWER                                      :Server teď neodpovídá
+STR_HOUBA_WALLET_LOW_SOL                                        :Málo SOL na poplatky: dobij si peněženku
+STR_HOUBA_WALLET_TOP_UP                                         :{BLACK}Dobít SOL
+STR_HOUBA_WALLET_SEED                                           :{BLACK}Seed
+STR_HOUBA_WALLET_COPY_SEED                                      :{BLACK}Opsat seed
+STR_HOUBA_WALLET_CANT_CREATE                                    :{WHITE}Peněženku nejde založit...
+STR_HOUBA_WALLET_CANT_SAVE                                      :Soubor peněženky nejde zapsat do tvé složky hry
+STR_HOUBA_SEED_CAPTION                                          :{WHITE}Seed peněženky
+STR_HOUBA_SEED_WORD                                             :{NUM}. {STRING}
+STR_HOUBA_SEED_OTHER                                            :Tahle slova fungují i v jiných peněženkách Solany, třeba ve Phantomu. Tak dostaneš houby ven ze hry.
+STR_HOUBA_SEED_COPIED                                           :{BLACK}Opsáno
+STR_HOUBA_SEED_SKIP                                             :{BLACK}Přeskočit
+STR_HOUBA_SEED_CLOSE                                            :{BLACK}Zavřít
+STR_HOUBA_ENTRY_CAPTION                                         :{WHITE}Zadat seed
+STR_HOUBA_ENTRY_HINT                                            :12 nebo 24 anglických slov. Velikost písmen a mezery navíc nevadí, stačí první čtyři písmena slova. Vložit jde i ze schránky.
+STR_HOUBA_ENTRY_COUNT                                           :Slov: {NUM}
+STR_HOUBA_ENTRY_PASTE                                           :{BLACK}Vložit
+STR_HOUBA_ENTRY_USE                                             :{BLACK}Použít
+STR_HOUBA_ENTRY_BAD_WORD                                        :Neznámé slovo: {STRING}
+STR_HOUBA_ENTRY_BAD_COUNT                                       :Musí to být 12 nebo 24 slov
+STR_HOUBA_ENTRY_BAD_SUM                                         :Slova nesedí (kontrolní součet): překlep nebo jiné pořadí
+STR_HOUBA_TOPUP_CAPTION                                         :{WHITE}Dobít SOL
+STR_HOUBA_TOPUP_TEXT                                            :Pošli sem asi 0,01 SOL z burzy nebo jiné peněženky.
+STR_HOUBA_TOPUP_COPY                                            :{BLACK}Kopírovat
+STR_HOUBA_TOPUP_COPIED                                          :Adresa zkopírovaná
+STR_HOUBA_JOB_SENDING                                           :Odesílám...
+STR_HOUBA_JOB_CONFIRMING                                        :Odesláno, čekám na potvrzení sítě...
+STR_HOUBA_JOB_DONE                                              :{GREEN}Hotovo
+STR_HOUBA_JOB_ODD                                               :{RED}Server poslal něco divného, nepodepsáno
+STR_HOUBA_JOB_NO_ANSWER                                         :{RED}Server teď neodpovídá. Zkus to znovu.
+STR_HOUBA_JOB_REFUSED                                           :{RED}Síť transakci odmítla, nic se neodeslalo
+STR_HOUBA_JOB_SLOW                                              :{ORANGE}Síť to zatím nepotvrdila. Podívej se za chvíli na zůstatek.
+STR_HOUBA_JOB_SERVER                                            :{RED}{STRING}
+STR_HOUBA_JOB_NO_WALLET                                         :{ORANGE}Nejdřív si založ peněženku
+STR_HOUBA_GIFT_CAPTION                                          :{WHITE}Darovat houby: {COMPANY}
+STR_HOUBA_GIFT_TO                                               :Darovat: {STRING}
+STR_HOUBA_GIFT_TO_NO_WALLET                                     :{STRING} (nemá peněženku ve hře)
+STR_HOUBA_GIFT_NOBODY                                           :V téhle firmě teď nehraje nikdo jiný
+STR_HOUBA_GIFT_QUERY                                            :{WHITE}Kolik HOUBA darovat?
+STR_HOUBA_GIFT_CANT                                             :{WHITE}Houby nejde darovat...
+STR_HOUBA_GIFT_BAD_AMOUNT                                       :{WHITE}... neplatný počet hub
+STR_HOUBA_COIN_WALLET                                           :{BLACK}Peněženka
+STR_HOUBA_COIN_WALLET_TOOLTIP                                   :{BLACK}Peněženka Houba coin ve hře: zůstatek, dobít SOL, seed
+STR_HOUBA_COIN_DRAW                                             :{BLACK}Vybrat do peněženky
+STR_HOUBA_COIN_DRAW_TOOLTIP                                     :{BLACK}Poslat houby z výběru do peněženky ve hře
+STR_WALKER_STAKE_PAY_BUTTON                                     :{BLACK}Vsadit z peněženky
+STR_WALKER_STAKE_BACK_BUTTON                                    :{BLACK}Vzít sázku zpět
 STR_HOUBA_COIN_OFF                                              :Výběr zatím není zapnutý
 STR_HOUBA_COIN_NOTHING_WAITING                                  :Žádný výběr nečeká
 STR_HOUBA_COIN_ASKING                                           :Ptám se serveru...
@@ -4933,6 +4988,8 @@ STR_COMPANY_VIEW_STATISTICS_BUTTON                              :{BLACK}Statisti
 STR_COMPANY_VIEW_STATISTICS_TOOLTIP                             :{BLACK}Kolik čeho tahle společnost celkem přepravila
 STR_COMPANY_VIEW_GIVE_MONEY_BUTTON                              :{BLACK}Poslat peníze
 STR_COMPANY_VIEW_GIVE_MONEY_TOOLTIP                             :{BLACK}Poslat peníze této společnosti
+STR_COMPANY_VIEW_GIVE_HOUBA_BUTTON                              :{BLACK}Darovat houby
+STR_COMPANY_VIEW_GIVE_HOUBA_TOOLTIP                             :{BLACK}Darovat hráči této firmy Houba coiny ze své peněženky ve hře (ne houby z inventáře)
 STR_COMPANY_VIEW_HOSTILE_TAKEOVER_BUTTON                        :{BLACK}Násilné převzetí
 STR_COMPANY_VIEW_HOSTILE_TAKEOVER_TOOLTIP                       :{BLACK}Násilím převzít tuto společnost
 

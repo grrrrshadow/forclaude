@@ -30,6 +30,13 @@ struct HTTPCallback {
 	virtual void OnFailureStatus([[maybe_unused]] int status) {}
 
 	/**
+	 * Whether an answer of an error (a status of 400 or more) is to be read whole as any other (the wallet of the Houba
+	 * coin: its server tells why in it): then OnFailureStatus() is told before its data, and it ends as any answer, with
+	 * OnReceiveData(nullptr, 0), not OnFailure(). Asked once, as the request is made.
+	 */
+	virtual bool WantsErrorBody() const { return false; }
+
+	/**
 	 * We're receiving data.
 	 * @param data   the received data, nullptr when all data has been received.
 	 * @param length the amount of received data, 0 when all data has been received.

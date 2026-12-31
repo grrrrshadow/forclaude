@@ -76,7 +76,6 @@ DEF_CMD_TRAIT(Commands::WalkerStakeCancel, CmdWalkerStakeCancel, {}, CommandType
 bool HoubaDuelStakesOffered(uint32_t &max, uint16_t *fee = nullptr);
 uint64_t HoubaDuelWin(uint32_t n, uint16_t fee);
 std::string HoubaDuelFeeText(uint16_t fee);
-std::string HoubaDuelPayLink(std::string_view id, int side);
 void ShowWalkerStakeWindow(ClientID other);
 
 /* The server (network_server.cpp). */

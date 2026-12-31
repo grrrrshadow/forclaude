@@ -57,6 +57,8 @@ enum CompanyWidgets : WidgetID {
 	WID_C_RAIL_SHARING,               ///< Button to open the window of the shared tracks.
 	WID_C_SELECT_WALKER_FIGURE,       ///< Selection widget for the choice of the walker's figure.
 	WID_C_WALKER_FIGURE,              ///< Dropdown of the figure the player's walker is seen as.
+	WID_C_SELECT_GIVE_HOUBA,          ///< Selection widget for the give coins button.
+	WID_C_GIVE_HOUBA,                 ///< Button to give Houba coins of the wallet of the game to a player of the company.
 };
 
 /** Widgets of the #CompanyStatisticsWindow class. */

@@ -2460,13 +2460,13 @@ STR_WALKER_MEET_DUEL                                            :Fight
 STR_WALKER_MEET_DUEL_THEIRS                                     :{GREEN}Fight
 STR_WALKER_MEET_STAKE                                           :Fight for HOUBA
 STR_WALKER_MEET_STAKE_THEIRS                                    :{GREEN}Fight for {NUM} HOUBA
-STR_WALKER_MEET_STAKE_TOOLTIP                                   :A duel for the Houba coin: each puts in so many HOUBA from the wallet, the winner gets both stakes less the vault's fee (how much, the button shows). Both must choose the same stake, then each pays its own QR code Do not use your main wallet with the game. Generate a new seed for your game wallet.{}We are not liable for any loss, theft or fault of the wallet, the network or the vault. Use at your own risk.
+STR_WALKER_MEET_STAKE_TOOLTIP                                   :A duel for the Houba coin: each puts in so many HOUBA from the wallet, the winner gets both stakes less the vault's fee (how much, the button shows). Both must choose the same stake, then each pays its own QR code Do not use your main wallet with the game.{}We are not liable for any loss, theft or fault of the wallet, the network or the vault. Use at your own risk.
 STR_WALKER_MEET_STAKE_WIN                                       :Duel for HOUBA (win {NUM}, fee {RAW_STRING} %)
 STR_WALKER_MEET_STAKE_SET                                       :HOUBA each
 STR_WALKER_MEET_STAKE_SET_TOOLTIP                               :How many HOUBA each puts in (at least 1, no cap)
 STR_WALKER_STAKE_CAPTION                                        :Stake with {RAW_STRING}: {NUM} HOUBA each
 STR_WALKER_STAKE_ASKING                                         :The server makes the duel for {NUM} HOUBA...
-STR_WALKER_STAKE_PAY                                            :Scan your QR code in the wallet and pay {NUM} HOUBA. The duel begins when you both paid (within 5 minutes).
+STR_WALKER_STAKE_PAY                                            :Stake {NUM} HOUBA from your wallet in the game. The duel begins once you have both staked (within 5 minutes).
 STR_WALKER_STAKE_WHY_PLAYER                                     :The stake was called off.
 STR_WALKER_STAKE_WHY_NO_SERVER                                  :This server takes no duels for the Houba coin (only our dedicated server does).
 STR_WALKER_STAKE_WHY_TOO_MUCH                                   :The stake is over what the vault takes.
@@ -2480,7 +2480,7 @@ STR_WALKER_STAKE_NO                                             :{RED}no
 STR_WALKER_STAKE_WIN                                            :The winner gets {NUM} HOUBA (the vault's fee {RAW_STRING} %)
 STR_WALKER_STAKE_DECIMAL_SEP                                    :.
 STR_WALKER_STAKE_WALLET                                         :The wallet needs the HOUBA of the stake and a little SOL (about 0.003, most of the SOL comes back).
-STR_WALKER_STAKE_TAKE_BACK                                      :Who paid already takes the HOUBA back on the same link: scan the same QR code.
+STR_WALKER_STAKE_TAKE_BACK                                      :Who has staked already takes the coins back by the button below.
 STR_WALKER_STAKE_CANCEL                                         :Call the stake off
 STR_WALKER_STAKE_CANCEL_TOOLTIP                                 :Call the stake off for both: nobody wins, who paid takes it back
 STR_WALKER_STAKE_LOCKED                                         :{WHITE}The HOUBA are locked ({NUM} each): the duel begins!
@@ -2515,8 +2515,63 @@ STR_WALKER_HOUBA_COIN_TOO_FEW                                   :{NUM} at least
 STR_HOUBA_COIN_CAPTION                                          :{WHITE}Houba coin
 STR_HOUBA_COIN_DESCRIPTION                                      :Meme coin, absolutely for nothing, a souvenir from the game: the mushroom.
 STR_HOUBA_COIN_MUSHROOMS                                        :Mushrooms: {NUM}
-STR_HOUBA_COIN_SCAN                                             :Scan it on your phone with the Phantom wallet. You pay the fee: about 0.001 SOL the first time, then almost nothing. It will not work without a little SOL in the wallet. Do not use your main wallet with the game. Generate a new seed for your game wallet.
+STR_HOUBA_COIN_SCAN                                             :The coins go straight into your wallet in the game. You pay the fee: about 0.001 SOL the first time, then almost nothing. It will not work without a little SOL in the wallet. Do not use your main wallet with the game.
 STR_HOUBA_COIN_DISCLAIMER                                       :We are not liable for any loss, theft or fault of the wallet, the network or the vault. Use at your own risk.
+STR_HOUBA_WALLET_CAPTION                                        :{WHITE}Houba coin wallet
+STR_HOUBA_WALLET_FIRST                                          :A wallet for the Houba coin right in the game. Make a new one, or type in a seed (12 words) you already have.
+STR_HOUBA_WALLET_WARN                                           :Do not use your main wallet with the game. Generate a new seed for your game wallet.
+STR_HOUBA_WALLET_CREATE                                         :{BLACK}Make a new one
+STR_HOUBA_WALLET_IMPORT                                         :{BLACK}Type in a seed
+STR_HOUBA_WALLET_HOUBA                                          :HOUBA: {RAW_STRING}
+STR_HOUBA_WALLET_SOL                                            :SOL: {RAW_STRING}
+STR_HOUBA_WALLET_ASKING                                         :Asking for the balance...
+STR_HOUBA_WALLET_NO_ANSWER                                      :The server does not answer now
+STR_HOUBA_WALLET_LOW_SOL                                        :Too little SOL for the fees: top up your wallet
+STR_HOUBA_WALLET_TOP_UP                                         :{BLACK}Top up SOL
+STR_HOUBA_WALLET_SEED                                           :{BLACK}Seed
+STR_HOUBA_WALLET_COPY_SEED                                      :{BLACK}Write the seed down
+STR_HOUBA_WALLET_CANT_CREATE                                    :{WHITE}The wallet cannot be made...
+STR_HOUBA_WALLET_CANT_SAVE                                      :The wallet file cannot be written to your game folder
+STR_HOUBA_SEED_CAPTION                                          :{WHITE}Seed of the wallet
+STR_HOUBA_SEED_WORD                                             :{NUM}. {RAW_STRING}
+STR_HOUBA_SEED_OTHER                                            :These words work in other Solana wallets too, Phantom for one. That is how you get the coins out of the game.
+STR_HOUBA_SEED_COPIED                                           :{BLACK}Written down
+STR_HOUBA_SEED_SKIP                                             :{BLACK}Skip
+STR_HOUBA_SEED_CLOSE                                            :{BLACK}Close
+STR_HOUBA_ENTRY_CAPTION                                         :{WHITE}Type in a seed
+STR_HOUBA_ENTRY_HINT                                            :12 or 24 English words. Capitals and extra spaces do not matter, the first four letters of a word are enough. Pasting works too.
+STR_HOUBA_ENTRY_COUNT                                           :Words: {NUM}
+STR_HOUBA_ENTRY_PASTE                                           :{BLACK}Paste
+STR_HOUBA_ENTRY_USE                                             :{BLACK}Use
+STR_HOUBA_ENTRY_BAD_WORD                                        :Unknown word: {RAW_STRING}
+STR_HOUBA_ENTRY_BAD_COUNT                                       :It must be 12 or 24 words
+STR_HOUBA_ENTRY_BAD_SUM                                         :The words do not fit (checksum): a typo or a different order
+STR_HOUBA_TOPUP_CAPTION                                         :{WHITE}Top up SOL
+STR_HOUBA_TOPUP_TEXT                                            :Send about 0.01 SOL here from an exchange or another wallet.
+STR_HOUBA_TOPUP_COPY                                            :{BLACK}Copy
+STR_HOUBA_TOPUP_COPIED                                          :Address copied
+STR_HOUBA_JOB_SENDING                                           :Sending...
+STR_HOUBA_JOB_CONFIRMING                                        :Sent, waiting for the network to confirm it...
+STR_HOUBA_JOB_DONE                                              :{GREEN}Done
+STR_HOUBA_JOB_ODD                                               :{RED}The server sent something odd, not signed
+STR_HOUBA_JOB_NO_ANSWER                                         :{RED}The server does not answer now. Try again.
+STR_HOUBA_JOB_REFUSED                                           :{RED}The network refused the transaction, nothing was sent
+STR_HOUBA_JOB_SLOW                                              :{ORANGE}The network has not confirmed it yet. Look at the balance in a while.
+STR_HOUBA_JOB_SERVER                                            :{RED}{RAW_STRING}
+STR_HOUBA_JOB_NO_WALLET                                         :{ORANGE}Make a wallet first
+STR_HOUBA_GIFT_CAPTION                                          :{WHITE}Give coins: {COMPANY}
+STR_HOUBA_GIFT_TO                                               :Give to: {RAW_STRING}
+STR_HOUBA_GIFT_TO_NO_WALLET                                     :{RAW_STRING} (has no wallet in the game)
+STR_HOUBA_GIFT_NOBODY                                           :Nobody else plays in this company now
+STR_HOUBA_GIFT_QUERY                                            :{WHITE}How many HOUBA to give?
+STR_HOUBA_GIFT_CANT                                             :{WHITE}Coins cannot be given...
+STR_HOUBA_GIFT_BAD_AMOUNT                                       :{WHITE}... not a valid number of coins
+STR_HOUBA_COIN_WALLET                                           :{BLACK}Wallet
+STR_HOUBA_COIN_WALLET_TOOLTIP                                   :{BLACK}The Houba coin wallet in the game: balance, top up SOL, seed
+STR_HOUBA_COIN_DRAW                                             :{BLACK}Draw into the wallet
+STR_HOUBA_COIN_DRAW_TOOLTIP                                     :{BLACK}Send the mushrooms of the drawing into the wallet in the game
+STR_WALKER_STAKE_PAY_BUTTON                                     :{BLACK}Stake from the wallet
+STR_WALKER_STAKE_BACK_BUTTON                                    :{BLACK}Take the stake back
 STR_HOUBA_COIN_OFF                                              :Drawing not switched on yet
 STR_HOUBA_COIN_NOTHING_WAITING                                  :No drawing is waiting
 STR_HOUBA_COIN_ASKING                                           :Asking the server...
@@ -4819,6 +4874,8 @@ STR_COMPANY_VIEW_STATISTICS_BUTTON                              :{BLACK}Statisti
 STR_COMPANY_VIEW_STATISTICS_TOOLTIP                             :{BLACK}Show how much of every cargo this company has transported
 STR_COMPANY_VIEW_GIVE_MONEY_BUTTON                              :{BLACK}Give money
 STR_COMPANY_VIEW_GIVE_MONEY_TOOLTIP                             :{BLACK}Give money to this company
+STR_COMPANY_VIEW_GIVE_HOUBA_BUTTON                              :{BLACK}Give coins
+STR_COMPANY_VIEW_GIVE_HOUBA_TOOLTIP                             :{BLACK}Give a player of this company Houba coins from your wallet in the game (not mushrooms of the inventory)
 STR_COMPANY_VIEW_HOSTILE_TAKEOVER_BUTTON                        :{BLACK}Hostile takeover
 STR_COMPANY_VIEW_HOSTILE_TAKEOVER_TOOLTIP                       :{BLACK}Do a hostile takeover of this company
 

@@ -56,6 +56,7 @@
 #include "../rail_sharing.h"
 #include "../houba_coin.h"
 #include "../houba_duel.h"
+#include "../houba_wallet_gui.h"
 #include "../script/script_cmd.h"
 
 #include "../safeguards.h"

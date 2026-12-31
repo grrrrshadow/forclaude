@@ -11,6 +11,8 @@
 
 #include "stdafx.h"
 #include "houba_duel.h"
+#include "houba_wallet.h"
+#include "houba_wallet_gui.h"
 #include "houba_coin.h"
 #include "walker_cmd.h"
 #include "walker_duel.h"
@@ -196,11 +198,6 @@ bool HoubaDuelStakesOffered(uint32_t &max, uint16_t *fee)
 	if (d.contains("max") && d["max"].is_number_integer()) max = static_cast<uint32_t>(std::clamp<int64_t>(d["max"].get<int64_t>(), 1, HOUBA_DUEL_STAKE_MAX));
 	if (fee != nullptr) *fee = FeeOf(d);
 	return true;
-}
-
-std::string HoubaDuelPayLink(std::string_view id, int side)
-{
-	return fmt::format("{}/s?id={}&s={}", HoubaCoinServer(), id, side);
 }
 
 /* ---- The server: the key and the vault. ---- */
@@ -543,22 +540,24 @@ void NetworkServerWatchStakes()
 	});
 }
 
-/* ---- The window of paying: each its own QR code. ---- */
+/* ---- The window of paying: each stakes from the wallet of the game. ---- */
 
 static constexpr NWidgetPart _nested_walker_stake_widgets[] = {
 	NWidget(NWID_HORIZONTAL),
 		NWidget(WWT_CLOSEBOX, Colours::Brown),
 		NWidget(WWT_CAPTION, Colours::Brown, WID_WS_CAPTION), SetStringTip(STR_WALKER_STAKE_CAPTION, STR_TOOLTIP_WINDOW_TITLE_DRAG_THIS),
 	EndContainer(),
-	NWidget(WWT_PANEL, Colours::Brown, WID_WS_PANEL), SetMinimalSize(320, 200), SetFill(1, 1), EndContainer(),
-	NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_WS_CANCEL), SetFill(1, 0), SetStringTip(STR_WALKER_STAKE_CANCEL, STR_WALKER_STAKE_CANCEL_TOOLTIP),
+	NWidget(WWT_PANEL, Colours::Brown, WID_WS_PANEL), SetMinimalSize(320, 60), SetFill(1, 1), EndContainer(),
+	NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
+		NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_WS_PAY), SetFill(1, 0), SetStringTip(STR_WALKER_STAKE_PAY_BUTTON),
+		NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_WS_BACK), SetFill(1, 0), SetStringTip(STR_WALKER_STAKE_BACK_BUTTON),
+		NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_WS_CANCEL), SetFill(1, 0), SetStringTip(STR_WALKER_STAKE_CANCEL, STR_WALKER_STAKE_CANCEL_TOOLTIP),
+	EndContainer(),
 };
 
 /** The window of a stake with another player; its number is that player's client. */
 struct WalkerStakeWindow : Window {
-	std::string shown_id;         ///< the duel the code is of
-	std::vector<bool> modules;
-	int size = 0;
+	std::string shown_id;         ///< the duel shown
 	WalkerStake copy;             ///< the stake as last seen (kept when the game forgets it: called off, the link to take back)
 
 	WalkerStakeWindow(WindowDesc &desc, WindowNumber number) : Window(desc)
@@ -576,14 +575,14 @@ struct WalkerStakeWindow : Window {
 		return this->Window::GetWidgetString(widget, stringid);
 	}
 
-	static int ModulePixels() { return std::max(3, ScaleGUITrad(3)); }
-	int CodePixels() const { return ((this->size != 0 ? this->size : 33) + 8) * ModulePixels(); }
+	/** The room for how the stake from the wallet goes. */
+	int JobPixels() const { return 2 * GetCharacterHeight(FontSize::Normal); }
 
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
 		if (widget != WID_WS_PANEL) return;
-		const int width = std::max(this->CodePixels(), ScaleGUITrad(340));
-		const int height = this->CodePixels() + 8 * GetCharacterHeight(FontSize::Normal) + 3 * WidgetDimensions::scaled.vsep_wide;
+		const int width = ScaleGUITrad(340);
+		const int height = this->JobPixels() + 8 * GetCharacterHeight(FontSize::Normal) + 3 * WidgetDimensions::scaled.vsep_wide;
 		size.width = std::max<uint>(size.width, width + WidgetDimensions::scaled.framerect.Horizontal());
 		size.height = std::max<uint>(size.height, height + WidgetDimensions::scaled.framerect.Vertical());
 	}
@@ -600,20 +599,12 @@ struct WalkerStakeWindow : Window {
 		y = DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, GetString(head, s.n), s.state == WALKER_STAKE_CANCELLED ? TextColour::Orange : TextColour::Yellow, AlignmentH::Centre);
 		y += WidgetDimensions::scaled.vsep_wide;
 
-		/* The code: on paying, and after it is called off (who paid takes it back on the same link). */
-		const int px = ModulePixels(), side = this->CodePixels();
-		const int left = ir.left + (ir.Width() - side) / 2;
-		if (this->size != 0) {
-			GfxFillRect(left, y, left + side - 1, y + side - 1, PC_WHITE);
-			for (int my = 0; my < this->size; my++) {
-				for (int mx = 0; mx < this->size; mx++) {
-					if (!this->modules[static_cast<size_t>(my) * this->size + mx]) continue;
-					const int x0 = left + (mx + 4) * px, y0 = y + (my + 4) * px;
-					GfxFillRect(x0, y0, x0 + px - 1, y0 + px - 1, PC_BLACK);
-				}
-			}
-			y += side + WidgetDimensions::scaled.vsep_wide;
-		}
+		/* How the wallet's stake or taking back goes. */
+		const int side = this->JobPixels();
+		std::string job = HoubaWalletJobText(WalletJobKind::Stake, s.id);
+		if (job.empty()) job = HoubaWalletJobText(WalletJobKind::StakeBack, s.id);
+		if (!job.empty()) DrawStringMultiLine(ir.left, ir.right, y, y + side, job, TextColour::White, AlignmentH::Centre);
+		y += side;
 		if (s.state == WALKER_STAKE_PAYING) {
 			const bool mine = (s.paid >> this->Side()) & 1, theirs = (s.paid >> (1 - this->Side())) & 1;
 			if (s.win != 0 && s.fee != UINT16_MAX) y = DrawStringMultiLine(ir.left, ir.right, y, INT32_MAX, GetString(STR_WALKER_STAKE_WIN, s.win, HoubaDuelFeeText(s.fee)), TextColour::Green, AlignmentH::Centre);
@@ -640,12 +631,13 @@ struct WalkerStakeWindow : Window {
 		}
 		if (this->copy.id != this->shown_id) {
 			this->shown_id = this->copy.id;
-			this->modules.clear();
-			this->size = 0;
-			if (!this->shown_id.empty() && !HoubaCoinQR(HoubaDuelPayLink(this->shown_id, this->Side()), this->modules, this->size)) this->size = 0;
+			/* No QR code (the player, 30. 12.: "scanování odpadlo"): staked from the wallet of the game by a button. */
 			this->ReInit();
 		}
 		this->SetWidgetDisabledState(WID_WS_CANCEL, this->copy.state == WALKER_STAKE_CANCELLED);
+		const bool mine_paid = (this->copy.paid >> this->Side()) & 1;
+		this->SetWidgetDisabledState(WID_WS_PAY, this->copy.state != WALKER_STAKE_PAYING || this->copy.id.empty() || mine_paid || HoubaWalletBusy());
+		this->SetWidgetDisabledState(WID_WS_BACK, this->copy.state != WALKER_STAKE_CANCELLED || this->copy.id.empty() || HoubaWalletBusy());
 		this->SetDirty();
 	}
 
@@ -653,6 +645,22 @@ struct WalkerStakeWindow : Window {
 	{
 		if (widget == WID_WS_CANCEL && !this->IsWidgetDisabled(widget)) {
 			Command<Commands::WalkerStakeCancel>::Post(STR_ERROR_WALKER_MEET_CANT, static_cast<uint32_t>(to_underlying(this->Other())));
+		}
+		if (widget == WID_WS_PAY && !this->IsWidgetDisabled(widget)) {
+			if (!HoubaWallet::Exists()) {
+				ShowHoubaWalletWindow();
+				return;
+			}
+			HoubaWalletStartStake(this->copy.id, static_cast<uint8_t>(this->Side()), this->copy.n);
+			this->OnInvalidateData();
+		}
+		if (widget == WID_WS_BACK && !this->IsWidgetDisabled(widget)) {
+			if (!HoubaWallet::Exists()) {
+				ShowHoubaWalletWindow();
+				return;
+			}
+			HoubaWalletStartStakeBack(this->copy.id);
+			this->OnInvalidateData();
 		}
 	}
 
@@ -686,8 +694,7 @@ std::string RigWalkerStake(ClientID other)
 	const WalkerStakeWindow *w = static_cast<const WalkerStakeWindow *>(FindWindowById(WindowClass::WalkerStake, static_cast<WindowNumber>(to_underlying(other))));
 	if (s == nullptr && w == nullptr) return "nic";
 	const WalkerStake &x = s != nullptr ? *s : w->copy;
-	return fmt::format("sazka {} stav {} zaplaceno {} duvod {} poplatek {} vyhra {} id {} okno {} qr {}", x.n, x.state, x.paid, x.why, x.fee, x.win, x.id.empty() ? std::string("-") : x.id.substr(0, 6), w != nullptr ? "ano" : "ne",
-			w != nullptr && w->size != 0 ? HoubaDuelPayLink(x.id, w->Side()) : std::string("-"));
+	return fmt::format("sazka {} stav {} zaplaceno {} duvod {} poplatek {} vyhra {} id {} okno {}", x.n, x.state, x.paid, x.why, x.fee, x.win, x.id.empty() ? std::string("-") : x.id.substr(0, 6), w != nullptr ? "ano" : "ne");
 }
 
 /** The rig: the stake's window's cancel clicked as the player would. */
@@ -699,17 +706,13 @@ bool RigWalkerStakeCancel(ClientID other)
 	return true;
 }
 
-/** The rig: this player pays its QR code as a wallet would (the link opened: a made-up vault marks it paid). */
+/** The rig: this player stakes from the wallet of the game as by the window's button (or takes it back, called off). */
 bool RigWalkerStakePay(ClientID other)
 {
-	struct Ignore : HTTPCallback {
-		void OnFailure() override {}
-		void OnReceiveData(std::unique_ptr<char[]>, size_t) override {}
-		bool IsCancelled() const override { return false; }
-	};
-	static Ignore ignore;
-	const WalkerStake *s = FindWalkerStake(OwnClientID(), other);
-	if (s == nullptr || s->id.empty()) return false;
-	NetworkHTTPSocketHandler::Connect(HoubaDuelPayLink(s->id, OwnStakeSide(other)), &ignore);
+	WalkerStakeWindow *w = static_cast<WalkerStakeWindow *>(FindWindowById(WindowClass::WalkerStake, static_cast<WindowNumber>(to_underlying(other))));
+	if (w == nullptr) return false;
+	const WidgetID button = w->copy.state == WALKER_STAKE_CANCELLED ? WID_WS_BACK : WID_WS_PAY;
+	if (w->IsWidgetDisabled(button)) return false;
+	w->OnClick({}, button, 1);
 	return true;
 }

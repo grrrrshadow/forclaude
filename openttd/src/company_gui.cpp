@@ -60,6 +60,8 @@
 
 #include "dropdown_common_type.h"
 
+#include "houba_wallet_gui.h"
+
 #include "safeguards.h"
 
 
@@ -2087,6 +2089,9 @@ static constexpr std::initializer_list<NWidgetPart> _nested_company_widgets = {
 						NWidget(NWID_SELECTION, Colours::Invalid, WID_C_SELECT_GIVE_MONEY),
 							NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_GIVE_MONEY), SetStringTip(STR_COMPANY_VIEW_GIVE_MONEY_BUTTON, STR_COMPANY_VIEW_GIVE_MONEY_TOOLTIP),
 						EndContainer(),
+						NWidget(NWID_SELECTION, Colours::Invalid, WID_C_SELECT_GIVE_HOUBA),
+							NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_GIVE_HOUBA), SetStringTip(STR_COMPANY_VIEW_GIVE_HOUBA_BUTTON, STR_COMPANY_VIEW_GIVE_HOUBA_TOOLTIP),
+						EndContainer(),
 						NWidget(NWID_SELECTION, Colours::Invalid, WID_C_SELECT_MULTIPLAYER),
 							NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_COMPANY_JOIN), SetStringTip(STR_COMPANY_VIEW_JOIN, STR_COMPANY_VIEW_JOIN_TOOLTIP),
 							NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_C_INVITE_USE), SetStringTip(STR_COMPANY_VIEW_INVITE_USE, STR_COMPANY_VIEW_INVITE_USE_TOOLTIP),
@@ -2169,6 +2174,9 @@ struct CompanyWindow : Window
 			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_RELOCATE)->SetDisplayedPlane((!local || c->location_of_HQ == INVALID_TILE) ? CWP_RELOCATE_HIDE : CWP_RELOCATE_SHOW);
 			/* Enable/disable 'Give money' button. */
 			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_GIVE_MONEY)->SetDisplayedPlane((local || _local_company == COMPANY_SPECTATOR || !_settings_game.economy.give_money) ? SZSP_NONE : 0);
+			/* 'Give coins' (the Houba coin of the wallet of the game, the player, 30. 12.): grey with nobody of the company with a wallet. */
+			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_GIVE_HOUBA)->SetDisplayedPlane((local || !_networking || _network_dedicated) ? SZSP_NONE : 0);
+			this->SetWidgetDisabledState(WID_C_GIVE_HOUBA, !HoubaWalletGiftPossible(c->index));
 			/* Enable/disable 'Hostile Takeover' button. */
 			reinit |= this->GetWidget<NWidgetStacked>(WID_C_SELECT_HOSTILE_TAKEOVER)->SetDisplayedPlane((local || _local_company == COMPANY_SPECTATOR || !c->is_ai || _networking) ? SZSP_NONE : 0);
 
@@ -2243,6 +2251,7 @@ struct CompanyWindow : Window
 			case WID_C_VIEW_INFRASTRUCTURE:
 			case WID_C_RAIL_SHARING:
 			case WID_C_GIVE_MONEY:
+			case WID_C_GIVE_HOUBA:
 			case WID_C_HOSTILE_TAKEOVER:
 			case WID_C_COMPANY_JOIN:
 			case WID_C_INVITE_USE:
@@ -2253,6 +2262,7 @@ struct CompanyWindow : Window
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_RELOCATE_HQ).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_INFRASTRUCTURE_BUTTON).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_GIVE_MONEY_BUTTON).width);
+				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_GIVE_HOUBA_BUTTON).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_HOSTILE_TAKEOVER_BUTTON).width);
 				size.width = std::max(size.width, GetStringBoundingBox(STR_COMPANY_VIEW_JOIN).width);
 				size.width += padding.width;
@@ -2448,6 +2458,10 @@ struct CompanyWindow : Window
 
 			case WID_C_STATISTICS:
 				ShowCompanyStatistics(this->window_number);
+				break;
+
+			case WID_C_GIVE_HOUBA:
+				ShowHoubaGiftWindow(static_cast<CompanyID>(this->window_number));
 				break;
 
 			case WID_C_GIVE_MONEY:

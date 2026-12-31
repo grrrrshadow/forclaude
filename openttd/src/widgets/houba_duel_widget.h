@@ -17,6 +17,8 @@ enum WalkerStakeWidgets : WidgetID {
 	WID_WS_CAPTION, ///< Caption: the other player, the stake.
 	WID_WS_PANEL,   ///< What it is at, the QR code, who paid.
 	WID_WS_CANCEL,  ///< Call it off.
+	WID_WS_PAY,     ///< Stake from the wallet of the game.
+	WID_WS_BACK,    ///< Take the stake back into the wallet of the game.
 };
 
 #endif /* WIDGETS_HOUBA_DUEL_WIDGET_H */

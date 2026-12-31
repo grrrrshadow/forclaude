@@ -149,7 +149,10 @@ void NetworkHTTPRequest::WinHttpCallback(DWORD code, void *info, DWORD length)
 			CrashTrace(fmt::format("http: status {}", status_code));
 
 			/* If there is any error, we simply abort the request. */
-			if (status_code >= 400) {
+			if (status_code >= 400 && this->callback.error_body) {
+				/* Its answer read as any other: it tells why (HTTPCallback::WantsErrorBody()). */
+				this->callback.OnErrorStatus(static_cast<int>(status_code));
+			} else if (status_code >= 400) {
 				/* No need to be verbose about rate limiting. */
 				Debug(net, status_code == HTTP_429_TOO_MANY_REQUESTS ? 1 : 0, "HTTP request failed: status-code {}", status_code);
 				this->callback.OnFailure(static_cast<int>(status_code));

@@ -590,6 +590,10 @@ add_files(
     houba_coin.cpp
     houba_coin.h
     houba_coin_gui.cpp
+    houba_wallet.cpp
+    houba_wallet.h
+    houba_wallet_gui.cpp
+    houba_wallet_gui.h
     houba_duel.cpp
     houba_duel.h
     three_d_vehicle.cpp

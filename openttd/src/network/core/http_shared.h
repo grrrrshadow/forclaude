@@ -35,6 +35,7 @@ private:
 		size_t length = 0; ///< The length of the data.
 		bool failure = true; ///< Whether the callback denotes a failure.
 		int status = 0; ///< With a failure, the HTTP status the server answered, 0 none.
+		bool status_only = false; ///< only the status of an error read whole (HTTPCallback::WantsErrorBody())
 	};
 
 public:
@@ -45,6 +46,19 @@ public:
 	{
 		std::lock_guard<std::mutex> lock(this->mutex);
 		this->queue.emplace_back().status = status;
+	}
+
+	/**
+	 * The status of an error whose answer is read whole (HTTPCallback::WantsErrorBody()), told before its data.
+	 * @param status the HTTP status
+	 */
+	void OnErrorStatus(int status)
+	{
+		std::lock_guard<std::mutex> lock(this->mutex);
+		auto &item = this->queue.emplace_back();
+		item.failure = false;
+		item.status_only = true;
+		item.status = status;
 	}
 
 	/**
@@ -69,7 +83,9 @@ public:
 		std::lock_guard<std::mutex> lock(this->mutex);
 
 		for (auto &item : this->queue) {
-			if (item.failure) {
+			if (item.status_only) {
+				this->callback->OnFailureStatus(item.status);
+			} else if (item.failure) {
 				if (item.status >= 400) this->callback->OnFailureStatus(item.status);
 				this->callback->OnFailure();
 			} else {
@@ -109,7 +125,7 @@ public:
 	 * Create the thread safe callback.
 	 * @param callback The underlying callback to call.
 	 */
-	HTTPThreadSafeCallback(HTTPCallback *callback) : callback(callback) {}
+	HTTPThreadSafeCallback(HTTPCallback *callback) : callback(callback), error_body(callback->WantsErrorBody()) {}
 
 	/** Ensure our queues are emptied while holding a lock. */
 	~HTTPThreadSafeCallback()
@@ -125,6 +141,8 @@ public:
 
 private:
 	HTTPCallback *callback; ///< The callback to send data back on.
+public:
+	const bool error_body; ///< an answer of an error read whole (HTTPCallback::WantsErrorBody()), asked as it was made
 	std::mutex mutex; ///< Mutex to protect the queue.
 	std::vector<Callback> queue; ///< Queue of data to send back.
 	std::condition_variable queue_cv; ///< Condition variable to wait for the queue to be empty.

@@ -12,6 +12,7 @@ add_files(
     walker_duel_widget.h
     houba_coin_widget.h
     houba_duel_widget.h
+    houba_wallet_widget.h
     cheat_widget.h
     company_widget.h
     console_widget.h

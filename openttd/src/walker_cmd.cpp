@@ -13,6 +13,7 @@
 #include "walker_cmd.h"
 #include "walker_duel.h"
 #include "houba_duel.h"
+#include "houba_wallet_gui.h"
 #include "command_func.h"
 #include "company_base.h"
 #include "company_func.h"
@@ -444,6 +445,8 @@ CommandCost CmdClaimWalker(DoCommandFlags flags, const std::string &name)
 		}
 		/* Back after its connection was cut (a new client of the same name): its duel and its stake are its again. */
 		if (it->client != ClientID::Invalid && it->client != client) WalkerDuelClientBack(it->client, client);
+		/* Another player came: this one's wallet's address told it (gifts of the Houba coin). */
+		if (client != OwnClientID()) HoubaWalletAnnounceDue();
 		it->client = client;
 		InvalidateWindowData(WindowClass::FirstPerson, 0);
 		InvalidateWindowData(WindowClass::WalkerInventory, 0);
