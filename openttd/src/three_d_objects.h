@@ -1338,6 +1338,7 @@ struct ThreeDVehicleObject {
 	std::string held_bone;          ///< the bone holding it ("kost")
 	float held_at[3] = {};          ///< where, metres in the bone's frame, glTF's axes ("poloha")
 	float held_turn[4] = {0, 0, 0, 1}; ///< turned so there, a quaternion x, y, z, w ("rotace")
+	float held_scale = 1.0f;        ///< so many times its file's size ("meritko"; the player, 31. 12.: "zvětši toho džonta")
 	const ThreeDVehicleObject *blend_from = nullptr; ///< a passage from another animation of the creature (GetThreeDFigure("<jmeno>/<a>@<snimek>><b>")): the figure it comes from ...
 	const ThreeDVehicleObject *blend_to = nullptr;   ///< ... and the one it goes to
 	int blend_from_frame = 0;       ///< the frame of the one it comes from

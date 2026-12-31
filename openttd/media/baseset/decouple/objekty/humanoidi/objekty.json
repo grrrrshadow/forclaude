@@ -9,7 +9,22 @@
   "trojuhelniku": 11778,
   "autor": "College Girl, Rotmill (Sketchfab, CC BY 4.0); kostra postavy/kostra_hry.py, bez renderu",
   "licence": "CC BY 4.0 (uvést Rotmill)",
-  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)"
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    0.0161,
+    -0.02,
+    0.1259
+   ],
+   "rotace": [
+    0.63561,
+    0.30713,
+    0.70774,
+    0.02784
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "galaxia.glb",
@@ -21,7 +36,22 @@
   "trojuhelniku": 20000,
   "autor": "Galaxia anime girl, Tatenashi (Sketchfab, CC BY 4.0); kostra postavy/kostra_hry.py, bez renderu",
   "licence": "CC BY 4.0 (uvést Tatenashi)",
-  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)"
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    0.0017,
+    -0.0199,
+    0.1265
+   ],
+   "rotace": [
+    0.54327,
+    0.43683,
+    0.71619,
+    0.03336
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "pubg_girl.glb",
@@ -33,7 +63,22 @@
   "trojuhelniku": 20000,
   "autor": "pubg Girl Pose T, iysif (Sketchfab, CC BY 4.0); kostra postavy/kostra_hry.py, bez renderu",
   "licence": "CC BY 4.0 (uvést iysif)",
-  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)"
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    -0.0048,
+    -0.035,
+    0.1638
+   ],
+   "rotace": [
+    0.54059,
+    0.43544,
+    0.71954,
+    -0.02027
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "char16.glb",
@@ -45,7 +90,22 @@
   "trojuhelniku": 14259,
   "autor": "character girl #16 (FBX), BELAZ (Sketchfab, CC BY 4.0); kostra postavy/kostra_hry.py, bez renderu",
   "licence": "CC BY 4.0 (uvést BELAZ)",
-  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)"
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    0.0135,
+    -0.0326,
+    0.1258
+   ],
+   "rotace": [
+    0.63658,
+    0.29281,
+    0.70918,
+    -0.07804
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "vivi.glb",
@@ -57,7 +117,22 @@
   "trojuhelniku": 20000,
   "autor": "Vivi manga student girl style, daydev (Sketchfab, CC BY-NC-SA 4.0); kostra postavy/kostra_hry.py, bez renderu",
   "licence": "CC BY-NC-SA 4.0 (uvést daydev)",
-  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)"
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    -0.0213,
+    0.0345,
+    0.1422
+   ],
+   "rotace": [
+    0.54658,
+    0.43858,
+    0.66558,
+    0.25672
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "cute_cartoon.glb",
@@ -69,7 +144,22 @@
   "trojuhelniku": 11873,
   "autor": "Cute Cartoon Girl, Chenchanchong (Sketchfab, CC BY 4.0); kostra postavy/kostra_hry.py, bez renderu",
   "licence": "CC BY 4.0 (uvést Chenchanchong)",
-  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)"
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    -0.0185,
+    0.0152,
+    0.1582
+   ],
+   "rotace": [
+    0.49218,
+    0.49708,
+    0.69733,
+    0.15621
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "female_girl.glb",
@@ -81,7 +171,22 @@
   "trojuhelniku": 20000,
   "autor": "Female Girl, Ezau954gamer (Sketchfab, CC BY 4.0); kostra postavy/kostra_hry.py, bez renderu",
   "licence": "CC BY 4.0 (uvést Ezau954gamer)",
-  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)"
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    0.0228,
+    0.0061,
+    0.1171
+   ],
+   "rotace": [
+    0.60913,
+    0.40818,
+    0.33626,
+    0.591
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "lady_pink.glb",
@@ -93,7 +198,22 @@
   "trojuhelniku": 13851,
   "autor": "Lady Pink, xervolt (Sketchfab, CC BY 4.0); kostra postavy/kostra_hry.py, bez renderu",
   "licence": "CC BY 4.0 (uvést xervolt)",
-  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)"
+  "poznamka": "kostra humanoid (22 kostí, jména Mixamo bez mixamorig:), T-póza, klouby v klidu bez rotace (jen odsazení od rodiče, rám postavy: glTF +x dopředu, +y nahoru, +z doprava); počátek mezi chodidly na zemi, čelem k +x, metry, skutečná výška; pózy a chůze z humanoid_pohyby (rotace podle jmen kostí, Hips krát poměr vyska_kycli)",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    -0.0045,
+    -0.025,
+    0.1065
+   ],
+   "rotace": [
+    0.46373,
+    0.52367,
+    0.58462,
+    0.41102
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "sestricka.glb",
@@ -111,7 +231,22 @@
    "en": "nurse"
   },
   "role": "sestricka",
-  "kde": "kostel"
+  "kde": "kostel",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    0.0126,
+    -0.0127,
+    -0.0251
+   ],
+   "rotace": [
+    0.42141,
+    0.53839,
+    0.68424,
+    0.25371
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "samanka.glb",
@@ -127,6 +262,21 @@
   "nazev": {
    "cs": "šamanka",
    "en": "shaman girl"
+  },
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    0.0802,
+    0.045,
+    0.0371
+   ],
+   "rotace": [
+    0.60722,
+    0.38484,
+    0.61536,
+    0.32329
+   ],
+   "meritko": 1.5
   }
  },
  {
@@ -143,6 +293,21 @@
   "nazev": {
    "cs": "Claudia",
    "en": "Claudia"
+  },
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    0.0009,
+    -0.0102,
+    0.1214
+   ],
+   "rotace": [
+    0.64006,
+    0.29716,
+    0.70842,
+    0.01258
+   ],
+   "meritko": 1.5
   }
  },
  {
@@ -160,7 +325,22 @@
    "cs": "Pajda",
    "en": "Pajda"
   },
-  "role": "hrac"
+  "role": "hrac",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    0.0081,
+    -0.0234,
+    0.1238
+   ],
+   "rotace": [
+    0.64831,
+    0.32222,
+    0.59921,
+    0.34178
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "poutnik.glb",
@@ -177,7 +357,22 @@
    "cs": "Poutník",
    "en": "Wanderer"
   },
-  "role": "hrac"
+  "role": "hrac",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    0.0546,
+    -0.0578,
+    0.1024
+   ],
+   "rotace": [
+    0.56844,
+    0.43903,
+    0.58985,
+    0.36906
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "havel.glb",
@@ -194,7 +389,22 @@
    "cs": "Havel",
    "en": "Havel"
   },
-  "role": "havel"
+  "role": "havel",
+  "dzoint": {
+   "kost": "RightForeArm",
+   "poloha": [
+    -0.0102,
+    0.1264,
+    0.4045
+   ],
+   "rotace": [
+    0.62009,
+    0.36817,
+    0.51548,
+    0.46285
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "zevl.glb",
@@ -211,7 +421,22 @@
    "cs": "Zevl",
    "en": "Zevl"
   },
-  "role": "hrac"
+  "role": "hrac",
+  "dzoint": {
+   "kost": "RightHand",
+   "poloha": [
+    0.0076,
+    -0.0238,
+    0.1237
+   ],
+   "rotace": [
+    0.64787,
+    0.32298,
+    0.59941,
+    0.34155
+   ],
+   "meritko": 1.5
+  }
  },
  {
   "soubor": "dzoint.glb",
@@ -374,7 +599,8 @@
       0.65256,
       0.26605
      ],
-     "poznamka": "velký džoint (trychtýř) v pravé ruce, jen v pohybu kouri: poloha a rotace (x, y, z, w) v rámu kosti RightHand (glTF), jde s rukou"
+     "poznamka": "velký džoint (trychtýř) v pravé ruce, jen v pohybu kouri: poloha a rotace (x, y, z, w) v rámu kosti RightHand (glTF), jde s rukou",
+     "meritko": 1.5
     }
    },
    "sedi_u_okna": {
@@ -453,7 +679,8 @@
       0.65256,
       0.26605
      ],
-     "poznamka": "velký džoint (trychtýř) v pravé ruce, jen v pohybu kouri: poloha a rotace (x, y, z, w) v rámu kosti RightHand (glTF), jde s rukou"
+     "poznamka": "velký džoint (trychtýř) v pravé ruce, jen v pohybu kouri: poloha a rotace (x, y, z, w) v rámu kosti RightHand (glTF), jde s rukou",
+     "meritko": 1.5
     }
    }
   },

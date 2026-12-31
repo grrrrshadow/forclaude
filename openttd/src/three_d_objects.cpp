@@ -443,6 +443,7 @@ struct ThreeDMotionSet {
 		std::string held_bone;  ///< "kost"
 		float held_at[3] = {};  ///< "poloha"
 		float held_turn[4] = {0, 0, 0, 1}; ///< "rotace"
+		float held_scale = 1.0f; ///< "meritko"
 	};
 	std::string package;
 	std::string file;
@@ -457,6 +458,15 @@ struct ThreeDHumanoid {
 	ThreeDVehicleObject figure;
 	std::string kind;
 	float hips = 1.0f;   ///< "vyska_kycli"
+	/* The joint of the smoking in this figure's own hand ("dzoint": "kost", "poloha", "rotace", "meritko"; the player,
+	 * 31. 12.: "bude to všude dobry nebo budem ladit každou postavu uvlášť? ... ja myslel že ušetřime když jsou stejne
+	 * pohyby"): the motion stays the same for all, only where the joint lies in the hand is the figure's, worked out
+	 * from its mesh (humanoidi/dzoint_v_ruce.py) -- the hands are of other sizes, Havel's glove on the forearm. */
+	bool has_joint = false;
+	std::string joint_bone;
+	float joint_at[3] = {};
+	float joint_turn[4] = {0, 0, 0, 1};
+	float joint_scale = 1.0f;
 };
 static std::vector<ThreeDHumanoid> _humanoids;
 /** The pieces of the shared loads (ThreeDLoadPiece), by the indices' order. */
@@ -7762,6 +7772,7 @@ static void ReadMotionSet(const nlohmann::json &e, const std::string &folder, co
 					if (h.contains("rotace") && h.at("rotace").is_array() && h.at("rotace").size() == 4) {
 						for (int k = 0; k < 4; k++) m.held_turn[k] = h.at("rotace").at(k).get<float>();
 					}
+					m.held_scale = std::clamp(h.value("meritko", 1.0f), 0.1f, 10.0f);
 				}
 			}
 		}
@@ -7799,6 +7810,14 @@ static void MakeHumanoidFigures()
 					one.held_bone = m.held_bone;
 					std::copy_n(m.held_at, 3, one.held_at);
 					std::copy_n(m.held_turn, 4, one.held_turn);
+					one.held_scale = m.held_scale;
+					/* The joint (its file dzoint.glb) where this figure's hand holds it. */
+					if (h.has_joint && m.held_file.ends_with("dzoint.glb")) {
+						one.held_bone = h.joint_bone;
+						std::copy_n(h.joint_at, 3, one.held_at);
+						std::copy_n(h.joint_turn, 4, one.held_turn);
+						one.held_scale = h.joint_scale;
+					}
 					if (first.empty()) first = one.name;
 					_figure_objects.push_back(std::move(one));
 				}
@@ -8444,7 +8463,19 @@ static void ReadThreeDVehicleObjects()
 						fig.skeleton_file = fig.file;
 						/* The nurse on the bones walks and stands as the motions of her kind ("chuze", "stoji"). */
 						if (nurse) note_animal({"chuze", "stoji"});
-						_humanoids.push_back({std::move(fig), e.at("kostra").get<std::string>(), std::clamp(e.value("vyska_kycli", 1.0f), 0.1f, 10.0f)});
+						ThreeDHumanoid hum{std::move(fig), e.at("kostra").get<std::string>(), std::clamp(e.value("vyska_kycli", 1.0f), 0.1f, 10.0f)};
+						if (e.contains("dzoint") && e.at("dzoint").is_object()) {
+							const auto &j = e.at("dzoint");
+							if (j.contains("kost") && j.at("kost").is_string() && j.contains("poloha") && j.at("poloha").is_array() && j.at("poloha").size() == 3 &&
+									j.contains("rotace") && j.at("rotace").is_array() && j.at("rotace").size() == 4) {
+								hum.has_joint = true;
+								hum.joint_bone = j.at("kost").get<std::string>();
+								for (int k = 0; k < 3; k++) hum.joint_at[k] = j.at("poloha").at(k).get<float>();
+								for (int k = 0; k < 4; k++) hum.joint_turn[k] = j.at("rotace").at(k).get<float>();
+								hum.joint_scale = std::clamp(j.value("meritko", 1.0f), 0.1f, 10.0f);
+							}
+						}
+						_humanoids.push_back(std::move(hum));
 						continue;
 					}
 					if ((figure_kind == "postava" || animal) && e.contains("pozy") && e.at("pozy").is_object() && !e.at("pozy").empty()) {
@@ -10068,6 +10099,7 @@ const ThreeDVehicleObject *GetThreeDFigure(std::string_view name, std::string_vi
 		passage->held_bone = to->held_bone;
 		std::copy_n(to->held_at, 3, passage->held_at);
 		std::copy_n(to->held_turn, 4, passage->held_turn);
+		passage->held_scale = to->held_scale;
 		passage->blend_from = from;
 		passage->blend_to = to;
 		passage->blend_from_frame = std::clamp(*frame, 0, std::max(0, from->frames - 1));
@@ -11179,6 +11211,7 @@ static void AddHeldThing(const ThreeDVehicleObject &f, const GlbSkeleton &sk, co
 	BonePose on;
 	std::copy_n(f.held_at, 3, on.t);
 	std::copy_n(f.held_turn, 4, on.r);
+	std::fill_n(on.s, 3, static_cast<double>(f.held_scale));
 	const BoneMatrix m = BoneMultiply(sk.Globals(pose)[bone], on.Matrix());
 	const uint32_t base = static_cast<uint32_t>(made.pos.size() / 3);
 	const uint8_t first_texture = static_cast<uint8_t>(made.pngs.size());
@@ -11422,7 +11455,7 @@ static std::shared_ptr<const ThreeDVehicleShape> RestShapeOf(const ThreeDVehicle
 	holds = false;
 	if (joints >= ThreeDVehicleShape::MAX_JOINTS) return nullptr;
 	std::string key = fmt::format("kostra-klid|{}", f.skeleton_file);
-	if (!f.held_file.empty()) key += fmt::format("#{}#{}#{},{},{}#{},{},{},{}", f.held_file, f.held_bone, f.held_at[0], f.held_at[1], f.held_at[2], f.held_turn[0], f.held_turn[1], f.held_turn[2], f.held_turn[3]);
+	if (!f.held_file.empty()) key += fmt::format("#{}#{}#{},{},{}#{},{},{},{}x{}", f.held_file, f.held_bone, f.held_at[0], f.held_at[1], f.held_at[2], f.held_turn[0], f.held_turn[1], f.held_turn[2], f.held_turn[3], f.held_scale);
 	if (auto known = KnownVehicleShape(key); known != nullptr) {
 		holds = known->pos.size() / 3 > corners;
 		return known;
@@ -11543,6 +11576,7 @@ std::shared_ptr<const ThreeDBonesFrame> ThreeDVehicleObject::MakeBones(int frame
 		BonePose on;
 		std::copy_n(this->held_at, 3, on.t);
 		std::copy_n(this->held_turn, 4, on.r);
+		std::fill_n(on.s, 3, static_cast<double>(this->held_scale));
 		GameRowsOf(BoneMultiply(global[sk->NodeNamed(this->held_bone)], on.Matrix()), rows[joints].data());
 	}
 	made->joints.reserve(rows.size() * 12);
