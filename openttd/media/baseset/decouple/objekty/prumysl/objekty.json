@@ -2364,7 +2364,14 @@
    ],
    "autor": "00amza (Sketchfab): Night Dance Club Lowpoly; pro hru převedeno skriptem (uzly budova, podlaha, noc)",
    "licence": "CC-BY-4.0 (uveď autora 00amza)",
-   "poznamka": "hráč 29. 12.: „hospoda bude mít dveře E vstoupit ne E otevřít, dveře se neotevřou a spawne to hráče do interieru … v interieru nejsou okna, nejsou otevřené dveře ven. uvnitř bude noc den, v noci světla diskoteky“, „nezapomeň východ ven E“. Buňka 43 × 38 m (3 × 3 políčka), podlahy 0,1 / 1,8 / 6,2 m (parket, sál a chodba, galerie); dvere = dveře na hospodě (m od severního rohu), venku = kde hráč stojí po odchodu a kam kouká (°), vchod = kde se objeví v klubu, vychod = dveře ven na konci chodby; uzel noc = záře koule a kužely reflektorů jen v noci"
+   "poznamka": "hráč 29. 12.: „hospoda bude mít dveře E vstoupit ne E otevřít, dveře se neotevřou a spawne to hráče do interieru … v interieru nejsou okna, nejsou otevřené dveře ven. uvnitř bude noc den, v noci světla diskoteky“, „nezapomeň východ ven E“. Buňka 43 × 38 m (3 × 3 políčka), podlahy 0,1 / 1,8 / 6,2 m (parket, sál a chodba, galerie); dvere = dveře na hospodě (m od severního rohu), venku = kde hráč stojí po odchodu a kam kouká (°), vchod = kde se objeví v klubu, vychod = dveře ven na konci chodby; uzel noc = záře koule a kužely reflektorů jen v noci",
+   "dj": [
+    3.7,
+    18.5,
+    12.5,
+    24.5,
+    7.9
+   ]
   }
  },
  {

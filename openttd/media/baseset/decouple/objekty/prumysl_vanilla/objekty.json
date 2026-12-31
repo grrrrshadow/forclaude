@@ -5965,17 +5965,21 @@
     "zaznam": "ml_mercedes",
     "misto": [
      8.5,
-     44.849999999999994,
+     44.2,
      0.0
     ],
     "otoceni": 270,
     "pohyb": "kouri",
     "doba_s": [
-     25,
-     35
+     30,
+     30
     ],
-    "poznamka": "stojí u dveří spolujezdce (vpravo vpředu), zády k autu, kouří půl minuty"
+    "poznamka": "stojí u dveří spolujezdce (vpravo vpředu) na kraji šedé betonové dlaždice, zády k autu, kouří půl minuty"
    },
+   "mista_kouri_s": [
+    20,
+    30
+   ],
    "pohyb_chuze": "chuze",
    "osa_y": 31.0,
    "cesty": {
@@ -6068,11 +6072,11 @@
     "auto": [
      [
       8.5,
-      44.849999999999994
+      44.2
      ],
      [
       15.5,
-      44.849999999999994
+      44.2
      ],
      [
       15.5,
