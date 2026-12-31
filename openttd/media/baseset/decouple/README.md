@@ -1,5 +1,9 @@
 # Vestavěné GRF hry (the game's own sets)
 
+> **`objekty/` je jen kopie.** Jediná platná verze 3D objektů hry je v grrrrf `hra/3d/objekty`
+> (hráč 31. 12.: „vyber jednu verzi a ostatní jsou starý“). Tady se nic neupravuje ručně; kopii dělá
+> jedním směrem `python3 grrrrf/hra/temata/nastroje/do_hry.py` (co se liší, zkopíruje, co grrrrf nemá, smaže).
+
 Každý `.grf` v této složce jde do každé nové hry, ať se jmenuje jakkoli a má
 jakékoli GRF ID. Hráč ho v okně NewGRF vidí a může ho posunout, ale nemůže ho
 odebrat ani vypnout; nevypne ho ani jiný GRF (Action E). Jsou tu proto, aby
