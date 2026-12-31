@@ -1891,6 +1891,13 @@ struct FirstPersonWindow : Window {
 					if (x < 0 || y < 0) continue;
 					given = TileVirtXY(static_cast<int>(x), static_cast<int>(y));
 					if (!IsValidTile(given) || !IsTileType(given, TileType::House)) continue;
+				} else if (x >= 0 && y >= 0 && IsTileType(origin, TileType::Industry)) {
+					/* The industry's tile it stands on, not its block's anchor: the command takes it a tile from the one
+					 * given at most, and the brewery's Tatra and Mercedes stand on its fourth row, three tiles from the
+					 * anchor (the player, 31. 12.: "nemužu jezdit s tatrou ktera je u pivovaru a s mercedesem havla,
+					 * vozidlo nejde koupit červený error"). */
+					const TileIndex under = TileVirtXY(static_cast<int>(x), static_cast<int>(y));
+					if (IsValidTile(under) && IsTileType(under, TileType::Industry) && GetIndustryIndex(under) == GetIndustryIndex(origin)) given = under;
 				}
 				best_d = d;
 				const int yaw = static_cast<int>(std::lround(f.facing * CAB_YAW_TURN / 360.0));

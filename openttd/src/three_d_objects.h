@@ -1896,6 +1896,8 @@ struct ThreeDBreweryWalker {
 	std::string figure;               ///< "postava": his figure of the humanoids, "<figure>/chuze" walking, "<figure>/kouri" smoking
 	std::vector<Way> doors;           ///< "cesty" of the doors
 	std::vector<Way> spots;           ///< "mista": the places of the yard he walks by (from each to the lane), the doors' fronts too
+	size_t yard_spots = 0;            ///< of spots the first so many the yard's own ("mista"), out in the open: he smokes there, not at a door
+	int spot_smoke_min_s = 0, spot_smoke_max_s = 0; ///< "mista_kouri_s": after the car he smokes at a place of the yard so long, 0 not
 	int inside_min_s = 6;             ///< "uvnitr_s": in a building at the end of a round at least so long (and the rest of the round)
 	Way car;                          ///< "cesty" "auto": from his place by the car
 	std::string car_record;           ///< "auto" "zaznam": the car standing there (none without its package: no smoking there)

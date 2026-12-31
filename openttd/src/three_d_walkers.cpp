@@ -1595,9 +1595,10 @@ static HavelState HavelOf(const ThreeDBreweryWalker &h, uint32_t b, uint64_t now
 	const double round_s = HAVEL_ROUND_MS / 1000.0;
 	const ThreeDBreweryWalker::Way &from = h.doors[HavelHash(b, round - 1, 1) % n], &to = h.doors[HavelHash(b, round, 1) % n];
 	const bool by_car = car && HavelHash(b, round, 2) % 1000 < h.to_car * 1000;
-	const uint32_t car_after = HavelHash(b, round, 4) % 3; // after so many places of the yard
+	/* After so many places of the yard; first thing when he smokes at a place of the yard after it, so both fit the round. */
+	const uint32_t car_after = h.spot_smoke_max_s > 0 ? 0 : HavelHash(b, round, 4) % 3;
 	/* His round as it goes: walks (a way) and the smoking (no way), each so long. */
-	struct Leg { ThreeDBreweryWalker::Way way; double s; };
+	struct Leg { ThreeDBreweryWalker::Way way; double s; std::array<float, 2> at{}; float facing = 0; };
 	std::vector<Leg> legs;
 	double sum = 0;
 	const ThreeDBreweryWalker::Way *at = &from;
@@ -1605,6 +1606,7 @@ static HavelState HavelOf(const ThreeDBreweryWalker &h, uint32_t b, uint64_t now
 		return sum + more + HavelLength(HavelWay(next, to)) / h.speed + h.inside_min_s <= round_s;
 	};
 	bool smoked = !by_car;
+	bool smoke_spot = false; // the next place of the yard after the car: he smokes there too
 	size_t last = SIZE_MAX;
 	for (uint32_t k = 0; k < 24; k++) {
 		if (!smoked && k >= car_after) {
@@ -1615,8 +1617,9 @@ static HavelState HavelOf(const ThreeDBreweryWalker &h, uint32_t b, uint64_t now
 			if (fits(walk + smoking, h.car)) {
 				sum += walk + smoking;
 				legs.push_back({std::move(there), walk});
-				legs.push_back({{}, smoking});
+				legs.push_back({{}, smoking, h.car.front(), h.car_facing});
 				at = &h.car;
+				smoke_spot = h.spot_smoke_max_s > 0 && h.yard_spots > 0;
 			}
 		}
 		if (h.spots.empty()) break;
@@ -1625,16 +1628,28 @@ static HavelState HavelOf(const ThreeDBreweryWalker &h, uint32_t b, uint64_t now
 		size_t pick = SIZE_MAX;
 		ThreeDBreweryWalker::Way there;
 		double walk = 0;
-		for (size_t q = 0; q < h.spots.size() && pick == SIZE_MAX; q++) {
-			const size_t c = (first + q) % h.spots.size();
+		/* After the car a place of the yard's own (out in the open, not a door's front), where he smokes again. */
+		const double smoking = smoke_spot ? h.spot_smoke_min_s + HavelHash(b, round, 5) % (h.spot_smoke_max_s - h.spot_smoke_min_s + 1) : 0;
+		const size_t among = smoke_spot ? h.yard_spots : h.spots.size();
+		for (size_t q = 0; q < among && pick == SIZE_MAX; q++) {
+			const size_t c = (first + q) % among;
 			if (c == last) continue;
 			there = HavelWay(*at, h.spots[c]);
 			walk = HavelLength(there) / h.speed;
-			if (fits(walk, h.spots[c])) pick = c;
+			if (fits(walk + smoking, h.spots[c])) pick = c;
 		}
-		if (pick == SIZE_MAX) break;
-		sum += walk;
+		if (pick == SIZE_MAX) {
+			if (!smoke_spot) break;
+			smoke_spot = false; // no time for it: on with work
+			continue;
+		}
+		sum += walk + smoking;
+		float facing = 0;
+		double ex = 0, ey = 0;
+		HavelAlong(there, HavelLength(there), ex, ey, facing);
 		legs.push_back({std::move(there), walk});
+		if (smoke_spot) legs.push_back({{}, smoking, h.spots[pick].front(), facing});
+		smoke_spot = false;
 		at = &h.spots[pick];
 		last = pick;
 	}
@@ -1644,9 +1659,9 @@ static HavelState HavelOf(const ThreeDBreweryWalker &h, uint32_t b, uint64_t now
 	for (const Leg &l : legs) {
 		if (left < l.s) {
 			if (l.way.empty()) {
-				st.x = h.car.front()[0];
-				st.y = h.car.front()[1];
-				st.facing = h.car_facing;
+				st.x = l.at[0];
+				st.y = l.at[1];
+				st.facing = l.facing;
 				st.walks = false;
 			} else {
 				HavelAlong(l.way, left * h.speed, st.x, st.y, st.facing);

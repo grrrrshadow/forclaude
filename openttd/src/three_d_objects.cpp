@@ -4961,6 +4961,13 @@ static void ReadBreweryWalker(const nlohmann::json &h)
 			if (wy.size() >= 2) w.spots.push_back(std::move(wy));
 		}
 	}
+	w.yard_spots = w.spots.size();
+	/* After the car a smoke at a place of the yard, out in the open (the player, 31. 12.: "pul minuty kouřit u mercedesu
+	 * a pak jít kouřit na nějaké místo v arealu, ať nekouři v budovach"). */
+	if (h.contains("mista_kouri_s") && h.at("mista_kouri_s").is_array() && h.at("mista_kouri_s").size() == 2) {
+		w.spot_smoke_min_s = std::clamp(h.at("mista_kouri_s").at(0).get<int>(), 0, 300);
+		w.spot_smoke_max_s = std::clamp(h.at("mista_kouri_s").at(1).get<int>(), w.spot_smoke_min_s, 300);
+	}
 	for (const ThreeDBreweryWalker::Way &d : w.doors) {
 		if (d.size() >= 3) w.spots.emplace_back(d.begin() + 1, d.end());
 	}
