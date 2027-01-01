@@ -5294,6 +5294,567 @@
   "poznamka": "součást bloku 125 (pila v tropech: hala, kmeny, prkna, jeřáb)"
  },
  {
+  "jmeno": "pv_pole_psenice_mlada",
+  "druh": "pole",
+  "dil": "psenice_mlada",
+  "pole": "psenice",
+  "podklad": "pole_zem",
+  "podklad_sada": "prumysl",
+  "rostliny": [
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     1.899,
+     1.908,
+     -0.04
+    ],
+    "otoceni": 180,
+    "meritko": [
+     0.63,
+     0.63,
+     0.686
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     5.719,
+     1.737,
+     -0.04
+    ],
+    "otoceni": 270,
+    "meritko": [
+     0.63,
+     0.63,
+     0.649
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     9.41,
+     1.757,
+     -0.04
+    ],
+    "otoceni": 0,
+    "meritko": [
+     0.63,
+     0.63,
+     0.67
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     12.98,
+     1.733,
+     -0.04
+    ],
+    "otoceni": 0,
+    "meritko": [
+     0.63,
+     0.63,
+     0.613
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     1.956,
+     5.469,
+     -0.04
+    ],
+    "otoceni": 0,
+    "meritko": [
+     0.63,
+     0.63,
+     0.682
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     5.401,
+     5.431,
+     -0.04
+    ],
+    "otoceni": 90,
+    "meritko": [
+     0.63,
+     0.63,
+     0.572
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     9.442,
+     5.639,
+     -0.04
+    ],
+    "otoceni": 270,
+    "meritko": [
+     0.63,
+     0.63,
+     0.62
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     13.021,
+     5.479,
+     -0.04
+    ],
+    "otoceni": 90,
+    "meritko": [
+     0.63,
+     0.63,
+     0.578
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     2.007,
+     9.202,
+     -0.04
+    ],
+    "otoceni": 270,
+    "meritko": [
+     0.63,
+     0.63,
+     0.574
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     5.376,
+     9.202,
+     -0.04
+    ],
+    "otoceni": 0,
+    "meritko": [
+     0.63,
+     0.63,
+     0.686
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     9.185,
+     9.205,
+     -0.04
+    ],
+    "otoceni": 0,
+    "meritko": [
+     0.63,
+     0.63,
+     0.64
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     12.943,
+     9.299,
+     -0.04
+    ],
+    "otoceni": 270,
+    "meritko": [
+     0.63,
+     0.63,
+     0.573
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     1.95,
+     13.033,
+     -0.04
+    ],
+    "otoceni": 90,
+    "meritko": [
+     0.63,
+     0.63,
+     0.573
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     5.581,
+     12.832,
+     -0.04
+    ],
+    "otoceni": 90,
+    "meritko": [
+     0.63,
+     0.63,
+     0.603
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     9.129,
+     13.011,
+     -0.04
+    ],
+    "otoceni": 90,
+    "meritko": [
+     0.63,
+     0.63,
+     0.635
+    ]
+   },
+   {
+    "soubor": "pv_psenice_mlada.glb",
+    "poloha": [
+     12.892,
+     12.956,
+     -0.04
+    ],
+    "otoceni": 180,
+    "meritko": [
+     0.63,
+     0.63,
+     0.638
+    ]
+   }
+  ],
+  "poznamka": "mladá zelená pšenice na polích farmy (hráč: „pole už máš tak jen dáš pšenici jako že tam roste a holky nebudou v poli“): 16 čtverců na políčko na místech kytek pole marihuany (hustý porost 4 m se překrývá, natočení jen po 90°), podklad pole_zem ze sady prumysl; holky v poli nejsou, jen na cestě polem (díl pole_cesta ze sady prumysl, u_cesty)"
+ },
+ {
+  "jmeno": "pv_pole_psenice_zrala",
+  "druh": "pole",
+  "dil": "psenice_zrala",
+  "pole": "psenice",
+  "podklad": "pole_zem",
+  "podklad_sada": "prumysl",
+  "rostliny": [
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     1.899,
+     1.908,
+     -0.04
+    ],
+    "otoceni": 90,
+    "meritko": [
+     1.361,
+     1.361,
+     1.326
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     5.719,
+     1.737,
+     -0.04
+    ],
+    "otoceni": 270,
+    "meritko": [
+     1.361,
+     1.361,
+     1.259
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     9.41,
+     1.757,
+     -0.04
+    ],
+    "otoceni": 0,
+    "meritko": [
+     1.361,
+     1.361,
+     1.248
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     12.98,
+     1.733,
+     -0.04
+    ],
+    "otoceni": 90,
+    "meritko": [
+     1.361,
+     1.361,
+     1.446
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     1.956,
+     5.469,
+     -0.04
+    ],
+    "otoceni": 90,
+    "meritko": [
+     1.361,
+     1.361,
+     1.334
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     5.401,
+     5.431,
+     -0.04
+    ],
+    "otoceni": 0,
+    "meritko": [
+     1.361,
+     1.361,
+     1.35
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     9.442,
+     5.639,
+     -0.04
+    ],
+    "otoceni": 270,
+    "meritko": [
+     1.361,
+     1.361,
+     1.331
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     13.021,
+     5.479,
+     -0.04
+    ],
+    "otoceni": 90,
+    "meritko": [
+     1.361,
+     1.361,
+     1.469
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     2.007,
+     9.202,
+     -0.04
+    ],
+    "otoceni": 270,
+    "meritko": [
+     1.361,
+     1.361,
+     1.249
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     5.376,
+     9.202,
+     -0.04
+    ],
+    "otoceni": 90,
+    "meritko": [
+     1.361,
+     1.361,
+     1.432
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     9.185,
+     9.205,
+     -0.04
+    ],
+    "otoceni": 180,
+    "meritko": [
+     1.361,
+     1.361,
+     1.366
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     12.943,
+     9.299,
+     -0.04
+    ],
+    "otoceni": 270,
+    "meritko": [
+     1.361,
+     1.361,
+     1.47
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     1.95,
+     13.033,
+     -0.04
+    ],
+    "otoceni": 270,
+    "meritko": [
+     1.361,
+     1.361,
+     1.423
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     5.581,
+     12.832,
+     -0.04
+    ],
+    "otoceni": 180,
+    "meritko": [
+     1.361,
+     1.361,
+     1.251
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     9.129,
+     13.011,
+     -0.04
+    ],
+    "otoceni": 0,
+    "meritko": [
+     1.361,
+     1.361,
+     1.33
+    ]
+   },
+   {
+    "soubor": "pv_psenice_zrala.glb",
+    "poloha": [
+     12.892,
+     12.956,
+     -0.04
+    ],
+    "otoceni": 270,
+    "meritko": [
+     1.361,
+     1.361,
+     1.254
+    ]
+   }
+  ],
+  "poznamka": "zralá pšenice s klasy na polích farmy (hráč: „pole už máš tak jen dáš pšenici jako že tam roste a holky nebudou v poli“): 16 čtverců na políčko na místech kytek pole marihuany (hustý porost 4 m se překrývá, natočení jen po 90°), podklad pole_zem ze sady prumysl; holky v poli nejsou, jen na cestě polem (díl pole_cesta ze sady prumysl, u_cesty)"
+ },
+ {
+  "jmeno": "pv_pole_pastvina",
+  "druh": "pole",
+  "pole": "pastvina",
+  "dil": "pastvina",
+  "prumysl": [
+   "IT_FARM",
+   "IT_FARM_2"
+  ],
+  "podklad": "pv_pastvina_zem",
+  "plot": {
+   "hrana": "pv_pastvina_plot",
+   "otvor": "pv_pastvina_plot_otvor",
+   "poznamka": "plot na každé hraně políčka, za kterou už pastvina není; na každé straně pastviny jeden kus s otvorem (políčko uprostřed strany), ostatní bez; díl leží podél x od severního rohu, na ostatní hrany otočit po 90°"
+  },
+  "doplnky_pole": [
+   {
+    "dil": "pv_pastvina_pristresek",
+    "poloha": [
+     7.4,
+     7.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "kolik": 1
+   },
+   {
+    "dil": "pv_pastvina_koryto",
+    "poloha": [
+     7.4,
+     7.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "kolik": 1
+   }
+  ],
+  "zvirata": [
+   {
+    "poloha": [
+     4.2,
+     4.6,
+     0.0
+    ],
+    "otoceni": 35
+   },
+   {
+    "poloha": [
+     10.4,
+     10.0,
+     0.0
+    ],
+    "otoceni": 215
+   },
+   {
+    "poloha": [
+     10.0,
+     3.8,
+     0.0
+    ],
+    "otoceni": 130
+   },
+   {
+    "poloha": [
+     4.4,
+     10.6,
+     0.0
+    ],
+    "otoceni": 300
+   }
+  ],
+  "druhy_zvirat": [
+   "krava",
+   "ovce",
+   "prase"
+  ],
+  "zvirat_na_policko": {
+   "krava": 2,
+   "ovce": 3,
+   "prase": 3
+  },
+  "meritko_zvirat": 1,
+  "meritko_druhu": {
+   "krava": 1.15
+  },
+  "animace_zvirat": [
+   "pase",
+   "kouka"
+  ],
+  "poznamka": "pastvina s dobytkem jako pole farmy (hráč 26. 10.: „ohradka se zviřatky muže byt jako pole zrní pšenice vickrat v okoli farmy. větši jako jsou pole“): hra ji položí kolem farmy jako pole s pšenicí, víckrát a přes víc políček; jedna pastvina = jeden druh zvířat (kravičky, ovečky nebo prasátka z objekty/zvirata, meritko 1; pasou se a občas zvednou hlavu a koukají: pase a kouka); na každém políčku podklad pv_pastvina_zem a prvních zvirat_na_policko[druh] míst ze zvirata (natočení po svém); kolem plot (plot.hrana) s otvorem uprostřed každé strany (plot.otvor); přístřešek s jeslemi a koryto jednou na pastvinu, každé na jiném políčku (doplnky_pole, poloha v políčku)"
+ },
+ {
   "jmeno": "pivovar_00",
   "druh": "prumysl_dlazdice",
   "prumysl": [
@@ -5884,12 +6445,102 @@
      "mercedes telo"
     ],
     "poloha": [
-     8.0,
+     37.0,
      46.3,
      0.0
     ],
     "otoceni": 0,
-    "poznamka": "Mercedes W126 na parkovišti (balíček Mercedes_Lambo_3D; bez něj tu není)"
+    "poznamka": "Mercedes W126 na třetí dlaždici parkoviště (balíček Mercedes_Lambo_3D; bez něj tu není)"
+   },
+   {
+    "zaznam": "trabant",
+    "objekt": "trabant",
+    "sada_objektu": "tatra_osobni",
+    "bez_posadky": true,
+    "poloha": [
+     2.7,
+     48.0,
+     0.0
+    ],
+    "otoceni": 96,
+    "barva": "8FA3A8",
+    "poznamka": "osobák na parkovišti před kancelářemi (hráč 1. 1. 2027)",
+    "doplnky": {
+     "trabant.glb": "trabant"
+    }
+   },
+   {
+    "zaznam": "gaz21",
+    "objekt": "gaz21",
+    "sada_objektu": "tatra_osobni",
+    "bez_posadky": true,
+    "poloha": [
+     7.5,
+     48.6,
+     0.0
+    ],
+    "otoceni": 272,
+    "barva": "1E2A3A",
+    "poznamka": "osobák na parkovišti před kancelářemi (hráč 1. 1. 2027)"
+   },
+   {
+    "zaznam": "moskvic407",
+    "objekt": "moskvic407",
+    "sada_objektu": "tatra_osobni",
+    "bez_posadky": true,
+    "poloha": [
+     12.3,
+     47.8,
+     0.0
+    ],
+    "otoceni": 88,
+    "barva": "8E2A2A",
+    "poznamka": "osobák na parkovišti před kancelářemi (hráč 1. 1. 2027)"
+   },
+   {
+    "zaznam": "dres_wartburg",
+    "objekt": "dres_wartburg",
+    "sada_objektu": "dresiny",
+    "bez_posadky": true,
+    "poloha": [
+     2.9,
+     55.8,
+     0.0
+    ],
+    "otoceni": 265,
+    "barva": "D8CFAE",
+    "poznamka": "osobák na parkovišti před kancelářemi (hráč 1. 1. 2027)",
+    "sada": [
+     "wartburg telo"
+    ]
+   },
+   {
+    "zaznam": "skoda1000mb",
+    "objekt": "skoda1000mb",
+    "sada_objektu": "tatra_osobni",
+    "bez_posadky": true,
+    "poloha": [
+     7.6,
+     56.6,
+     0.0
+    ],
+    "otoceni": 84,
+    "barva": "D9C9A0",
+    "poznamka": "osobák na parkovišti před kancelářemi (hráč 1. 1. 2027)"
+   },
+   {
+    "zaznam": "skoda105",
+    "objekt": "skoda105",
+    "sada_objektu": "tatra_osobni",
+    "bez_posadky": true,
+    "poloha": [
+     12.1,
+     55.9,
+     0.0
+    ],
+    "otoceni": 276,
+    "barva": "B4282B",
+    "poznamka": "osobák na parkovišti před kancelářemi (hráč 1. 1. 2027)"
    }
   ],
   "havel": {
@@ -5964,8 +6615,8 @@
    "auto": {
     "zaznam": "ml_mercedes",
     "misto": [
-     8.5,
-     45.0,
+     37.5,
+     44.99,
      0.0
     ],
     "otoceni": 270,
@@ -6071,19 +6722,19 @@
     ],
     "auto": [
      [
-      8.5,
-      45.0
+      37.5,
+      44.99
      ],
      [
-      8.5,
+      37.5,
       44.2
      ],
      [
-      15.5,
+      43.2,
       44.2
      ],
      [
-      15.5,
+      43.2,
       31.0
      ]
     ]
@@ -6353,566 +7004,5 @@
    ]
   },
   "poznamka": "součást bloku pivovar_00 (pivovar, parkoviště)"
- },
- {
-  "jmeno": "pv_pole_psenice_mlada",
-  "druh": "pole",
-  "dil": "psenice_mlada",
-  "pole": "psenice",
-  "podklad": "pole_zem",
-  "podklad_sada": "prumysl",
-  "rostliny": [
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     1.899,
-     1.908,
-     -0.04
-    ],
-    "otoceni": 180,
-    "meritko": [
-     0.63,
-     0.63,
-     0.686
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     5.719,
-     1.737,
-     -0.04
-    ],
-    "otoceni": 270,
-    "meritko": [
-     0.63,
-     0.63,
-     0.649
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     9.41,
-     1.757,
-     -0.04
-    ],
-    "otoceni": 0,
-    "meritko": [
-     0.63,
-     0.63,
-     0.67
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     12.98,
-     1.733,
-     -0.04
-    ],
-    "otoceni": 0,
-    "meritko": [
-     0.63,
-     0.63,
-     0.613
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     1.956,
-     5.469,
-     -0.04
-    ],
-    "otoceni": 0,
-    "meritko": [
-     0.63,
-     0.63,
-     0.682
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     5.401,
-     5.431,
-     -0.04
-    ],
-    "otoceni": 90,
-    "meritko": [
-     0.63,
-     0.63,
-     0.572
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     9.442,
-     5.639,
-     -0.04
-    ],
-    "otoceni": 270,
-    "meritko": [
-     0.63,
-     0.63,
-     0.62
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     13.021,
-     5.479,
-     -0.04
-    ],
-    "otoceni": 90,
-    "meritko": [
-     0.63,
-     0.63,
-     0.578
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     2.007,
-     9.202,
-     -0.04
-    ],
-    "otoceni": 270,
-    "meritko": [
-     0.63,
-     0.63,
-     0.574
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     5.376,
-     9.202,
-     -0.04
-    ],
-    "otoceni": 0,
-    "meritko": [
-     0.63,
-     0.63,
-     0.686
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     9.185,
-     9.205,
-     -0.04
-    ],
-    "otoceni": 0,
-    "meritko": [
-     0.63,
-     0.63,
-     0.64
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     12.943,
-     9.299,
-     -0.04
-    ],
-    "otoceni": 270,
-    "meritko": [
-     0.63,
-     0.63,
-     0.573
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     1.95,
-     13.033,
-     -0.04
-    ],
-    "otoceni": 90,
-    "meritko": [
-     0.63,
-     0.63,
-     0.573
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     5.581,
-     12.832,
-     -0.04
-    ],
-    "otoceni": 90,
-    "meritko": [
-     0.63,
-     0.63,
-     0.603
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     9.129,
-     13.011,
-     -0.04
-    ],
-    "otoceni": 90,
-    "meritko": [
-     0.63,
-     0.63,
-     0.635
-    ]
-   },
-   {
-    "soubor": "pv_psenice_mlada.glb",
-    "poloha": [
-     12.892,
-     12.956,
-     -0.04
-    ],
-    "otoceni": 180,
-    "meritko": [
-     0.63,
-     0.63,
-     0.638
-    ]
-   }
-  ],
-  "poznamka": "mladá zelená pšenice na polích farmy (hráč: „pole už máš tak jen dáš pšenici jako že tam roste a holky nebudou v poli“): 16 čtverců na políčko na místech kytek pole marihuany (hustý porost 4 m se překrývá, natočení jen po 90°), podklad pole_zem ze sady prumysl; holky v poli nejsou, jen na cestě polem (díl pole_cesta ze sady prumysl, u_cesty)"
- },
- {
-  "jmeno": "pv_pole_psenice_zrala",
-  "druh": "pole",
-  "dil": "psenice_zrala",
-  "pole": "psenice",
-  "podklad": "pole_zem",
-  "podklad_sada": "prumysl",
-  "rostliny": [
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     1.899,
-     1.908,
-     -0.04
-    ],
-    "otoceni": 90,
-    "meritko": [
-     1.361,
-     1.361,
-     1.326
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     5.719,
-     1.737,
-     -0.04
-    ],
-    "otoceni": 270,
-    "meritko": [
-     1.361,
-     1.361,
-     1.259
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     9.41,
-     1.757,
-     -0.04
-    ],
-    "otoceni": 0,
-    "meritko": [
-     1.361,
-     1.361,
-     1.248
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     12.98,
-     1.733,
-     -0.04
-    ],
-    "otoceni": 90,
-    "meritko": [
-     1.361,
-     1.361,
-     1.446
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     1.956,
-     5.469,
-     -0.04
-    ],
-    "otoceni": 90,
-    "meritko": [
-     1.361,
-     1.361,
-     1.334
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     5.401,
-     5.431,
-     -0.04
-    ],
-    "otoceni": 0,
-    "meritko": [
-     1.361,
-     1.361,
-     1.35
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     9.442,
-     5.639,
-     -0.04
-    ],
-    "otoceni": 270,
-    "meritko": [
-     1.361,
-     1.361,
-     1.331
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     13.021,
-     5.479,
-     -0.04
-    ],
-    "otoceni": 90,
-    "meritko": [
-     1.361,
-     1.361,
-     1.469
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     2.007,
-     9.202,
-     -0.04
-    ],
-    "otoceni": 270,
-    "meritko": [
-     1.361,
-     1.361,
-     1.249
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     5.376,
-     9.202,
-     -0.04
-    ],
-    "otoceni": 90,
-    "meritko": [
-     1.361,
-     1.361,
-     1.432
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     9.185,
-     9.205,
-     -0.04
-    ],
-    "otoceni": 180,
-    "meritko": [
-     1.361,
-     1.361,
-     1.366
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     12.943,
-     9.299,
-     -0.04
-    ],
-    "otoceni": 270,
-    "meritko": [
-     1.361,
-     1.361,
-     1.47
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     1.95,
-     13.033,
-     -0.04
-    ],
-    "otoceni": 270,
-    "meritko": [
-     1.361,
-     1.361,
-     1.423
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     5.581,
-     12.832,
-     -0.04
-    ],
-    "otoceni": 180,
-    "meritko": [
-     1.361,
-     1.361,
-     1.251
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     9.129,
-     13.011,
-     -0.04
-    ],
-    "otoceni": 0,
-    "meritko": [
-     1.361,
-     1.361,
-     1.33
-    ]
-   },
-   {
-    "soubor": "pv_psenice_zrala.glb",
-    "poloha": [
-     12.892,
-     12.956,
-     -0.04
-    ],
-    "otoceni": 270,
-    "meritko": [
-     1.361,
-     1.361,
-     1.254
-    ]
-   }
-  ],
-  "poznamka": "zralá pšenice s klasy na polích farmy (hráč: „pole už máš tak jen dáš pšenici jako že tam roste a holky nebudou v poli“): 16 čtverců na políčko na místech kytek pole marihuany (hustý porost 4 m se překrývá, natočení jen po 90°), podklad pole_zem ze sady prumysl; holky v poli nejsou, jen na cestě polem (díl pole_cesta ze sady prumysl, u_cesty)"
- },
- {
-  "jmeno": "pv_pole_pastvina",
-  "druh": "pole",
-  "pole": "pastvina",
-  "dil": "pastvina",
-  "prumysl": [
-   "IT_FARM",
-   "IT_FARM_2"
-  ],
-  "podklad": "pv_pastvina_zem",
-  "plot": {
-   "hrana": "pv_pastvina_plot",
-   "otvor": "pv_pastvina_plot_otvor",
-   "poznamka": "plot na každé hraně políčka, za kterou už pastvina není; na každé straně pastviny jeden kus s otvorem (políčko uprostřed strany), ostatní bez; díl leží podél x od severního rohu, na ostatní hrany otočit po 90°"
-  },
-  "doplnky_pole": [
-   {
-    "dil": "pv_pastvina_pristresek",
-    "poloha": [
-     7.4,
-     7.4,
-     0.0
-    ],
-    "otoceni": 0,
-    "kolik": 1
-   },
-   {
-    "dil": "pv_pastvina_koryto",
-    "poloha": [
-     7.4,
-     7.4,
-     0.0
-    ],
-    "otoceni": 0,
-    "kolik": 1
-   }
-  ],
-  "zvirata": [
-   {
-    "poloha": [
-     4.2,
-     4.6,
-     0.0
-    ],
-    "otoceni": 35
-   },
-   {
-    "poloha": [
-     10.4,
-     10.0,
-     0.0
-    ],
-    "otoceni": 215
-   },
-   {
-    "poloha": [
-     10.0,
-     3.8,
-     0.0
-    ],
-    "otoceni": 130
-   },
-   {
-    "poloha": [
-     4.4,
-     10.6,
-     0.0
-    ],
-    "otoceni": 300
-   }
-  ],
-  "druhy_zvirat": [
-   "krava",
-   "ovce",
-   "prase"
-  ],
-  "zvirat_na_policko": {
-   "krava": 2,
-   "ovce": 3,
-   "prase": 3
-  },
-  "meritko_zvirat": 1,
-  "meritko_druhu": {
-   "krava": 1.15
-  },
-  "animace_zvirat": [
-   "pase",
-   "kouka"
-  ],
-  "poznamka": "pastvina s dobytkem jako pole farmy (hráč 26. 10.: „ohradka se zviřatky muže byt jako pole zrní pšenice vickrat v okoli farmy. větši jako jsou pole“): hra ji položí kolem farmy jako pole s pšenicí, víckrát a přes víc políček; jedna pastvina = jeden druh zvířat (kravičky, ovečky nebo prasátka z objekty/zvirata, meritko 1; pasou se a občas zvednou hlavu a koukají: pase a kouka); na každém políčku podklad pv_pastvina_zem a prvních zvirat_na_policko[druh] míst ze zvirata (natočení po svém); kolem plot (plot.hrana) s otvorem uprostřed každé strany (plot.otvor); přístřešek s jeslemi a koryto jednou na pastvinu, každé na jiném políčku (doplnky_pole, poloha v políčku)"
  }
 ]
