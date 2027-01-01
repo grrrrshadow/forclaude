@@ -1001,8 +1001,8 @@ void QueryString::ClickEditBox(Window *w, Point pt, WidgetID wid, int click_coun
 	if (w->window_class != WindowClass::OnScreenKeyboard && _settings_client.gui.osk_activation != OskActivation::Disabled &&
 		(!focus_changed || _settings_client.gui.osk_activation == OskActivation::Immediately) &&
 		(click_count == 2 || _settings_client.gui.osk_activation != OskActivation::DoubleClick)) {
-		/* Open the OSK window */
-		ShowOnScreenKeyboard(w, wid);
+		/* Open the OSK window; one that stays (QueryString::osk_stays) and is open for it already left where it is. */
+		if (!(this->osk_stays && IsOSKOpenedFor(w, wid))) ShowOnScreenKeyboard(w, wid);
 	}
 }
 

@@ -30,6 +30,7 @@
 #include "houba_wallet.h"
 #include "houba_wallet_gui.h"
 #include "widgets/houba_coin_widget.h"
+#include "houba_picture.h"
 #include "table/strings.h"
 
 #include "safeguards.h"
@@ -38,6 +39,9 @@ static constexpr NWidgetPart _nested_houba_coin_widgets[] = {
 	NWidget(NWID_HORIZONTAL),
 		NWidget(WWT_CLOSEBOX, Colours::Brown, WID_HC_CLOSEBOX),
 		NWidget(WWT_CAPTION, Colours::Brown, WID_HC_CAPTION), SetStringTip(STR_HOUBA_COIN_CAPTION, STR_TOOLTIP_WINDOW_TITLE_DRAG_THIS),
+	EndContainer(),
+	NWidget(WWT_PANEL, Colours::Brown),
+		NWidget(WWT_EMPTY, Colours::Invalid, WID_HC_BANNER), SetFill(1, 0),
 	EndContainer(),
 	NWidget(WWT_PANEL, Colours::Brown, WID_HC_PANEL), SetFill(1, 1), EndContainer(),
 	NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
@@ -112,6 +116,12 @@ struct HoubaCoinWindow : Window {
 
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
+		if (widget == WID_HC_BANNER) {
+			/* The banner as wide as the text under it, of its height by its proportions (none without its file). */
+			size.width = std::max<uint>(size.width, std::max(this->CodePixels(), ScaleGUITrad(320)) + WidgetDimensions::scaled.framerect.Horizontal());
+			size.height = HoubaBannerHeight(size.width);
+			return;
+		}
 		if (widget != WID_HC_PANEL) return;
 		const int width = std::max(this->CodePixels(), ScaleGUITrad(320));
 		int height = GetStringHeight(STR_HOUBA_COIN_DESCRIPTION, width) + WidgetDimensions::scaled.vsep_wide;
@@ -125,6 +135,10 @@ struct HoubaCoinWindow : Window {
 
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
+		if (widget == WID_HC_BANNER) {
+			DrawHoubaPicture(HoubaPicture::Banner, r);
+			return;
+		}
 		if (widget != WID_HC_PANEL) return;
 		const Rect ir = r.Shrink(WidgetDimensions::scaled.framerect);
 		int y = DrawStringMultiLine(ir.left, ir.right, ir.top, INT32_MAX, STR_HOUBA_COIN_DESCRIPTION, TextColour::Yellow, AlignmentH::Centre);

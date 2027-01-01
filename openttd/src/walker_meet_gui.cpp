@@ -35,6 +35,8 @@
 #include "core/string_consumer.hpp"
 #include "3rdparty/fmt/format.h"
 
+#include "houba_picture.h"
+#include "zoom_func.h"
 #include "table/strings.h"
 
 #include "safeguards.h"
@@ -57,9 +59,12 @@ static constexpr NWidgetPart _nested_walker_meet_widgets[] = {
 			EndContainer(),
 			/* The duel for the Houba coin (houba_duel.h): only when the vault takes duels. */
 			NWidget(NWID_SELECTION, Colours::Invalid, WID_WM_STAKE_ROW),
-				NWidget(NWID_HORIZONTAL), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0),
-					NWidget(WWT_EDITBOX, Colours::Brown, WID_WM_STAKE_SET), SetMinimalSize(90, 12), SetFill(0, 1), SetStringTip(STR_WALKER_MEET_STAKE_SET, STR_WALKER_MEET_STAKE_SET_TOOLTIP),
-					NWidget(WWT_TEXTBTN, Colours::Brown, WID_WM_STAKE), SetFill(1, 0), SetStringTip(STR_WALKER_MEET_STAKE, STR_WALKER_MEET_STAKE_TOOLTIP),
+				NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
+					NWidget(WWT_EMPTY, Colours::Invalid, WID_WM_STAKE_BANNER), SetFill(1, 0),
+					NWidget(NWID_HORIZONTAL), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0),
+						NWidget(WWT_EDITBOX, Colours::Brown, WID_WM_STAKE_SET), SetMinimalSize(90, 12), SetFill(0, 1), SetStringTip(STR_WALKER_MEET_STAKE_SET, STR_WALKER_MEET_STAKE_SET_TOOLTIP),
+						NWidget(WWT_TEXTBTN, Colours::Brown, WID_WM_STAKE), SetFill(1, 0), SetStringTip(STR_WALKER_MEET_STAKE, STR_WALKER_MEET_STAKE_TOOLTIP),
+					EndContainer(),
 				EndContainer(),
 			EndContainer(),
 		EndContainer(),
@@ -124,6 +129,19 @@ struct WalkerMeetWindow : Window {
 	void Choose(WalkerMeetChoice choice, uint32_t stake = 0)
 	{
 		Command<Commands::WalkerMeet>::Post(STR_ERROR_WALKER_MEET_CANT, static_cast<uint32_t>(to_underlying(this->Other())), static_cast<uint8_t>(choice), stake);
+	}
+
+	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
+	{
+		if (widget != WID_WM_STAKE_BANNER) return;
+		/* The banner of the Houba coin over the stake, of its height by its proportions (none without its file). */
+		size.width = std::max<uint>(size.width, ScaleGUITrad(300));
+		size.height = HoubaBannerHeight(size.width);
+	}
+
+	void DrawWidget(const Rect &r, WidgetID widget) const override
+	{
+		if (widget == WID_WM_STAKE_BANNER) DrawHoubaPicture(HoubaPicture::Banner, r);
 	}
 
 	void OnEditboxChanged(WidgetID widget) override

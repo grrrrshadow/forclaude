@@ -16,6 +16,7 @@
 enum HoubaCoinWidgets : WidgetID {
 	WID_HC_CLOSEBOX, ///< Its close box: a right click on it closes the window as anywhere on it.
 	WID_HC_CAPTION,  ///< Caption of the window.
+	WID_HC_BANNER,   ///< The banner of the Houba coin (houba_picture.h).
 	WID_HC_PANEL,    ///< The description of the coin, the QR code and what to do with it.
 	WID_HC_RECEIVED, ///< "Draw into the wallet": the drawing sent into the wallet of the game.
 	WID_HC_WALLET,   ///< "Wallet": the wallet of the game opened.

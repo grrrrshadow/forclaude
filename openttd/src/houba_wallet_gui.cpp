@@ -39,6 +39,7 @@
 #include "timer/timer_window.h"
 #include "widgets/houba_wallet_widget.h"
 #include "3rdparty/nlohmann/json.hpp"
+#include "houba_picture.h"
 #include "table/strings.h"
 
 #include <chrono>
@@ -570,11 +571,14 @@ struct HoubaSeedEntryWindow : Window {
 	std::string problem;                 ///< what is wrong, empty nothing (yet)
 	std::vector<std::string> offered;    ///< words beginning as the last one typed
 	std::vector<Rect> offered_at;        ///< where they are drawn, relative to the widget
+	size_t offered_caret = SIZE_MAX;     ///< where the caret was when they were offered (moved by the arrows or a click: offered again)
 
 	HoubaSeedEntryWindow(WindowDesc &desc) : Window(desc), editbox(24 * 9 + 24)
 	{
 		this->querystrings[WID_HE_EDIT] = &this->editbox;
 		this->editbox.ok_button = WID_HE_USE;
+		/* The keyboard on the screen stays open beside it till the seed is used or it is closed (QueryString::osk_stays). */
+		this->editbox.osk_stays = true;
 		this->InitNested(0);
 		this->SetFocusedWidget(WID_HE_EDIT);
 	}
@@ -626,16 +630,32 @@ struct HoubaSeedEntryWindow : Window {
 		}
 	}
 
-	/** The words offered for the last word typed, laid out in rows. */
+	/**
+	 * The word the caret is in: where it starts and ends in the text (the player, 1. 1. 2027: "nevyskakuje nabidka slov
+	 * když tam je cely seed" -- with all the words typed, one put right in the middle is offered for too, not only the
+	 * last one).
+	 */
+	std::pair<size_t, size_t> CaretWord() const
+	{
+		const std::string_view text = this->editbox.text.GetText();
+		const size_t caret = std::min<size_t>(this->editbox.text.caretpos, text.size());
+		const size_t before = caret == 0 ? std::string_view::npos : text.find_last_of(" \t,;", caret - 1);
+		const size_t start = before == std::string_view::npos ? 0 : before + 1;
+		const size_t after = text.find_first_of(" \t,;", caret);
+		return {start, after == std::string_view::npos ? text.size() : after};
+	}
+
+	/** The words offered for the word the caret is in (as far as typed before it), laid out in rows. */
 	void Offer()
 	{
 		this->offered.clear();
 		this->offered_at.clear();
 		const std::string_view text = this->editbox.text.GetText();
-		size_t start = text.find_last_of(" \t,;");
-		start = start == std::string_view::npos ? 0 : start + 1;
+		const size_t start = this->CaretWord().first;
+		const size_t caret = std::min<size_t>(this->editbox.text.caretpos, text.size());
+		this->offered_caret = this->editbox.text.caretpos;
 		std::string last;
-		for (char ch : text.substr(start)) last += (ch >= 'A' && ch <= 'Z') ? static_cast<char>(ch - 'A' + 'a') : ch;
+		for (char ch : text.substr(start, caret - start)) last += (ch >= 'A' && ch <= 'Z') ? static_cast<char>(ch - 'A' + 'a') : ch;
 		if (!last.empty()) {
 			const auto words = WordsStartingWith(last, 12);
 			if (!(words.size() == 1 && words[0] == last)) for (auto w : words) this->offered.emplace_back(w);
@@ -659,6 +679,15 @@ struct HoubaSeedEntryWindow : Window {
 		this->offered.resize(keep);
 	}
 
+	void OnMouseLoop() override
+	{
+		/* The caret moved without the text changing (the arrows, a click in the field): the words for where it is now. */
+		if (this->editbox.text.caretpos != this->offered_caret) {
+			this->Offer();
+			this->SetWidgetDirty(WID_HE_WORDS);
+		}
+	}
+
 	void OnEditboxChanged(WidgetID widget) override
 	{
 		if (widget != WID_HE_EDIT) return;
@@ -676,14 +705,20 @@ struct HoubaSeedEntryWindow : Window {
 				for (size_t i = 0; i < this->offered.size(); i++) {
 					const Rect &b = this->offered_at[i];
 					if (x < b.left || x > b.right || y < b.top || y > b.bottom) continue;
-					/* The last word typed made whole, a space after it. */
+					/* The word the caret is in made whole, the caret after it (and a space there when it was the last). */
+					const auto [start, end] = this->CaretWord();
 					std::string text(this->editbox.text.GetText());
-					size_t start = text.find_last_of(" \t,;");
-					start = start == std::string::npos ? 0 : start + 1;
-					text = text.substr(0, start) + this->offered[i] + " ";
+					std::string tail = text.substr(end);
+					if (tail.empty()) tail = " ";
+					const size_t back = tail.starts_with(' ') ? tail.size() - 1 : tail.size();
+					text = text.substr(0, start) + this->offered[i] + tail;
 					this->editbox.text.Assign(text);
+					for (size_t k = 0; k < back; k++) this->editbox.text.MovePos(WKC_LEFT);
 					Wipe(text.data(), text.size());
+					Wipe(tail.data(), tail.size());
 					this->OnEditboxChanged(WID_HE_EDIT);
+					/* The keyboard on the screen shows it too. */
+					InvalidateWindowData(WindowClass::OnScreenKeyboard, 0);
 					break;
 				}
 				break;
@@ -807,6 +842,9 @@ static constexpr NWidgetPart _nested_houba_wallet_widgets[] = {
 		NWidget(WWT_CLOSEBOX, Colours::Brown),
 		NWidget(WWT_CAPTION, Colours::Brown), SetStringTip(STR_HOUBA_WALLET_CAPTION, STR_TOOLTIP_WINDOW_TITLE_DRAG_THIS),
 	EndContainer(),
+	NWidget(WWT_PANEL, Colours::Brown),
+		NWidget(WWT_EMPTY, Colours::Invalid, WID_HW_BANNER), SetFill(1, 0),
+	EndContainer(),
 	NWidget(WWT_PANEL, Colours::Brown, WID_HW_PANEL), SetFill(1, 1), EndContainer(),
 	NWidget(NWID_SELECTION, Colours::Invalid, WID_HW_SELECT),
 		NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
@@ -842,6 +880,12 @@ struct HoubaWalletWindow : Window {
 
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
+		if (widget == WID_HW_BANNER) {
+			/* The banner as wide as the text under it, of its height by its proportions (none without its file). */
+			size.width = std::max<uint>(size.width, this->Width() + WidgetDimensions::scaled.framerect.Horizontal());
+			size.height = HoubaBannerHeight(size.width);
+			return;
+		}
 		if (widget != WID_HW_PANEL) return;
 		const int width = this->Width();
 		int height;
@@ -856,6 +900,10 @@ struct HoubaWalletWindow : Window {
 
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
+		if (widget == WID_HW_BANNER) {
+			DrawHoubaBanner(r);
+			return;
+		}
 		if (widget != WID_HW_PANEL) return;
 		const Rect ir = r.Shrink(WidgetDimensions::scaled.framerect);
 		int y = ir.top;
@@ -1119,17 +1167,43 @@ std::string RigHoubaWallet(std::string_view what, std::string_view arg)
 		}
 		return fmt::format("adresa {} houba {} sol {} dobij {} znamy {} chyba {} prace [{}]", Exists() ? Address() : std::string("-"), Decimal(_balance.houba, 6), Decimal(_balance.sol, 9), _balance.low, _balance.known, _balance.error, jobs);
 	}
-	if (what == "seed" || what == "zadavani" || what == "dobit") {
+	if (what == "seed" || what == "zadavani" || what == "slovo" || what == "dobit") {
 		/* The windows as their buttons open them (to look at them; only the test words of the contract in the rig). */
 		if (what == "zadavani") {
 			CloseWindowByClass(WindowClass::HoubaSeed);
 			HoubaSeedEntryWindow *w = new HoubaSeedEntryWindow(_houba_seed_entry_desc);
+			if (arg.starts_with("klavesnice")) {
+				/* The words typed but not used, the keyboard on the screen opened as a click in the field opens it. */
+				w->editbox.text.Assign(arg.size() > 11 ? arg.substr(11) : std::string());
+				w->OnEditboxChanged(WID_HE_EDIT);
+				ShowOnScreenKeyboard(w, WID_HE_EDIT);
+				const Window *osk = FindWindowById(WindowClass::OnScreenKeyboard, 0);
+				return fmt::format("zadavani otevreno, klavesnice {} okno {},{} {}x{}, nabidka {}", osk != nullptr ? fmt::format("{},{} {}x{}", osk->left, osk->top, osk->width, osk->height) : "ZADNA", w->left, w->top, w->width, w->height, w->offered.size());
+			}
 			if (!arg.empty()) {
 				w->editbox.text.Assign(arg);
 				w->OnEditboxChanged(WID_HE_EDIT);
 				w->OnClick({}, WID_HE_USE, 1);
 			}
 			return "zadavani otevreno";
+		}
+		if (what == "slovo") {
+			/* A click on a word offered (its number), the window focused by it as a click does: the keyboard stays. */
+			HoubaSeedEntryWindow *w = dynamic_cast<HoubaSeedEntryWindow *>(FindWindowByClass(WindowClass::HoubaSeed));
+			size_t i = 0;
+			for (char c : arg) if (c >= '0' && c <= '9') i = i * 10 + (c - '0');
+			if (w == nullptr || i >= w->offered.size()) return "slovo neni";
+			SetFocusedWindow(w);
+			const NWidgetBase *nw = w->GetWidget<NWidgetBase>(WID_HE_WORDS);
+			const Rect &b = w->offered_at[i];
+			w->OnClick({nw->pos_x + b.left + 1, nw->pos_y + b.top + 1}, WID_HE_WORDS, 1);
+			const Window *osk = FindWindowById(WindowClass::OnScreenKeyboard, 0);
+			std::vector<std::string> words;
+			std::string bad;
+			ParseWords(w->editbox.text.GetText(), words, bad);
+			const size_t n = words.size();
+			for (std::string &x : words) Wipe(x.data(), x.size());
+			return fmt::format("slov {}, klavesnice {}, nabidka {}", n, osk != nullptr ? "otevrena" : "ZAVRENA", w->offered.size());
 		}
 		if (what == "dobit") {
 			CloseWindowByClass(WindowClass::HoubaTopUp);

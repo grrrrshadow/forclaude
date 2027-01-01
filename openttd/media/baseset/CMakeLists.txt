@@ -156,6 +156,25 @@ foreach(SOUND_FILE IN LISTS BASESET_SOUND_FILES)
     list(APPEND BASESET_BINARY_FILES ${SOUND_BINARY_FILE})
 endforeach()
 
+# Pictures of the Houba coin (src/houba_picture.cpp): every .png in decouple/houba/ -- the banners and the logo of the
+# wallet's windows -- is read by the game from baseset/decouple/houba/.
+file(GLOB BASESET_HOUBA_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/decouple/houba/*.png)
+foreach(HOUBA_FILE IN LISTS BASESET_HOUBA_FILES)
+    get_filename_component(HOUBA_NAME "${HOUBA_FILE}" NAME)
+    set(HOUBA_BINARY_FILE "${CMAKE_BINARY_DIR}/baseset/decouple/houba/${HOUBA_NAME}")
+
+    add_custom_command_timestamp(OUTPUT ${HOUBA_BINARY_FILE}
+            COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/baseset/decouple/houba
+            COMMAND ${CMAKE_COMMAND} -E copy
+                    ${HOUBA_FILE}
+                    ${HOUBA_BINARY_FILE}
+            MAIN_DEPENDENCY ${HOUBA_FILE}
+            COMMENT "Copying ${HOUBA_NAME}, a picture of the Houba coin"
+    )
+
+    list(APPEND BASESET_BINARY_FILES ${HOUBA_BINARY_FILE})
+endforeach()
+
 # Create a new target which generates all baseset metadata files
 add_custom_target_timestamp(baseset_files
         DEPENDS

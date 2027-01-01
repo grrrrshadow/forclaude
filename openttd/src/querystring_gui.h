@@ -29,6 +29,10 @@ struct QueryString {
 	Textbuf text;
 	std::optional<std::string> orig{};
 	bool handled = false;
+	/** The on-screen keyboard stays open while its window is clicked, opened beside it, not over it (the seed's field; the
+	 * player, 1. 1. 2027: "ať se klavesnice zavře až zadanim seedu nebo si ji hrač zavře sam ... klavesnice se otevře
+	 * vedle okna zadavani seedu"). */
+	bool osk_stays = false;
 
 	/**
 	 * Initialize string.

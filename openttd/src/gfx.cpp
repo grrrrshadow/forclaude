@@ -1262,6 +1262,16 @@ static void GfxMainBlitter(const Sprite *sprite, int x, int y, BlitterMode mode,
 }
 
 /**
+ * A sprite not of the cache drawn as it is, at its own size (a picture of the Houba coin, houba_picture.cpp).
+ * @param sprite the sprite, as a blitter made it
+ * @param x,y where its top left goes
+ */
+void DrawRawSprite(const Sprite *sprite, int x, int y)
+{
+	GfxMainBlitter(sprite, x, y, BlitterMode::Normal, nullptr, SPR_CURSOR_MOUSE, ZoomLevel::Min);
+}
+
+/**
  * Initialize _stringwidth_table cache for the specified font sizes.
  * @param fontsizes Font sizes to initialise.
  */

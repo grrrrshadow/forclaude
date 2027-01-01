@@ -14,6 +14,7 @@
 
 /** Widgets of the wallet's main window. */
 enum HoubaWalletWidgets : WidgetID {
+	WID_HW_BANNER,    ///< The banner of the Houba coin with its logo (houba_picture.h).
 	WID_HW_PANEL,     ///< Its text: what it is, or what is in it.
 	WID_HW_SELECT,    ///< The buttons of a first opening, or of a wallet.
 	WID_HW_CREATE,    ///< "Make a new one".

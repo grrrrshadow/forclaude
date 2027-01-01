@@ -65,7 +65,12 @@ struct OskWindow : public Window {
 		/* make a copy in case we need to reset later */
 		this->orig_str = this->qs->text.GetText();
 
-		this->InitNested(0);
+		this->CreateNestedTree();
+		/* A keyboard that stays beside its window (the seed's field): the text not shown a second time in it, only
+		 * typed into its window's field (the player, 1. 1. 2027: "při šestym slově se šest slov seedu objevilo v okně
+		 * klavesnice"). */
+		this->GetWidget<NWidgetStacked>(WID_OSK_TEXT_SELECT)->SetDisplayedPlane(this->qs->osk_stays ? SZSP_HORIZONTAL : 0);
+		this->FinishInitNested(0);
 		this->SetFocusedWidget(WID_OSK_TEXT);
 
 		/* Not needed by default. */
@@ -209,7 +214,27 @@ struct OskWindow : public Window {
 	void OnFocusLost(bool closing) override
 	{
 		VideoDriver::GetInstance()->EditBoxLostFocus();
+		/* A keyboard that stays (QueryString::osk_stays): not closed by a click in its own window (a word offered there). */
+		if (!closing && this->qs->osk_stays && _focused_window == this->parent) return;
 		if (!closing) this->Close();
+	}
+
+	Point OnInitialPosition(int16_t sm_width, int16_t sm_height, int window_number) override
+	{
+		if (!this->qs->osk_stays) return this->Window::OnInitialPosition(sm_width, sm_height, window_number);
+		/* Beside its window, not over it: below it, else above, else right, else left, where it fits the screen most. */
+		const Window *p = this->parent;
+		const int sw = _screen.width, sh = _screen.height;
+		const int top = GetMainViewTop(), bottom = GetMainViewBottom();
+		auto clamp_x = [&](int x) { return std::clamp(x, 0, std::max(0, sw - sm_width)); };
+		auto clamp_y = [&](int y) { return std::clamp(y, top, std::max(top, bottom - sm_height)); };
+		if (p->top + p->height + sm_height <= bottom) return {clamp_x(p->left + (p->width - sm_width) / 2), p->top + p->height};
+		if (p->top - sm_height >= top) return {clamp_x(p->left + (p->width - sm_width) / 2), p->top - sm_height};
+		if (p->left + p->width + sm_width <= sw) return {p->left + p->width, clamp_y(p->top)};
+		if (p->left - sm_width >= 0) return {p->left - sm_width, clamp_y(p->top)};
+		/* No room beside it: where it covers the least of it, below or above. */
+		const int below = bottom - (p->top + p->height), above = p->top - top;
+		return {clamp_x(p->left + (p->width - sm_width) / 2), below >= above ? bottom - sm_height : top};
 	}
 };
 
@@ -327,8 +352,10 @@ static std::unique_ptr<NWidgetBase> MakeSpacebarKeys()
 
 static constexpr std::initializer_list<NWidgetPart> _nested_osk_widgets = {
 	NWidget(WWT_CAPTION, Colours::Grey, WID_OSK_CAPTION), SetTextStyle(TextColour::White),
-	NWidget(WWT_PANEL, Colours::Grey),
-		NWidget(WWT_EDITBOX, Colours::Grey, WID_OSK_TEXT), SetMinimalSize(252, 0), SetPadding(2, 2, 2, 2),
+	NWidget(NWID_SELECTION, Colours::Invalid, WID_OSK_TEXT_SELECT),
+		NWidget(WWT_PANEL, Colours::Grey),
+			NWidget(WWT_EDITBOX, Colours::Grey, WID_OSK_TEXT), SetMinimalSize(252, 0), SetPadding(2, 2, 2, 2),
+		EndContainer(),
 	EndContainer(),
 	NWidget(WWT_PANEL, Colours::Grey),
 		NWidget(NWID_VERTICAL), SetPadding(3), SetPIP(0, INTER_KEY_SPACE, 0),

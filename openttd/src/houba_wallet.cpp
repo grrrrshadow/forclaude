@@ -17,6 +17,7 @@
 #include "3rdparty/monocypher/monocypher-ed25519.h"
 #include "table/houba_bip39_words.h"
 
+#include <filesystem>
 #include <fstream>
 #if defined(_WIN32)
 #	include <windows.h>
@@ -28,6 +29,8 @@
 #endif
 
 #include "safeguards.h"
+
+extern std::string _config_file; ///< this build's own config file (fileio.cpp), the wallet beside it
 
 namespace HoubaWallet {
 
@@ -731,9 +734,36 @@ static constexpr std::string_view WALLET_FILE = "houba_penezenka.txt";
 static std::string _address; ///< this computer's wallet's address, once read (public, not secret)
 static int _copied = -1;     ///< the player said the words are written down: -1 not read yet
 
+/**
+ * Where the file is: beside this build's own config file (openttddecouple.cfg, in the game's portable folder; the player,
+ * 1. 1. 2027: "kam jsi dal soubor peněženky? do adresaře vanilla ottd? my jsme odtantud všechno přesunuli do adresaře
+ * portable hry ... domluvili jsme se adresař saves, dej wallet o adresař vejš k openttddecouple.cfg"), not in the personal
+ * folder the game shares with the vanilla game.
+ */
 static std::string WalletPath()
 {
-	return _personal_dir + std::string(WALLET_FILE);
+	const size_t end = _config_file.find_last_of(PATHSEPCHAR);
+	return (end == std::string::npos ? std::string() : _config_file.substr(0, end + 1)) + std::string(WALLET_FILE);
+}
+
+/** A file written whole, readable only by the player where the system can say so. */
+static bool WriteRaw(const std::string &path, std::string_view text)
+{
+	bool ok = false;
+#if defined(_WIN32)
+	if (FILE *f = _wfopen(OTTD2FS(path).c_str(), L"wb"); f != nullptr) {
+		ok = fwrite(text.data(), 1, text.size(), f) == text.size();
+		ok &= fclose(f) == 0;
+	}
+#else
+	const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+	if (fd >= 0) {
+		fchmod(fd, 0600);
+		ok = write(fd, text.data(), text.size()) == static_cast<ssize_t>(text.size());
+		ok &= close(fd) == 0;
+	}
+#endif
+	return ok;
 }
 
 /**
@@ -774,21 +804,15 @@ static bool FromHex(std::string_view text, std::vector<uint8_t> &out)
 
 /**
  * Read the file: its words and whether they are written down; false none or broken.
- * @param plain set to whether its words were plain text (a file of a build before 31. 12.): to be written again ciphered
  */
-static bool ReadFile(std::vector<std::string> &words, bool &copied, bool *plain = nullptr)
+static bool ReadFile(std::vector<std::string> &words, bool &copied)
 {
-	std::ifstream in(WalletPath(), std::ios::binary);
+	std::ifstream in(std::filesystem::path(OTTD2FS(WalletPath())), std::ios::binary);
 	if (!in) return false;
 	std::string line, text;
 	copied = false;
-	if (plain != nullptr) *plain = false;
 	while (std::getline(in, line)) {
 		if (!line.empty() && line.back() == '\r') line.pop_back();
-		if (line.starts_with("slova:")) {
-			text = line.substr(6);
-			if (plain != nullptr) *plain = true;
-		}
 		if (line.starts_with("sifra:")) {
 			std::string_view rest = std::string_view(line).substr(6);
 			while (rest.starts_with(' ')) rest.remove_prefix(1);
@@ -825,21 +849,7 @@ static bool WriteFile(const std::vector<std::string> &words, bool copied)
 	text += "sifra: " + Hex(salt) + " " + Hex(data);
 	text += fmt::format("\nopsano: {}\n", copied ? 1 : 0);
 	Wipe(data.data(), data.size());
-	const std::string path = WalletPath();
-	bool ok = false;
-#if defined(_WIN32)
-	if (FILE *f = _wfopen(OTTD2FS(path).c_str(), L"wb"); f != nullptr) {
-		ok = fwrite(text.data(), 1, text.size(), f) == text.size();
-		ok &= fclose(f) == 0;
-	}
-#else
-	const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
-	if (fd >= 0) {
-		fchmod(fd, 0600);
-		ok = write(fd, text.data(), text.size()) == static_cast<ssize_t>(text.size());
-		ok &= close(fd) == 0;
-	}
-#endif
+	const bool ok = WriteRaw(WalletPath(), text);
 	Wipe(text.data(), text.size());
 	return ok;
 }
@@ -861,12 +871,9 @@ static void Load()
 	if (_copied >= 0) return;
 	std::vector<std::string> words;
 	bool copied = false;
-	bool plain = false;
-	if (!_network_dedicated && ReadFile(words, copied, &plain)) {
+	if (!_network_dedicated && ReadFile(words, copied)) {
 		_address = AddressOf(words);
 		_copied = copied ? 1 : 0;
-		/* A file of an older build with the words as plain text: written again ciphered. */
-		if (plain) WriteFile(words, copied);
 	} else {
 		_address.clear();
 		_copied = 0;

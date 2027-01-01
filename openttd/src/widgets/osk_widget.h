@@ -13,6 +13,7 @@
 /** Widgets of the #OskWindow class. */
 enum OnScreenKeyboardWidgets : WidgetID {
 	WID_OSK_CAPTION,   ///< Caption of window.
+	WID_OSK_TEXT_SELECT, ///< The edit box shown, or not (a keyboard that stays, QueryString::osk_stays: its text only in its window).
 	WID_OSK_TEXT,      ///< Edit box.
 	WID_OSK_CANCEL,    ///< Cancel key.
 	WID_OSK_OK,        ///< Ok key.

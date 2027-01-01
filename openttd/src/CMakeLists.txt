@@ -592,6 +592,8 @@ add_files(
     houba_coin_gui.cpp
     houba_wallet.cpp
     houba_wallet.h
+    houba_picture.cpp
+    houba_picture.h
     houba_wallet_gui.cpp
     houba_wallet_gui.h
     houba_duel.cpp
