@@ -1375,7 +1375,23 @@
     "meritko": 0.8
    }
   ],
-  "poznamka": "úpravna uhlí s dopravníkem"
+  "poznamka": "úpravna uhlí s dopravníkem",
+  "bunka_domu": "hala_dul",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     6.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.56,
+    "odhad": true,
+    "poznamka": "úpravna uhlí: E vstoupit z kterékoli strany (hala_dul)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_003",
@@ -1612,7 +1628,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "strojovna s turbínami"
+  "poznamka": "strojovna s turbínami",
+  "bunka_domu": "hala_elektrarna",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 14.56,
+    "odhad": true,
+    "poznamka": "strojovna elektrárny: E vstoupit z kterékoli strany (hala_elektrarna)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_010",
@@ -3139,7 +3171,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "úpravna"
+  "poznamka": "úpravna",
+  "bunka_domu": "hala_dul",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.56,
+    "odhad": true,
+    "poznamka": "úpravna měděného dolu: E vstoupit z kterékoli strany (hala_dul)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_052",
@@ -3255,7 +3303,23 @@
     0
    ]
   },
-  "poznamka": "součást bloku 52 (ocelárna: vysoká pec, válcovna, dva komíny, jeřáb, ruda)"
+  "poznamka": "součást bloku 52 (ocelárna: vysoká pec, válcovna, dva komíny, jeřáb, ruda)",
+  "bunka_domu": "hala_ocelarna",
+  "dvere": [
+   {
+    "poloha": [
+     7.36,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 14.56,
+    "odhad": true,
+    "poznamka": "válcovna ocelárny: E vstoupit z kterékoli strany (hala_ocelarna)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_055",
@@ -3312,7 +3376,23 @@
     "meritko": 0.4
    }
   ],
-  "poznamka": "ocelárna: válcovna přes dvě políčka"
+  "poznamka": "ocelárna: válcovna přes dvě políčka",
+  "bunka_domu": "hala_ocelarna",
+  "dvere": [
+   {
+    "poloha": [
+     14.8,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 14.56,
+    "odhad": true,
+    "poznamka": "válcovna ocelárny přes dvě políčka: E vstoupit z kterékoli strany (hala_ocelarna)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_057",
@@ -3953,7 +4033,23 @@
     0
    ]
   },
-  "poznamka": "součást bloku 72 (zlatý důl: těžní věž, úpravna, kotelna s komínem, ruda, dopravník, budova, kanceláře)"
+  "poznamka": "součást bloku 72 (zlatý důl: těžní věž, úpravna, kotelna s komínem, ruda, dopravník, budova, kanceláře)",
+  "bunka_domu": "hala_dul",
+  "dvere": [
+   {
+    "poloha": [
+     9.36,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.56,
+    "odhad": true,
+    "poznamka": "úpravna zlatého dolu: E vstoupit z kterékoli strany (hala_dul)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_077",
@@ -4414,7 +4510,23 @@
     0
    ]
   },
-  "poznamka": "součást bloku 91 (diamantový důl: těžní věž, úpravna, kimberlit, dopravník, kotelna, komín)"
+  "poznamka": "součást bloku 91 (diamantový důl: těžní věž, úpravna, kimberlit, dopravník, kotelna, komín)",
+  "bunka_domu": "hala_dul",
+  "dvere": [
+   {
+    "poloha": [
+     7.36,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.56,
+    "odhad": true,
+    "poznamka": "úpravna diamantového dolu: E vstoupit z kterékoli strany (hala_dul)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_095",
@@ -4730,7 +4842,23 @@
     0
    ]
   },
-  "poznamka": "součást bloku 100 (železný důl: dvě těžní věže, úpravna, kotelna s komínem, ruda, dopravníky, budova, jeřáb)"
+  "poznamka": "součást bloku 100 (železný důl: dvě těžní věže, úpravna, kotelna s komínem, ruda, dopravníky, budova, jeřáb)",
+  "bunka_domu": "hala_dul",
+  "dvere": [
+   {
+    "poloha": [
+     7.36,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.56,
+    "odhad": true,
+    "poznamka": "úpravna železného dolu: E vstoupit z kterékoli strany (hala_dul)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_105",
