@@ -197,6 +197,29 @@
  },
  {
   "druh": "bunka_domu",
+  "jmeno": "hala_pivovar",
+  "soubor": "hala_interier.glb",
+  "uzel": "hala_pivovar",
+  "dlazdic": [
+   2,
+   3
+  ],
+  "pravidla_hospody": true,
+  "vchod": [
+   10.4,
+   1.6,
+   90.0
+  ],
+  "vychod": [
+   10.4,
+   0.6
+  ],
+  "autor": "hala carpet_tile_vr_experience (Sketchfab, CC BY 4.0); stroje: haas_vf-2ss_cnc, industrial_robotic_arm, lathe_machine, welding_machine_low_poly, machine, nasmyth_steam_hammer, machine_minerais_le_corp, rot-54_control_panel (CC BY 4.0), pult Stalore (CC BY-NC 4.0), dieselagregát a soustruh papercraft xammurapi88 (Sketchfab Standard), dělnice WholeQuagga6500 (CC BY 4.0), palety hry (naklady, GPL-2.0); sestava grrrrf 3d-z-obrazku/skripty/hala_interier.py, stroje zmenšené, textury 512 px (koberec 1024)",
+  "licence": "CC-BY-4.0 (hala a stroje), pult CC-BY-NC-4.0, dieselagregát a soustruh papercraft Sketchfab Standard; autoři v licence.txt sady",
+  "poznamka": "Hlavní budova pivovaru (táž hala): sudy a barely na paletách u obou zdí, pytle sladu, dělnice u palet, dieselagregát, vzadu soustruh, svářečka a pult Stalore. Vede do ní cihlová hlavní budova pivovaru; pravidla hospody. Hala a každý stroj jsou v souboru jednou a stojí na více místech (instance glTF)."
+ },
+ {
+  "druh": "bunka_domu",
   "jmeno": "hala_elektrarna",
   "soubor": "hala_interier.glb",
   "uzel": "hala_elektrarna",

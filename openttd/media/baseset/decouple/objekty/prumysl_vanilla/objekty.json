@@ -7274,7 +7274,23 @@
   "vyrabi": [
    "CT_ALCOHOL"
   ],
-  "poznamka": "pivovar 3 × 4 (hráč 29. 12.: „slož z dílků průmyslu nový průmysl pivovar. zatim stačí přijímat zrní … a produkovat alkohol. budovu prumyslu jen připrav , do hry to dáme s mercedesem a s havlem“): varna s komínem, sladovna (sila), kotelna, čtyři ležácké tanky, potrubní most, stáčírna, kanceláře, sklad, dvůr se sudy a vysokozdvižným vozíkem; čtvrtá řada parkoviště s prázdnou Tatrou 138 valník a Mercedesem; přijímá obilí (CT_GRAIN), vyrábí alkohol (CT_ALCOHOL); ve hře IT_BREWERY od 30. 12. (prumysl/pivovar.py)"
+  "poznamka": "pivovar 3 × 4 (hráč 29. 12.: „slož z dílků průmyslu nový průmysl pivovar. zatim stačí přijímat zrní … a produkovat alkohol. budovu prumyslu jen připrav , do hry to dáme s mercedesem a s havlem“): varna s komínem, sladovna (sila), kotelna, čtyři ležácké tanky, potrubní most, stáčírna, kanceláře, sklad, dvůr se sudy a vysokozdvižným vozíkem; čtvrtá řada parkoviště s prázdnou Tatrou 138 valník a Mercedesem; přijímá obilí (CT_GRAIN), vyrábí alkohol (CT_ALCOHOL); ve hře IT_BREWERY od 30. 12. (prumysl/pivovar.py)",
+  "bunka_domu": "hala_pivovar",
+  "dvere": [
+   {
+    "poloha": [
+     8.0,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.28,
+    "odhad": true,
+    "poznamka": "hlavní budova pivovaru: E vstoupit z kterékoli strany (hala_pivovar)"
+   }
+  ]
  },
  {
   "jmeno": "pivovar_01",
