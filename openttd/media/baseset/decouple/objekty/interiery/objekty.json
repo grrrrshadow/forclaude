@@ -142,6 +142,27 @@
  },
  {
   "druh": "bunka_domu",
+  "jmeno": "kancelare_studio",
+  "soubor": "studio_interier.glb",
+  "dlazdic": [
+   3,
+   2
+  ],
+  "vchod": [
+   18.8,
+   4.8,
+   90.0
+  ],
+  "vychod": [
+   19.5,
+   4.0
+  ],
+  "autor": "wiz (Sketchfab): Silverback Studios, jak je rozestavěné; pult DJ a repráky z hospody (Night Dance Club Lowpoly, 00amza), gauč a televize z bytu domků (Simple Interior Room, midnight-smoke); pro hru převedeno skriptem 3d-z-obrazku/skripty/studio_interier.py (uzly budova, podlaha)",
+  "licence": "CC-BY-4.0 (uveď autory wiz, 00amza, midnight-smoke)",
+  "poznamka": "Studio v horním patře kanceláří místo kavárny: hala bez oken 25 × 18 m se třemi scénami, světly a kamerami, u zdi pult DJ se čtyřmi repráky z hospody, dva gauče z domků proti velké televizi (televize z domku 2,6× větší), schody dolů = vychod (E ven). Zdroj modely-zipy/2027-01-01-test17/objekty/silverback_studios.glb."
+ },
+ {
+  "druh": "bunka_domu",
   "jmeno": "dvoupatrovy_duplex",
   "soubor": "dvoupatrovy_interier_duplex.glb",
   "vchod": [

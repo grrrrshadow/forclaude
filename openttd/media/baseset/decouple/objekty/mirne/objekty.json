@@ -1263,7 +1263,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Vysoký kancelářský blok s kavárnou v přízemí a terasou na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: kavárna se třemi čtvercovými slunečníky v pruzích a stolky se židlemi a šálky, na střeše terasa s dřevěnou palubou, třemi kulatými slunečníky, stolky a lehátky, květináče, antény, stojan s deštníky u dveří, tabule s nabídkou, tři kola pod převisem, truhlíky s květinami, strom; 7440 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 32.22 m"
+  "poznamka": "Vysoký kancelářský blok s kavárnou v přízemí a terasou na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: kavárna se třemi čtvercovými slunečníky v pruzích a stolky se židlemi a šálky, na střeše terasa s dřevěnou palubou, třemi kulatými slunečníky, stolky a lehátky, květináče, antény, stojan s deštníky u dveří, tabule s nabídkou, tři kola pod převisem, truhlíky s květinami, strom; 7440 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 32.22 m",
+  "bunka_domu": "kancelare_studio"
  },
  {
   "soubor": "dum_00_vysoky_1.glb",
@@ -1509,7 +1510,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Vysoký kancelářský blok s nižším křídlem, bistro na střeše křídla, neon DŮM SLUŽEB; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: bistro na střeše křídla se třemi čtvercovými slunečníky, stolky a girlandou žárovek, květináče, neon DŮM SLUŽEB, anténa, markýzy v pruzích nad lahůdkami a papírnictvím, stojan s deštníky, lavička a na ní zapomenutý otevřený deštník, dvě kola; 18272 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 28.88 m"
+  "poznamka": "Vysoký kancelářský blok s nižším křídlem, bistro na střeše křídla, neon DŮM SLUŽEB; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: bistro na střeše křídla se třemi čtvercovými slunečníky, stolky a girlandou žárovek, květináče, neon DŮM SLUŽEB, anténa, markýzy v pruzích nad lahůdkami a papírnictvím, stojan s deštníky, lavička a na ní zapomenutý otevřený deštník, dvě kola; 18272 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 28.88 m",
+  "bunka_domu": "kancelare_studio"
  },
  {
   "soubor": "dum_01_kancelare.glb",
@@ -1806,7 +1808,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Panelová kancelářská věž s mozaikou, vpředu cukrárna se zahrádkou; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: zahrádka cukrárny se třemi slunečníky v pruzích a stolky, vozík se zmrzlinou a slunečníkem, markýza v pruzích, mozaika na čele věže, na střeše plážový slunečník, dvě lehátka, ručník, nádrž na vodu, anténa, stojan s deštníky, kolo, květináče, strom; 7868 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 25.44 m"
+  "poznamka": "Panelová kancelářská věž s mozaikou, vpředu cukrárna se zahrádkou; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: zahrádka cukrárny se třemi slunečníky v pruzích a stolky, vozík se zmrzlinou a slunečníkem, markýza v pruzích, mozaika na čele věže, na střeše plážový slunečník, dvě lehátka, ručník, nádrž na vodu, anténa, stojan s deštníky, kolo, květináče, strom; 7868 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 25.44 m",
+  "bunka_domu": "kancelare_studio"
  },
  {
   "soubor": "dum_04_velky.glb",
@@ -2109,7 +2112,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Velký kancelářský dům s prosklenou fasádou, podloubím a kavárnou TERASA na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: kavárna TERASA na střeše: pavilon, sedm velkých slunečníků v pruzích se stolky, stromky v květináčích, tři vlajky; v podloubí stojan s deštníky, dvě kola, lavička, truhlíky s květinami; 5800 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 23.07 m"
+  "poznamka": "Velký kancelářský dům s prosklenou fasádou, podloubím a kavárnou TERASA na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: kavárna TERASA na střeše: pavilon, sedm velkých slunečníků v pruzích se stolky, stromky v květináčích, tři vlajky; v podloubí stojan s deštníky, dvě kola, lavička, truhlíky s květinami; 5800 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 23.07 m",
+  "bunka_domu": "kancelare_studio"
  },
  {
   "soubor": "dum_0d_kancelare.glb",
@@ -2372,7 +2376,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Kanceláře se slunolamy, na střeše lehátka a bazének, dole stánek se zmrzlinou; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: stánek se zmrzlinou s markýzou v pruzích a velkým kornoutem na střeše, dva stolky se slunečníky, na střeše nafukovací bazének, dva plážové slunečníky, tři lehátka, ručník a tranzistorák, záhony, lavičky, kolo, stojan s deštníky, strom; 6710 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 16.47 m"
+  "poznamka": "Kanceláře se slunolamy, na střeše lehátka a bazének, dole stánek se zmrzlinou; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: stánek se zmrzlinou s markýzou v pruzích a velkým kornoutem na střeše, dva stolky se slunečníky, na střeše nafukovací bazének, dva plážové slunečníky, tři lehátka, ručník a tranzistorák, záhony, lavičky, kolo, stojan s deštníky, strom; 6710 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 16.47 m",
+  "bunka_domu": "kancelare_studio"
  },
  {
   "soubor": "dum_12_skladiste.glb",
@@ -3764,7 +3769,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Kulatá kancelářská věž s kavárnou na střeše a dvěma žlutými stožáry; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: kavárna na střeše věže: kulatý pavilon, pět slunečníků se stolky, dva žluté příhradové stožáry s červeným světlem; náměstíčko s kašnou, dvěma vlajkami, třemi stolky se slunečníky, stojanem s deštníky, lavičkou, lampami a stromy; 15804 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 44.14 m"
+  "poznamka": "Kulatá kancelářská věž s kavárnou na střeše a dvěma žlutými stožáry; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: kavárna na střeše věže: kulatý pavilon, pět slunečníků se stolky, dva žluté příhradové stožáry s červeným světlem; náměstíčko s kašnou, dvěma vlajkami, třemi stolky se slunečníky, stojanem s deštníky, lavičkou, lampami a stromy; 15804 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 44.14 m",
+  "bunka_domu": "kancelare_studio"
  },
  {
   "soubor": "dum_1c_vez_0.glb",
@@ -4042,7 +4048,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Vysoká prosklená věž se zlutými parapety, myčem oken v gondole a vyhlídkovou kavárnou na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: vyhlídková kavárna na střeše: prosklený pavilon s nápisem VYHLÍDKA, čtyři slunečníky se stolky, obří slunečník nad dvěma lehátky, zábradlí, anténa a stožárek s červeným světlem pro letadla; na fasádě gondola s myčem oken (kbelík, stěrka na tyči, lana k jeřábkům na střeše); dole markýza nad vchodem, dva tržní slunečníky, stojan deštníků, lavička, lampy; 8192 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 41.92 m"
+  "poznamka": "Vysoká prosklená věž se zlutými parapety, myčem oken v gondole a vyhlídkovou kavárnou na střeše; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: vyhlídková kavárna na střeše: prosklený pavilon s nápisem VYHLÍDKA, čtyři slunečníky se stolky, obří slunečník nad dvěma lehátky, zábradlí, anténa a stožárek s červeným světlem pro letadla; na fasádě gondola s myčem oken (kbelík, stěrka na tyči, lana k jeřábkům na střeše); dole markýza nad vchodem, dva tržní slunečníky, stojan deštníků, lavička, lampy; 8192 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 41.92 m",
+  "bunka_domu": "kancelare_studio"
  },
  {
   "soubor": "dum_1c_vez_2.glb",
