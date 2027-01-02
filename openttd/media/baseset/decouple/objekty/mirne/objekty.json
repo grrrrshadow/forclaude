@@ -769,243 +769,6 @@
   "poznamka": "Park s kopečkem (dům 0x0c původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 4456 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 3.85 m"
  },
  {
-  "soubor": "dum_27_kino.glb",
-  "jmeno": "dum_27_kino",
-  "druh": "dum",
-  "dlazdic_x": 1,
-  "dlazdic_y": 1,
-  "klima": "mirne",
-  "nahrazuje_house": 39,
-  "varianty": [
-   0,
-   1,
-   2,
-   3
-  ],
-  "barvy": [
-   {
-    "cast": "strecha",
-    "maska": "dum_27_kino_maska_strecha.png",
-    "zacatek": 94,
-    "paleta": [
-     "8E3C28",
-     "50565E",
-     "6E4A3A",
-     "A03028",
-     "B8602A",
-     "3A3C40",
-     "7A5A44",
-     "4C6E4C",
-     "9A4A30"
-    ]
-   },
-   {
-    "cast": "omitka",
-    "maska": "dum_27_kino_maska_omitka.png",
-    "zacatek": 232,
-    "paleta": [
-     "E8E6DE",
-     "F0DCB0",
-     "F2E6C8",
-     "DCDAD4",
-     "F4D2C4",
-     "E0ECFF",
-     "E4F0D8",
-     "E8C890",
-     "F0C8B0"
-    ]
-   }
-  ],
-  "dvere": [
-   {
-    "poloha": [
-     11.97,
-     5.99,
-     0.0
-    ],
-    "smer": [
-     1,
-     0
-    ],
-    "sirka": 1.06
-   },
-   {
-    "poloha": [
-     11.97,
-     7.4,
-     0.0
-    ],
-    "smer": [
-     1,
-     0
-    ],
-    "sirka": 1.06
-   },
-   {
-    "poloha": [
-     11.97,
-     8.81,
-     0.0
-    ],
-    "smer": [
-     1,
-     0
-    ],
-    "sirka": 1.06
-   }
-  ],
-  "interier": {
-   "soubor": "dum_27_kino_interier.glb",
-   "platno": [
-    1.88,
-    4.05,
-    10.75,
-    1.595,
-    6.18
-   ],
-   "podium": [
-    1.84,
-    3.31,
-    3.52,
-    11.28,
-    0.598
-   ],
-   "postavy": [
-    {
-     "postava": "people_girl_stoji",
-     "poloha": [
-      10.257,
-      4.668,
-      0.0
-     ],
-     "otoceni": 90,
-     "meritko": 1.0,
-     "poznamka": "pokladní za pultem, čelem do vestibulu"
-    },
-    {
-     "postava": "college_girl_sedi",
-     "poloha": [
-      5.496,
-      7.4,
-      0.459
-     ],
-     "otoceni": 180,
-     "meritko": 1.0,
-     "poznamka": "sedí v sále, kouká na plátno"
-    },
-    {
-     "postava": "galaxia_sedi",
-     "poloha": [
-      4.639,
-      6.907,
-      0.459
-     ],
-     "otoceni": 180,
-     "meritko": 1.0,
-     "poznamka": "sedí v sále"
-    },
-    {
-     "postava": "people_girl_sedi",
-     "poloha": [
-      6.353,
-      10.431,
-      0.459
-     ],
-     "otoceni": 180,
-     "meritko": 1.0,
-     "poznamka": "sedí v sále"
-    }
-   ]
-  },
-  "pruchody": [],
-  "okraje_textur": 16,
-  "doplnky": [
-   {
-    "jmeno": "listnac_k0",
-    "poloha": [
-     12.828,
-     1.937,
-     0.0
-    ],
-    "otoceni": 110.0,
-    "meritko": 0.289
-   },
-   {
-    "jmeno": "listnac_p0",
-    "poloha": [
-     12.828,
-     12.863,
-     0.0
-    ],
-    "otoceni": 334.0,
-    "meritko": 0.574
-   },
-   {
-    "jmeno": "kolo_766fab94",
-    "poloha": [
-     4.543,
-     12.44,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "kolo_180d54e0",
-    "poloha": [
-     6.829,
-     12.44,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   },
-   {
-    "jmeno": "kolo_b08bbfca",
-    "poloha": [
-     9.019,
-     12.44,
-     0.0
-    ],
-    "otoceni": 0.0,
-    "meritko": 1.0
-   }
-  ],
-  "postavy": [
-   {
-    "postava": "college_girl_kouri",
-    "poloha": [
-     12.92,
-     4.93,
-     0.0
-    ],
-    "otoceni": 0,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; pod markýzou kina"
-   },
-   {
-    "postava": "matylda",
-    "poloha": [
-     13.02,
-     10.48,
-     0.0
-    ],
-    "otoceni": 0,
-    "meritko": 1.0,
-    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; u plakátu"
-   }
-  ],
-  "noc": {
-   "uzel": "noc",
-   "den": "den",
-   "svetla": 15,
-   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (180 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
-  },
-  "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
-  "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Kino; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: tři kola u zdi sálu; 2116 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 10.33 m"
- },
- {
   "soubor": "dum_14_stadion_stary.glb",
   "jmeno": "dum_14_stadion_stary",
   "druh": "dum",
@@ -8869,5 +8632,242 @@
   "autor": "grrrrf: vlastní model domy/render_dum.py (ten, co měl rendery z osmi směrů v budovy3d), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Obchodní středisko s modrou střechou (dům 0x28 původní hry, nahrazuje budovy3d_{1,2,3,4} rendery); 8508 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 9.25 m"
+ },
+ {
+  "soubor": "dum_27_kino.glb",
+  "jmeno": "dum_27_kino",
+  "druh": "dum",
+  "dlazdic_x": 1,
+  "dlazdic_y": 1,
+  "klima": "mirne",
+  "nahrazuje_house": 39,
+  "varianty": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "barvy": [
+   {
+    "cast": "strecha",
+    "maska": "dum_27_kino_maska_strecha.png",
+    "zacatek": 94,
+    "paleta": [
+     "8E3C28",
+     "50565E",
+     "6E4A3A",
+     "A03028",
+     "B8602A",
+     "3A3C40",
+     "7A5A44",
+     "4C6E4C",
+     "9A4A30"
+    ]
+   },
+   {
+    "cast": "omitka",
+    "maska": "dum_27_kino_maska_omitka.png",
+    "zacatek": 232,
+    "paleta": [
+     "E8E6DE",
+     "F0DCB0",
+     "F2E6C8",
+     "DCDAD4",
+     "F4D2C4",
+     "E0ECFF",
+     "E4F0D8",
+     "E8C890",
+     "F0C8B0"
+    ]
+   }
+  ],
+  "dvere": [
+   {
+    "poloha": [
+     11.97,
+     5.99,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.06
+   },
+   {
+    "poloha": [
+     11.97,
+     7.4,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.06
+   },
+   {
+    "poloha": [
+     11.97,
+     8.81,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.06
+   }
+  ],
+  "interier": {
+   "soubor": "dum_27_kino_interier.glb",
+   "postavy": [
+    {
+     "postava": "people_girl_stoji",
+     "poloha": [
+      10.257,
+      4.668,
+      0.0
+     ],
+     "otoceni": 90,
+     "meritko": 1.0,
+     "poznamka": "pokladní za pultem, čelem do vestibulu"
+    },
+    {
+     "postava": "college_girl_sedi",
+     "poloha": [
+      5.496,
+      7.4,
+      0.459
+     ],
+     "otoceni": 180,
+     "meritko": 1.0,
+     "poznamka": "sedí v sále, kouká na plátno"
+    },
+    {
+     "postava": "galaxia_sedi",
+     "poloha": [
+      4.639,
+      6.907,
+      0.459
+     ],
+     "otoceni": 180,
+     "meritko": 1.0,
+     "poznamka": "sedí v sále"
+    },
+    {
+     "postava": "people_girl_sedi",
+     "poloha": [
+      6.353,
+      10.431,
+      0.459
+     ],
+     "otoceni": 180,
+     "meritko": 1.0,
+     "poznamka": "sedí v sále"
+    }
+   ],
+   "platno": [
+    1.877,
+    4.052,
+    10.748,
+    1.596,
+    6.184
+   ],
+   "podium": [
+    1.839,
+    3.02,
+    3.523,
+    11.277,
+    0.598
+   ]
+  },
+  "pruchody": [],
+  "okraje_textur": 16,
+  "doplnky": [
+   {
+    "jmeno": "listnac_k0",
+    "poloha": [
+     12.828,
+     1.937,
+     0.0
+    ],
+    "otoceni": 110.0,
+    "meritko": 0.289
+   },
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     12.828,
+     12.863,
+     0.0
+    ],
+    "otoceni": 334.0,
+    "meritko": 0.574
+   },
+   {
+    "jmeno": "kolo_766fab94",
+    "poloha": [
+     4.543,
+     12.44,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "kolo_180d54e0",
+    "poloha": [
+     6.829,
+     12.44,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "kolo_b08bbfca",
+    "poloha": [
+     9.019,
+     12.44,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   }
+  ],
+  "postavy": [
+   {
+    "postava": "college_girl_kouri",
+    "poloha": [
+     12.92,
+     4.93,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; pod markýzou kina"
+   },
+   {
+    "postava": "matylda",
+    "poloha": [
+     13.02,
+     10.48,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0,
+    "poznamka": "hráč 15. 10.: „holky dej ať bydlej“; u plakátu"
+   }
+  ],
+  "noc": {
+   "uzel": "noc",
+   "den": "den",
+   "svetla": 13,
+   "poznamka": "v noci ukaž uzel noc přes dům: svítící okna (asi 60 % skel podle domu) těsně před tmavými, lampy a svítící nápisy (156 trojúhelníků, stejný atlas); uzel den je prázdný, denní okna jsou v domě; prázdné uzly svetlo_NN jsou místa pro záři"
+  },
+  "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)",
+  "poznamka": "Kino; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: tři kola u zdi sálu; 1972 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 10.33 m"
  }
 ]
