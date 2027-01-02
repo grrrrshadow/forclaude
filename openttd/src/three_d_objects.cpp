@@ -4129,6 +4129,7 @@ static void ReadBuildingFigures(const nlohmann::json &e, ThreeDObject &obj)
 				door.out[k] = out.at(k).get<float>();
 			}
 			door.width = d.value("sirka", 1.0f);
+			door.estimated = d.value("odhad", false);
 			obj.doors.push_back(door);
 		}
 	}
@@ -6918,6 +6919,7 @@ static void ReadLighthouse(const nlohmann::json &e, const std::string &folder, b
 				door.out[k] = out.at(k).get<float>();
 			}
 			door.width = d.value("sirka", 1.0f);
+			door.estimated = d.value("odhad", false);
 			obj.doors.push_back(door);
 		}
 	}
@@ -7045,6 +7047,7 @@ static void ReadCompanyHQ(const nlohmann::json &e)
 				door.out[k] = out.at(k).get<float>();
 			}
 			door.width = d.value("sirka", 1.0f);
+			door.estimated = d.value("odhad", false);
 			parts[t].doors.push_back(door);
 		}
 	}

@@ -1755,6 +1755,24 @@ struct FirstPersonWindow : Window {
 					if (origin != tile) continue;
 					const ThreeDObject *house = GetThreeDHouseObjectAt(north, origin);
 					if (house == nullptr || house->house_cell.empty() || GetThreeDCell(house) == nullptr) continue;
+					/* A house whose doors are only guessed (no door in its picture: the Mars houses, the player 1. 1.: "když
+					 * to je dům bez graficky rozpoznatelnych dveři tak mu dej E vstoupit ze všech 4 stran dlaždice. stejně
+					 * jsou ze všech stran stejný"): E from any side, as near its middle as its guessed door is; out where
+					 * the walker stood, facing away from the house. */
+					if (!house->doors.empty() && std::ranges::all_of(house->doors, [](const ThreeDObjectDoor &d) { return d.estimated; })) {
+						const double cx = (TileX(origin) + house->tiles_x / 2.0) * TILE_SIZE, cy = (TileY(origin) + house->tiles_y / 2.0) * TILE_SIZE;
+						double ring = 0;
+						for (const ThreeDObjectDoor &door : house->doors) {
+							ring = std::max(ring, std::hypot(TileX(origin) * TILE_SIZE + door.at[0] * OBJECT_UNITS_PER_METRE - cx, TileY(origin) * TILE_SIZE + door.at[1] * OBJECT_UNITS_PER_METRE - cy));
+						}
+						const double from_middle = std::hypot(this->walker.x - cx, this->walker.y - cy);
+						const double d = std::max(0.0, from_middle - ring);
+						if (d < best_d) {
+							best_d = d;
+							best = CellDoor{WALKER_HOUSE_CELL | origin.base(), this->walker.x, this->walker.y, std::atan2(this->walker.y - cy, this->walker.x - cx)};
+						}
+						continue;
+					}
 					for (const ThreeDObjectDoor &door : house->doors) {
 						const double door_x = TileX(origin) * TILE_SIZE + door.at[0] * OBJECT_UNITS_PER_METRE, door_y = TileY(origin) * TILE_SIZE + door.at[1] * OBJECT_UNITS_PER_METRE;
 						const double d = std::hypot(door_x - this->walker.x, door_y - this->walker.y);
@@ -5185,9 +5203,9 @@ std::string RigFirstPersonAtHouse(TileIndex tile, double mx, double my, double h
 	w->MakePicture();
 	w->SetDirty();
 	extern bool FirstPersonInDarkRoom();
-	return fmt::format("dum {} interier {} uvnitr {}{} dvere {} (u dveri {}{}), vyska {:.2f} m nad zemi domu", house != nullptr ? house->name : std::string("zadny"), in != nullptr ? in->name : std::string("zadny"),
+	return fmt::format("dum {} interier {} uvnitr {}{} dvere {} (u dveri {}{}), E vstoupit {}, vyska {:.2f} m nad zemi domu", house != nullptr ? house->name : std::string("zadny"), in != nullptr ? in->name : std::string("zadny"),
 			inside ? "ano" : "ne", FirstPersonInDarkRoom() ? " tma" : "", house != nullptr ? house->door_wings.size() : 0, door.has_value() ? fmt::format("{}{}", door->door, ThreeDDoorOpen(door->origin, door->door) ? " otevrene" : " zavrene") : std::string("zadnych"),
-			door.has_value() && ThreeDDoorIsWindow(door->house, door->door) ? " okno" : "", (FirstPersonFeetZ(w->walker) - GetTileMaxPixelZ(origin)) / OBJECT_HEIGHT_PER_METRE);
+			door.has_value() && ThreeDDoorIsWindow(door->house, door->door) ? " okno" : "", w->CellDoorToUse().has_value() ? "ano" : "ne", (FirstPersonFeetZ(w->walker) - GetTileMaxPixelZ(origin)) / OBJECT_HEIGHT_PER_METRE);
 }
 
 void RigFirstPersonLookAt(const Vehicle *v, double metres, double angle_deg)

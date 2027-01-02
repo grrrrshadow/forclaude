@@ -240,6 +240,7 @@ struct ThreeDObjectDoor {
 	float at[2] = {};     ///< "poloha": where it is, metres in the building's frame
 	float out[2] = {};    ///< "smer": the way out of it
 	float width = 1;      ///< "sirka": metres
+	bool estimated = false; ///< "odhad": guessed from the geometry, the house shows no door there (E from every side)
 };
 
 /** A place on a building's flat roof ("strechy", the colleague's desert houses): a monkey sits there (three_d_animals.h). */
