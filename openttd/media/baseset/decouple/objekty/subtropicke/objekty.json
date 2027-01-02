@@ -83,7 +83,7 @@
     ]
    }
   ],
-  "bunka_domu": "domek_dum_4e_domy"
+  "bunka_domu": "dvoupatrovy_duplex"
  },
  {
   "soubor": "dum_4f_domy.glb",
@@ -169,7 +169,7 @@
     ]
    }
   ],
-  "bunka_domu": "domek_dum_4f_domy"
+  "bunka_domu": "dvoupatrovy_baracek"
  },
  {
   "soubor": "dum_50_domy.glb",
@@ -765,7 +765,7 @@
     ]
    }
   ],
-  "bunka_domu": "domek_dum_54_domy"
+  "bunka_domu": "dvoupatrovy_duplex"
  },
  {
   "soubor": "dum_55_byty.glb",

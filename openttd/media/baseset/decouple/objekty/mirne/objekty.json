@@ -4815,7 +4815,7 @@
   "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Městský dvojdům s balkonem; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: balkon, dámské kolo s košíkem, popelnice, prádlo, klepač s kobercem, kočárek; 3052 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 10.07 m",
-  "bunka_domu": "domek_dum_06_mestske_0"
+  "bunka_domu": "dvoupatrovy_duplex"
  },
  {
   "soubor": "dum_06_mestske_2.glb",
@@ -5744,7 +5744,7 @@
   "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Starý bílý dům s valbovou střechou; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: kolo, lavička, prádlo, dříví, popelnice, trpaslík; 5958 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 9.18 m",
-  "bunka_domu": "domek_dum_18_stare_0"
+  "bunka_domu": "dvoupatrovy_baracek"
  },
  {
   "soubor": "dum_18_stare_1.glb",
@@ -6170,7 +6170,7 @@
   "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Starý cihlový dům s balkonem; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: balkon, dvě kola, popelnice, prádlo, klepač s kobercem; 6508 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 9.18 m",
-  "bunka_domu": "domek_dum_18_stare_2"
+  "bunka_domu": "dvoupatrovy_duplex"
  },
  {
   "soubor": "dum_18_stare_3.glb",
@@ -6885,7 +6885,7 @@
   "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Krémový dům s přístavkem; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: kolo, popelnice, prádlo; 6568 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 8.98 m",
-  "bunka_domu": "domek_dum_1a_domy_0"
+  "bunka_domu": "dvoupatrovy_baracek"
  },
  {
   "soubor": "dum_1a_domy_1.glb",
@@ -7101,7 +7101,7 @@
   "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Bílý dům s balkonem a okenicemi; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: balkon, dvě kola, kočárek, prádlo, okenice; 7028 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 8.98 m",
-  "bunka_domu": "domek_dum_1a_domy_1"
+  "bunka_domu": "dvoupatrovy_duplex"
  },
  {
   "soubor": "dum_1a_domy_2.glb",
@@ -7301,7 +7301,7 @@
   "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Cihlový dům s přístavkem; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: dvě kola, popelnice, prádlo, klepač; 5808 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 8.98 m",
-  "bunka_domu": "domek_dum_1a_domy_2"
+  "bunka_domu": "dvoupatrovy_baracek"
  },
  {
   "soubor": "dum_1a_domy_3.glb",
@@ -7507,7 +7507,7 @@
   "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Bílý dům s přístavkem a předzahrádkou; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: kolo, popelnice, kočárek, prádlo, žebřík; 6072 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 9.18 m",
-  "bunka_domu": "domek_dum_1a_domy_3"
+  "bunka_domu": "dvoupatrovy_duplex"
  },
  {
   "soubor": "dum_1d_obchody_0.glb",

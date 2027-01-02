@@ -3860,6 +3860,9 @@ static void ReadHouseCell(const nlohmann::json &e, const std::string &folder)
 	ReadMaterialPictures(e, folder, cell);
 	auto units = [](float m) { return static_cast<float>(m * OBJECT_UNITS_PER_METRE); };
 	cell.cell_in = {units(in[0]), units(in[1]), static_cast<float>(in[2] * M_PI / 180.0)};
+	/* The height of the floor one comes in on ("vchod" [x, y, degrees, metres]): a house of two storeys is entered on
+	 * its ground floor, not on the floor overhead (the two-storey flats, test17: "dvoupatrove domy interiery"). */
+	if (e.at("vchod").size() > 3 && e.at("vchod").at(3).is_number()) cell.cell_in_z = std::max(0.0f, e.at("vchod").at(3).get<float>());
 	cell.cell_exit = {units(exit[0]), units(exit[1])};
 	if (!_three_d_house_cells.emplace(name, _three_d_objects.size()).second) {
 		Debug(misc, 0, "3D objects: the houses' cell {} has two records, the first is used", name);

@@ -420,6 +420,7 @@ struct ThreeDObject {
 	std::array<float, 2> cell_door{};  ///< its door on the building ("dvere"), world units from the building's north corner
 	std::array<float, 3> cell_out{};   ///< where one stands outside on leaving ("venku"): x, y world units, the way one faces, radians
 	std::array<float, 3> cell_in{};    ///< where one stands in the cell on entering ("vchod"), the same in the cell's frame
+	float cell_in_z = -1.0f;           ///< a house cell's: the height of the floor one comes in on, metres ("vchod"[3]); < 0: the highest within 4.4 m
 	std::array<float, 2> cell_exit{};  ///< the door out in the cell ("vychod"), world units in the cell's frame
 	/* The DJ's stage of a pub's club ("dj": x0, y0, x1, y1 and its floor, metres), where E switches its lights (ClubLights). */
 	std::array<float, 5> cell_dj{};    ///< world units in the cell's frame, the floor units of height

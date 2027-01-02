@@ -1839,6 +1839,9 @@ struct FirstPersonWindow : Window {
 		TileIndex origin;
 		const ThreeDObject *obj = GetThreeDCellBuilding(this->walker.cell, origin);
 		if (obj == nullptr) return true; // the cell gone: out anywhere
+		/* A house of two storeys: its door on the floor one came in on, not from the room over it. */
+		const ThreeDObject *cell = GetThreeDCell(obj);
+		if (cell != nullptr && cell->cell_in_z >= 0 && std::abs(this->walker.stand_z - cell->cell_in_z * OBJECT_HEIGHT_PER_METRE) > 1.5 * OBJECT_HEIGHT_PER_METRE) return false;
 		return std::hypot(obj->cell_exit[0] - this->walker.x, obj->cell_exit[1] - this->walker.y) < FIRST_PERSON_CELL_DOOR_M * OBJECT_UNITS_PER_METRE;
 	}
 
@@ -1896,7 +1899,8 @@ struct FirstPersonWindow : Window {
 		this->walker.y = in->cell_in[1];
 		this->walker.heading = in->cell_in[2];
 		this->walker.pitch = 0;
-		this->walker.stand_z = cell->FloorAt(this->walker.x, this->walker.y, FIRST_PERSON_CELL_STEP_M * 8 * OBJECT_HEIGHT_PER_METRE).value_or(0.0);
+		const double in_up_to = cell->cell_in_z >= 0 ? cell->cell_in_z + FIRST_PERSON_CELL_STEP_M : FIRST_PERSON_CELL_STEP_M * 8;
+		this->walker.stand_z = cell->FloorAt(this->walker.x, this->walker.y, in_up_to * OBJECT_HEIGHT_PER_METRE).value_or(0.0);
 		this->walker.stand_x = this->walker.x;
 		this->walker.stand_y = this->walker.y;
 		this->walk_on = 0;

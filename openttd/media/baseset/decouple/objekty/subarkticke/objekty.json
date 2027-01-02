@@ -82,7 +82,7 @@
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (78 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "domek_dum_25_domy_0"
+  "bunka_domu": "dvoupatrovy_baracek"
  },
  {
   "soubor": "dum_25_domy_1.glb",

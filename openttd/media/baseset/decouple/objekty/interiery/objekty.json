@@ -142,6 +142,42 @@
  },
  {
   "druh": "bunka_domu",
+  "jmeno": "dvoupatrovy_duplex",
+  "soubor": "dvoupatrovy_interier_duplex.glb",
+  "vchod": [
+   1.6,
+   4.9,
+   0.0,
+   0.0
+  ],
+  "vychod": [
+   0.42,
+   4.9
+  ],
+  "autor": "Duplex: SrMonteiro (Sketchfab); pro hru převedeno skriptem 3d-z-obrazku/skripty/dvoupatrove_interiery.py (uzly budova, podlaha: obě patra a schody), dveře kots_dvere.py bez nápisu",
+  "licence": "CC-BY-4.0 (uveď autora SrMonteiro)",
+  "poznamka": "Byt dvoupatrového rodinného domu. Duplex: obývák přes dvě patra, kuchyň, schody podél východní stěny na galerii 2,9 m s pokojem; 8,8 × 6,9 m. Zdroj modely-zipy/2027-01-01-test17/objekty/dvoupatrove_domy_interier_uplex.glb. Vchod = kde se hráč objeví v přízemí, vychod = ocelové dveře v přízemí (E ven)."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "dvoupatrovy_baracek",
+  "soubor": "dvoupatrovy_interier_baracek.glb",
+  "vchod": [
+   3.37,
+   8.0,
+   270.0,
+   0.0
+  ],
+  "vychod": [
+   3.37,
+   9.17
+  ],
+  "autor": "Low Poly House Interior: Paolo Mercogliano (Sketchfab); pro hru převedeno skriptem 3d-z-obrazku/skripty/dvoupatrove_interiery.py (uzly budova, podlaha: obě patra a schody), dveře kots_dvere.py bez nápisu",
+  "licence": "CC-BY-4.0 (uveď autora Paolo Mercogliano)",
+  "poznamka": "Byt dvoupatrového rodinného domu. Baráček: dole obývák, kuchyň a jídelní stůl, po schodech nahoru (3,0 m) dvě ložnice a koupelna; 4,9 × 9,4 m. Zdroj modely-zipy/2027-01-01-test17/objekty/dvoupatrovy_baráčky_interier_low_poly_house_interior.glb. Vchod = kde se hráč objeví v přízemí, vychod = ocelové dveře v přízemí (E ven)."
+ },
+ {
+  "druh": "bunka_domu",
   "jmeno": "hala_tovarna",
   "soubor": "hala_interier.glb",
   "uzel": "hala_tovarna",
