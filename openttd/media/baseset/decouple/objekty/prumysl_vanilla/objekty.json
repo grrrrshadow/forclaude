@@ -682,6 +682,19 @@
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
  {
+  "soubor": "pv_kotelna_dvere.glb",
+  "jmeno": "pv_kotelna_dvere",
+  "druh": "dil",
+  "rozmer_m": [
+   0.2,
+   1.08,
+   2.19
+  ],
+  "poznamka": "ocelové dveře kotelny bez nápisu (hráč 2. 1.: „to nemuže být odfláklý nema dveře tak vchod ze všech stran jako marsovský domy“): uprostřed její stěny +x mezi okny; leží na pv_kotelna ve stejném místě. domy/kotelna_dvere.py",
+  "autor": "grrrrf: domy/kotelna_dvere.py, dveře 3d-z-obrazku/skripty/kots_dvere.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)"
+ },
+ {
   "soubor": "pv_kravin.glb",
   "jmeno": "pv_kravin",
   "druh": "dil",
@@ -1410,16 +1423,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     13.5,
      6.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.56,
-    "odhad": true,
-    "poznamka": "úpravna uhlí: E vstoupit z kterékoli strany (hala_dul)"
+    "sirka": 4.3,
+    "poznamka": "úpravna uhlí: vrata či dveře v obrázku (hala_dul)"
    }
   ]
  },
@@ -1443,6 +1455,16 @@
     ],
     "otoceni": 0,
     "meritko": 1.0
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     7.4,
+     7.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
    }
   ],
   "poznamka": "kotelna dolu",
@@ -1450,16 +1472,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     11.39,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna uhelného dolu: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 1.1,
+    "poznamka": "kotelna uhelného dolu: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -1592,6 +1613,16 @@
     ],
     "otoceni": 0,
     "meritko": 1.6
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     7.4,
+     7.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.6
    }
   ],
   "poznamka": "kotelna elektrárny",
@@ -1599,16 +1630,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     13.78,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna elektrárny: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 1.76,
+    "poznamka": "kotelna elektrárny: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -1664,15 +1694,14 @@
    {
     "poloha": [
      7.4,
-     7.4
+     14.38
     ],
     "smer": [
-     1.0,
-     0.0
+     0.0,
+     1.0
     ],
-    "sirka": 14.56,
-    "odhad": true,
-    "poznamka": "strojovna elektrárny: E vstoupit z kterékoli strany (hala_elektrarna)"
+    "sirka": 4.6,
+    "poznamka": "strojovna elektrárny: vrata či dveře v obrázku (hala_elektrarna)"
    }
   ]
  },
@@ -1737,16 +1766,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     13.5,
      5.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.56,
-    "odhad": true,
-    "poznamka": "hala pily: E vstoupit z kterékoli strany (hala_pila)"
+    "sirka": 4.3,
+    "poznamka": "hala pily: vrata či dveře v obrázku (hala_pila)"
    }
   ]
  },
@@ -1777,16 +1805,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     0.8,
      7.4
     ],
     "smer": [
-     1.0,
+     -1.0,
      0.0
     ],
-    "sirka": 13.28,
-    "odhad": true,
-    "poznamka": "hala pily s pilovou střechou: E vstoupit z kterékoli strany (hala_pila)"
+    "sirka": 4.3,
+    "poznamka": "hala pily s pilovou střechou: vrata či dveře v obrázku (hala_pila)"
    }
   ]
  },
@@ -1885,16 +1912,15 @@
   "dvere": [
    {
     "poloha": [
-     4.9,
+     8.01,
      4.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 6.48,
-    "odhad": true,
-    "poznamka": "dílna pily: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 2.9,
+    "poznamka": "dílna pily: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -2004,6 +2030,16 @@
     ],
     "otoceni": 0,
     "meritko": 0.8
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     5.9,
+     5.9,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 0.9
    }
   ],
   "poznamka": "pec rafinerie s komínem a potrubím",
@@ -2011,16 +2047,15 @@
   "dvere": [
    {
     "poloha": [
-     5.9,
+     9.49,
      5.9
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna rafinerie: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 0.99,
+    "poznamka": "kotelna rafinerie: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -2785,15 +2820,14 @@
    {
     "poloha": [
      9.4,
-     10.4
+     13.51
     ],
     "smer": [
-     1.0,
-     0.0
+     0.0,
+     1.0
     ],
-    "sirka": 6.48,
-    "odhad": true,
-    "poznamka": "dílna farmy: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 2.9,
+    "poznamka": "dílna farmy: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -2861,6 +2895,16 @@
     ],
     "otoceni": 0,
     "meritko": 1.0
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     20.7,
+     22.2,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
    }
   ],
   "poznamka": "továrna: dvě haly s pilovou střechou, cihlová budova, kotelna, komín",
@@ -2868,16 +2912,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     0.8,
      7.4
     ],
     "smer": [
-     1.0,
+     -1.0,
      0.0
     ],
-    "sirka": 13.28,
-    "odhad": true,
-    "poznamka": "hala továrny s pilovou střechou: E vstoupit z kterékoli strany (hala_tovarna)"
+    "sirka": 4.3,
+    "poznamka": "hala továrny s pilovou střechou: vrata či dveře v obrázku (hala_tovarna)"
    }
   ]
  },
@@ -2922,16 +2965,15 @@
   "dvere": [
    {
     "poloha": [
-     7.36,
-     6.9
+     13.36,
+     4.9
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.28,
-    "odhad": true,
-    "poznamka": "cihlová budova továrny: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 3.6,
+    "poznamka": "cihlová budova továrny: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -3015,16 +3057,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
-     7.4
+     13.4,
+     5.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.28,
-    "odhad": true,
-    "poznamka": "budova tiskárny: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 3.6,
+    "poznamka": "budova tiskárny: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -3051,15 +3092,14 @@
    {
     "poloha": [
      7.4,
-     7.36
+     13.46
     ],
     "smer": [
-     1.0,
-     0.0
+     0.0,
+     1.0
     ],
-    "sirka": 12.56,
-    "odhad": true,
-    "poznamka": "sklad tiskárny: E vstoupit z kterékoli strany (sklad)"
+    "sirka": 4.3,
+    "poznamka": "sklad tiskárny: vrata či dveře v obrázku (sklad)"
    }
   ]
  },
@@ -3156,6 +3196,16 @@
     ],
     "otoceni": 0,
     "meritko": 1.0
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     5.9,
+     5.9,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
    }
   ],
   "poznamka": "kotelna s komínem",
@@ -3163,16 +3213,15 @@
   "dvere": [
    {
     "poloha": [
-     5.9,
+     9.89,
      5.9
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna měděného dolu: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 1.1,
+    "poznamka": "kotelna měděného dolu: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -3254,16 +3303,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     13.5,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.56,
-    "odhad": true,
-    "poznamka": "úpravna měděného dolu: E vstoupit z kterékoli strany (hala_dul)"
+    "sirka": 4.3,
+    "poznamka": "úpravna měděného dolu: vrata či dveře v obrázku (hala_dul)"
    }
   ]
  },
@@ -3386,16 +3434,15 @@
   "dvere": [
    {
     "poloha": [
-     7.36,
+     14.34,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 14.56,
-    "odhad": true,
-    "poznamka": "válcovna ocelárny: E vstoupit z kterékoli strany (hala_ocelarna)"
+    "sirka": 4.6,
+    "poznamka": "válcovna ocelárny: vrata či dveře v obrázku (hala_ocelarna)"
    }
   ]
  },
@@ -3459,16 +3506,15 @@
   "dvere": [
    {
     "poloha": [
-     14.8,
+     21.78,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 14.56,
-    "odhad": true,
-    "poznamka": "válcovna ocelárny přes dvě políčka: E vstoupit z kterékoli strany (hala_ocelarna)"
+    "sirka": 4.6,
+    "poznamka": "válcovna ocelárny přes dvě políčka: vrata či dveře v obrázku (hala_ocelarna)"
    }
   ]
  },
@@ -3565,16 +3611,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     0.8,
      7.4
     ],
     "smer": [
-     1.0,
+     -1.0,
      0.0
     ],
-    "sirka": 13.28,
-    "odhad": true,
-    "poznamka": "výrobní hala potravinářské továrny: E vstoupit z kterékoli strany (hala_potraviny)"
+    "sirka": 4.3,
+    "poznamka": "výrobní hala potravinářské továrny: vrata či dveře v obrázku (hala_potraviny)"
    }
   ]
  },
@@ -3734,6 +3779,16 @@
     ],
     "otoceni": 0,
     "meritko": 1.0
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     5.9,
+     5.9,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
    }
   ],
   "poznamka": "kotelna s komínem",
@@ -3741,16 +3796,15 @@
   "dvere": [
    {
     "poloha": [
-     5.9,
+     9.89,
      5.9
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna papírny: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 1.1,
+    "poznamka": "kotelna papírny: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -3815,16 +3869,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     0.8,
      7.4
     ],
     "smer": [
-     1.0,
+     -1.0,
      0.0
     ],
-    "sirka": 13.28,
-    "odhad": true,
-    "poznamka": "papírenská hala papírny: E vstoupit z kterékoli strany (hala_papirna)"
+    "sirka": 4.3,
+    "poznamka": "papírenská hala papírny: vrata či dveře v obrázku (hala_papirna)"
    }
   ]
  },
@@ -3937,16 +3990,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     13.5,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.56,
-    "odhad": true,
-    "poznamka": "sklad papíru papírny: E vstoupit z kterékoli strany (sklad)"
+    "sirka": 4.3,
+    "poznamka": "sklad papíru papírny: vrata či dveře v obrázku (sklad)"
    }
   ]
  },
@@ -4064,6 +4116,16 @@
     ],
     "otoceni": 0,
     "meritko": 1.0
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     37.0,
+     7.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
    }
   ],
   "poznamka": "zlatý důl: těžní věž, úpravna, kotelna s komínem, ruda, dopravník, budova, kanceláře",
@@ -4164,16 +4226,15 @@
   "dvere": [
    {
     "poloha": [
-     9.36,
+     15.46,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.56,
-    "odhad": true,
-    "poznamka": "úpravna zlatého dolu: E vstoupit z kterékoli strany (hala_dul)"
+    "sirka": 4.3,
+    "poznamka": "úpravna zlatého dolu: vrata či dveře v obrázku (hala_dul)"
    }
   ]
  },
@@ -4257,16 +4318,15 @@
   "dvere": [
    {
     "poloha": [
-     7.32,
+     11.31,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna zlatého dolu: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 1.1,
+    "poznamka": "kotelna zlatého dolu: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -4544,6 +4604,16 @@
     ],
     "otoceni": 0,
     "meritko": 1.0
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     7.4,
+     37.0,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
    }
   ],
   "poznamka": "diamantový důl: těžní věž, úpravna, kimberlit, dopravník, kotelna, komín",
@@ -4606,16 +4676,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     11.39,
      7.32
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna diamantového dolu: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 1.1,
+    "poznamka": "kotelna diamantového dolu: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -4641,16 +4710,15 @@
   "dvere": [
    {
     "poloha": [
-     7.36,
+     13.46,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.56,
-    "odhad": true,
-    "poznamka": "úpravna diamantového dolu: E vstoupit z kterékoli strany (hala_dul)"
+    "sirka": 4.3,
+    "poznamka": "úpravna diamantového dolu: vrata či dveře v obrázku (hala_dul)"
    }
   ]
  },
@@ -4873,6 +4941,16 @@
     ],
     "otoceni": 0,
     "meritko": 1.0
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     51.8,
+     7.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
    }
   ],
   "poznamka": "železný důl: dvě těžní věže, úpravna, kotelna s komínem, ruda, dopravníky, budova, jeřáb",
@@ -4973,16 +5051,15 @@
   "dvere": [
    {
     "poloha": [
-     7.36,
+     13.46,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.56,
-    "odhad": true,
-    "poznamka": "úpravna železného dolu: E vstoupit z kterékoli strany (hala_dul)"
+    "sirka": 4.3,
+    "poznamka": "úpravna železného dolu: vrata či dveře v obrázku (hala_dul)"
    }
   ]
  },
@@ -5141,16 +5218,15 @@
   "dvere": [
    {
     "poloha": [
-     7.29,
+     11.28,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna železného dolu: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 1.1,
+    "poznamka": "kotelna železného dolu: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -5484,16 +5560,15 @@
   "dvere": [
    {
     "poloha": [
-     5.4,
+     8.51,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 6.48,
-    "odhad": true,
-    "poznamka": "dílna vodárny: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 2.9,
+    "poznamka": "dílna vodárny: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -5534,16 +5609,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     9.2,
      7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.8,
-    "odhad": true,
-    "poznamka": "vodojem: aréna Standoff: E vstoupit z kterékoli strany (arena_standoff)"
+    "sirka": 1.0,
+    "poznamka": "vodojem: aréna Standoff: vrata či dveře v obrázku (arena_standoff)"
    }
   ]
  },
@@ -5611,6 +5685,16 @@
     ],
     "otoceni": 0,
     "meritko": 1.0
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     20.7,
+     22.2,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
    }
   ],
   "poznamka": "továrna (subtropy, týž sestav jako v mírném klimatu)",
@@ -5618,16 +5702,15 @@
   "dvere": [
    {
     "poloha": [
-     7.4,
+     0.8,
      7.4
     ],
     "smer": [
-     1.0,
+     -1.0,
      0.0
     ],
-    "sirka": 13.28,
-    "odhad": true,
-    "poznamka": "hala továrny s pilovou střechou (subtropy): E vstoupit z kterékoli strany (hala_tovarna)"
+    "sirka": 4.3,
+    "poznamka": "hala továrny s pilovou střechou (subtropy): vrata či dveře v obrázku (hala_tovarna)"
    }
   ]
  },
@@ -5672,16 +5755,15 @@
   "dvere": [
    {
     "poloha": [
-     7.36,
-     6.9
+     13.36,
+     4.9
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.28,
-    "odhad": true,
-    "poznamka": "cihlová budova továrny (subtropy): E vstoupit z kterékoli strany (dilna)"
+    "sirka": 3.6,
+    "poznamka": "cihlová budova továrny (subtropy): vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -6845,6 +6927,16 @@
     "meritko": 1.0,
     "sada": "naklady",
     "poznamka": "paleta dřevěných sudů piva na zemi areálu"
+   },
+   {
+    "dil": "pv_kotelna_dvere",
+    "poloha": [
+     37.0,
+     6.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
    }
   ],
   "doplnky": [
@@ -7335,16 +7427,15 @@
   "dvere": [
    {
     "poloha": [
-     8.0,
-     7.4
+     14.0,
+     5.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.28,
-    "odhad": true,
-    "poznamka": "hlavní budova pivovaru: E vstoupit z kterékoli strany (hala_pivovar)"
+    "sirka": 3.6,
+    "poznamka": "hlavní budova pivovaru: vrata či dveře v obrázku (hala_pivovar)"
    }
   ]
  },
@@ -7503,16 +7594,15 @@
   "dvere": [
    {
     "poloha": [
-     7.32,
+     11.31,
      6.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna pivovaru: E vstoupit z kterékoli strany (dilna)"
+    "sirka": 1.1,
+    "poznamka": "kotelna pivovaru: vrata či dveře v obrázku (dilna)"
    }
   ]
  },
@@ -7539,15 +7629,14 @@
    {
     "poloha": [
      7.32,
-     7.76
+     13.86
     ],
     "smer": [
-     1.0,
-     0.0
+     0.0,
+     1.0
     ],
-    "sirka": 12.56,
-    "odhad": true,
-    "poznamka": "sklad pivovaru: E vstoupit z kterékoli strany (sklad)"
+    "sirka": 4.3,
+    "poznamka": "sklad pivovaru: vrata či dveře v obrázku (sklad)"
    }
   ]
  },

@@ -5275,10 +5275,18 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 			if (doors == nullptr || doors->doors.empty() || (b == 1 && !doors->house_cell.starts_with("hala_")) || skip-- > 0) continue;
 			if (w->walker.cell != UINT32_MAX) w->LeaveCell();
 			const ThreeDObjectDoor &door = doors->doors.front();
-			const double r = door.width / 2 + 1.0;
-			w->walker.x = TileX(t) * TILE_SIZE + door.at[0] * OBJECT_UNITS_PER_METRE;
-			w->walker.y = TileY(t) * TILE_SIZE + (door.at[1] - r) * OBJECT_UNITS_PER_METRE;
-			w->walker.heading = M_PI / 2;
+			if (door.estimated) {
+				const double r = door.width / 2 + 1.0;
+				w->walker.x = TileX(t) * TILE_SIZE + door.at[0] * OBJECT_UNITS_PER_METRE;
+				w->walker.y = TileY(t) * TILE_SIZE + (door.at[1] - r) * OBJECT_UNITS_PER_METRE;
+				w->walker.heading = M_PI / 2;
+			} else {
+				/* A door in the picture: 1.2 m out of it, facing it. */
+				const double n = std::max(1e-6, static_cast<double>(std::hypot(door.out[0], door.out[1])));
+				w->walker.x = TileX(t) * TILE_SIZE + (door.at[0] + door.out[0] / n * 1.2) * OBJECT_UNITS_PER_METRE;
+				w->walker.y = TileY(t) * TILE_SIZE + (door.at[1] + door.out[1] / n * 1.2) * OBJECT_UNITS_PER_METRE;
+				w->walker.heading = std::atan2(-door.out[1], -door.out[0]);
+			}
 			w->walker.pitch = 0;
 			w->walker.stand_x = w->walker.stand_y = -1;
 			why = fmt::format(" (dilna {} na {}x{})", doors->name, TileX(t), TileY(t));
