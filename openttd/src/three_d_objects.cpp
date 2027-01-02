@@ -17301,6 +17301,9 @@ static constexpr double FOOTPRINT_STOREY_M = 0.25;
  * @param x,y the place, world units from the building's north corner
  * @param feet the height the walker stands at, units of height over the building's ground (its wall walks)
  */
+/** The rig ('pudorys <x> <y> x surove'): the footprints made from now on without what the walker cannot get to filled. */
+bool _footprint_rig_raw = false;
+
 bool ThreeDObject::Blocks(double x, double y, double feet) const
 {
 	this->Read();
@@ -17488,7 +17491,7 @@ bool ThreeDObject::Blocks(double x, double y, double feet) const
 		}
 		for (size_t i = 0; i < cells; i++) {
 			const int o = own(i);
-			if (o >= 0 && reach[i] == INT_MAX && !on_floor[o] && !this->is_interior && this->interior == SIZE_MAX) this->footprint[o] = 1; // a house with an interior: its walls in the way, its interior's inside
+			if (o >= 0 && !_footprint_rig_raw && reach[i] == INT_MAX && !on_floor[o] && !this->is_interior && this->interior == SIZE_MAX) this->footprint[o] = 1; // a house with an interior: its walls in the way, its interior's inside
 		}
 	}
 	const int cx = static_cast<int>(std::floor(x / cell)), cy = static_cast<int>(std::floor(y / cell));

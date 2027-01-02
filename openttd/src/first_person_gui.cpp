@@ -811,8 +811,15 @@ static double FirstPersonWallTop(double x, double y)
 static bool FirstPersonIndoors(double x, double y)
 {
 	if (x < TILE_SIZE || y < TILE_SIZE || x >= (Map::SizeX() - 1) * TILE_SIZE || y >= (Map::SizeY() - 1) * TILE_SIZE) return false;
+	const TileIndex tile = TileVirtXY(static_cast<int>(x), static_cast<int>(y));
+	/* On the plot of a house that is a 3D object too: its garden gate is a metre, narrower than the walker's circle
+	 * with the fence's posts (the player, 1. 1.: "I cannot step onto the tile nor to the first or the second door"). */
+	if (IsTileType(tile, TileType::House) && IsHouseCompleted(tile)) {
+		HouseID north = GetHouseType(tile);
+		if (EyeHouseObject(north, tile + GetHouseNorthPart(north)) != nullptr) return true;
+	}
 	TileIndex origin;
-	return GetThreeDInterior(GetThreeDObjectWithRoomsAt(TileVirtXY(static_cast<int>(x), static_cast<int>(y)), origin)) != nullptr;
+	return GetThreeDInterior(GetThreeDObjectWithRoomsAt(tile, origin)) != nullptr;
 }
 
 static bool FirstPersonFree(double x, double y, double stand = -std::numeric_limits<double>::infinity())

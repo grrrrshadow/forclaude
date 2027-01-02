@@ -11777,7 +11777,14 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		}
 		IConsolePrint(CC_DEFAULT, "test3d: pudorys {} ({}x{} dlazdic, x doprava, y dolu, po {:.2f} m, vyska {:.1f}..{:.1f} m)", obj->name, obj->tiles_x, obj->tiles_y, step / OBJECT_UNITS_PER_METRE, zlo / OBJECT_HEIGHT_PER_METRE, zhi / OBJECT_HEIGHT_PER_METRE);
 		if (obj->is_interior) IConsolePrint(CC_DEFAULT, "test3d: pudorys interieru: {} trojuhelniku, podlahy {} v {} usecich", obj->tri.size() / 3, obj->floor.size() / 9, obj->passable_tris.size() / 2);
-		if (argv.size() > 5 && argv[5] == "jemne") {
+		if (argv.size() > 5 && argv[5] == "surove") {
+			/* '... surove': the footprint as the shape has it, what the walker cannot get to not filled (made anew). */
+			extern bool _footprint_rig_raw;
+			_footprint_rig_raw = true;
+			obj->footprint_w = 0;
+			obj->footprint.clear();
+		}
+		if (argv.size() > 5 && (argv[5] == "jemne" || argv[5] == "surove")) {
 			/* '... jemne': each cell of the footprint (64 a tile, 0.23 m) itself. */
 			const double cell = TILE_SIZE / 64.0;
 			for (int r = 0; r < obj->tiles_y * 64; r++) {
