@@ -37,6 +37,8 @@
 
 #include <bitset>
 
+#include "planets.h"
+
 #include "safeguards.h"
 
 static int _smallmap_industry_count; ///< Number of used industries
@@ -957,6 +959,7 @@ protected:
 		for (const Vehicle *v : Vehicle::Iterate()) {
 			if (v->type == VehicleType::Effect) continue;
 			if (v->vehstatus.Any({VehState::Hidden, VehState::Unclickable})) continue;
+			if (!IsTileShown(v->tile)) continue;
 
 			/* Remap into flat coordinates. */
 			Point pt = this->RemapTile(v->x_pos / (int)TILE_SIZE, v->y_pos / (int)TILE_SIZE);
@@ -994,6 +997,7 @@ protected:
 	void DrawTowns(const DrawPixelInfo *dpi, const int vertical_padding) const
 	{
 		for (const Town *t : Town::Iterate()) {
+			if (!IsTileShown(t->xy)) continue;
 			/* Remap the town coordinate */
 			Point pt = this->RemapTile(TileX(t->xy), TileY(t->xy));
 			int x = pt.x - this->subscroll - (t->cache.sign.width_small >> 1);
@@ -1022,6 +1026,7 @@ protected:
 		for (const Industry *i : Industry::Iterate()) {
 			const LegendAndColour &tbl = _legend_from_industries[_industry_to_list_pos[i->type]];
 			if (!tbl.show_on_map) continue;
+			if (!IsTileShown(i->location.tile)) continue;
 
 			/* Industry names blink together with their blobs in the smallmap. */
 			const bool is_blinking = i->type == _smallmap_industry_highlight && !_smallmap_industry_highlight_state;
@@ -1333,6 +1338,8 @@ protected:
 
 		for (TileIndex ti : ta) {
 			TileType ttype = GetTileType(ti);
+			/* The planets this player does not look at are dark, as in the main view (planets.h). */
+			if (ttype != TileType::Void && !IsTileShown(ti)) continue;
 
 			switch (ttype) {
 				case TileType::TunnelBridge: {
@@ -1374,6 +1381,8 @@ protected:
 				et = ttype;
 			}
 		}
+		/* All of it on a planet this player does not look at (or void): dark. */
+		if (tile == INVALID_TILE) return MKCOLOUR_XXXX(PC_BLACK);
 
 		switch (this->map_type) {
 			case SmallMapType::Contour:
@@ -1711,7 +1720,10 @@ public:
 				Window *w = GetMainWindow();
 				int sub;
 				pt = this->PixelToTile(pt.x - wid->pos_x, pt.y - wid->pos_y, &sub);
-				ScrollWindowTo(this->scroll_x + pt.x * TILE_SIZE, this->scroll_y + pt.y * TILE_SIZE, -1, w);
+				/* A click on the dark of another planet does not take the view there (planets.h): kept on the one shown. */
+				int wx = this->scroll_x + pt.x * TILE_SIZE, wy = this->scroll_y + pt.y * TILE_SIZE;
+				ClampToShownPlanet(wx, wy, -static_cast<int>(TILE_SIZE));
+				ScrollWindowTo(wx, wy, -1, w);
 
 				this->SetDirty();
 				break;

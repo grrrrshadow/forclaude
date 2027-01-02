@@ -10043,6 +10043,11 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			Window *w = FindWindowById(WindowClass::Finances, _local_company);
 			if (w != nullptr && argv.size() > 3 && argv[3] == "klik") w->OnClick({}, WID_CF_HOUBA_WALLET, 1);
 			IConsolePrint(CC_DEFAULT, "test3d: okno finance {}, penezenka {}", w != nullptr ? "otevreno" : "NEOTEVRENO", FindWindowByClass(WindowClass::HoubaWallet) != nullptr ? "otevrena" : "zavrena");
+		} else if (argv[2] == "malamapa") {
+			/* 'okno malamapa': the small map, centred where the main view looks (the planets' dark, planets.h). */
+			extern void ShowSmallMap();
+			ShowSmallMap();
+			IConsolePrint(CC_DEFAULT, "test3d: okno malamapa {}", FindWindowByClass(WindowClass::SmallMap) != nullptr ? "otevreno" : "NEOTEVRENO");
 		} else if (argv[2] == "newgrf") {
 			/* 'okno newgrf [klik]': the NewGRF window of a new game; with "klik" a click on the size of the 3D vehicle
 			 * sets on the bottom line of the active list's frame. */
