@@ -850,9 +850,11 @@ int GetAircraftFlightLevel(T *v, bool takeoff)
 		v->flags.Set(VehicleAirFlag::InMaximumHeightCorrection);
 		/* A space ship though, the Buran come down from space (its rocket took it up, ROCKET_APEX_Z): a height unit
 		 * every fourth step while it is over twice the highest an aircraft flies (the player, 23. 11.: "it comes down too
-		 * fast, really too fast"; a fast plane takes many steps a tick, from up there it fell in a few seconds). */
+		 * fast, really too fast"; a fast plane takes many steps a tick, from up there it fell in a few seconds). By its
+		 * tick_counter, which is saved: a counter of its own, not saved, made a player joining while it came down desync
+		 * (the player, 2. 1. 2027, #437: "třikrat strata spojeni", a desync 47 s after joining again). */
 		bool hold = false;
-		if constexpr (std::is_same_v<T, Aircraft>) hold = AircraftStartsByRocket(v->engine_type) && z > 2 * aircraft_max_altitude && (++v->space_steps & 3) != 0;
+		if constexpr (std::is_same_v<T, Aircraft>) hold = AircraftStartsByRocket(v->engine_type) && z > 2 * aircraft_max_altitude && (v->tick_counter & 3) != 0;
 		if (!hold) z--;
 	} else if (v->flags.Test(VehicleAirFlag::InMinimumHeightCorrection) && z >= aircraft_middle_altitude) {
 		/* Now, we have corrected altitude enough. */
