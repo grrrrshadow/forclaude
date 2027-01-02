@@ -384,6 +384,7 @@ struct ThreeDObject {
 	std::vector<std::pair<std::string, std::array<float, 4>>> planets;
 	std::string cell_node;                    ///< a houses' cell, its root node alone of a file of several ("uzel": the Mars cells of one kit)
 	bool pub_rules = false;                   ///< a houses' cell with the pub's rules ("pravidla_hospody": the arena, IsWalkerPubRulesCell())
+	bool open_sky = false;                    ///< a cell under the sky ("nebe": the arena Standoff behind its walls), not dark about its walls
 	bool depot = false;                       ///< a depot (MakeDepots()): its scene read whole and solid, without the wings of its doors (its gates open)
 	std::vector<float> beam_from;             ///< a lighthouse's beams (AddThreeDLighthouseLights()): where each starts ("svitilna_NN" of its file), metres x, y, z
 	std::vector<float> beam_aim;              ///< and where each aims ("paprsek_NN")

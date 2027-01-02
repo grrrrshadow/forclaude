@@ -3825,6 +3825,9 @@ static void ReadHouseCell(const nlohmann::json &e, const std::string &folder)
 	/* The pub's rules in it ("pravidla_hospody": the arena of the stadiums, the player 31. 12.: "děláme arenu a má stejný
 	 * pravidla jako hospoda jenom jinej objekt"): a fight only for the Houba coin, the ring's watch (IsWalkerPubRulesCell()). */
 	cell.pub_rules = e.value("pravidla_hospody", false);
+	/* Under the sky ("nebe", test17: "okolo lesa dej vysokou zeď naše hradby a nahoru naše nebe a mame uzavřeny
+	 * interier"): the sky and the far ground drawn about it, as outside, the world's tiles still not. */
+	cell.open_sky = e.value("nebe", false);
 	/* Its layout alone of a file of several ("uzel"): the Mars cells, the modules of one kit (the player 31. 12.: "ma to
 	 * byt modularni aby se šetřilo, umisťovat jeden objekt na více místech") stored once and placed in each. */
 	cell.cell_node = e.value("uzel", std::string());

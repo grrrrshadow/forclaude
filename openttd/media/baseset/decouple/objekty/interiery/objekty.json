@@ -63,6 +63,29 @@
  },
  {
   "druh": "bunka_domu",
+  "jmeno": "arena_standoff",
+  "soubor": "arena_standoff_interier.glb",
+  "dlazdic": [
+   5,
+   5
+  ],
+  "pravidla_hospody": true,
+  "nebe": true,
+  "vchod": [
+   50.79,
+   49.04,
+   221.9
+  ],
+  "vychod": [
+   51.54,
+   49.71
+  ],
+  "autor": "frostychaos144 (Sketchfab): arena standoff 2, bez jejích stromů; pro hru sestaveno skriptem 3d-z-obrazku/skripty/standoff_interier.py (uzly budova, podlaha); hradby prumysl/draci_hrad.glb, stromy doplnky (smrky, borovice, bříza, listnáč z karet), vodojem prumysl_vanilla/pv_vodojem.glb s pruhy pv_vodojem_pruhy.glb",
+  "licence": "aréna CC-BY-4.0 (uveď autora frostychaos144); hradby, stromy a vodojem GPL-2.0",
+  "poznamka": "Aréna Standoff: dvůr s halami, kontejnery a bednami (model × 55), kolem náš les (82 stromů) a naše hradby 7 m s věžemi v rozích kolem čtverce 4 × 4 dlaždice, nahoře nebe; 5 × 5 dlaždic; pravidla hospody. Vchází se dveřmi vodojemu (E vstoupit), hráč se objeví před dveřmi vodojemu v lese (dveře čelem ke dvoru), vychod = ty dveře (E ven). Zdroj modely-zipy/2027-01-01-test17/objekty/arena_standoff_2.glb."
+ },
+ {
+  "druh": "bunka_domu",
   "jmeno": "dilna",
   "soubor": "dilna_interier.glb",
   "uzel": "dilna",

@@ -15165,6 +15165,7 @@ struct EyeFrame {
 	const void *client = nullptr;             ///< whose picture it is: the window's camera
 	bool depot = false;                       ///< nothing to draw: the picture was filled while collecting (hidden in a depot)
 	bool cell = false;                        ///< in a cell (a pub's, a family house's): no sky, no haze -- dark about its walls, nothing of the world drawn
+	bool cell_sky = false;                    ///< and the cell under the sky (ThreeDObject::open_sky): the sky and the far ground about it all the same
 	uint64_t pin = UINT64_MAX;                ///< the pictures of the vehicles pinned for it (PinThreeDPictures()), UINT64_MAX none
 	double collect_ms = 0;                    ///< how long collecting took, under the lock
 	double draw_ms = 0;                       ///< and drawing, on the thread
@@ -15207,7 +15208,7 @@ static void ClearEyeFrame(EyeFrame &f)
 {
 	std::fill(f.depth.begin(), f.depth.end(), 0.0f);
 	/* In a cell: dark where its walls are not (the player, 30. 12.: "interiery maj šetřit gpu" -- no sky there). */
-	if (f.cell) {
+	if (f.cell && !f.cell_sky) {
 		std::fill(f.pixels.begin(), f.pixels.end(), Colour(0, 0, 0).data);
 		return;
 	}
@@ -20860,6 +20861,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	extern bool FirstPersonInDarkRoom();
 	const bool eye_night = IsNightNow() || (walker != nullptr && v == nullptr && FirstPersonInDarkRoom());
 	out.cell = false;
+	out.cell_sky = false;
 	if ((v == nullptr && walker == nullptr) || width <= 0 || height <= 0) return false;
 	if (BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 32) return false;
 	double t0 = TurnedNow();
@@ -21253,6 +21255,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		own_model.z = space.z + (own_model.z - base_z);
 	}
 	out.cell = cell != nullptr;
+	out.cell_sky = cell != nullptr && cell->open_sky;
 	/* The cell of space, from a Buran's cab or an astronaut's eyes: all round the eye. */
 	const bool space_view = cell != nullptr && cell == GetThreeDSpaceCell();
 	/* 1. The tiles ahead: within reach and the field of view, with a margin. */
@@ -23565,7 +23568,7 @@ static bool DrawEyeFrameOnCard(EyeFrame &f)
 		}
 	}
 	/* The sky, or in a cell dark (EYE_BACKGROUND_FRAGMENT: a horizon under -0.5). */
-	card.Step(ThreeDGpuEyeStep::Kind::Background).horizon = f.cell ? -1.0f : static_cast<float>(EyeHorizonY(f.eye));
+	card.Step(ThreeDGpuEyeStep::Kind::Background).horizon = f.cell && !f.cell_sky ? -1.0f : static_cast<float>(EyeHorizonY(f.eye));
 	for (const EyePass &p : f.passes) {
 		if (!p.work) {
 			card.Triangles(p.triangles);

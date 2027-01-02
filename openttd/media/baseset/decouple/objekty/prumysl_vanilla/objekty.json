@@ -1228,6 +1228,36 @@
   "licence": "GPL-2.0 (vlastní geometrie i textura)"
  },
  {
+  "soubor": "pv_vodojem_pruhy.glb",
+  "jmeno": "pv_vodojem_pruhy",
+  "druh": "dil",
+  "rozmer_m": [
+   12.08,
+   12.08,
+   26.45
+  ],
+  "barvy": [
+   {
+    "cast": "pruhy",
+    "maska": "pv_vodojem_pruhy_maska_pruhy.png",
+    "zacatek": 255,
+    "paleta": [
+     "D83A2E",
+     "2E6FD8",
+     "F2C12E",
+     "2EA84E",
+     "F07A1E",
+     "8E3FC8",
+     "1EB8C8",
+     "E8488E"
+    ]
+   }
+  ],
+  "poznamka": "pruhy a dveře KOTS vodojemu (test17: „vodarenska věž je celá šedá , zaniká tvar , nějaký tlustý pruhy barevný který ji zvýrazní , ať má náhodnou barvu pruhů každá ,dej vodárně společné dveře kots“): tři pruhy na dříku, dva na nádrži, každý vodojem jedna barva z palety; dveře s nápisem KOTS přes dveře vodojemu na +x; leží na pv_vodojem ve stejném místě (pv_gfx_120). domy/vodojem_pruhy.py",
+  "autor": "grrrrf: domy/vodojem_pruhy.py, dveře 3d-z-obrazku/skripty/kots_dvere.py",
+  "licence": "GPL-2.0 (vlastní geometrie i textura)"
+ },
+ {
   "soubor": "pv_vrtna_vez.glb",
   "jmeno": "pv_vrtna_vez",
   "druh": "dil",
@@ -5487,9 +5517,35 @@
     ],
     "otoceni": 0,
     "meritko": 1.0
+   },
+   {
+    "dil": "pv_vodojem_pruhy",
+    "poloha": [
+     7.4,
+     7.4,
+     0.0
+    ],
+    "otoceni": 0,
+    "meritko": 1.0
    }
   ],
-  "poznamka": "vodojem"
+  "poznamka": "vodojem",
+  "bunka_domu": "arena_standoff",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.8,
+    "odhad": true,
+    "poznamka": "vodojem: aréna Standoff: E vstoupit z kterékoli strany (arena_standoff)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_121",
