@@ -2029,20 +2029,37 @@ struct FirstPersonWindow : Window {
 	}
 
 	/**
-	 * Floating in space (the player 2. 1.: "helicopter or submarine controls"): where the eyes look, up and down with
-	 * them, fast with Shift; at Earth or Mars down onto it -- onto the planet's land where the walker came to it, twenty
-	 * tiles from its edges.
+	 * Floating in space as a submarine or a helicopter goes (the player 2. 1.: "v takovym prostoru budem let ovládat tak
+	 * jak sme zvyklý. jako ponorka vrtulnik"): W, S, A, D level, the way the body faces, whatever the eyes look at; up
+	 * and down by itself (SpaceUpDown(): Page Up and Page Down, Ctrl+I and Ctrl+F); fast with Shift. At Earth or Mars
+	 * down onto it -- onto the planet's land where the walker came to it, twenty tiles from its edges (SpaceLand()).
 	 */
-	void SpaceFly(double ahead, double aside, double dt)
+	void SpaceFly(double ahead, double aside, double dt, double up = 0)
 	{
 		static constexpr double SPACE_MS = 40.0, SPACE_RUN_MS = 250.0;
-		const double norm = std::sqrt(ahead * ahead + aside * aside);
+		const double norm = std::max(1.0, std::sqrt(ahead * ahead + aside * aside));
 		const double ms = ((this->running != _shift_pressed) ? SPACE_RUN_MS : SPACE_MS) * dt / norm;
 		const double fx = std::cos(this->walker.heading), fy = std::sin(this->walker.heading), rx = fy, ry = -fx;
-		const double cp = std::cos(this->walker.pitch), sp = std::sin(this->walker.pitch);
-		this->walker.x += (fx * cp * ahead + rx * aside) * ms * OBJECT_UNITS_PER_METRE;
-		this->walker.y += (fy * cp * ahead + ry * aside) * ms * OBJECT_UNITS_PER_METRE;
-		this->walker.stand_z += sp * ahead * ms * OBJECT_HEIGHT_PER_METRE;
+		this->walker.x += (fx * ahead + rx * aside) * ms * OBJECT_UNITS_PER_METRE;
+		this->walker.y += (fy * ahead + ry * aside) * ms * OBJECT_UNITS_PER_METRE;
+		this->walker.stand_z += up * ms * OBJECT_HEIGHT_PER_METRE;
+		this->SpaceLand();
+	}
+
+	/** Page Up, Page Down (Ctrl+I, Ctrl+F) in space: up or down as the submarine dives, a step a press, held it goes on. */
+	void SpaceUpDown(int way)
+	{
+		static constexpr double STEP_M = 8.0, RUN_STEP_M = 50.0;
+		this->walker.stand_z += way * ((this->running != _shift_pressed) ? RUN_STEP_M : STEP_M) * OBJECT_HEIGHT_PER_METRE;
+		this->SpaceLand();
+		this->MakePicture();
+		this->SetDirty();
+	}
+
+	/** In space at Earth or Mars: down onto its land where the walker came to it, twenty tiles from its edges. */
+	void SpaceLand()
+	{
+		if (this->walker.cell != WALKER_SPACE_CELL) return;
 		this->walker.stand_x = this->walker.x;
 		this->walker.stand_y = this->walker.y;
 		const ThreeDObject *space = GetThreeDSpaceCell();
@@ -3696,6 +3713,16 @@ struct FirstPersonWindow : Window {
 			this->BoardOrLeave();
 			return EventState::Handled;
 		}
+		/* In space: up and down as the submarine, with its keys (SpaceUpDown()). */
+		if (this->walker.cell == WALKER_SPACE_CELL && this->Riding() == nullptr) {
+			const uint16_t k = keycode & ~WKC_SPECIAL_KEYS;
+			const bool ctrl = (keycode & WKC_CTRL) != 0;
+			const int way = (ctrl && k == 'I') || keycode == WKC_PAGEUP ? 1 : (ctrl && k == 'F') || keycode == WKC_PAGEDOWN ? -1 : 0;
+			if (way != 0) {
+				this->SpaceUpDown(way);
+				return EventState::Handled;
+			}
+		}
 		/* A submarine (its object's "ponoreni_m", ShipDiveM()): up with Ctrl+I or Page Up, down with Ctrl+F or Page Down
 		 * (the player, test4: "I have Ctrl+F and Ctrl+I free, and set the players something usual for the height"), a
 		 * metre a press, before the horn and the lights of I and F. */
@@ -5252,7 +5279,14 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 				w->walker.heading = std::atan2(dy, dx);
 				w->walker.pitch = std::atan2(dz, std::hypot(dx, dy));
 			}
-			for (int i = 0; i < static_cast<int>(b * 25) && w->walker.cell == WALKER_SPACE_CELL; i++) w->SpaceFly(1, 0, 0.04);
+			/* As the player flies: level ahead, up or down to its height as the submarine. */
+			for (int i = 0; i < static_cast<int>(b * 25) && w->walker.cell == WALKER_SPACE_CELL; i++) {
+				double up = 0;
+				for (const auto &[name, at] : space->planets) {
+					if (name == (a == 2 ? "zeme" : "mars")) up = std::clamp((at[2] * OBJECT_HEIGHT_PER_METRE - w->walker.stand_z) / OBJECT_HEIGHT_PER_METRE / 10.0, -1.0, 1.0);
+				}
+				w->SpaceFly(1, 0, 0.04, up);
+			}
 		}
 		w->MakePicture();
 		return fmt::format("{} {:.0f} {:.0f} vyska {:.0f}, lod {}", w->walker.cell == WALKER_SPACE_CELL ? "ve vesmiru" : (w->Riding() != nullptr ? "v lodi" : "na zemi"),
