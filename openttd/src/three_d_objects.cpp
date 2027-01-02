@@ -15265,27 +15265,40 @@ void GetThreeDCellLights(const ThreeDObject &cell, std::vector<ThreeDWitchLight>
 		l.y = cell.beam_from[i + 1] * OBJECT_UNITS_PER_METRE;
 		l.z = cell.beam_from[i + 2] * OBJECT_HEIGHT_PER_METRE;
 		l.reach = cell.beam_reach_m * OBJECT_UNITS_PER_METRE;
-		l.half_angle = (mode == 1 ? 30.0 : cell.beam_angle) * M_PI / 360.0;
+		l.half_angle = (mode == 1 ? 18.0 : cell.beam_angle) * M_PI / 360.0;
 		l.colour = colour;
 		CellBeamGround(cell, l);
 	}
-	/* The comedian: from above the stage too, a wide warm light on it. */
+	/* The comedian: from above, two of the hall's own spotlights onto the stage's floor, the nearest whose beam nothing
+	 * is in the way of (the player, 1. 1.: "osvětlení komika míří mimo podium, něco má paprsek v cestě, použij jinde
+	 * umístěný světlomet") -- not a light where the club has none. */
 	if (mode == 1 && cell.has_cell_stage) {
-		ThreeDWitchLight &l = out.emplace_back();
-		l.torch = true;
-		const double fx = cell.cell_stage[0] + 6.0, fy = cell.cell_stage[1], fz = cell.cell_stage[2] + 5.0;
-		const double dx = cell.cell_stage[0] - fx, dy = cell.cell_stage[1] - fy, dz = cell.cell_stage[2] - 0.8 - fz, len = std::sqrt(dx * dx + dy * dy + dz * dz);
-		l.dx = dx / len;
-		l.dy = dy / len;
-		l.dz = dz / len;
-		l.x = fx * OBJECT_UNITS_PER_METRE;
-		l.y = fy * OBJECT_UNITS_PER_METRE;
-		l.z = fz * OBJECT_HEIGHT_PER_METRE;
-		l.reach = 16.0 * OBJECT_UNITS_PER_METRE;
-		l.half_angle = 24.0 * M_PI / 180.0;
-		l.colour = Colour(255, 230, 190);
-		l.spot_only = true;
-		CellBeamGround(cell, l);
+		const double sx = cell.cell_stage[0], sy = cell.cell_stage[1];
+		const double floor = cell.FloorAt(sx * OBJECT_UNITS_PER_METRE, sy * OBJECT_UNITS_PER_METRE, cell.cell_stage[2] * OBJECT_HEIGHT_PER_METRE).value_or((cell.cell_stage[2] - 1.5) * OBJECT_HEIGHT_PER_METRE) / OBJECT_HEIGHT_PER_METRE;
+		std::vector<std::pair<double, ThreeDWitchLight>> from_above;
+		for (size_t i = 0; i + 2 < cell.beam_from.size(); i += 3) {
+			if (cell.beam_from[i + 2] <= 3.0f) continue;
+			const double dx = sx - cell.beam_from[i], dy = sy - cell.beam_from[i + 1], dz = floor - cell.beam_from[i + 2];
+			const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
+			if (len < 1e-6 || dz > -1.0) continue;
+			ThreeDWitchLight l;
+			l.torch = true;
+			l.dx = dx / len;
+			l.dy = dy / len;
+			l.dz = dz / len;
+			l.x = cell.beam_from[i] * OBJECT_UNITS_PER_METRE;
+			l.y = cell.beam_from[i + 1] * OBJECT_UNITS_PER_METRE;
+			l.z = cell.beam_from[i + 2] * OBJECT_HEIGHT_PER_METRE;
+			l.reach = (len + 2.0) * OBJECT_UNITS_PER_METRE;
+			l.half_angle = 20.0 * M_PI / 180.0;
+			l.colour = Colour(255, 232, 196);
+			CellBeamGround(cell, l);
+			/* Its beam falls on the stage, not on something before it (a gallery, a truss's floor). */
+			if (std::abs(l.ground - len * OBJECT_UNITS_PER_METRE) > 0.6 * OBJECT_UNITS_PER_METRE) continue;
+			from_above.emplace_back(len, l);
+		}
+		std::ranges::sort(from_above, {}, &std::pair<double, ThreeDWitchLight>::first);
+		for (size_t k = 0; k < from_above.size() && k < 2; k++) out.push_back(from_above[k].second);
 	}
 	/* The disco ball: its spots turning about the hall, on its walls and floor, a turn in 14 s. */
 	if (mode == 0 && cell.has_cell_ball) {
