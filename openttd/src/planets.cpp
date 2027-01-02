@@ -217,6 +217,12 @@ void AddPlanetStrip()
 	if (size_y == 0) return;
 
 	Map::GrowY(size_y);
+	/* What the economy scales by the map's size was set up for the map before it grew (StartupEconomy() comes first
+	 * in GenerateWorld()); a game loaded from the save sets it up for the grown map (economy_sl.cpp), so the server of
+	 * a new game changed the industries' production at another pace than every player who joined it: a desync within
+	 * seconds (2. 1. 2027). */
+	extern void StartupIndustryDailyChanges(bool init_counter);
+	StartupIndustryDailyChanges(false);
 	_settings_game.game_creation.main_map_y = main_rows;
 	_shown_planet = Planet::Earth;
 	for (uint y = main_rows; y < size_y; y++) {

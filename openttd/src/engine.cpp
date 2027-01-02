@@ -743,6 +743,16 @@ void EngineOverrideManager::AddMissingOriginalEngines()
 			const GrfID mark = IsGamesOwnEngine(type, internal_id) ? GAMES_OWN_GRFID : INVALID_GRFID;
 			if (this->GetID(type, internal_id, mark) != EngineID::Invalid()) continue;
 
+			/* A vehicle of the original set is never added: every save has all of
+			 * them, each either under its plain number or taken over by a set (a
+			 * set's vehicle with dynamic engines gets the original's place,
+			 * GetNewEngine()), and a taken place stays the set's, as it is in the
+			 * game that wrote the save. Adding the original back made the game
+			 * loaded from a save have more engines than the game on the server
+			 * that had just been generated, and every player joining a new game
+			 * got a desync within seconds (the server's desync log 2. 1. 2027). */
+			if (mark == INVALID_GRFID) continue;
+
 			/* One of the game's own vehicles in a save from before they were
 			 * kept under their own mark: still under the plain number, and no
 			 * set took it, so it is moved under the mark with the number the

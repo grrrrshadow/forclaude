@@ -22180,6 +22180,10 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		for (const CabTile &t : tiles) {
 			if (t.first >= t.end && !t.foundation) continue;
 			Slope s = RemoveHalftileSlope(t.slope);
+			/* A slope no land can have (steep without three corners up, left by a draw procedure on what it drew): the
+			 * tile lies flat, else GetPartialPixelZ() stops the game (the player's crash 2. 1. 2027, flown up high). */
+			if (IsSteepSlope(s) && s != SLOPE_STEEP_N && s != SLOPE_STEEP_E && s != SLOPE_STEEP_S && s != SLOPE_STEEP_W) s = SLOPE_FLAT;
+			if (s > SLOPE_STEEP_W) s = SLOPE_FLAT;
 			const double sink = t.own_ground ? OWN_GROUND_SINK : 0.0;
 			const uint8_t ground_fill = static_cast<uint8_t>(CAB_FILL_HOLES | (_settings_client.gui.eye_roads ? CAB_ROAD : 0) | (eye_grass ? CAB_GRASS : 0));
 			if (!hull_cut.empty() && s == SLOPE_FLAT && (t.x + 1) * static_cast<double>(TILE_SIZE) > hull_box[0] && t.x * static_cast<double>(TILE_SIZE) < hull_box[2] &&
