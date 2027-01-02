@@ -1919,7 +1919,35 @@
   "autor": "domek A little happy hut, Tigran Safaryan (Sketchfab, CC BY 4.0), dvorek a nepořádek vlastní (chatka/render_chatka.py)",
   "licence": "CC BY 4.0 (uvést Tigran Safaryan); rostliny marihuany: Cannabis Plant a Small Cannabis Plant (streetpharmacy), Cannabis Sativa plant (Zbrojmistrz), Sketchfab, CC BY 4.0",
   "poznamka": "hulírna 2 × 1 podél x: zadní políčko domek, přední dvorek s lavicemi a nepořádkem, plot z kytek marihuany s dírami; 21439 trojúhelníků (model 21439), atlas 2048 px jen barva bez světla, s normálami, výška 12.39 m, 50 kytek zvlášť (rostliny). Průchozí: plot jsou nízké kytky marihuany (rostliny pod 4 m hra za překážku nebere); atlas světlejší (jas 0,85); glb z gltfpacku, okraje textur 16.",
-  "okraje_textur": 16
+  "okraje_textur": 16,
+  "bunka": {
+   "soubor": "../interiery/ring_interier.glb",
+   "dlazdic": [
+    4,
+    4
+   ],
+   "dvere": [
+    2.6,
+    7.6
+   ],
+   "venku": [
+    2.6,
+    8.8,
+    90.0
+   ],
+   "vchod": [
+    23.0,
+    24.0,
+    90.0
+   ],
+   "vychod": [
+    20.55,
+    21.55
+   ],
+   "autor": "Keon McKeon (Sketchfab): WWE SMACKDOWN ARENA; pro hru převedeno skriptem 3d-z-obrazku/skripty/ring_interier.py (uzly budova, podlaha), zápasník z ringu vynechán",
+   "licence": "CC-BY-4.0 (uveď autora Keon McKeon)",
+   "poznamka": "test17: „arena ring spawnou se do ringu do areny a v rohu ringu bude E odejít. bude to interier prumyslu hulirna, dveře v přízemí na kratší straně domu, ne hlavní dveře k lavičce. dveře hulírny nebudem měnit a nebudem psát kots. E vstopit“. Aréna 45 × 52 m, strop 17,9 m, ring 6,1 m uprostřed (plátno 1,23 m), tribuny, pódium s rampou na +y; dvere = dveře v přízemí na severní (kratší) straně domku u schodů, E vstoupit; vchod = uprostřed ringu čelem k pódiu; vychod = jihozápadní roh ringu (E odejít, bez dveří). Pravidla hospody (buňka průmyslu). Zdroj modely-zipy/2027-01-01-test17/objekty/arena_ring_wwe_smackdown_arena.glb."
+  }
  },
  {
   "soubor": "lihovar.glb",
