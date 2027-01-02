@@ -1011,11 +1011,19 @@ static bool FirstPersonCellFree(const ThreeDObject &cell, double x, double y, do
  * is free; else along a wall, each way on its own (as FirstPersonMove()).
  * @return whether it moved
  */
-static bool FirstPersonCellMove(const ThreeDObject &cell, FirstPersonEye &w, double px, double py)
+static bool FirstPersonCellMove(const ThreeDObject &cell, FirstPersonEye &w, double px, double py, const ThreeDObject *building = nullptr)
 {
-	auto go = [&cell, &w](double nx, double ny) {
+	/* Off the club's DJ stage (ThreeDObject::cell_dj) one jumps down, as deep as it is (the player, 1. 1.: "dej to
+	 * zabradličko z podia dj pryč celý ... aby spadnul dolu z podia dj"); elsewhere no deeper than a step. */
+	bool may_fall = false;
+	if (building != nullptr && building->has_cell_dj) {
+		const auto &d = building->cell_dj;
+		const double margin = OBJECT_UNITS_PER_METRE;
+		may_fall = w.x >= d[0] - margin && w.x <= d[2] + margin && w.y >= d[1] - margin && w.y <= d[3] + margin && std::abs(w.stand_z - d[4]) < OBJECT_HEIGHT_PER_METRE;
+	}
+	auto go = [&cell, &w, may_fall](double nx, double ny) {
 		const double up_to = w.stand_z + FIRST_PERSON_CELL_STEP_M * OBJECT_HEIGHT_PER_METRE;
-		const double lowest = w.stand_z - FIRST_PERSON_CELL_DROP_M * OBJECT_HEIGHT_PER_METRE;
+		const double lowest = may_fall ? -std::numeric_limits<double>::infinity() : w.stand_z - FIRST_PERSON_CELL_DROP_M * OBJECT_HEIGHT_PER_METRE;
 		std::optional<double> floor = cell.FloorAt(nx, ny, up_to);
 		if (!floor.has_value() || *floor < lowest) {
 			/* A narrow gap: the floor a little further on, within a step, is under the feet (as the walker's sole). */
@@ -1025,7 +1033,16 @@ static bool FirstPersonCellMove(const ThreeDObject &cell, FirstPersonEye &w, dou
 			floor = cell.FloorAt(nx + dx * gap, ny + dy * gap, up_to);
 			if (!floor.has_value() || *floor < lowest) return false;
 		}
-		if (!FirstPersonCellFree(cell, nx, ny, *floor)) return false;
+		if (!FirstPersonCellFree(cell, nx, ny, *floor)) {
+			/* Jumping down, its body still at the height it stands at: out over the edge first, under the floor it
+			 * leaves the way is not free yet (the DJ stage's slab over the gallery); down when clear of it. */
+			if (!may_fall || *floor >= w.stand_z - FIRST_PERSON_CELL_DROP_M * OBJECT_HEIGHT_PER_METRE || !FirstPersonCellFree(cell, nx, ny, w.stand_z)) return false;
+			w.x = nx;
+			w.y = ny;
+			w.stand_x = nx;
+			w.stand_y = ny;
+			return true;
+		}
 		w.x = nx;
 		w.y = ny;
 		w.stand_z = *floor;
@@ -2609,7 +2626,9 @@ struct FirstPersonWindow : Window {
 			}
 			const int cell_pieces = std::max(1, static_cast<int>(std::ceil(std::hypot(dx, dy) / FIRST_PERSON_SUBSTEP)));
 			for (int i = 0; i < cell_pieces; i++) {
-				if (!FirstPersonCellMove(*cell, this->walker, dx / cell_pieces, dy / cell_pieces)) break;
+				TileIndex origin;
+				const ThreeDObject *building = IsWalkerIndustryCell(this->walker.cell) ? GetThreeDCellBuilding(this->walker.cell, origin) : nullptr;
+				if (!FirstPersonCellMove(*cell, this->walker, dx / cell_pieces, dy / cell_pieces, building)) break;
 			}
 			return;
 		}
@@ -5067,7 +5086,9 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 		const ThreeDObject *cell = w->walker.cell != UINT32_MAX ? GetThreeDIndustryCell(w->walker.cell) : nullptr;
 		for (int i = 0; i < pieces; i++) {
 			const double bx = w->walker.x, by = w->walker.y;
-			const bool moved = cell != nullptr ? FirstPersonCellMove(*cell, w->walker, fx * d / pieces, fy * d / pieces) : FirstPersonMove(w->walker, fx * d / pieces, fy * d / pieces);
+			TileIndex origin;
+			const ThreeDObject *building = cell != nullptr && IsWalkerIndustryCell(w->walker.cell) ? GetThreeDCellBuilding(w->walker.cell, origin) : nullptr;
+			const bool moved = cell != nullptr ? FirstPersonCellMove(*cell, w->walker, fx * d / pieces, fy * d / pieces, building) : FirstPersonMove(w->walker, fx * d / pieces, fy * d / pieces);
 			if (!moved || std::hypot(w->walker.x - bx, w->walker.y - by) < std::abs(d) / pieces / 2) {
 				w->walker.x = bx;
 				w->walker.y = by;

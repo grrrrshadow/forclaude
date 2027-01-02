@@ -15303,11 +15303,13 @@ void GetThreeDCellLights(const ThreeDObject &cell, std::vector<ThreeDWitchLight>
 	/* The disco ball: its spots turning about the hall, on its walls and floor, a turn in 14 s. */
 	if (mode == 0 && cell.has_cell_ball) {
 		static const Colour SPOTS[] = {Colour(255, 255, 255), Colour(255, 200, 240), Colour(200, 230, 255), Colour(255, 245, 190)};
-		constexpr int N = 28;
+		constexpr int N = 44;
 		const double spin = ms / 14000.0 * 2 * M_PI;
 		for (int s = 0; s < N; s++) {
-			/* Down from the level by 5 to 55 degrees, each at its own place about the ball (the golden angle). */
-			const double down = (5.0 + 50.0 * ((s * 7) % N) / (N - 1)) * M_PI / 180.0, a = s * 2.39996 + spin;
+			/* From 65 degrees up to 55 down, each at its own place about the ball (the golden angle): on the ceiling and
+			 * the gallery's walls over the ball as on the floor (the player, 1. 1.: "koule se točí, nehází prasátka
+			 * odlesky na horní patro a na strop, na zem hází par prasatek"). */
+			const double down = (-65.0 + 120.0 * ((s * 13) % N) / (N - 1)) * M_PI / 180.0, a = s * 2.39996 + spin;
 			ThreeDWitchLight &l = out.emplace_back();
 			l.torch = true;
 			l.dx = std::cos(down) * std::cos(a);
