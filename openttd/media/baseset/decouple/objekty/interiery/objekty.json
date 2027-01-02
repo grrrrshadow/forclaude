@@ -76,8 +76,8 @@
    10.4,
    0.6
   ],
-  "autor": "hala carpet_tile_vr_experience (Sketchfab, CC BY 4.0); stroje: haas_vf-2ss_cnc, industrial_robotic_arm, lathe_machine, welding_machine_low_poly, machine, nasmyth_steam_hammer, machine_minerais_le_corp, rot-54_control_panel (CC BY 4.0), pult Stalore (CC BY-NC 4.0), dieselagregát (Sketchfab Standard); sestava grrrrf 3d-z-obrazku/skripty/hala_interier.py, stroje zmenšené, textury 512 px (koberec 1024)",
-  "licence": "CC-BY-4.0 (hala a stroje), pult CC-BY-NC-4.0, dieselagregát Sketchfab Standard; autoři v licence.txt sady",
+  "autor": "hala carpet_tile_vr_experience (Sketchfab, CC BY 4.0); stroje: haas_vf-2ss_cnc, industrial_robotic_arm, lathe_machine, welding_machine_low_poly, machine, nasmyth_steam_hammer, machine_minerais_le_corp, rot-54_control_panel (CC BY 4.0), pult Stalore (CC BY-NC 4.0), dieselagregát a soustruh papercraft xammurapi88 (Sketchfab Standard); sestava grrrrf 3d-z-obrazku/skripty/hala_interier.py, stroje zmenšené, textury 512 px (koberec 1024)",
+  "licence": "CC-BY-4.0 (hala a stroje), pult CC-BY-NC-4.0, dieselagregát a soustruh papercraft Sketchfab Standard; autoři v licence.txt sady",
   "poznamka": "Výrobní hala továrny 20,8 × 39,6 m, výška 11,8 m (příhradová hala carpet tile): dvě řady CNC Haas VF-2SS, mezi nimi čtyři robotické ruce, vzadu soustruh, svářečka a pult Stalore. Vede do ní hala s pilovou střechou továrny (mírné pásmo i subtropy), E z kterékoli strany; pravidla hospody (souboj jen o Houba coin, server hlídá ring). Hala a každý stroj jsou v souboru jednou a stojí na více místech (instance glTF)."
  },
  {
@@ -99,8 +99,8 @@
    10.4,
    0.6
   ],
-  "autor": "hala carpet_tile_vr_experience (Sketchfab, CC BY 4.0); stroje: haas_vf-2ss_cnc, industrial_robotic_arm, lathe_machine, welding_machine_low_poly, machine, nasmyth_steam_hammer, machine_minerais_le_corp, rot-54_control_panel (CC BY 4.0), pult Stalore (CC BY-NC 4.0), dieselagregát (Sketchfab Standard); sestava grrrrf 3d-z-obrazku/skripty/hala_interier.py, stroje zmenšené, textury 512 px (koberec 1024)",
-  "licence": "CC-BY-4.0 (hala a stroje), pult CC-BY-NC-4.0, dieselagregát Sketchfab Standard; autoři v licence.txt sady",
+  "autor": "hala carpet_tile_vr_experience (Sketchfab, CC BY 4.0); stroje: haas_vf-2ss_cnc, industrial_robotic_arm, lathe_machine, welding_machine_low_poly, machine, nasmyth_steam_hammer, machine_minerais_le_corp, rot-54_control_panel (CC BY 4.0), pult Stalore (CC BY-NC 4.0), dieselagregát a soustruh papercraft xammurapi88 (Sketchfab Standard); sestava grrrrf 3d-z-obrazku/skripty/hala_interier.py, stroje zmenšené, textury 512 px (koberec 1024)",
+  "licence": "CC-BY-4.0 (hala a stroje), pult CC-BY-NC-4.0, dieselagregát a soustruh papercraft Sketchfab Standard; autoři v licence.txt sady",
   "poznamka": "Válcovna ocelárny (táž hala): dva parní buchary Nasmyth, frézky u zdi, dieselagregát, vzadu soustruh, svářečka a pult Stalore. Vede do ní válcovna ocelárny; pravidla hospody. Hala a každý stroj jsou v souboru jednou a stojí na více místech (instance glTF)."
  },
  {
@@ -122,9 +122,32 @@
    10.4,
    0.6
   ],
-  "autor": "hala carpet_tile_vr_experience (Sketchfab, CC BY 4.0); stroje: haas_vf-2ss_cnc, industrial_robotic_arm, lathe_machine, welding_machine_low_poly, machine, nasmyth_steam_hammer, machine_minerais_le_corp, rot-54_control_panel (CC BY 4.0), pult Stalore (CC BY-NC 4.0), dieselagregát (Sketchfab Standard); sestava grrrrf 3d-z-obrazku/skripty/hala_interier.py, stroje zmenšené, textury 512 px (koberec 1024)",
-  "licence": "CC-BY-4.0 (hala a stroje), pult CC-BY-NC-4.0, dieselagregát Sketchfab Standard; autoři v licence.txt sady",
+  "autor": "hala carpet_tile_vr_experience (Sketchfab, CC BY 4.0); stroje: haas_vf-2ss_cnc, industrial_robotic_arm, lathe_machine, welding_machine_low_poly, machine, nasmyth_steam_hammer, machine_minerais_le_corp, rot-54_control_panel (CC BY 4.0), pult Stalore (CC BY-NC 4.0), dieselagregát a soustruh papercraft xammurapi88 (Sketchfab Standard); sestava grrrrf 3d-z-obrazku/skripty/hala_interier.py, stroje zmenšené, textury 512 px (koberec 1024)",
+  "licence": "CC-BY-4.0 (hala a stroje), pult CC-BY-NC-4.0, dieselagregát a soustruh papercraft Sketchfab Standard; autoři v licence.txt sady",
   "poznamka": "Úpravna dolu (táž hala): čtyři násypky a třídiče rudy (machine minerais), dva dieselagregáty, svářečka a pult Stalore. Vede do ní úpravna uhelného, měděného, zlatého, diamantového a železného dolu; pravidla hospody. Hala a každý stroj jsou v souboru jednou a stojí na více místech (instance glTF)."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "hala_pila",
+  "soubor": "hala_interier.glb",
+  "uzel": "hala_pila",
+  "dlazdic": [
+   2,
+   3
+  ],
+  "pravidla_hospody": true,
+  "vchod": [
+   10.4,
+   1.6,
+   90.0
+  ],
+  "vychod": [
+   10.4,
+   0.6
+  ],
+  "autor": "hala carpet_tile_vr_experience (Sketchfab, CC BY 4.0); stroje: haas_vf-2ss_cnc, industrial_robotic_arm, lathe_machine, welding_machine_low_poly, machine, nasmyth_steam_hammer, machine_minerais_le_corp, rot-54_control_panel (CC BY 4.0), pult Stalore (CC BY-NC 4.0), dieselagregát a soustruh papercraft xammurapi88 (Sketchfab Standard); sestava grrrrf 3d-z-obrazku/skripty/hala_interier.py, stroje zmenšené, textury 512 px (koberec 1024)",
+  "licence": "CC-BY-4.0 (hala a stroje), pult CC-BY-NC-4.0, dieselagregát a soustruh papercraft Sketchfab Standard; autoři v licence.txt sady",
+  "poznamka": "Hala pily (táž hala): šest soustruhů metalworking lathe (papercraft) ve dvou řadách, vzadu dieselagregát, soustruh, svářečka a pult Stalore. Vede do ní hala pily (sedlová i s pilovou střechou), E z kterékoli strany; pravidla hospody. Hala a každý stroj jsou v souboru jednou a stojí na více místech (instance glTF)."
  },
  {
   "druh": "bunka_domu",
@@ -145,9 +168,32 @@
    10.4,
    0.6
   ],
-  "autor": "hala carpet_tile_vr_experience (Sketchfab, CC BY 4.0); stroje: haas_vf-2ss_cnc, industrial_robotic_arm, lathe_machine, welding_machine_low_poly, machine, nasmyth_steam_hammer, machine_minerais_le_corp, rot-54_control_panel (CC BY 4.0), pult Stalore (CC BY-NC 4.0), dieselagregát (Sketchfab Standard); sestava grrrrf 3d-z-obrazku/skripty/hala_interier.py, stroje zmenšené, textury 512 px (koberec 1024)",
-  "licence": "CC-BY-4.0 (hala a stroje), pult CC-BY-NC-4.0, dieselagregát Sketchfab Standard; autoři v licence.txt sady",
+  "autor": "hala carpet_tile_vr_experience (Sketchfab, CC BY 4.0); stroje: haas_vf-2ss_cnc, industrial_robotic_arm, lathe_machine, welding_machine_low_poly, machine, nasmyth_steam_hammer, machine_minerais_le_corp, rot-54_control_panel (CC BY 4.0), pult Stalore (CC BY-NC 4.0), dieselagregát a soustruh papercraft xammurapi88 (Sketchfab Standard); sestava grrrrf 3d-z-obrazku/skripty/hala_interier.py, stroje zmenšené, textury 512 px (koberec 1024)",
+  "licence": "CC-BY-4.0 (hala a stroje), pult CC-BY-NC-4.0, dieselagregát a soustruh papercraft Sketchfab Standard; autoři v licence.txt sady",
   "poznamka": "Strojovna elektrárny (táž hala): šest dieselagregátů ve dvou řadách, vzadu velín ROT-54 (Arménie), pult Stalore a svářečka. Vede do ní strojovna s turbínami; pravidla hospody. Hala a každý stroj jsou v souboru jednou a stojí na více místech (instance glTF)."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "sklad",
+  "soubor": "sklad_interier.glb",
+  "uzel": "sklad",
+  "dlazdic": [
+   2,
+   4
+  ],
+  "pravidla_hospody": true,
+  "vchod": [
+   8.0,
+   1.3,
+   90.0
+  ],
+  "vychod": [
+   8.0,
+   0.4
+  ],
+  "autor": "hala Nicholas-3D (Sketchfab): Warehouse FBX Model Free; dělnice WholeQuagga6500 (Sketchfab): System Breakdown-TENOKE; dieselagregát (diesel generator set low-poly papercraft style); palety hry (naklady); sestava a dveře grrrrf 3d-z-obrazku/skripty/sklad_interier.py",
+  "licence": "hala a dělnice CC-BY-4.0 (uveď autory Nicholas-3D, WholeQuagga6500), dieselagregát Sketchfab Standard, palety GPL-2.0",
+  "poznamka": "Sklad 16 × 46,2 m, oblouk 5 m (u zdí 3 m): podél obou dlouhých zdí palety hry (bedny, pytle, sudy, barely, cihly) po jedné až třech, mezi nimi uličky; uprostřed volný pruh 8 m (aréna, pravidla hospody: souboj jen o Houba coin, server hlídá ring); vzadu dieselagregát a dělnice u palet. Ocelové dveře uprostřed jižní zdi (E ven). Hala a každá paleta jsou v souboru jednou a stojí na více místech (instance glTF)."
  },
  {
   "druh": "bunka_domu",

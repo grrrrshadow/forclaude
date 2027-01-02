@@ -1702,7 +1702,23 @@
     "meritko": 0.7
    }
   ],
-  "poznamka": "pila: hala a kmeny"
+  "poznamka": "pila: hala a kmeny",
+  "bunka_domu": "hala_pila",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     5.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.56,
+    "odhad": true,
+    "poznamka": "hala pily: E vstoupit z kterékoli strany (hala_pila)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_012",
@@ -1726,7 +1742,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "pila: hala"
+  "poznamka": "pila: hala",
+  "bunka_domu": "hala_pila",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 13.28,
+    "odhad": true,
+    "poznamka": "hala pily s pilovou střechou: E vstoupit z kterékoli strany (hala_pila)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_013",
@@ -2983,7 +3015,23 @@
     1
    ]
   },
-  "poznamka": "součást bloku 43 (tiskárna: dvě cihlové budovy, sklad papíru, kanceláře)"
+  "poznamka": "součást bloku 43 (tiskárna: dvě cihlové budovy, sklad papíru, kanceláře)",
+  "bunka_domu": "sklad",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.36
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.56,
+    "odhad": true,
+    "poznamka": "sklad tiskárny: E vstoupit z kterékoli strany (sklad)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_045",
@@ -3822,7 +3870,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "sklad papíru"
+  "poznamka": "sklad papíru",
+  "bunka_domu": "sklad",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.56,
+    "odhad": true,
+    "poznamka": "sklad papíru papírny: E vstoupit z kterékoli strany (sklad)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_072",
@@ -7365,7 +7429,23 @@
     1
    ]
   },
-  "poznamka": "součást bloku pivovar_00 (pivovar)"
+  "poznamka": "součást bloku pivovar_00 (pivovar)",
+  "bunka_domu": "sklad",
+  "dvere": [
+   {
+    "poloha": [
+     7.32,
+     7.76
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.56,
+    "odhad": true,
+    "poznamka": "sklad pivovaru: E vstoupit z kterékoli strany (sklad)"
+   }
+  ]
  },
  {
   "jmeno": "pivovar_22",

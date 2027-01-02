@@ -2877,7 +2877,8 @@
   },
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Cihlové skladiště deštníků a slunečníků s rampou a vysokozdvižným vozíkem; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: nakládací rampa se stříškou, bedny a kartony deštníků na paletách, tři otevřené deštníky se suší na rampě, rudl, vysokozdvižný vozík, stoh palet, pytle, sudy, svačina pod velkým slunečníkem se stolkem a termoskou, drátěný plot, lampa; 10608 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 8.56 m"
+  "poznamka": "Cihlové skladiště deštníků a slunečníků s rampou a vysokozdvižným vozíkem; domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: nakládací rampa se stříškou, bedny a kartony deštníků na paletách, tři otevřené deštníky se suší na rampě, rudl, vysokozdvižný vozík, stoh palet, pytle, sudy, svačina pod velkým slunečníkem se stolkem a termoskou, drátěný plot, lampa; 10608 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 8.56 m",
+  "bunka_domu": "sklad"
  },
  {
   "soubor": "dum_1e_obchody_vysoke.glb",
