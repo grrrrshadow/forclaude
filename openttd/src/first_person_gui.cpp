@@ -55,6 +55,7 @@
 #include "command_func.h"
 #include "walker_cmd.h"
 #include "walker_robot.h"
+#include "error.h"
 #include <map>
 #include "network/network.h"
 #include "network/network_walkers.h"
@@ -2004,6 +2005,12 @@ struct FirstPersonWindow : Window {
 		/* At a door: opened away from the walker, or shut. A wing that swings through the walker standing by its hinge
 		 * moves it aside (the player, 29. 10.: "the window of the hut has to push me away when I open it, it stopped
 		 * open through me and I could not leave"); with nowhere to go, the wing stays as it was. */
+		/* On a cinema's stage: its screen plays this player's newest robot video, or stops it (the player, 1. 1.: "v kině
+		 * si na podiu E pustim video z foticiho robota"). Its own file: for this player alone. */
+		if (const auto stage = this->CinemaStage(); stage.has_value()) {
+			if (!ToggleCinemaFilm(*stage).has_value()) ShowErrorMessage(GetEncodedString(STR_FIRST_PERSON_CINEMA_NO_VIDEO), {}, WarningLevel::Info);
+			return;
+		}
 		if (const auto door = this->DoorToUse(); door.has_value()) {
 			const double lx = this->walker.x - TileX(door->origin) * TILE_SIZE, ly = this->walker.y - TileY(door->origin) * TILE_SIZE;
 			ToggleThreeDDoor(door->house, door->origin, door->door, lx, ly);
@@ -2451,6 +2458,25 @@ struct FirstPersonWindow : Window {
 	}
 
 	/** The picture from the walker's eyes, as big as the canvas is now. */
+	/** The north tile of the cinema on whose stage the walker stands (its interior's "podium", a screen too), or none. */
+	std::optional<TileIndex> CinemaStage() const
+	{
+		if (this->walker.cell != UINT32_MAX || this->Riding() != nullptr) return std::nullopt;
+		const double x = this->walker.x, y = this->walker.y;
+		if (x < TILE_SIZE || y < TILE_SIZE || x >= (Map::SizeX() - 1) * TILE_SIZE || y >= (Map::SizeY() - 1) * TILE_SIZE) return std::nullopt;
+		TileIndex origin;
+		const ThreeDObject *house = GetThreeDObjectWithRoomsAt(TileVirtXY(static_cast<int>(x), static_cast<int>(y)), origin);
+		const ThreeDObject *in = GetThreeDInterior(house);
+		if (in == nullptr || !in->has_stage || !in->has_screen) return std::nullopt;
+		const double mx = (x - TileX(origin) * static_cast<double>(TILE_SIZE)) / OBJECT_UNITS_PER_METRE;
+		const double my = (y - TileY(origin) * static_cast<double>(TILE_SIZE)) / OBJECT_UNITS_PER_METRE;
+		const float *s = in->stage;
+		if (mx < s[0] || mx > s[1] || my < s[2] || my > s[3]) return std::nullopt;
+		const double up = (FirstPersonFeetZ(this->walker) - GetTileMaxPixelZ(origin)) / OBJECT_HEIGHT_PER_METRE;
+		if (up < s[4] - 0.2 || up > s[4] + 1.0) return std::nullopt;
+		return origin;
+	}
+
 	void MakePicture() const
 	{
 		const NWidgetBase *canvas = this->GetWidget<NWidgetBase>(WID_FP_CANVAS);
@@ -3898,6 +3924,9 @@ struct FirstPersonWindow : Window {
 						case WalkerPlantStage::Hay: hint = GetString(STR_FIRST_PERSON_PLANT_HAY); break;
 						default: hint = GetString(STR_FIRST_PERSON_PLANT_GROWING, std::max<int32_t>(1, WALKER_PLANT_RIPE_DAYS - WalkerPlantAgeDays(*plant))); break;
 					}
+				} else if (const auto stage = this->CinemaStage(); stage.has_value()) {
+					/* On a cinema's stage: E plays this player's robot video on the screen, or stops it. */
+					hint = GetString(CinemaFilmPlaying() ? STR_FIRST_PERSON_CINEMA_STOP : STR_FIRST_PERSON_CINEMA_PLAY);
 				} else if (const auto door = this->DoorToUse(); door.has_value()) {
 					/* At a door or a window: E opens it, or shuts it. */
 					const bool open = ThreeDDoorOpen(door->origin, door->door);

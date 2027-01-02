@@ -22756,6 +22756,45 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		CabDrawPolygon(dst, zb, width, height, tex->px.data(), tex->w, tex->h, std::move(quad), eye, false);
 		camera.billboards++;
 	}
+	/* A cinema's screen playing this player's robot video (ToggleCinemaFilm()): the frame of the moment on it, lit of
+	 * itself -- after the night too, in its hall's dark (glow_after_night). */
+	if (walker != nullptr && v == nullptr && CinemaFilmPlaying()) {
+		TileIndex origin;
+		const ThreeDObject *house = GetThreeDObjectWithRoomsAt(TileVirtXY(static_cast<int>(std::clamp<double>(walker->x, 0, Map::MaxX() * TILE_SIZE)), static_cast<int>(std::clamp<double>(walker->y, 0, Map::MaxY() * TILE_SIZE))), origin);
+		const ThreeDObject *in = GetThreeDInterior(house);
+		int fw = 0, fh = 0;
+		const uint32_t *frame = in != nullptr && in->has_screen ? CinemaFilmFrame(origin, fw, fh) : nullptr;
+		if (frame != nullptr) {
+			static CabTexture scratch;
+			CabTexture &t = EyeScratchTexture(scratch);
+			t.w = fw;
+			t.h = fh;
+			t.px.assign(frame, frame + static_cast<size_t>(fw) * fh);
+			const double ox = TileX(origin) * TILE_SIZE, oy = TileY(origin) * TILE_SIZE, gz = EyeLevelZ(GetTileMaxPixelZ(origin));
+			const float *sc = in->screen;
+			/* Two centimetres before the screen's face, towards the hall (+x); the picture's left at the lesser y, as seen from the hall. */
+			const double x = ox + (sc[0] + 0.02) * OBJECT_UNITS_PER_METRE, y0 = oy + sc[1] * OBJECT_UNITS_PER_METRE, y1 = oy + sc[2] * OBJECT_UNITS_PER_METRE;
+			const double z0 = gz + sc[3] * OBJECT_HEIGHT_PER_METRE, z1 = gz + sc[4] * OBJECT_HEIGHT_PER_METRE;
+			std::vector<CabPoint> poly = {
+				CabToEye(eye, x, y0, z1, 0.0, 0.0),
+				CabToEye(eye, x, y1, z1, fw, 0.0),
+				CabToEye(eye, x, y1, z0, fw, fh),
+				CabToEye(eye, x, y0, z0, 0.0, fh),
+			};
+			CabClipNear(poly);
+			if (poly.size() >= 3) {
+				std::vector<CabVertex> vs;
+				for (const CabPoint &p : poly) vs.push_back(CabProject(eye, p));
+				for (size_t i = 2; i < vs.size(); i++) {
+					CabRasterTriangle(dst, zb, width, height, t.px.data(), fw, fh, vs[0], vs[i - 1], vs[i], 0, 256);
+					if (glow_after_night != nullptr) {
+						auto nearer = [](CabVertex c) { c.iw *= 1.002; return c; };
+						glow_after_night->push_back({dst, zb, width, height, t.px.data(), fw, fh, nearer(vs[0]), nearer(vs[i - 1]), nearer(vs[i]), 0, 256});
+					}
+				}
+			}
+		}
+	}
 	/* The figures' glass over all that is solid (the card's own after the triangles of a frame drawn on it whole). */
 	if (!shared_figures->empty()) out.Job([card_figures, figure_glass](uint32_t *dst, float *zb) {
 		LayEyeCardPicture(*card_figures, dst, zb, true);

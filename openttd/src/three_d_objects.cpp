@@ -3634,6 +3634,18 @@ static void ReadInterior(const nlohmann::json &e, const std::string &folder, Thr
 	interior.is_interior = true;
 	interior.scene_turns = quarter_turns;
 	if (in.is_object()) ReadMaterialPictures(in, folder, interior);
+	/* A cinema's screen and stage ("platno": x of its plane facing +x, y from, to, z from, to; "podium": x from, to, y
+	 * from, to, its floor's height; metres in the house's frame): E on the stage plays a robot's video on the screen. */
+	auto read5 = [&](const char *key, float (&v)[5]) {
+		if (!in.is_object() || !in.contains(key) || !in.at(key).is_array() || in.at(key).size() != 5) return false;
+		for (int k = 0; k < 5; k++) {
+			if (!in.at(key)[k].is_number()) return false;
+			v[k] = in.at(key)[k].get<float>();
+		}
+		return true;
+	};
+	interior.has_screen = read5("platno", interior.screen);
+	interior.has_stage = read5("podium", interior.stage);
 	if (in.is_object() && in.contains("postavy") && in.at("postavy").is_array()) {
 		for (const auto &f : in.at("postavy")) {
 			ThreeDObjectFigure fig;

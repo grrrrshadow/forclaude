@@ -56,7 +56,9 @@
 
 #include "table/strings.h"
 
+#include <algorithm>
 #include <chrono>
+#include <filesystem>
 #include <cmath>
 #include <ctime>
 #include <map>
@@ -1115,4 +1117,248 @@ bool WalkerRobotRigVideo(bool start, std::string &path)
 	if (v == nullptr) return false;
 	path = v->StopVideo();
 	return !path.empty();
+}
+
+/* ---- The cinema: a robot's video on its screen (the player, 1. 1.: "v kině si na podiu E pustim video z foticiho robota") ---- */
+
+/** A video played on a cinema's screen: the frames of the GIF, for this player alone (the file is its own). */
+struct CinemaFilm {
+	TileIndex origin = INVALID_TILE; ///< the cinema's north tile, INVALID_TILE none playing
+	int w = 0, h = 0;
+	std::vector<std::vector<uint32_t>> frames;
+	std::vector<uint32_t> until_ms; ///< each frame's end from the start
+	uint64_t start = 0;
+	std::string name;
+};
+static CinemaFilm _cinema_film;
+
+/**
+ * An animated GIF's frames as whole pictures (each drawn over the one before, as a viewer shows them): the robot's
+ * videos (RobotVideo), any other GIF too (interlace and transparency read).
+ */
+static bool ReadGifFrames(const std::vector<uint8_t> &d, CinemaFilm &film)
+{
+	size_t p = 0;
+	auto need = [&](size_t n) { return p + n <= d.size(); };
+	const std::string_view sign(reinterpret_cast<const char *>(d.data()), std::min<size_t>(6, d.size()));
+	if (!need(13) || (sign != "GIF87a" && sign != "GIF89a")) return false;
+	const int w = d[6] | (d[7] << 8), h = d[8] | (d[9] << 8);
+	if (w <= 0 || h <= 0 || w > 4096 || h > 4096) return false;
+	const uint8_t flags = d[10];
+	p = 13;
+	std::vector<uint32_t> global;
+	auto read_palette = [&](int bits, std::vector<uint32_t> &pal) {
+		const size_t n = size_t{1} << bits;
+		if (!need(n * 3)) return false;
+		pal.resize(n);
+		for (size_t i = 0; i < n; i++) pal[i] = Colour(d[p + i * 3], d[p + i * 3 + 1], d[p + i * 3 + 2]).data;
+		p += n * 3;
+		return true;
+	};
+	if ((flags & 0x80) != 0 && !read_palette((flags & 7) + 1, global)) return false;
+	std::vector<uint32_t> canvas(static_cast<size_t>(w) * h, Colour(0, 0, 0).data);
+	int delay = 10, transparent = -1;
+	uint32_t at_ms = 0;
+	while (need(1)) {
+		const uint8_t kind = d[p++];
+		if (kind == 0x3B) break;
+		if (kind == 0x21) {
+			if (!need(1)) return false;
+			const uint8_t label = d[p++];
+			bool first = true;
+			while (need(1)) {
+				const uint8_t n = d[p++];
+				if (n == 0) break;
+				if (!need(n)) return false;
+				if (label == 0xF9 && first && n >= 4) {
+					delay = d[p + 1] | (d[p + 2] << 8);
+					transparent = (d[p] & 1) != 0 ? d[p + 3] : -1;
+				}
+				first = false;
+				p += n;
+			}
+			continue;
+		}
+		if (kind != 0x2C || !need(9)) return false;
+		const int fx = d[p] | (d[p + 1] << 8), fy = d[p + 2] | (d[p + 3] << 8), fw = d[p + 4] | (d[p + 5] << 8), fh = d[p + 6] | (d[p + 7] << 8);
+		const uint8_t fflags = d[p + 8];
+		p += 9;
+		std::vector<uint32_t> local;
+		if ((fflags & 0x80) != 0 && !read_palette((fflags & 7) + 1, local)) return false;
+		const std::vector<uint32_t> &pal = local.empty() ? global : local;
+		if (!need(1)) return false;
+		const int min_size = d[p++];
+		if (min_size < 2 || min_size > 11) return false;
+		/* The sub-blocks together, then LZW. */
+		std::vector<uint8_t> data;
+		while (need(1)) {
+			const uint8_t n = d[p++];
+			if (n == 0) break;
+			if (!need(n)) return false;
+			data.insert(data.end(), d.begin() + p, d.begin() + p + n);
+			p += n;
+		}
+		const int clear = 1 << min_size, end = clear + 1;
+		std::vector<uint16_t> prefix(4096);
+		std::vector<uint8_t> suffix(4096), stack;
+		std::vector<uint8_t> out;
+		out.reserve(static_cast<size_t>(fw) * fh);
+		int size = min_size + 1, next = end + 1, old = -1;
+		uint8_t first_of_old = 0;
+		uint32_t acc = 0;
+		int bits = 0;
+		for (size_t i = 0; i < data.size() || bits >= size;) {
+			while (bits < size && i < data.size()) {
+				acc |= static_cast<uint32_t>(data[i++]) << bits;
+				bits += 8;
+			}
+			if (bits < size) break;
+			const int code = acc & ((1 << size) - 1);
+			acc >>= size;
+			bits -= size;
+			if (code == clear) {
+				size = min_size + 1;
+				next = end + 1;
+				old = -1;
+				continue;
+			}
+			if (code == end) break;
+			int c = code;
+			stack.clear();
+			if (code >= next) {
+				if (old < 0 || code > next) break;
+				stack.push_back(first_of_old);
+				c = old;
+			}
+			while (c >= clear) {
+				stack.push_back(suffix[c]);
+				c = prefix[c];
+			}
+			stack.push_back(static_cast<uint8_t>(c));
+			first_of_old = static_cast<uint8_t>(c);
+			for (auto it = stack.rbegin(); it != stack.rend(); ++it) out.push_back(*it);
+			if (old >= 0 && next < 4096) {
+				prefix[next] = static_cast<uint16_t>(old);
+				suffix[next] = static_cast<uint8_t>(c);
+				next++;
+				if (next == (1 << size) && size < 12) size++;
+			}
+			old = code;
+		}
+		/* Onto the picture so far, its rows in order or interlaced. */
+		const bool interlaced = (fflags & 0x40) != 0;
+		std::vector<int> rows;
+		if (interlaced) {
+			static constexpr int PASSES[4][2] = {{0, 8}, {4, 8}, {2, 4}, {1, 2}};
+			for (const auto &pass : PASSES) {
+				for (int y = pass[0]; y < fh; y += pass[1]) rows.push_back(y);
+			}
+		} else {
+			for (int y = 0; y < fh; y++) rows.push_back(y);
+		}
+		for (size_t k = 0; k < rows.size(); k++) {
+			const int y = fy + rows[k];
+			if (y < 0 || y >= h) continue;
+			for (int x = 0; x < fw; x++) {
+				const size_t s = k * fw + x;
+				if (s >= out.size()) break;
+				if (out[s] == transparent || out[s] >= pal.size() || fx + x >= w) continue;
+				canvas[static_cast<size_t>(y) * w + fx + x] = pal[out[s]];
+			}
+		}
+		at_ms += static_cast<uint32_t>(std::max(2, delay) * 10);
+		film.frames.push_back(canvas);
+		film.until_ms.push_back(at_ms);
+		delay = 10;
+		transparent = -1;
+		if (film.frames.size() >= 3000) break; // five minutes at ten a second
+	}
+	film.w = w;
+	film.h = h;
+	return !film.frames.empty();
+}
+
+/** The newest of this player's robot videos in its saves folder (RobotFileName()), empty none. */
+static std::string NewestRobotVideo()
+{
+	const std::string dir = FioFindDirectory(Subdirectory::Save);
+	std::error_code ec;
+	std::string best;
+	std::filesystem::file_time_type best_time{};
+	for (const auto &entry : std::filesystem::directory_iterator(OTTD2FS(dir), ec)) {
+		const std::string name = FS2OTTD(entry.path().filename().native());
+		if (!name.starts_with("decouplebykm_") || !name.ends_with(".gif") || name.find("_video") == std::string::npos) continue;
+		const auto t = entry.last_write_time(ec);
+		if (ec) continue;
+		if (best.empty() || t > best_time) {
+			best = FS2OTTD(entry.path().native());
+			best_time = t;
+		}
+	}
+	return best;
+}
+
+/**
+ * E on a cinema's stage: its newest robot video played on the screen, over and over, or the one playing stopped.
+ * For this player alone: the video is its own file, nothing goes over the network.
+ * @return the file's name playing now, empty stopped; std::nullopt no video to play
+ */
+std::optional<std::string> ToggleCinemaFilm(TileIndex origin)
+{
+	if (_cinema_film.origin == origin) {
+		_cinema_film = {};
+		return std::string{};
+	}
+	const std::string path = NewestRobotVideo();
+	if (path.empty()) return std::nullopt;
+	std::optional<FileHandle> f = FileHandle::Open(path, "rb");
+	if (!f.has_value()) return std::nullopt;
+	std::vector<uint8_t> bytes;
+	uint8_t buf[65536];
+	for (size_t n; (n = fread(buf, 1, sizeof(buf), *f)) > 0;) {
+		bytes.insert(bytes.end(), buf, buf + n);
+		if (bytes.size() > (size_t{256} << 20)) return std::nullopt;
+	}
+	CinemaFilm film;
+	if (!ReadGifFrames(bytes, film)) return std::nullopt;
+	film.origin = origin;
+	film.start = NowMs();
+	film.name = FileNameOf(path);
+	_cinema_film = std::move(film);
+	return _cinema_film.name;
+}
+
+/**
+ * The frame of the video playing on the screen of the cinema on a tile now, as a picture of w x h, or nullptr.
+ * @param[out] w,h its size
+ */
+const uint32_t *CinemaFilmFrame(TileIndex origin, int &w, int &h)
+{
+	const CinemaFilm &f = _cinema_film;
+	if (f.origin != origin || f.frames.empty()) return nullptr;
+	const uint32_t at = static_cast<uint32_t>((NowMs() - f.start) % std::max<uint32_t>(1, f.until_ms.back()));
+	const size_t k = std::upper_bound(f.until_ms.begin(), f.until_ms.end(), at) - f.until_ms.begin();
+	w = f.w;
+	h = f.h;
+	return f.frames[std::min(k, f.frames.size() - 1)].data();
+}
+
+/** Whether a video is playing in a cinema (the picture from the eyes drawn anew as it goes). */
+bool CinemaFilmPlaying()
+{
+	return _cinema_film.origin != INVALID_TILE;
+}
+
+/** The rig: a GIF read as the cinema reads it ('test3d kino <file>'): its size and frames. */
+std::string RigReadGif(const std::string &path)
+{
+	std::optional<FileHandle> f = FileHandle::Open(path, "rb");
+	if (!f.has_value()) return "nelze otevrit";
+	std::vector<uint8_t> bytes;
+	uint8_t buf[65536];
+	for (size_t n; (n = fread(buf, 1, sizeof(buf), *f)) > 0;) bytes.insert(bytes.end(), buf, buf + n);
+	CinemaFilm film;
+	if (!ReadGifFrames(bytes, film)) return "neni GIF";
+	auto at = [&](int x, int y) { const Colour c(film.frames[0][static_cast<size_t>(y * film.h / 100) * film.w + x * film.w / 100]); return fmt::format("{} {} {}", c.r, c.g, c.b); };
+	return fmt::format("{}x{}, {} snimku, {} ms, prvni: prostredek {}, vlevo nahore {}, vpravo dole {}", film.w, film.h, film.frames.size(), film.until_ms.back(), at(50, 50), at(5, 5), at(95, 95));
 }

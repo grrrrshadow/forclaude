@@ -2388,6 +2388,9 @@ STR_FIRST_PERSON_FEED_DRAGON                                    :E: feed the dra
 STR_FIRST_PERSON_GRILL                                          :E: grill at the fire
 STR_FIRST_PERSON_DOOR_OPEN                                      :E: open the door
 STR_FIRST_PERSON_DOOR_SHUT                                      :E: shut the door
+STR_FIRST_PERSON_CINEMA_PLAY                                    :E: play your robot's video on the screen
+STR_FIRST_PERSON_CINEMA_STOP                                    :E: stop the video
+STR_FIRST_PERSON_CINEMA_NO_VIDEO                                :{WHITE}No video of the robot photographer in the saves folder: record one first (the robot's view, Video)
 STR_FIRST_PERSON_CELL_ENTER                                     :E: go in
 STR_FIRST_PERSON_CELL_LEAVE                                     :E: go out
 STR_FIRST_PERSON_CLUB_LIGHTS_DISCO                              :E: lights – disco

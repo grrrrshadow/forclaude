@@ -15,6 +15,7 @@
 #define WALKER_ROBOT_H
 
 #include "network/network_type.h"
+#include "tile_type.h"
 
 #include <optional>
 #include <string>
@@ -46,5 +47,9 @@ std::string DescribeWalkerRobot();
 bool WalkerRobotRigPhoto(std::string &path);
 bool WalkerRobotRigVideo(bool start, std::string &path);
 std::string WalkerRobotRigClickPhoto();
+std::optional<std::string> ToggleCinemaFilm(TileIndex origin);
+const uint32_t *CinemaFilmFrame(TileIndex origin, int &w, int &h);
+bool CinemaFilmPlaying();
+std::string RigReadGif(const std::string &path);
 
 #endif /* WALKER_ROBOT_H */

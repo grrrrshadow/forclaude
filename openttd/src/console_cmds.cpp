@@ -13216,6 +13216,9 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		extern void AdvanceTitleDayAndNight(uint delta_ms);
 		AdvanceTitleDayAndNight(std::max(0, number(2).value_or(0)));
 		IConsolePrint(CC_DEFAULT, "test3d: titulnoc {:.2f} uhel {:.1f}", _title_night, GetViewYaw());
+	} else if (what == "kinogif" && argv.size() > 2) {
+		/* 'kinogif <file>': a GIF read as the cinema's screen reads it (ToggleCinemaFilm()). */
+		IConsolePrint(CC_DEFAULT, "test3d: kinogif {}", RigReadGif(std::string(argv[2])));
 	} else if (what == "snimek" && argv.size() > 2) {
 		/* A picture is of the moment: what the thread would bring a frame later is made now, waited for, so the same
 		 * scene gives the same picture. */

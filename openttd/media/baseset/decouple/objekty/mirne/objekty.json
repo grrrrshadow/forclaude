@@ -856,6 +856,8 @@
   ],
   "interier": {
    "soubor": "dum_27_kino_interier.glb",
+   "platno": [1.88, 4.05, 10.75, 1.595, 6.18],
+   "podium": [1.84, 3.31, 3.52, 11.28, 0.598],
    "postavy": [
     {
      "postava": "people_girl_stoji",

@@ -444,6 +444,10 @@ struct ThreeDObject {
 	std::vector<float> nrm;           ///< an add-on's normals, metres, to light it as it is turned at a place
 	std::vector<ThreeDObjectFigure> event_figures; ///< "akce": the figures standing about it on its days (GetThreeDHouseEvent(): the new stadium's)
 	std::vector<ThreeDObjectDoor> doors;         ///< "dvere": its doors
+	float screen[5] = {};  ///< an interior's "platno": a cinema's screen, x of its plane (facing +x), y from, to, z from, to; metres
+	bool has_screen = false;
+	float stage[5] = {};   ///< an interior's "podium": x from, to, y from, to, the floor's height; metres
+	bool has_stage = false;
 	std::vector<ThreeDObjectRoof> roofs;         ///< "strechy": places on its roof
 	std::string title_cs;     ///< "nazev": its name in the land area information, Czech ("cs") ...
 	std::string title_en;     ///< ... and in any other language ("en"); empty for the house's own name

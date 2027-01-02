@@ -2496,6 +2496,9 @@ STR_FIRST_PERSON_FEED_DRAGON                                    :E: nakrmit drak
 STR_FIRST_PERSON_GRILL                                          :E: grilovat u ohně
 STR_FIRST_PERSON_DOOR_OPEN                                      :E: otevřít dveře
 STR_FIRST_PERSON_DOOR_SHUT                                      :E: zavřít dveře
+STR_FIRST_PERSON_CINEMA_PLAY                                    :E: pustit na plátno video z robota
+STR_FIRST_PERSON_CINEMA_STOP                                    :E: zastavit video
+STR_FIRST_PERSON_CINEMA_NO_VIDEO                                :{WHITE}Ve složce s uloženými hrami není žádné video z robota fotografa: nejdřív ho natoč (pohled robota, Video)
 STR_FIRST_PERSON_CELL_ENTER                                     :E: vstoupit
 STR_FIRST_PERSON_CELL_LEAVE                                     :E: vyjít ven
 STR_FIRST_PERSON_CLUB_LIGHTS_DISCO                              :E: světla – diskotéka
