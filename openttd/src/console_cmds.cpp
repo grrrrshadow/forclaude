@@ -10551,6 +10551,19 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			auto x = number(3), y = number(4);
 			auto real = [&](size_t i) { auto v = ParseInteger<int>(argv[i].substr(0, argv[i].find('.')), 10); double f = v.value_or(0); if (auto dot = argv[i].find('.'); dot != std::string_view::npos) { auto d = argv[i].substr(dot + 1); auto frac = ParseInteger<int>(d, 10); if (frac.has_value()) f += (f < 0 || argv[i].starts_with("-") ? -1 : 1) * *frac / std::pow(10.0, d.size()); } return f; };
 			if (x.has_value() && y.has_value()) IConsolePrint(CC_DEFAULT, "test3d: {}", RigFirstPersonAtHouse(TileXY(*x, *y), real(5), real(6), real(7)));
+		} else if (argv.size() > 5 && argv[2] == "dvere") {
+			/* 'chodec dvere <x> <y> <k>': the k-th door of the house on the tile opened or shut, as E does. */
+			auto x = number(3), y = number(4), k = number(5);
+			if (x.has_value() && y.has_value() && k.has_value()) {
+				TileIndex origin;
+				const ThreeDObject *house = GetThreeDObjectWithRoomsAt(TileXY(*x, *y), origin);
+				if (house != nullptr && static_cast<size_t>(*k) < house->door_wings.size()) {
+					ToggleThreeDDoor(house, origin, *k, 0, 0);
+					extern void RedrawFirstPersonPicture();
+					RedrawFirstPersonPicture();
+					IConsolePrint(CC_DEFAULT, "test3d: dvere {} {}", *k, ThreeDDoorOpen(origin, *k) ? "otevrene" : "zavrene");
+				}
+			}
 		} else if (argv.size() > 2 && argv[2] == "bunka") {
 			/* 'chodec bunka': before the door of the first industry with a cell (the pub's club), facing it; 'chodec bunka e':
 			 * E pressed (in, or out at its door out); 'chodec bunka <metres x> <metres y> <degrees>': in the cell there,

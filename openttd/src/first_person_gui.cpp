@@ -5155,8 +5155,9 @@ std::string RigFirstPersonAtHouse(TileIndex tile, double mx, double my, double h
 	const auto door = w->DoorToUse();
 	w->MakePicture();
 	w->SetDirty();
-	return fmt::format("dum {} interier {} uvnitr {} dvere {} (u dveri {}{}), vyska {:.2f} m nad zemi domu", house != nullptr ? house->name : std::string("zadny"), in != nullptr ? in->name : std::string("zadny"),
-			inside ? "ano" : "ne", house != nullptr ? house->door_wings.size() : 0, door.has_value() ? fmt::format("{}{}", door->door, ThreeDDoorOpen(door->origin, door->door) ? " otevrene" : " zavrene") : std::string("zadnych"),
+	extern bool FirstPersonInDarkRoom();
+	return fmt::format("dum {} interier {} uvnitr {}{} dvere {} (u dveri {}{}), vyska {:.2f} m nad zemi domu", house != nullptr ? house->name : std::string("zadny"), in != nullptr ? in->name : std::string("zadny"),
+			inside ? "ano" : "ne", FirstPersonInDarkRoom() ? " tma" : "", house != nullptr ? house->door_wings.size() : 0, door.has_value() ? fmt::format("{}{}", door->door, ThreeDDoorOpen(door->origin, door->door) ? " otevrene" : " zavrene") : std::string("zadnych"),
 			door.has_value() && ThreeDDoorIsWindow(door->house, door->door) ? " okno" : "", (FirstPersonFeetZ(w->walker) - GetTileMaxPixelZ(origin)) / OBJECT_HEIGHT_PER_METRE);
 }
 
@@ -5614,4 +5615,49 @@ void FirstPersonQuickKey(int key)
 {
 	FirstPersonWindow *w = static_cast<FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
 	if (w != nullptr) w->QuickKey(key);
+}
+
+/**
+ * Whether this player's walker is in a room of a house's interior shut off by the interior's own doors, all of them
+ * shut, beyond them from the house's entrance (the player, 1. 1.: "když zavřou oboje dveře do sálu můžou tam mít noc
+ * tmu. vchodový dveře nevadí otevřené. ale tmu noc bude mít jen ten hráč v sále a jak otevřou dveře tak maj den,
+ * venku se tím noc den měnit nebude"): the cinema's hall. Its picture from the eyes as at night; nothing else changes,
+ * not the game's night, nor anyone else's.
+ */
+bool FirstPersonInDarkRoom()
+{
+	const FirstPersonWindow *w = static_cast<const FirstPersonWindow *>(FindWindowById(WindowClass::FirstPerson, 0));
+	if (w == nullptr || w->walker.cell != UINT32_MAX) return false;
+	const double x = w->walker.x, y = w->walker.y;
+	if (x < TILE_SIZE || y < TILE_SIZE || x >= (Map::SizeX() - 1) * TILE_SIZE || y >= (Map::SizeY() - 1) * TILE_SIZE) return false;
+	TileIndex origin;
+	const ThreeDObject *house = GetThreeDObjectWithRoomsAt(TileVirtXY(static_cast<int>(x), static_cast<int>(y)), origin);
+	const ThreeDObject *in = GetThreeDInterior(house);
+	if (in == nullptr || house->doors.empty()) return false;
+	const double lx = x - TileX(origin) * static_cast<double>(TILE_SIZE), ly = y - TileY(origin) * static_cast<double>(TILE_SIZE);
+	if (!ThreeDInsideInterior(house, lx, ly)) return false;
+	/* The interior's doors (not the house's, not a window's shutters): any open, day; their middles where shut. */
+	std::vector<std::array<double, 2>> inner;
+	for (size_t k = 0; k < house->door_wings.size(); k++) {
+		if (ThreeDDoorIsWindow(house, k)) continue;
+		const ThreeDObject *wing = GetThreeDDoorWing(house, origin, k);
+		if (wing == nullptr || wing->glb_path != in->glb_path) continue;
+		if (ThreeDDoorOpen(origin, k)) return false;
+		if (!wing->TryRead()) return false;
+		inner.push_back({(wing->extent[0] + wing->extent[1]) / 2.0, (wing->extent[2] + wing->extent[3]) / 2.0});
+	}
+	if (inner.empty()) return false;
+	/* Beyond the line of those doors from the entrance. */
+	const double ex = house->doors[0].at[0] * OBJECT_UNITS_PER_METRE, ey = house->doors[0].at[1] * OBJECT_UNITS_PER_METRE;
+	double nx, ny;
+	if (inner.size() >= 2) {
+		nx = -(inner[1][1] - inner[0][1]);
+		ny = inner[1][0] - inner[0][0];
+	} else {
+		nx = inner[0][0] - ex;
+		ny = inner[0][1] - ey;
+	}
+	const double walker_side = (lx - inner[0][0]) * nx + (ly - inner[0][1]) * ny;
+	const double entrance_side = (ex - inner[0][0]) * nx + (ey - inner[0][1]) * ny;
+	return walker_side * entrance_side < 0;
 }

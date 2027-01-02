@@ -20765,6 +20765,9 @@ static void EyeHeldOnCard(EyeCard &card, const ThreeDHeldThing &held, int width,
  */
 static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int width, int height, CabViewCamera &camera, EyeFrame &out)
 {
+	/* The night as the game's; in a room shut off by its doors (the cinema's hall, FirstPersonInDarkRoom()) this player's own. */
+	extern bool FirstPersonInDarkRoom();
+	const bool eye_night = IsNightNow() || (walker != nullptr && v == nullptr && FirstPersonInDarkRoom());
 	out.cell = false;
 	if ((v == nullptr && walker == nullptr) || width <= 0 || height <= 0) return false;
 	if (BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 32) return false;
@@ -22637,12 +22640,12 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	/* The figures by their triangles: a job of the frame, their glass kept to be laid over all that is solid, the
 	 * billboards too (figure_glass); inside a model's cab the near plane is the cab's. At night what has a light of its
 	 * own is kept to be drawn again over the dark (glow_after_night). */
-	auto glow_after_night = IsNightNow() ? std::make_shared<std::vector<CabBatchTriangle>>() : nullptr;
+	auto glow_after_night = eye_night ? std::make_shared<std::vector<CabBatchTriangle>>() : nullptr;
 	/* What the graphics card drew of them: its glass, and at night by its own light (ThreeDGpuEyePicture::glow). */
 	auto card_figures = std::make_shared<ThreeDGpuEyePicture>();
 	auto figure_glass = std::make_shared<std::vector<CabBatchTriangle>>();
 	auto shared_figures = std::make_shared<std::vector<std::pair<CabFigure, CabFigureModel>>>(std::move(solid_figures));
-	if (!shared_figures->empty()) out.Job([eye, width, height, near = _cab_near, wheels_turn = _settings_client.gui.three_d_wheels, night = IsNightNow(), shared_figures, glow_after_night, card_figures, figure_glass](uint32_t *dst, float *zb) {
+	if (!shared_figures->empty()) out.Job([eye, width, height, near = _cab_near, wheels_turn = _settings_client.gui.three_d_wheels, night = eye_night, shared_figures, glow_after_night, card_figures, figure_glass](uint32_t *dst, float *zb) {
 		const std::vector<std::pair<CabFigure, CabFigureModel>> &solid_figures = *shared_figures;
 		AutoRestoreBackup near_backup(_cab_near, near);
 		if (glow_after_night != nullptr) glow_after_night->clear();
@@ -22766,7 +22769,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	/* 5b. The sun's shadows of the buildings about the eye, by day (DrawEyeShadows()): their shapes made now, as simple
 	 * as a texel of the map of the shadows allows; the map and the shadows as a job of the frame. */
 	/* The night as the game's (the player's own in a pub's club too, 31. 12.: "ja si v hospodě zapnu noc den sam"). */
-	const bool night = IsNightNow();
+	const bool night = eye_night;
 	/* In a tunnel by day it is dark too (the player, test5: "in the tunnel the train does not light, nor the lantern, the
 	 * torch"): the vehicles' lights and the walker's light in its hand as at night -- not the night's dark over the
 	 * picture (the tube is dark of itself, CabDrawTube()), nor the stars, the houses' lamps and their windows. */
