@@ -2332,7 +2332,8 @@ static void AircraftHandleDestTooFar(Aircraft *v, bool too_far)
  * @return \c true iff another loop can take place, i.e. the vehicle still exists.
  */
 /** How long a flight through space to another planet takes: 20 days. */
-static constexpr uint16_t SPACE_FLIGHT_TICKS = 20 * Ticks::DAY_TICKS;
+static constexpr uint16_t SPACE_FLIGHT_TICKS = Aircraft::SPACE_FLIGHT_TICKS;
+static_assert(SPACE_FLIGHT_TICKS == 20 * Ticks::DAY_TICKS);
 
 /**
  * A flight to another planet (planets.h; the player 2. 1.: "budu řídit na mars ... až buran vystoupi z interieru vesmiru
@@ -2340,13 +2341,14 @@ static constexpr uint16_t SPACE_FLIGHT_TICKS = 20 * Ticks::DAY_TICKS;
  * up in space (as high as a rocket takes the Buran) whose airport is on another planet leaves the map: hidden, for
  * SPACE_FLIGHT_TICKS; then it is high over its airport there and comes down as the Buran back from space does.
  * @param v the aircraft
+ * @param loop which of its moves this tick (AircraftEventHandler() is called once a move): the days counted once a tick
  * @return whether it is in space (its tick is taken)
  */
-static bool HandleSpaceFlight(Aircraft *v)
+static bool HandleSpaceFlight(Aircraft *v, int loop)
 {
 	extern int RocketApexZ();
 	if (v->space_ticks > 0) {
-		if (--v->space_ticks > 0) return true;
+		if (loop != 0 || --v->space_ticks > 0) return true;
 		const Station *st = Station::GetIfValid(v->targetairport);
 		TileIndex to = st != nullptr ? st->xy : TileVirtXYClampedToMap(v->x_pos, v->y_pos);
 		for (Vehicle *u = v; u != nullptr; u = u->Next()) u->vehstatus.Reset(VehState::Hidden);
@@ -2375,7 +2377,7 @@ static bool AircraftEventHandler(Aircraft *v, int loop)
 
 	if (v->vehstatus.Test(VehState::Stopped)) return true;
 
-	if (HandleSpaceFlight(v)) return true;
+	if (HandleSpaceFlight(v, loop)) return true;
 
 	v->HandleBreakdown();
 

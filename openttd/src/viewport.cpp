@@ -20782,6 +20782,50 @@ static void EyeHeldOnCard(EyeCard &card, const ThreeDHeldThing &held, int width,
  * @param v the vehicle, nullptr for the walker
  * @param walker the walker, when there is no vehicle
  */
+/** Where the eye of a vehicle flying through space is (planets.h): in the cell of space, on the way between two planets. */
+struct EyeSpace {
+	const ThreeDObject *cell = nullptr; ///< the cell of space (GetThreeDSpaceCell())
+	double x = 0, y = 0, z = 0;         ///< the vehicle's place in its frame: world units, units of height
+	double heading = 0;                 ///< radians, the way to the planet it flies to
+};
+
+/**
+ * The view of an aircraft in space (Aircraft::space_ticks, HandleSpaceFlight()): the solar system round it, the planet it
+ * left behind, the one it flies to growing ahead as the days of the flight pass (the player 2. 1.: "udělej interier vesmiru").
+ * @return whether it is in space and the cell of space is there
+ */
+static bool GetEyeSpace(const Vehicle *v, EyeSpace &out)
+{
+	if (v == nullptr || v->type != VehicleType::Aircraft) return false;
+	const Aircraft *a = Aircraft::From(v->First());
+	if (a->space_ticks == 0) return false;
+	out.cell = GetThreeDSpaceCell();
+	if (out.cell == nullptr) return false;
+	auto name = [](Planet p) { return p == Planet::Earth ? "zeme" : "mars"; };
+	const Station *st = Station::GetIfValid(a->targetairport);
+	const Planet from = PlanetOfTile(TileVirtXYClampedToMap(a->x_pos, a->y_pos));
+	const Planet to = st != nullptr ? PlanetOfTile(st->xy) : (from == Planet::Earth ? Planet::Mars : Planet::Earth);
+	const std::array<float, 4> *pf = nullptr, *pt = nullptr;
+	for (const auto &[n, at] : out.cell->planets) {
+		if (n == name(from)) pf = &at;
+		if (n == name(to)) pt = &at;
+	}
+	if (pf == nullptr || pt == nullptr) return false;
+	double dx = (*pt)[0] - (*pf)[0], dy = (*pt)[1] - (*pf)[1], dz = (*pt)[2] - (*pf)[2];
+	const double len = std::max(1.0, std::sqrt(dx * dx + dy * dy + dz * dz));
+	dx /= len; dy /= len; dz /= len;
+	/* From beside the one left, over its surface, to beside the other: eased, slow off and slow in. */
+	const double off_from = (*pf)[3] * 1.5, off_to = (*pt)[3] * 1.8;
+	double t = 1.0 - static_cast<double>(a->space_ticks) / Aircraft::SPACE_FLIGHT_TICKS;
+	t = t * t * (3 - 2 * t);
+	const double along = off_from + (len - off_from - off_to) * t;
+	out.x = ((*pf)[0] + dx * along) * OBJECT_UNITS_PER_METRE;
+	out.y = ((*pf)[1] + dy * along) * OBJECT_UNITS_PER_METRE;
+	out.z = ((*pf)[2] + dz * along) * OBJECT_HEIGHT_PER_METRE;
+	out.heading = std::atan2(dy, dx);
+	return true;
+}
+
 static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int width, int height, CabViewCamera &camera, EyeFrame &out)
 {
 	/* The night as the game's; in a room shut off by its doors (the cinema's hall, FirstPersonInDarkRoom()) this player's own. */
@@ -20878,6 +20922,18 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		target = v->cab_free ? v->cab_yaw * (2 * M_PI / CAB_YAW_TURN) : std::atan2(static_cast<double>(dir_dy[to_underlying(v->direction)]), static_cast<double>(dir_dx[to_underlying(v->direction)])) + (rear ? M_PI : 0.0);
 		camera.valid = false;
 	}
+	/* In space: towards the planet it flies to, its model turned so (GetEyeSpace()). */
+	EyeSpace space;
+	const bool in_space = walker == nullptr && GetEyeSpace(v, space);
+	if (in_space) {
+		target = space.heading;
+		camera.valid = false;
+		own_model.facing = static_cast<float>(space.heading * 180.0 / M_PI);
+	}
+	/* Its place where the eye is put from: the model's, or the vehicle's. */
+	const double base_x = in_model_cab || over_model ? own_model.x : (v != nullptr ? v->x_pos : 0.0);
+	const double base_y = in_model_cab || over_model ? own_model.y : (v != nullptr ? v->y_pos : 0.0);
+	const double base_z = in_model_cab || over_model ? own_model.z : (v != nullptr ? v->z_pos : 0.0);
 	if (!camera.valid) {
 		camera.heading = target;
 		camera.valid = true;
@@ -21131,14 +21187,14 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		/* The vehicle the eye rides hidden in a tunnel: the eye is in it too, wherever the head is turned (a car turning
 		 * round at a tunnel's end, its eye ahead of it turned sideways out of the tube: the hill from under it, the rig of
 		 * test5). */
-		if (!in_tunnel.has_value() && v != nullptr && v->vehstatus.Test(VehState::Hidden)) in_tunnel = CabTunnelAt(v->tile);
+		if (!in_tunnel.has_value() && v != nullptr && !in_space && v->vehstatus.Test(VehState::Hidden)) in_tunnel = CabTunnelAt(v->tile);
 	}
 	/* In a tunnel the near plane as the walker's: its walls are near, and a car steered there turned towards one cut it
 	 * off at the picture's side, the hill's dark and the sky past it (the player, test5: steering in the tunnel). */
 	if (in_tunnel.has_value()) _cab_near = std::min(_cab_near, 0.25);
 
 	/* Hidden elsewhere than in a tunnel (a depot): the dark, with the light of the door. */
-	if (v != nullptr && v->vehstatus.Test(VehState::Hidden) && !in_tunnel.has_value() && !CabTunnelAt(v->tile).has_value()) {
+	if (v != nullptr && !in_space && v->vehstatus.Test(VehState::Hidden) && !in_tunnel.has_value() && !CabTunnelAt(v->tile).has_value()) {
 		std::fill(out.pixels.begin(), out.pixels.end(), Colour(8, 8, 10).data);
 		int lw = std::max(4, width / 14), lh = std::max(3, height / 14);
 		int lx = width / 2 - lw / 2, ly = static_cast<int>(std::clamp(EyeHorizonY(eye), 0.0, static_cast<double>(height))) - lh / 2;
@@ -21155,6 +21211,17 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	 * nejsou okna, nejsou otevřené dveře ven"): the cell alone, at the map's north corner, with the others in it --
 	 * no tiles, no vehicles, no creatures, no far land, no shadows of the sun. */
 	const ThreeDObject *cell = walker != nullptr && walker->cell != UINT32_MAX ? GetThreeDIndustryCell(walker->cell) : nullptr;
+	/* In space: the cell of space, the eye and the vehicle's model moved into it, where it is on its way (GetEyeSpace()). */
+	if (in_space) {
+		cell = space.cell;
+		const double sx = space.x - base_x, sy = space.y - base_y;
+		eye.x += sx;
+		eye.y += sy;
+		eye.z += space.z - EyeStandZ(base_x, base_y, base_z);
+		own_model.x += sx;
+		own_model.y += sy;
+		own_model.z = space.z + (own_model.z - base_z);
+	}
 	out.cell = cell != nullptr;
 	/* 1. The tiles ahead: within reach and the field of view, with a margin. */
 	struct CabTile {
@@ -22206,7 +22273,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		const ThreeDObject &o = *co.obj;
 		const double ox = TileX(co.origin) * TILE_SIZE, oy = TileY(co.origin) * TILE_SIZE, oz = co.ez;
 		CabPoint c = CabToEye(eye, ox + o.tiles_x * TILE_SIZE / 2.0, oy + o.tiles_y * TILE_SIZE / 2.0, oz, 0, 0);
-		if (c.f < -1.0 * TILE_SIZE * std::max(o.tiles_x, o.tiles_y)) continue;
+		/* Space is all round the eye, its middle far behind it maybe (GetEyeSpace()): never left out. */
+		if (!in_space && c.f < -1.0 * TILE_SIZE * std::max(o.tiles_x, o.tiles_y)) continue;
 		/* Near, the ivies on its walls: a house's own, not its interior's nor its doors'. */
 		if (c.f < EYE_WALL_DETAIL_UNITS && IsTileType(co.origin, TileType::House) && !o.is_interior && o.door_node.empty()) AddEyeHouseIvies(o, co.origin, ox, oy, oz);
 		/* Near, the spalled places of its concrete (a bridge's piece), each tile its own. */
@@ -22220,7 +22288,9 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		/* Its shape as simple as its nearest part allows (ThreeDShapeLevel()). */
 		const double reach = TILE_SIZE * std::hypot(o.tiles_x, o.tiles_y) / 2 + o.top * CAB_Z_SCALE;
 		const double near_pixels_per_unit = eye.focal / std::max(c.f - reach, CAB_NEAR * 4);
-		const int shape_level = ThreeDShapeLevel(near_pixels_per_unit * OBJECT_UNITS_PER_METRE, 1.5);
+		int shape_level = ThreeDShapeLevel(near_pixels_per_unit * OBJECT_UNITS_PER_METRE, 1.5);
+		/* Space: its planets near the eye wherever its middle is -- their textures and shapes whole. */
+		if (in_space) level = shape_level = 0;
 		jobs.push_back({&o, co.origin, ox, oy, oz, level, o.PaintAt(co.origin), nullptr, shape_level, {}, {}, pixels_per_unit});
 	}
 	/* Its texture painted and its shape simplified if they are made; else unpainted and whole meanwhile, made in the background. */

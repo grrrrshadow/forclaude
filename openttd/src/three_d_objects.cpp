@@ -3842,6 +3842,18 @@ static void ReadHouseCell(const nlohmann::json &e, const std::string &folder)
 			if (cw.way.size() >= 2) cell.cell_walkers.push_back(std::move(cw));
 		}
 	}
+	/* The planets of space ("planety", objekty/vesmir/: the Buran flies between them, planets.h): each its middle and radius. */
+	if (e.contains("planety") && e.at("planety").is_object()) {
+		for (const auto &[pname, p] : e.at("planety").items()) {
+			if (!p.is_array() || p.size() < 4) continue;
+			std::array<float, 4> at{};
+			bool ok = true;
+			for (size_t k = 0; k < 4; k++) {
+				if (!p.at(k).is_number()) ok = false; else at[k] = p.at(k).get<float>();
+			}
+			if (ok) cell.planets.emplace_back(pname, at);
+		}
+	}
 	ReadMaterialPictures(e, folder, cell);
 	auto units = [](float m) { return static_cast<float>(m * OBJECT_UNITS_PER_METRE); };
 	cell.cell_in = {units(in[0]), units(in[1]), static_cast<float>(in[2] * M_PI / 180.0)};
@@ -14241,6 +14253,14 @@ const ThreeDObject *GetThreeDObjectByName(std::string_view name)
 		if (o.name == name) return &o;
 	}
 	return nullptr;
+}
+
+/** The cell of space (objekty/vesmir/, the houses' cell "vesmir"): the solar system the Buran flies through; nullptr none. */
+const ThreeDObject *GetThreeDSpaceCell()
+{
+	if (!_three_d_objects_read) ReadThreeDObjects();
+	auto it = _three_d_house_cells.find("vesmir");
+	return it != _three_d_house_cells.end() && it->second < _three_d_objects.size() ? &_three_d_objects[it->second] : nullptr;
 }
 
 /** How many objects the index has (the rig: 'test3d model zjednoduseni domy'). */

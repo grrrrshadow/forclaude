@@ -1,0 +1,13 @@
+[
+  {
+    "druh": "bunka_domu",
+    "jmeno": "vesmir",
+    "soubor": "vesmir.glb",
+    "vchod": [-8280.0, -8250.0, -60.0],
+    "vychod": [-8280.0, -8250.0],
+    "planety": {"zeme": [-8355.8, -8081.1, 1049.4, 106.7], "mesic": [-8224.4, -8048.4, 1044.5, 23.0], "mars": [-7868.4, -10035.7, 758.2, 131.3], "slunce": [-9004.7, -8999.8, 954.2, 311.6], "merkur": [-8810.3, -8414.1, 1033.8, 45.2], "venuse": [-8961.3, -8206.4, 1087.4, 80.4], "jupiter": [-10945.2, -9894.1, 1145.1, 161.8], "saturn": [-6543.1, -7696.1, 830.5, 121.0], "uran": [-11656.6, -7061.7, 1513.3, 75.6], "neptun": [-11942.8, -11585.6, 1097.6, 122.6]},
+    "autor": "shooogp (Sketchfab): Solar System; pro hru převedeno skriptem 3d-z-obrazku/skripty/vesmir.py (zvětšeno 833×, hvězdy, bez animace), zdroj modely-zipy/2027-01-01-test17/objekty/solar_system….glb",
+    "licence": "CC-BY-4.0 (uveď autora shooogp)",
+    "poznamka": "Vesmír, kterým letí Buran mezi planetami (pruh planet): sluneční soustava daleko za severním rohem mapy (x, y kolem -9 km, výška 1 km), pod ní nikdy zem. planety = střed [x, y, výška] a poloměr v metrech hry; Země a Mars jsou cíle letu. Kreslí se jako buňka: jen ona, černé pozadí."
+  }
+]

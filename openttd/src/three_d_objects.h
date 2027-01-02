@@ -380,6 +380,8 @@ struct ThreeDObject {
 		float speed = 0.7f;                   ///< "rychlost", metres a second
 	};
 	std::vector<CellWalker> cell_walkers;     ///< a houses' cell's walkers, drawn in it from the eyes (AddCellWalkersToEye())
+	/** The planets of the space cell ("planety", objekty/vesmir/): a name ("zeme", "mars"), its middle and its radius, metres in the cell's frame. */
+	std::vector<std::pair<std::string, std::array<float, 4>>> planets;
 	std::string cell_node;                    ///< a houses' cell, its root node alone of a file of several ("uzel": the Mars cells of one kit)
 	bool pub_rules = false;                   ///< a houses' cell with the pub's rules ("pravidla_hospody": the arena, IsWalkerPubRulesCell())
 	bool depot = false;                       ///< a depot (MakeDepots()): its scene read whole and solid, without the wings of its doors (its gates open)
@@ -1770,6 +1772,7 @@ const ThreeDObject *GetThreeDStreetLamp(TileIndex tile, int dx, int dy);
 const ThreeDObject *GetThreeDEdgeLamp(TileIndex tile, int &dx, int &dy);
 const ThreeDObject *GetThreeDBusStop(TileIndex tile, SpriteID image);
 const ThreeDObject *GetThreeDObjectByName(std::string_view name);
+const ThreeDObject *GetThreeDSpaceCell();
 const ThreeDObject *GetThreeDObjectNumbered(size_t index);
 size_t GetThreeDObjectCount();
 const ThreeDObject *GetThreeDInterior(const ThreeDObject *house);

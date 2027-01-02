@@ -154,6 +154,7 @@ struct Aircraft final : public SpecializedVehicle<Aircraft, VehicleType::Aircraf
 
 	AircraftCache acache{};
 	ModularAircraft modular{}; ///< At a modular airport (aircraft_modular.cpp).
+	static constexpr uint16_t SPACE_FLIGHT_TICKS = 20 * 74; ///< how long a flight through space lasts (20 days)
 	uint16_t space_ticks = 0; ///< Ticks left of its flight through space to another planet (planets.h; HandleSpaceFlight()): hidden meanwhile
 	uint8_t space_steps = 0; ///< Steps flown coming down from space (a plane a rocket took up): it descends a unit every fourth (GetAircraftFlightLevel()); not saved
 
