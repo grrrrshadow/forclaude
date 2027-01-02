@@ -17,6 +17,8 @@
 #include "clear_map.h"
 #include "void_map.h"
 #include "debug.h"
+#include "tile_type.h"
+#include "core/math_func.hpp"
 
 #include "tile_map.h"
 #include "water_map.h"
@@ -24,6 +26,11 @@
 #include "safeguards.h"
 
 static void MakePlanetSquares();
+
+/** The planet this player looks at (not of the game state, each player's own): the main view shows only it, the rest is
+ * dark (the player 2. 1.: "bude na marsu tak bude zatmavene vypnute kreslení hlavni herni plochy. bude na hlavni herni
+ * ploše tak zatmavime mars"). It follows where the main view is sent (ShowPlanetOfPoint). */
+Planet _shown_planet = Planet::Earth;
 
 /**
  * How many rows along Y the main area has: all of the map in a game without the strip.
@@ -98,6 +105,7 @@ static uint GrownSizeY()
 void CutPlanetStrip()
 {
 	_settings_game.game_creation.main_map_y = 0;
+	_shown_planet = Planet::Earth;
 	if (Map::SizeX() < PLANET_SIDE || GrownSizeY() != 0) return;   // the strip is added after (AddPlanetStrip)
 	const uint main_rows = Map::SizeY() - SquareRows() * PLANET_SIDE;
 	_settings_game.game_creation.main_map_y = main_rows;   // before the void: SetTileType allows it there then
@@ -132,6 +140,54 @@ void CutPlanetStrip()
 }
 
 /**
+ * Is the tile on the planet this player looks at? Every tile is, in a game without the strip.
+ * @param tile the tile
+ * @return whether it is drawn as it is (else dark, as the void)
+ */
+bool IsTileShown(TileIndex tile)
+{
+	if (!HasPlanetStrip()) return true;
+	return PlanetOfTile(tile) == _shown_planet;
+}
+
+/**
+ * The main view is sent to a point of the world (ScrollWindowTo(): a vehicle followed there, a click in a list, the
+ * map): the planet there is the one shown from now on. The void of the strip leaves it as it was.
+ * @param x world x, pixels
+ * @param y world y, pixels
+ */
+void ShowPlanetOfPoint(int x, int y)
+{
+	if (!HasPlanetStrip()) return;
+	const int tx = x / static_cast<int>(TILE_SIZE), ty = y / static_cast<int>(TILE_SIZE);
+	if (tx < 0 || ty < 0 || tx >= static_cast<int>(Map::SizeX()) || ty >= static_cast<int>(Map::SizeY())) return;
+	if (ty < static_cast<int>(MainAreaRows())) { _shown_planet = Planet::Earth; return; }
+	for (uint slot = 0; slot < PLANET_SLOTS; slot++) {
+		if (PlanetArea(slot).Contains(TileXY(tx, ty))) { _shown_planet = static_cast<Planet>(slot); return; }
+	}
+}
+
+/**
+ * Keep a point of the world (the ground under the middle of the main view) on the planet shown.
+ * @param[in,out] x world x, pixels
+ * @param[in,out] y world y, pixels
+ * @param margin how far past the planet's edges it may go, pixels
+ */
+void ClampToShownPlanet(int &x, int &y, int margin)
+{
+	if (!HasPlanetStrip()) return;
+	int x0 = 0, y0 = 0, x1 = Map::SizeX() * TILE_SIZE, y1 = MainAreaRows() * TILE_SIZE;
+	if (_shown_planet != Planet::Earth) {
+		TileArea a = PlanetArea(to_underlying(_shown_planet));
+		if (a.w == 0) { _shown_planet = Planet::Earth; return ClampToShownPlanet(x, y, margin); }
+		x0 = TileX(a.tile) * TILE_SIZE; y0 = TileY(a.tile) * TILE_SIZE;
+		x1 = x0 + a.w * TILE_SIZE; y1 = y0 + a.h * TILE_SIZE;
+	}
+	x = Clamp(x, x0 - margin, x1 + margin);
+	y = Clamp(y, y0 - margin, y1 + margin);
+}
+
+/**
  * Make the map longer by the planets' strip, once the main area is generated (genworld.cpp, a new game only); a map
  * that had it cut off (CutPlanetStrip) keeps that.
  */
@@ -149,6 +205,7 @@ void AddPlanetStrip()
 
 	Map::GrowY(size_y);
 	_settings_game.game_creation.main_map_y = main_rows;
+	_shown_planet = Planet::Earth;
 	for (uint y = main_rows; y < size_y; y++) {
 		for (uint x = 0; x < Map::SizeX(); x++) MakeVoid(TileXY(x, y));
 	}

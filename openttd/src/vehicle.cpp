@@ -79,6 +79,8 @@
 
 #include "rail_sharing.h"
 
+#include "planets.h"
+
 #include "safeguards.h"
 
 /** @{
@@ -1527,7 +1529,7 @@ void ViewportAddVehicles(DrawPixelInfo *dpi)
 
 			while (v != nullptr) {
 
-				if (!v->vehstatus.Test(VehState::Hidden) &&
+				if (!v->vehstatus.Test(VehState::Hidden) && (!HasPlanetStrip() || IsTileShown(v->tile)) &&
 					l <= v->coord.right + xb &&
 					t <= v->coord.bottom + yb &&
 					r >= v->coord.left - xb &&

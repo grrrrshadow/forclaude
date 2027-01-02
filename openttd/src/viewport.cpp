@@ -176,6 +176,8 @@ extern bool _draw_fences; ///< clear_cmd.cpp: the fences of fields and rails, of
 #include "frame_diary.h"
 #include "network/network_walkers.h"
 
+#include "planets.h"
+
 #include "safeguards.h"
 
 Point _tile_fract_coords;
@@ -1574,6 +1576,7 @@ static void ViewportAddLandscape(bool selection_only = false)
 				}
 
 				size_t first_parent = _vd.parent_sprites_to_draw.size();
+				if (_cur_ti.tile != INVALID_TILE && tile_type != TileType::Void && !IsTileShown(_cur_ti.tile)) { tile_type = TileType::Void; _cur_ti.tileh = SLOPE_FLAT; _cur_ti.z = 0; }
 				_tile_type_procs[tile_type]->draw_tile_proc(&_cur_ti);
 				if (_north_house_objects && tile_type == TileType::House) AddNorthHouseObject(first_parent);
 				if (_north_house_objects && tile_type == TileType::Industry) AddIndustryObjects(first_parent, true);
@@ -9866,6 +9869,7 @@ static void ViewportDoDrawTurned(bool hole_only = false, bool ground_only = fals
 		t.raw_slope = _cur_ti.tileh;
 		t.raw_z = _cur_ti.z;
 		const size_t round_before = RoundTrackTileCount();
+		if (tile_type != TileType::Void && !IsTileShown(_cur_ti.tile)) { tile_type = TileType::Void; t.type = tile_type; _cur_ti.tileh = SLOPE_FLAT; _cur_ti.z = 0; t.raw_slope = SLOPE_FLAT; t.raw_z = 0; }
 		_tile_type_procs[tile_type]->draw_tile_proc(&_cur_ti);
 		t.round = RoundTrackTileCount() != round_before;
 		/* Facing north the selection is drawn over the finished block (DrawTileSelectionOverTurned()), not into the ground. */
@@ -12104,6 +12108,13 @@ static inline void ClampViewportToMap(const Viewport &vp, int *scroll_x, int *sc
 		const double margin = THREE_D_VOID_TILES * TILE_SIZE;
 		double cx = Clamp(wx, -margin, Map::SizeX() * TILE_SIZE + margin);
 		double cy = Clamp(wy, -margin, Map::SizeY() * TILE_SIZE + margin);
+		/* With the planets' strip, on the planet this player looks at (planets.h). */
+		if (HasPlanetStrip()) {
+			int ix = static_cast<int>(cx), iy = static_cast<int>(cy);
+			ClampToShownPlanet(ix, iy, static_cast<int>(margin));
+			if (ix != static_cast<int>(cx)) cx = ix;
+			if (iy != static_cast<int>(cy)) cy = iy;
+		}
 		if (cx != wx || cy != wy) {
 			double vx, vy;
 			ProjectTurnedF(cx, cy, 0, vx, vy);
@@ -12116,6 +12127,11 @@ static inline void ClampViewportToMap(const Viewport &vp, int *scroll_x, int *sc
 	/* Find nearest tile that is within borders of the map. */
 	bool clamped;
 	pt = InverseRemapCoords2(pt.x, pt.y, true, &clamped);
+	if (HasPlanetStrip()) {
+		Point before = pt;
+		ClampToShownPlanet(pt.x, pt.y, 0);
+		if (pt.x != before.x || pt.y != before.y) clamped = true;
+	}
 
 	if (clamped) {
 		/* Convert back to viewport coordinates and remove centering. */
@@ -13233,6 +13249,7 @@ bool ScrollWindowTo(int x, int y, int z, Window *w, bool instant)
 
 	Point pt = MapXYZToViewport(*w->viewport, x, y, z);
 	w->viewport->CancelFollow(*w);
+	if (w->window_class == WindowClass::MainWindow) ShowPlanetOfPoint(x, y);
 
 	if (w->viewport->dest_scrollpos_x == pt.x && w->viewport->dest_scrollpos_y == pt.y) return false;
 
@@ -21258,6 +21275,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		t.first = _vd.tile_sprites_to_draw.size();
 		size_t first_parent = _vd.parent_sprites_to_draw.size();
 		const size_t round_before = RoundTrackTileCount();
+		if (tile_type != TileType::Void && !IsTileShown(_cur_ti.tile)) { tile_type = TileType::Void; _cur_ti.tileh = SLOPE_FLAT; _cur_ti.z = 0; t.raw_z = 0; }
 		_tile_type_procs[tile_type]->draw_tile_proc(&_cur_ti);
 		t.round = RoundTrackTileCount() != round_before;
 		/* The objects it put on its tile (AddThreeDTileObject()). */

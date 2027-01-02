@@ -38,6 +38,10 @@ uint MainAreaRows();
 bool HasPlanetStrip();
 TileArea PlanetArea(uint slot);
 Planet PlanetOfTile(TileIndex tile);
+extern Planet _shown_planet;
+bool IsTileShown(TileIndex tile);
+void ShowPlanetOfPoint(int x, int y);
+void ClampToShownPlanet(int &x, int &y, int margin);
 void CutPlanetStrip();
 void AddPlanetStrip();
 
