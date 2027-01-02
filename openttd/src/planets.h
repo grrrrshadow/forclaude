@@ -42,6 +42,7 @@ extern Planet _shown_planet;
 bool IsTileShown(TileIndex tile);
 void ShowPlanetOfPoint(int x, int y);
 void ClampToShownPlanet(int &x, int &y, int margin);
+bool PlanetStripComing();
 void CutPlanetStrip();
 void AddPlanetStrip();
 

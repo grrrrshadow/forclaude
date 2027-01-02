@@ -70,6 +70,8 @@
 #include "table/strings.h"
 #include "table/town_land.h"
 
+#include "planets.h"
+
 #include "safeguards.h"
 
 /* Initialize the town-pool */
@@ -2432,6 +2434,9 @@ HouseZones GetClimateMaskForLandscape()
  * @param house_set The one set of houses the town is founded of, or 0 for all of them.
  * @return The town object, or nullptr if we failed to create a town anywhere.
  */
+/** While not empty, the land the random towns are put on (GeneratePlanetTowns(): a planet's square, planets.h). */
+static TileArea _random_town_area(TileIndex{0}, 0, 0);
+
 static Town *CreateRandomTown(uint attempts, uint32_t townnameparts, TownSize size, bool city, TownLayout layout, uint32_t house_set)
 {
 	assert(_game_mode == GameMode::Editor || _generating_world); // These are the preconditions for Commands::DeleteTown
@@ -2440,7 +2445,14 @@ static Town *CreateRandomTown(uint attempts, uint32_t townnameparts, TownSize si
 
 	do {
 		/* Generate a tile index not too close from the edge */
-		TileIndex tile = AlignTileToGrid(RandomTile(), layout);
+		TileIndex tile;
+		if (_random_town_area.w > 20 && _random_town_area.h > 20) {
+			/* 10 tiles from the square's edges, as RandomTile() keeps from the map's. */
+			tile = TileXY(TileX(_random_town_area.tile) + 10 + RandomRange(_random_town_area.w - 20), TileY(_random_town_area.tile) + 10 + RandomRange(_random_town_area.h - 20));
+		} else {
+			tile = RandomTile();
+		}
+		tile = AlignTileToGrid(tile, layout);
 
 		/* If we tried to place the town on water, find a suitable land tile nearby.
 		 * Otherwise, evaluate the land tile. */
@@ -2564,7 +2576,8 @@ bool GenerateTowns(TownLayout layout, std::optional<uint> number)
 		if (played != LandscapeType::Tropic) themed.emplace_back(HOUSE_SOURCE_CLIMATE + to_underlying(LandscapeType::Tropic), _settings_game.economy.tropic_towns);
 		if (played != LandscapeType::Toyland) themed.emplace_back(HOUSE_SOURCE_CLIMATE + to_underlying(LandscapeType::Toyland), _settings_game.economy.toyland_towns);
 		std::vector<uint32_t> sources = AvailableHouseSources();
-		if (std::ranges::find(sources, MARS_HOUSES_GRFID) != sources.end()) themed.emplace_back(MARS_HOUSES_GRFID, _settings_game.economy.mars_towns);
+		/* The Mars towns go on Mars when the map gets the planets' strip (GeneratePlanetTowns(), planets.h). */
+		if (std::ranges::find(sources, MARS_HOUSES_GRFID) != sources.end() && !(_game_mode != GameMode::Editor && PlanetStripComing())) themed.emplace_back(MARS_HOUSES_GRFID, _settings_game.economy.mars_towns);
 
 		/* The clay towns (economy.clay_towns, TownTheme::Clay; the player: "themed towns, Morrowind"): towns of the
 		 * temperate houses, drawn in the 3D views as the colleague's clay houses, the trees on their land as giant
@@ -2624,6 +2637,43 @@ bool GenerateTowns(TownLayout layout, std::optional<uint> number)
 	return false;  // we are still without a town? we failed, simply
 }
 
+
+/**
+ * The towns of a planet's square, once the square is made (planets.cpp, a new game): the Mars towns on Mars (the player
+ * 2. 1.: "ten čtvereček 128x 128 marsu ... normalni herni plocha"), named as the Mars towns are.
+ * @param area the square
+ * @param house_set the houses they are built of (MARS_HOUSES_GRFID)
+ * @param count how many
+ * @return how many were made
+ */
+uint GeneratePlanetTowns(TileArea area, uint32_t house_set, uint count)
+{
+	std::vector<uint32_t> sources = AvailableHouseSources();
+	if (std::ranges::find(sources, house_set) == sources.end()) return 0;
+	TownNames town_names;
+	for (const Town *t : Town::Iterate()) town_names.insert(t->GetCachedName());
+	const TownLayout layout = _settings_game.economy.town_layout;
+	_random_town_area = area;
+	uint made = 0;
+	for (uint i = 0; i < count; i++) {
+		uint32_t townnameparts;
+		if (!GenerateTownName(_random, &townnameparts, &town_names)) continue;
+		Town *t = CreateRandomTown(40, townnameparts, TownSize::Small, false, layout, house_set);
+		if (t == nullptr) continue;
+		made++;
+		if (house_set != MARS_HOUSES_GRFID) continue;
+		std::optional<std::string> name = GetMarsTownName(town_names);
+		if (name.has_value()) {
+			t->name = *name;
+			t->cached_name.clear();
+			t->UpdateVirtCoord();
+			town_names.insert(*name);
+		}
+	}
+	_random_town_area = TileArea(TileIndex{0}, 0, 0);
+	RebuildTownKdtree();
+	return made;
+}
 
 /**
  * Returns the bit corresponding to the town zone of the specified tile.

@@ -17,6 +17,7 @@
 #include "clear_map.h"
 #include "void_map.h"
 #include "debug.h"
+#include "mars_houses.h"
 #include "tile_type.h"
 #include "core/math_func.hpp"
 
@@ -26,6 +27,7 @@
 #include "safeguards.h"
 
 static void MakePlanetSquares();
+static void PlanetTowns();
 
 /** The planet this player looks at (not of the game state, each player's own): the main view shows only it, the rest is
  * dark (the player 2. 1.: "bude na marsu tak bude zatmavene vypnute kreslení hlavni herni plochy. bude na hlavni herni
@@ -79,6 +81,16 @@ Planet PlanetOfTile(TileIndex tile)
 		if (PlanetArea(slot).Contains(tile)) return static_cast<Planet>(slot);
 	}
 	return Planet::Earth;
+}
+
+/**
+ * Will the map being generated get the strip (CutPlanetStrip(), AddPlanetStrip())? Asked before it is there: the towns
+ * of the planets are then not put on the main area.
+ * @return whether it gets it
+ */
+bool PlanetStripComing()
+{
+	return HasPlanetStrip() || Map::SizeX() >= PLANET_SIDE;
 }
 
 /** How many rows of squares the strip needs at the map's width. */
@@ -197,6 +209,7 @@ void AddPlanetStrip()
 	if (HasPlanetStrip()) {
 		/* Cut off the map before the towns (CutPlanetStrip): the squares now, after the towns, industries and trees. */
 		MakePlanetSquares();
+		PlanetTowns();
 		return;
 	}
 	const uint main_rows = Map::SizeY();
@@ -210,7 +223,16 @@ void AddPlanetStrip()
 		for (uint x = 0; x < Map::SizeX(); x++) MakeVoid(TileXY(x, y));
 	}
 	MakePlanetSquares();
+	PlanetTowns();
 	Debug(map, 1, "Planets: main area {}x{}, strip to {} rows, {} squares", Map::SizeX(), main_rows, size_y, PLANET_SLOTS);
+}
+
+/** The towns of the planets: economy.mars_towns Mars towns on Mars. */
+static void PlanetTowns()
+{
+	extern uint GeneratePlanetTowns(TileArea area, uint32_t house_set, uint count);
+	const uint made = GeneratePlanetTowns(PlanetArea(to_underlying(Planet::Mars)), MARS_HOUSES_GRFID, _settings_game.economy.mars_towns);
+	Debug(map, 1, "Planets: {} Mars towns on Mars", made);
 }
 
 /** The squares in the strip: flat bare land inside their void ring (the planet's own ground comes later). */
