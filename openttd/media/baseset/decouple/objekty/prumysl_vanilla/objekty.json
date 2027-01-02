@@ -1399,7 +1399,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "kotelna dolu"
+  "poznamka": "kotelna dolu",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna uhelného dolu: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_004",
@@ -1532,7 +1548,23 @@
     "meritko": 1.6
    }
   ],
-  "poznamka": "kotelna elektrárny"
+  "poznamka": "kotelna elektrárny",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna elektrárny: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_008",
@@ -1754,7 +1786,23 @@
     "meritko": 0.7
    }
   ],
-  "poznamka": "dílna a kmeny"
+  "poznamka": "dílna a kmeny",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     4.9,
+     4.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 6.48,
+    "odhad": true,
+    "poznamka": "dílna pily: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_016",
@@ -1864,7 +1912,23 @@
     "meritko": 0.8
    }
   ],
-  "poznamka": "pec rafinerie s komínem a potrubím"
+  "poznamka": "pec rafinerie s komínem a potrubím",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     5.9,
+     5.9
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna rafinerie: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_019",
@@ -2621,6 +2685,22 @@
     },
     "poznamka": "traktor ZTS 16245 (Zetor) z balíčku Zvlastni_vozy_3D jako stojící hasičská Tatra na hřišti (hráč: „zetor veme z grf jako hasičskou tatru na hřiště“): záznam zv_traktor_zts, sada traktor (červený, bez přívěsu, s řidičkou záznamu); stojí u dílny v rohu políčka a jezdí na pole. Model se nekopíruje (hráč: „nic nemusí být dvakrát ve hře a v grf“), bez balíčku Zetor na farmě není"
    }
+  ],
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     9.4,
+     10.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 6.48,
+    "odhad": true,
+    "poznamka": "dílna farmy: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
   ]
  },
  {
@@ -2689,7 +2769,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "továrna: dvě haly s pilovou střechou, cihlová budova, kotelna, komín"
+  "poznamka": "továrna: dvě haly s pilovou střechou, cihlová budova, kotelna, komín",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     22.2,
+     6.9
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.28,
+    "odhad": true,
+    "poznamka": "cihlová budova továrny: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_040",
@@ -2804,7 +2900,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "tiskárna: dvě cihlové budovy, sklad papíru, kanceláře"
+  "poznamka": "tiskárna: dvě cihlové budovy, sklad papíru, kanceláře",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.28,
+    "odhad": true,
+    "poznamka": "budova tiskárny: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_044",
@@ -2920,7 +3032,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "kotelna s komínem"
+  "poznamka": "kotelna s komínem",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     5.9,
+     5.9
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna měděného dolu: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_050",
@@ -3418,7 +3546,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "kotelna s komínem"
+  "poznamka": "kotelna s komínem",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     5.9,
+     5.9
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna papírny: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_066",
@@ -3716,6 +3860,22 @@
     "otoceni": 90,
     "jednou_na_prumysl": true,
     "poznamka": "nakladač UNC ze Specialu 3D v9 stojí u větší hromady zlaté rudy, lopatou k ní (hráč: „unc bagr do každého 3D dolu až budem dělat special grf tak ho tam dame.“): záznam special_unc, prázdný a bez řidiče, nasedne se E jako na kolečko; skutečná velikost (meritko 1); jednou na důl (zlatého dolu). Bez balíčku Special 3D v9 tu není"
+   }
+  ],
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     37.0,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna zlatého dolu: E vstoupit z kterékoli strany do společné dílny průmyslu"
    }
   ]
  },
@@ -4165,6 +4325,22 @@
     "jednou_na_prumysl": true,
     "poznamka": "nakladač UNC ze Specialu 3D v9 stojí u větší hromady kimberlitu, lopatou k ní (hráč: „unc bagr do každého 3D dolu až budem dělat special grf tak ho tam dame.“): záznam special_unc, prázdný a bez řidiče, nasedne se E jako na kolečko; skutečná velikost (meritko 1); jednou na důl (diamantového dolu). Bez balíčku Special 3D v9 tu není"
    }
+  ],
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     37.0
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna diamantového dolu: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
   ]
  },
  {
@@ -4461,6 +4637,22 @@
     "otoceni": 135,
     "jednou_na_prumysl": true,
     "poznamka": "nakladač UNC ze Specialu 3D v9 stojí u hromady železné rudy u první těžní věže, lopatou k ní (hráč: „unc bagr do každého 3D dolu až budem dělat special grf tak ho tam dame.“): záznam special_unc, prázdný a bez řidiče, nasedne se E jako na kolečko; skutečná velikost (meritko 1); jednou na důl (železného dolu). Bez balíčku Special 3D v9 tu není"
+   }
+  ],
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     51.8,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna železného dolu: E vstoupit z kterékoli strany do společné dílny průmyslu"
    }
   ]
  },
@@ -5017,7 +5209,23 @@
     "meritko": 0.8
    }
   ],
-  "poznamka": "čerpací stanice"
+  "poznamka": "čerpací stanice",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     5.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 6.48,
+    "odhad": true,
+    "poznamka": "dílna vodárny: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_120",
@@ -5109,7 +5317,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "továrna (subtropy, týž sestav jako v mírném klimatu)"
+  "poznamka": "továrna (subtropy, týž sestav jako v mírném klimatu)",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     22.2,
+     6.9
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.28,
+    "odhad": true,
+    "poznamka": "cihlová budova továrny (subtropy): E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_122",
@@ -6794,7 +7018,23 @@
   "vyrabi": [
    "CT_ALCOHOL"
   ],
-  "poznamka": "pivovar 3 × 4 (hráč 29. 12.: „slož z dílků průmyslu nový průmysl pivovar. zatim stačí přijímat zrní … a produkovat alkohol. budovu prumyslu jen připrav , do hry to dáme s mercedesem a s havlem“): varna s komínem, sladovna (sila), kotelna, čtyři ležácké tanky, potrubní most, stáčírna, kanceláře, sklad, dvůr se sudy a vysokozdvižným vozíkem; čtvrtá řada parkoviště s prázdnou Tatrou 138 valník a Mercedesem; přijímá obilí (CT_GRAIN), vyrábí alkohol (CT_ALCOHOL); ve hře IT_BREWERY od 30. 12. (prumysl/pivovar.py)"
+  "poznamka": "pivovar 3 × 4 (hráč 29. 12.: „slož z dílků průmyslu nový průmysl pivovar. zatim stačí přijímat zrní … a produkovat alkohol. budovu prumyslu jen připrav , do hry to dáme s mercedesem a s havlem“): varna s komínem, sladovna (sila), kotelna, čtyři ležácké tanky, potrubní most, stáčírna, kanceláře, sklad, dvůr se sudy a vysokozdvižným vozíkem; čtvrtá řada parkoviště s prázdnou Tatrou 138 valník a Mercedesem; přijímá obilí (CT_GRAIN), vyrábí alkohol (CT_ALCOHOL); ve hře IT_BREWERY od 30. 12. (prumysl/pivovar.py)",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     37.0,
+     6.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna pivovaru: E vstoupit z kterékoli strany do společné dílny průmyslu"
+   }
+  ]
  },
  {
   "jmeno": "pivovar_01",

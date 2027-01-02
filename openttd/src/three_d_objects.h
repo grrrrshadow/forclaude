@@ -1779,6 +1779,7 @@ size_t GetThreeDObjectCount();
 const ThreeDObject *GetThreeDInterior(const ThreeDObject *house);
 const ThreeDObject *GetThreeDCell(const ThreeDObject *building);
 const ThreeDObject *GetThreeDIndustryCell(uint32_t cell);
+const ThreeDObject *GetThreeDIndustryTileDoors(TileIndex tile);
 /** A walker's cell (NetworkWalkerState::cell) of a family house (ThreeDObject::house_cell): this bit and the house's north tile; without it an industry's. */
 static constexpr uint32_t WALKER_HOUSE_CELL = 0x80000000;
 /** Whether a walker's cell is an industry's (the pub's: its ring, the duels' rules there), not a house's nor the world. */

@@ -1746,8 +1746,10 @@ struct FirstPersonWindow : Window {
 		const double reach = FIRST_PERSON_CELL_DOOR_M * OBJECT_UNITS_PER_METRE;
 		std::optional<CellDoor> best;
 		double best_d = reach;
-		for (int dy = -2; dy <= 2; dy++) {
-			for (int dx = -2; dx <= 2; dx++) {
+		/* Four tiles about: the doors of an industry's workshop are measured from its block's anchor (the iron mine's
+		 * boiler house three and a half tiles off it). */
+		for (int dy = -4; dy <= 4; dy++) {
+			for (int dx = -4; dx <= 4; dx++) {
 				if (tx + dx < 1 || ty + dy < 1 || tx + dx >= static_cast<int>(Map::MaxX()) || ty + dy >= static_cast<int>(Map::MaxY())) continue;
 				const TileIndex tile = TileXY(tx + dx, ty + dy);
 				if (IsTileType(tile, TileType::House)) {
@@ -1788,6 +1790,30 @@ struct FirstPersonWindow : Window {
 					continue;
 				}
 				if (!IsTileType(tile, TileType::Industry) || !IsIndustryCompleted(tile)) continue;
+				/* A tile of an original industry with doors into a houses' cell (the workshop, a hall, a store; the player,
+				 * 2. 1. 2027): as a family house's doors, from this tile. */
+				if (const ThreeDObject *doors = GetThreeDIndustryTileDoors(tile); doors != nullptr) {
+					for (const ThreeDObjectDoor &door : doors->doors) {
+						const double door_x = TileX(tile) * TILE_SIZE + door.at[0] * OBJECT_UNITS_PER_METRE, door_y = TileY(tile) * TILE_SIZE + door.at[1] * OBJECT_UNITS_PER_METRE;
+						if (door.estimated) {
+							/* No door in the building's picture ("odhad": its middle and its size): E from any side of it,
+							 * out where the walker stood, facing away from it. */
+							const double from_middle = std::hypot(this->walker.x - door_x, this->walker.y - door_y);
+							const double d = std::max(0.0, from_middle - door.width / 2 * OBJECT_UNITS_PER_METRE);
+							if (d >= best_d) continue;
+							best_d = d;
+							best = CellDoor{WALKER_HOUSE_CELL | tile.base(), this->walker.x, this->walker.y, std::atan2(this->walker.y - door_y, this->walker.x - door_x)};
+							continue;
+						}
+						const double d = std::hypot(door_x - this->walker.x, door_y - this->walker.y);
+						if (d >= best_d) continue;
+						const double n = std::max(1e-6, static_cast<double>(std::hypot(door.out[0], door.out[1])));
+						const double ox = door.out[0] / n, oy = door.out[1] / n;
+						best_d = d;
+						best = CellDoor{WALKER_HOUSE_CELL | tile.base(), door_x + ox * FIRST_PERSON_HOUSE_OUT_M * OBJECT_UNITS_PER_METRE, door_y + oy * FIRST_PERSON_HOUSE_OUT_M * OBJECT_UNITS_PER_METRE, std::atan2(oy, ox)};
+					}
+					continue;
+				}
 				const Industry *ind = Industry::GetByTile(tile);
 				const ThreeDObject *obj = GetThreeDIndustryObjectOf(ind);
 				if (GetThreeDCell(obj) == nullptr) continue;
@@ -5237,6 +5263,24 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 			w->walker.pitch = 0;
 			w->walker.stand_x = w->walker.stand_y = -1;
 			why = fmt::format(" (dum {} na {}x{})", house->name, TileX(t), TileY(t));
+			break;
+		}
+	} else if (what == "dilna") {
+		/* 'chodec bunka dilna <n>': a metre before the building of the n-th industry's workshop (0 the first; the doors of
+		 * a tile into the shared workshop, GetThreeDIndustryTileDoors()), facing its middle. */
+		int skip = static_cast<int>(a);
+		for (const auto t : Map::Iterate()) {
+			const ThreeDObject *doors = GetThreeDIndustryTileDoors(t);
+			if (doors == nullptr || doors->doors.empty() || skip-- > 0) continue;
+			if (w->walker.cell != UINT32_MAX) w->LeaveCell();
+			const ThreeDObjectDoor &door = doors->doors.front();
+			const double r = door.width / 2 + 1.0;
+			w->walker.x = TileX(t) * TILE_SIZE + door.at[0] * OBJECT_UNITS_PER_METRE;
+			w->walker.y = TileY(t) * TILE_SIZE + (door.at[1] - r) * OBJECT_UNITS_PER_METRE;
+			w->walker.heading = M_PI / 2;
+			w->walker.pitch = 0;
+			w->walker.stand_x = w->walker.stand_y = -1;
+			why = fmt::format(" (dilna {} na {}x{})", doors->name, TileX(t), TileY(t));
 			break;
 		}
 	} else if (what == "e") {

@@ -41,6 +41,24 @@
  },
  {
   "druh": "bunka_domu",
+  "jmeno": "dilna",
+  "soubor": "dilna_interier.glb",
+  "uzel": "dilna",
+  "vchod": [
+   6.0,
+   1.3,
+   90.0
+  ],
+  "vychod": [
+   6.0,
+   0.4
+  ],
+  "autor": "místnost grrrrf (3d-z-obrazku/skripty/dilna_interier.py); stroje ze Sketchfabu (modely-zipy/2027-01-01-test17): frézka machine.glb, soustruh lathe_machine.glb, svářečka welding_machine_low_poly.glb, pult Stalore (control_panel - the mystery of stalore), dieselagregát (diesel generator set low-poly papercraft style); zmenšené a textury 512 px",
+  "licence": "místnost GPL-2.0; frézka, soustruh, svářečka CC-BY-4.0; pult CC-BY-NC-4.0; dieselagregát Sketchfab Standard (hráč 2. 1.: „do hry mužem, je v tar“); autoři v licence.txt sady",
+  "poznamka": "Společná dílna průmyslu 12 × 9 m, strop 4,5 m: betonová podlaha se žlutými čarami, stěny do 2 m zelený olej, zářivky, okna nahoře (neprůhledná), ocelové dveře; u zadní stěny soustruh a frézka, vlevo pult, vpravo dieselagregát, u dveří svářečka s vozíkem. Vede do ní jedna budova každého průmyslu (kotelna, malá dílna, cihlová budova), E z kterékoli strany."
+ },
+ {
+  "druh": "bunka_domu",
   "jmeno": "mars_byty",
   "soubor": "mars_interiery.glb",
   "uzel": "mars_byty",

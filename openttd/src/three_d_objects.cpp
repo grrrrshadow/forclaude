@@ -4368,6 +4368,12 @@ struct OriginalIndustryTile {
 };
 /** The tiles of the original industries by their gfx (GetThreeDOriginalIndustryTile()). */
 static std::map<IndustryGfx, OriginalIndustryTile> _original_industry_tiles;
+/**
+ * The doors of the tiles of the original industries into a houses' cell ("bunka_domu" and "dvere" of a
+ * "prumysl_dlazdice"; the player, 2. 1. 2027: the workshop, the halls and the stores of the industries): by the tile's
+ * gfx, the object carrying them (no file, no picture), its frame that tile's north corner (a block's: its anchor's).
+ */
+static std::map<IndustryGfx, size_t> _industry_tile_doors;
 
 /**
  * A part placed on a tile (the colleague's hra/3d/PROSBA-PRUMYSL-VANILLA-3D.md): its origin in the middle of its
@@ -5175,6 +5181,19 @@ static void ReadOriginalIndustryTile(const nlohmann::json &e, const std::map<std
 		for (const auto &g : e.at("gfx")) {
 			if (!_original_industry_tiles.emplace(static_cast<IndustryGfx>(g.get<int>()), tile).second) Debug(misc, 0, "3D objects {}: gfx {} has two records", name, g.get<int>());
 		}
+	}
+	/* Its doors into a houses' cell: E goes in there as at a family house's (GetThreeDIndustryTileDoors()). */
+	if (e.contains("bunka_domu") && e.at("bunka_domu").is_string() && e.contains("dvere") && e.contains("gfx") && e.at("gfx").is_array()) {
+		ThreeDObject doors;
+		doors.name = name + "/dvere";
+		doors.variants = 0; // no house's
+		doors.addon = true; // never drawn nor built as a building of its own
+		doors.tiles_x = bx;
+		doors.tiles_y = by;
+		doors.house_cell = e.at("bunka_domu").get<std::string>();
+		ReadBuildingFigures(e, doors);
+		for (const auto &g : e.at("gfx")) _industry_tile_doors[static_cast<IndustryGfx>(g.get<int>())] = _three_d_objects.size();
+		_three_d_objects.push_back(std::move(doors));
 	}
 }
 
@@ -7311,6 +7330,7 @@ static void ReadThreeDObjectsNow()
 {
 	_three_d_objects_reading = true;
 	_three_d_house_cells.clear();
+	_industry_tile_doors.clear();
 	ForgetMarginsFilled(MarginsOf::Buildings);
 	GlbFilesScope files;
 	const auto start = std::chrono::steady_clock::now();
@@ -14300,6 +14320,19 @@ const ThreeDObject *GetThreeDCell(const ThreeDObject *building)
 	return building != nullptr && building->cell < _three_d_objects.size() ? &_three_d_objects[building->cell] : nullptr;
 }
 
+/**
+ * The doors of a tile of an original industry into a houses' cell ("bunka_domu" of its "prumysl_dlazdice"), the industry
+ * built; nullptr none. Its doors in metres from that tile's north corner (a block's anchor, the tile of its record's gfx).
+ */
+const ThreeDObject *GetThreeDIndustryTileDoors(TileIndex tile)
+{
+	if (!IsTileType(tile, TileType::Industry) || !IsIndustryCompleted(tile)) return nullptr;
+	const auto it = _industry_tile_doors.find(GetIndustryGfx(tile));
+	if (it == _industry_tile_doors.end() || it->second >= _three_d_objects.size()) return nullptr;
+	const ThreeDObject *doors = &_three_d_objects[it->second];
+	return doors->house_cell.empty() || GetThreeDCell(doors) == nullptr ? nullptr : doors;
+}
+
 /** The cell of an industry (IndustryID, FirstPersonEye::cell), nullptr when it is gone or has none. */
 const ThreeDObject *GetThreeDIndustryCell(uint32_t cell)
 {
@@ -14319,6 +14352,13 @@ const ThreeDObject *GetThreeDCellBuilding(uint32_t cell, TileIndex &origin)
 	if (cell == UINT32_MAX) return nullptr;
 	if ((cell & WALKER_HOUSE_CELL) != 0) {
 		const TileIndex tile{cell & ~WALKER_HOUSE_CELL};
+		if (tile.base() < Map::Size() && IsTileType(tile, TileType::Industry)) {
+			/* A tile of an original industry with its doors into a houses' cell (the workshop, a hall, a store). */
+			const ThreeDObject *doors = GetThreeDIndustryTileDoors(tile);
+			if (doors == nullptr) return nullptr;
+			origin = tile;
+			return doors;
+		}
 		if (tile.base() >= Map::Size() || !IsTileType(tile, TileType::House) || !IsHouseCompleted(tile)) return nullptr;
 		HouseID north = GetHouseType(tile);
 		if (tile + GetHouseNorthPart(north) != tile) return nullptr;
