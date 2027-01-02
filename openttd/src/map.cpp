@@ -60,6 +60,33 @@
 	AllocateWaterRegions();
 }
 
+/**
+ * Make the map longer along Y, keeping every tile where it is: with the width the same, a tile's index (y * width + x)
+ * does not change, so whatever points at a tile -- towns, industries, stations, vehicles -- stays right. The new rows
+ * are void (planets.cpp puts the planets' squares there, the player 2. 1.: "okraj herni plochy budem generovat o 128
+ * dlaždic větší").
+ * @param size_y the new length along Y, a power of 2 and longer than now
+ */
+/* static */ void Map::GrowY(uint size_y)
+{
+	if (size_y <= Map::size_y || size_y > MAX_MAP_SIZE || (size_y & (size_y - 1)) != 0) FatalError("Invalid map size");
+	const uint old_size = Map::size;
+	auto base = std::make_unique<Tile::TileBase[]>(Map::size_x * size_y);
+	auto extended = std::make_unique<Tile::TileExtended[]>(Map::size_x * size_y);
+	std::copy_n(Tile::base_tiles.get(), old_size, base.get());
+	std::copy_n(Tile::extended_tiles.get(), old_size, extended.get());
+	Tile::base_tiles = std::move(base);
+	Tile::extended_tiles = std::move(extended);
+
+	Map::log_y = FindFirstBit(size_y);
+	Map::size_y = size_y;
+	Map::size = Map::size_x * size_y;
+	Map::tile_mask = Map::size - 1;
+	Debug(map, 1, "Map grown to {}x{}", Map::size_x, Map::size_y);
+
+	AllocateWaterRegions();
+}
+
 /* static */ void Map::CountLandTiles()
 {
 	/* Count number of tiles that are land. */

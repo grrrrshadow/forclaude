@@ -501,6 +501,7 @@ struct GameCreationSettings {
 	TimerGameCalendar::Year ending_year; ///< scoring end date
 	uint8_t map_x; ///< X size of map
 	uint8_t map_y; ///< Y size of map
+	uint16_t main_map_y; ///< rows of the main area (planets.h): the rest of the map along Y is the planets' strip; 0 the whole map
 	uint8_t land_generator; ///< the landscape generator
 	uint8_t oil_refinery_limit; ///< distance oil refineries allowed from map edge
 	uint8_t snow_line_height; ///< the configured snow line height (deduced from "snow_coverage")

@@ -233,6 +233,7 @@ private:
 
 public:
 	static void Allocate(uint size_x, uint size_y);
+	static void GrowY(uint size_y);
 	static void CountLandTiles();
 
 	/**

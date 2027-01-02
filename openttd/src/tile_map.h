@@ -134,7 +134,9 @@ inline void SetTileType(Tile tile, TileType type)
 	/* VOID tiles (and no others) are exactly allowed at the lower left and right
 	 * edges of the map. If _settings_game.construction.freeform_edges is true,
 	 * the upper edges of the map are also VOID tiles. */
-	assert(IsInnerTile(tile) == (type != TileType::Void));
+	/* ...and inside the map in the planets' strip (planets.h), its void about the squares: the rows from the last of
+	 * the main area on (that row is void as the map's edge was). */
+	assert(IsInnerTile(tile) ? (type != TileType::Void || (_settings_game.game_creation.main_map_y != 0 && TileY(tile) + 1 >= _settings_game.game_creation.main_map_y)) : type == TileType::Void);
 	SB(tile.type(), 4, TILE_TYPE_BITS, to_underlying(type));
 }
 

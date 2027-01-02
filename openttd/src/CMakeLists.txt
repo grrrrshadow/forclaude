@@ -291,6 +291,8 @@ add_files(
     map_func.h
     map_type.h
     mars_houses.cpp
+    planets.cpp
+    planets.h
     mars_houses.h
     misc.cpp
     misc_cmd.cpp

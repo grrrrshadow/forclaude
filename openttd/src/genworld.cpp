@@ -48,6 +48,8 @@
 
 #include <chrono>
 
+#include "planets.h"
+
 #include "safeguards.h"
 
 
@@ -156,6 +158,7 @@ static void _GenerateWorld()
 
 			_settings_game.game_creation.snow_line_height = DEF_SNOWLINE_HEIGHT;
 		} else {
+			if (_game_mode != GameMode::Editor) CutPlanetStrip();
 			GenerateClearTile();
 			Map::CountLandTiles();
 
@@ -168,6 +171,7 @@ static void _GenerateWorld()
 				GenerateIndustries();
 				GenerateObjects();
 				GenerateTrees();
+				AddPlanetStrip();
 			}
 		}
 
