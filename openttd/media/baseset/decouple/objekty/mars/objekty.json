@@ -18,16 +18,39 @@
   "dvere": [
    {
     "poloha": [
-     6.6,
-     14.78,
+     7.8,
+     9.8,
      0.0
     ],
     "smer": [
      0,
      1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     3.0,
+     6.6,
+     0.0
+    ],
+    "smer": [
+     -1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     7.8,
+     3.4,
+     0.0
+    ],
+    "smer": [
+     0,
+     -1
+    ],
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -36,7 +59,8 @@
    "svetla": 25,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (50 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_byty"
+  "bunka_domu": "mars_byty",
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  },
  {
   "soubor": "mars_0_inhab_bydleni_b.glb",
@@ -57,16 +81,51 @@
   "dvere": [
    {
     "poloha": [
-     5.5,
-     11.45,
+     9.0,
+     7.6,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     6.8,
+     10.2,
      0.0
     ],
     "smer": [
      0,
      1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     3.0,
+     7.6,
+     0.0
+    ],
+    "smer": [
+     -1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     6.0,
+     2.6,
+     0.0
+    ],
+    "smer": [
+     0,
+     -1
+    ],
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -217,7 +276,8 @@
      0.848
     ]
    }
-  ]
+  ],
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  },
  {
   "soubor": "mars_1_inhab_byty_a.glb",
@@ -238,16 +298,39 @@
   "dvere": [
    {
     "poloha": [
-     11.0,
-     12.45,
+     10.2,
+     5.8,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     6.4,
+     10.0,
      0.0
     ],
     "smer": [
      0,
      1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     7.6,
+     3.2,
+     0.0
+    ],
+    "smer": [
+     0,
+     -1
+    ],
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -256,7 +339,8 @@
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (78 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_byty"
+  "bunka_domu": "mars_byty",
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  },
  {
   "soubor": "mars_1_inhab_byty_b.glb",
@@ -277,16 +361,39 @@
   "dvere": [
    {
     "poloha": [
-     11.0,
-     13.4,
+     9.2,
+     6.0,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     5.8,
+     9.4,
      0.0
     ],
     "smer": [
      0,
      1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     2.4,
+     6.0,
+     0.0
+    ],
+    "smer": [
+     -1,
+     0
+    ],
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -437,7 +544,8 @@
      0.863
     ]
    }
-  ]
+  ],
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  },
  {
   "soubor": "mars_2_inhab_kondominium_a.glb",
@@ -458,16 +566,39 @@
   "dvere": [
    {
     "poloha": [
-     6.2,
-     14.78,
+     7.4,
+     10.0,
      0.0
     ],
     "smer": [
      0,
      1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     2.6,
+     6.4,
+     0.0
+    ],
+    "smer": [
+     -1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     6.2,
+     2.8,
+     0.0
+    ],
+    "smer": [
+     0,
+     -1
+    ],
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -476,7 +607,8 @@
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (130 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_byty"
+  "bunka_domu": "mars_byty",
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  },
  {
   "soubor": "mars_2_inhab_kondominium_b.glb",
@@ -497,16 +629,27 @@
   "dvere": [
    {
     "poloha": [
-     10.6,
-     11.7,
+     9.4,
+     6.0,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     6.0,
+     9.4,
      0.0
     ],
     "smer": [
      0,
      1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -515,7 +658,8 @@
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (136 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_byty"
+  "bunka_domu": "mars_byty",
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  },
  {
   "soubor": "mars_3_inhab_vez_a.glb",
@@ -536,16 +680,27 @@
   "dvere": [
    {
     "poloha": [
+     2.4,
+     5.8,
+     0.0
+    ],
+    "smer": [
+     -1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
      5.6,
-     14.78,
+     2.6,
      0.0
     ],
     "smer": [
      0,
-     1
+     -1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -554,7 +709,8 @@
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (220 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_vez"
+  "bunka_domu": "mars_vez",
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  },
  {
   "soubor": "mars_3_inhab_vez_b.glb",
@@ -575,16 +731,27 @@
   "dvere": [
    {
     "poloha": [
+     8.4,
      5.4,
-     14.78,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     5.4,
+     2.4,
      0.0
     ],
     "smer": [
      0,
-     1
+     -1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -593,7 +760,8 @@
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (208 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_vez"
+  "bunka_domu": "mars_vez",
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  },
  {
   "soubor": "mars_4_luxurehab_arkologie.glb",
@@ -616,16 +784,51 @@
   "dvere": [
    {
     "poloha": [
-     6.4,
-     14.78,
+     10.8,
+     7.6,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     7.6,
+     10.8,
      0.0
     ],
     "smer": [
      0,
      1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     2.0,
+     6.4,
+     0.0
+    ],
+    "smer": [
+     -1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     6.4,
+     2.0,
+     0.0
+    ],
+    "smer": [
+     0,
+     -1
+    ],
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -972,7 +1175,8 @@
      0.98
     ]
    }
-  ]
+  ],
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  },
  {
   "soubor": "mars_5_inhab_namesti.glb",
@@ -1620,16 +1824,51 @@
   "dvere": [
    {
     "poloha": [
-     5.8,
-     14.78,
+     9.6,
+     6.0,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     7.0,
+     9.6,
      0.0
     ],
     "smer": [
      0,
      1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     2.0,
+     6.0,
+     0.0
+    ],
+    "smer": [
+     -1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     5.8,
+     2.4,
+     0.0
+    ],
+    "smer": [
+     0,
+     -1
+    ],
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -1924,7 +2163,8 @@
      0.85
     ]
    }
-  ]
+  ],
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  },
  {
   "soubor": "mars_6_luxurehab_hotel_b.glb",
@@ -1945,16 +2185,51 @@
   "dvere": [
    {
     "poloha": [
-     11.3,
-     13.7,
+     9.6,
+     7.2,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     5.8,
+     9.6,
      0.0
     ],
     "smer": [
      0,
      1
     ],
-    "sirka": 1.5,
-    "odhad": true
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     2.0,
+     6.0,
+     0.0
+    ],
+    "smer": [
+     -1,
+     0
+    ],
+    "sirka": 1.1
+   },
+   {
+    "poloha": [
+     5.8,
+     2.4,
+     0.0
+    ],
+    "smer": [
+     0,
+     -1
+    ],
+    "sirka": 1.1
    }
   ],
   "noc": {
@@ -2249,6 +2524,7 @@
      0.85
     ]
    }
-  ]
+  ],
+  "poznamka_dvere": "Dveře arény bez nápisu KOTS na stěnách přízemních modulů (hráč 1. 1.: „dveřim areny odeber kots a dej ty dveře marsovským domům ať vim kde je vchod. vchod aspoň ze dvou stran domu“); mars_glb.py dvere_domu()"
  }
 ]
