@@ -7876,19 +7876,20 @@
   "dvere": [
    {
     "poloha": [
-     9.51,
-     6.4,
+     9.518,
+     6.397,
      0.0
     ],
     "smer": [
      1,
      0
     ],
-    "sirka": 0.84
+    "sirka": 0.84,
+    "bunka": false
    },
    {
     "poloha": [
-     9.51,
+     9.518,
      7.4,
      0.0
     ],
@@ -7896,22 +7897,65 @@
      1,
      0
     ],
-    "sirka": 0.84
+    "sirka": 0.84,
+    "bunka": false
    },
    {
     "poloha": [
-     9.51,
-     8.4,
+     9.518,
+     8.403,
      0.0
     ],
     "smer": [
      1,
      0
     ],
-    "sirka": 0.84
+    "sirka": 0.84,
+    "bunka": false
+   },
+   {
+    "poloha": [
+     3.178,
+     5.56,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 0.92,
+    "bunka": "uv_ksc_vezeni"
+   },
+   {
+    "poloha": [
+     3.178,
+     9.24,
+     0.0
+    ],
+    "smer": [
+     1,
+     0
+    ],
+    "sirka": 0.92,
+    "bunka": "uv_ksc_kancelare"
    }
   ],
-  "interier": true,
+  "interier": {
+   "soubor": "dum_1f_uv_ksc_interier.glb",
+   "postavy": [
+    {
+     "postava": "people_girl_stoji",
+     "poloha": [
+      3.969,
+      7.066,
+      0.0
+     ],
+     "otoceni": 0,
+     "meritko": 1.0,
+     "poznamka": "soudružka pod mapou, čelem ke vchodu"
+    }
+   ]
+  },
   "pruchody": [],
   "okraje_textur": 16,
   "doplnky": [
@@ -7954,6 +7998,26 @@
     ],
     "otoceni": 220.0,
     "meritko": 0.322
+   },
+   {
+    "jmeno": "stolek_kavarna_7434ee83",
+    "poloha": [
+     5.848,
+     9.491,
+     0.0
+    ],
+    "otoceni": 0.0,
+    "meritko": 1.0
+   },
+   {
+    "jmeno": "zidle_f3b274b6",
+    "poloha": [
+     4.266,
+     4.724,
+     0.0
+    ],
+    "otoceni": 90.0,
+    "meritko": 1.0
    }
   ],
   "postavy": [],
@@ -7974,7 +8038,8 @@
   },
   "autor": "grrrrf: vlastní model domy/uv_ksc.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Budova ÚV KSČ s rudou hvězdou na omítce a na střeše (domy/uv_ksc.py, hra/3d/PROSBA-UV-KSC.md); budova ÚV KSČ místo domu 0x1F (hráč 15. 10.: „budova napis uv ksč s rudou hvězdou na omítce a na střeše“); blbosti: tribuna nad vchodem s nápisem ÚV KSČ, rudé prapory, československá a rudá vlajka na stožárech, záhony s rudými květy, lípy, lampy, schody, asfaltové stání pro auto; 12136 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 20.26 m"
+  "poznamka": "Budova ÚV KSČ s rudou hvězdou na omítce a na střeše (domy/uv_ksc.py, hra/3d/PROSBA-UV-KSC.md); budova ÚV KSČ místo domu 0x1F (hráč 15. 10.: „budova napis uv ksč s rudou hvězdou na omítce a na střeše“); blbosti: tribuna nad vchodem s nápisem ÚV KSČ, rudé prapory, československá a rudá vlajka na stožárech, záhony s rudými květy, lípy, lampy, schody, asfaltové stání pro auto; 12268 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 20.26 m",
+  "bunka_domu": "uv_ksc_kancelare"
  },
  {
   "soubor": "dum_07_hotel.glb",

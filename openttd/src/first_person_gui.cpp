@@ -1779,13 +1779,17 @@ struct FirstPersonWindow : Window {
 						continue;
 					}
 					for (const ThreeDObjectDoor &door : house->doors) {
+						/* Its door into which of its cells (the UV KSC: the front doors none, they open; inside one into
+						 * the offices, one into the jail). */
+						if (door.cell_slot == THREE_D_DOOR_NO_CELL) continue;
+						if (door.cell_slot != 0 && (door.cell_slot > house->other_cell_objects.size() || house->other_cell_objects[door.cell_slot - 1] == SIZE_MAX)) continue;
 						const double door_x = TileX(origin) * TILE_SIZE + door.at[0] * OBJECT_UNITS_PER_METRE, door_y = TileY(origin) * TILE_SIZE + door.at[1] * OBJECT_UNITS_PER_METRE;
 						const double d = std::hypot(door_x - this->walker.x, door_y - this->walker.y);
 						if (d >= best_d) continue;
 						const double n = std::max(1e-6, static_cast<double>(std::hypot(door.out[0], door.out[1])));
 						const double ox = door.out[0] / n, oy = door.out[1] / n;
 						best_d = d;
-						best = CellDoor{WALKER_HOUSE_CELL | origin.base(), door_x + ox * FIRST_PERSON_HOUSE_OUT_M * OBJECT_UNITS_PER_METRE, door_y + oy * FIRST_PERSON_HOUSE_OUT_M * OBJECT_UNITS_PER_METRE, std::atan2(oy, ox)};
+						best = CellDoor{WALKER_HOUSE_CELL | (static_cast<uint32_t>(door.cell_slot) << WALKER_HOUSE_CELL_SLOT_SHIFT) | origin.base(), door_x + ox * FIRST_PERSON_HOUSE_OUT_M * OBJECT_UNITS_PER_METRE, door_y + oy * FIRST_PERSON_HOUSE_OUT_M * OBJECT_UNITS_PER_METRE, std::atan2(oy, ox)};
 					}
 					continue;
 				}
@@ -4052,7 +4056,7 @@ struct FirstPersonWindow : Window {
 				 * 29. 12.: "v interieru hospody je špatne město napsané v rohu obrazovky"). */
 				const Industry *in_pub = this->walker.cell != UINT32_MAX ? Industry::GetIfValid(this->cell_entered) : nullptr;
 				const bool in_house = this->walker.cell != UINT32_MAX && (this->walker.cell & WALKER_HOUSE_CELL) != 0;
-				const Town *town = this->walker.cell == WALKER_SPACE_CELL ? nullptr : in_pub != nullptr ? in_pub->town : ClosestTownFromTile(in_house ? TileIndex{this->walker.cell & ~WALKER_HOUSE_CELL} : TileVirtXY(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y)), UINT_MAX);
+				const Town *town = this->walker.cell == WALKER_SPACE_CELL ? nullptr : in_pub != nullptr ? in_pub->town : ClosestTownFromTile(in_house ? TileIndex{this->walker.cell & WALKER_HOUSE_CELL_TILE} : TileVirtXY(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y)), UINT_MAX);
 				std::string text;
 				/* A spectator's health is of this computer (HurtLocalSpectator()). */
 				const bool spectator = c == nullptr && !Company::IsValidID(_local_company);
@@ -4214,7 +4218,7 @@ struct FirstPersonWindow : Window {
 				if (this->full) this->ToggleFull();
 				/* In a cell: to the building it is in. */
 				if (this->walker.cell != UINT32_MAX && (this->walker.cell & WALKER_HOUSE_CELL) != 0) {
-					ScrollMainWindowToTile(TileIndex{this->walker.cell & ~WALKER_HOUSE_CELL});
+					ScrollMainWindowToTile(TileIndex{this->walker.cell & WALKER_HOUSE_CELL_TILE});
 				} else if (this->walker.cell != UINT32_MAX && Industry::IsValidID(this->cell_entered)) {
 					ScrollMainWindowToTile(Industry::Get(this->cell_entered)->location.tile);
 				} else {
@@ -5386,7 +5390,7 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 	if (in && w->cell_entered != IndustryID::Invalid() && w->cell_entered.base() != w->walker.cell) {
 		return fmt::format("v bunce prumyslu {} (vesel u {}) {:.2f} {:.2f} m", w->walker.cell, w->cell_entered.base(), w->walker.x / OBJECT_UNITS_PER_METRE, w->walker.y / OBJECT_UNITS_PER_METRE);
 	}
-	return fmt::format("{} {:.2f} {:.2f} m, vyska {:.2f} m, smer {:.0f}, u dveri bunky {}, u vychodu {}{}", in ? ((w->walker.cell & WALKER_HOUSE_CELL) != 0 ? fmt::format("v bunce domu na {}{}", w->walker.cell & ~WALKER_HOUSE_CELL, IsWalkerPubRulesCell(w->walker.cell) ? " (pravidla hospody)" : "") : fmt::format("v bunce prumyslu {}", w->walker.cell)) : std::string("venku"),
+	return fmt::format("{} {:.2f} {:.2f} m, vyska {:.2f} m, smer {:.0f}, u dveri bunky {}, u vychodu {}{}", in ? ((w->walker.cell & WALKER_HOUSE_CELL) != 0 ? fmt::format("v bunce domu na {}{}", w->walker.cell & WALKER_HOUSE_CELL_TILE, IsWalkerPubRulesCell(w->walker.cell) ? " (pravidla hospody)" : "") : fmt::format("v bunce prumyslu {}", w->walker.cell)) : std::string("venku"),
 			w->walker.x / OBJECT_UNITS_PER_METRE, w->walker.y / OBJECT_UNITS_PER_METRE, FirstPersonFeetZ(w->walker) / OBJECT_HEIGHT_PER_METRE, w->walker.heading * 180.0 / M_PI,
 			w->CellDoorToUse().has_value() ? "ano" : "ne", w->AtCellExit() ? "ano" : "ne", why);
 }

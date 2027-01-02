@@ -241,7 +241,11 @@ struct ThreeDObjectDoor {
 	float out[2] = {};    ///< "smer": the way out of it
 	float width = 1;      ///< "sirka": metres
 	bool estimated = false; ///< "odhad": guessed from the geometry, the house shows no door there (E from every side)
+	/** A house's door: which of its cells it leads into ("bunka": a cell's name, false none): 0 its own (house_cell),
+	 * k its k-th other (ThreeDObject::other_cells), THREE_D_DOOR_NO_CELL none (the UV KSC's front doors only open). */
+	uint8_t cell_slot = 0;
 };
+static constexpr uint8_t THREE_D_DOOR_NO_CELL = 0xFF;
 
 /** A place on a building's flat roof ("strechy", the colleague's desert houses): a monkey sits there (three_d_animals.h). */
 struct ThreeDObjectRoof {
@@ -424,6 +428,11 @@ struct ThreeDObject {
 	 * dům má svůj interier"): one flat for all of them ("druh" "bunka_domu"), named by the house's record ("bunka_domu");
 	 * each house a cell of its own in a network game (WALKER_HOUSE_CELL), gone in at any of its doors (ThreeDObject::doors). */
 	std::string house_cell;            ///< a house's: the name of its cell's record, the cell (cell, cell_in, cell_exit) set when all is read
+	/** A house with more cells than one (the UV KSC, the player 1. 1. 2027: "z ní dvoje dveře kots a kanceláře"): the
+	 * names of the others its doors lead into ("bunka" of a door, ThreeDObjectDoor::cell_slot 1, 2, ...), and for each
+	 * an object standing for the house in it (cell, cell_in, cell_exit its; GetThreeDCellBuilding()). */
+	std::vector<std::string> other_cells;
+	std::vector<size_t> other_cell_objects;
 	/* A cell's lights that shine on what is about them (the club's spotlights; the player, 30. 12.: "světla uděláme jako maj
 	 * majáky a auta. do budoucna takhle světla nikde nedělej"): as a lighthouse's beams, from its file's empty nodes
 	 * "svitilna_NN" towards "paprsek_NN" (beam_from, beam_aim), and its record ("bunka" "svetla" "svitilna": "barvy",
@@ -1783,6 +1792,11 @@ const ThreeDObject *GetThreeDIndustryCell(uint32_t cell);
 const ThreeDObject *GetThreeDIndustryTileDoors(TileIndex tile);
 /** A walker's cell (NetworkWalkerState::cell) of a family house (ThreeDObject::house_cell): this bit and the house's north tile; without it an industry's. */
 static constexpr uint32_t WALKER_HOUSE_CELL = 0x80000000;
+/** Of a house's walker's cell: its north tile (a map of 4096 x 4096 at most: 24 bits), and above it which of the house's
+ * cells (ThreeDObjectDoor::cell_slot, 0 its own). */
+static constexpr uint32_t WALKER_HOUSE_CELL_TILE = 0x00FFFFFF;
+static constexpr uint32_t WALKER_HOUSE_CELL_SLOT_SHIFT = 24;
+static constexpr uint32_t WALKER_HOUSE_CELL_SLOT_MASK = 0x7F;
 /** Whether a walker's cell is an industry's (the pub's: its ring, the duels' rules there), not a house's nor the world. */
 /** The walker in space (planets.h): an astronaut out of the Buran, in the cell of space (GetThreeDSpaceCell()), no industry's. */
 static constexpr uint32_t WALKER_SPACE_CELL = 0x7FFFFFF0;

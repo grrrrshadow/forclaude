@@ -104,6 +104,44 @@
  },
  {
   "druh": "bunka_domu",
+  "jmeno": "uv_ksc_vezeni",
+  "soubor": "vezeni_interier.glb",
+  "dlazdic": [
+   4,
+   3
+  ],
+  "vchod": [
+   16.9,
+   33.9,
+   270.0
+  ],
+  "vychod": [
+   16.9,
+   35.1
+  ],
+  "autor": "00amza (Sketchfab): Prison Jail Interior; pro hru převedeno skriptem 3d-z-obrazku/skripty/vezeni_interier.py (uzly budova, podlaha), dveře s nápisem KOTS kots_dvere.py",
+  "licence": "CC-BY-4.0 (uveď autora 00amza)",
+  "poznamka": "Vězení ÚV KSČ: cely s mřížemi, chodby a velká místnost, asi 52 × 36 m, strop kolem 4,5 m; 4 × 3 dlaždice; vchod = kde se hráč objeví, vychod = ocelové dveře s nápisem KOTS v severní zdi velké místnosti (E ven, zpět do přední místnosti ÚV KSČ). Zdroj modely-zipy/2027-01-01-test17/objekty/prison_jail_interior.glb."
+ },
+ {
+  "druh": "bunka_domu",
+  "jmeno": "uv_ksc_kancelare",
+  "soubor": "kancelare_interier.glb",
+  "vchod": [
+   2.95,
+   1.6,
+   90.0
+  ],
+  "vychod": [
+   2.95,
+   0.5
+  ],
+  "autor": "lakawaka (Sketchfab): Office Props Lowpoly, jak je rozestavěný; pro hru převedeno skriptem 3d-z-obrazku/skripty/kancelare_interier.py (uzly budova, podlaha), dveře kots_dvere.py bez nápisu",
+  "licence": "CC-BY-4.0 (uveď autora lakawaka)",
+  "poznamka": "Kanceláře ÚV KSČ: čtvercová kancelář 11 × 11 m, zdi 2,34 m, stoly s počítači, gauče, křesla, police, kytky, automat na vodu; vchod = kde se hráč objeví, vychod = ocelové dveře v jižní zdi (E ven, zpět do přední místnosti ÚV KSČ). Zdroj modely-zipy/2027-01-01-test17/objekty/office_props_lowpoly.glb."
+ },
+ {
+  "druh": "bunka_domu",
   "jmeno": "hala_tovarna",
   "soubor": "hala_interier.glb",
   "uzel": "hala_tovarna",

@@ -4145,6 +4145,17 @@ static void ReadBuildingFigures(const nlohmann::json &e, ThreeDObject &obj)
 			}
 			door.width = d.value("sirka", 1.0f);
 			door.estimated = d.value("odhad", false);
+			/* Into which cell ("bunka"): false none, a name another than the house's own (the UV KSC's jail). */
+			if (d.contains("bunka") && d.at("bunka").is_boolean() && !d.at("bunka").get<bool>()) {
+				door.cell_slot = THREE_D_DOOR_NO_CELL;
+			} else if (d.contains("bunka") && d.at("bunka").is_string()) {
+				const std::string name = d.at("bunka").get<std::string>();
+				if (name != e.value("bunka_domu", std::string())) {
+					auto it = std::ranges::find(obj.other_cells, name);
+					if (it == obj.other_cells.end() && obj.other_cells.size() < WALKER_HOUSE_CELL_SLOT_MASK) it = obj.other_cells.insert(obj.other_cells.end(), name);
+					if (it != obj.other_cells.end()) door.cell_slot = static_cast<uint8_t>(1 + (it - obj.other_cells.begin()));
+				}
+			}
 			obj.doors.push_back(door);
 		}
 	}
@@ -7530,6 +7541,32 @@ static void ReadThreeDObjectsNow()
 		o.cell = it->second;
 		o.cell_in = _three_d_objects[it->second].cell_in;
 		o.cell_exit = _three_d_objects[it->second].cell_exit;
+	}
+	/* A house's other cells (ThreeDObject::other_cells): an object standing for the house in each, made after the loop
+	 * (the list grows). A door into one not found leads nowhere. */
+	for (size_t i = 0, n = _three_d_objects.size(); i < n; i++) {
+		if (_three_d_objects[i].other_cells.empty() || _three_d_objects[i].house_cell.empty()) continue;
+		const std::vector<std::string> names = _three_d_objects[i].other_cells;
+		std::vector<size_t> made;
+		for (const std::string &name : names) {
+			const auto it = _three_d_house_cells.find(name);
+			if (it == _three_d_house_cells.end()) {
+				Debug(misc, 0, "3D object {}: no houses' cell {}", _three_d_objects[i].name, name);
+				made.push_back(SIZE_MAX);
+				continue;
+			}
+			ThreeDObject other;
+			other.name = fmt::format("{}/{}", _three_d_objects[i].name, name);
+			other.tiles_x = _three_d_objects[i].tiles_x;
+			other.tiles_y = _three_d_objects[i].tiles_y;
+			other.house_cell = name;
+			other.cell = it->second;
+			other.cell_in = _three_d_objects[it->second].cell_in;
+			other.cell_exit = _three_d_objects[it->second].cell_exit;
+			made.push_back(_three_d_objects.size());
+			_three_d_objects.push_back(std::move(other));
+		}
+		_three_d_objects[i].other_cell_objects = std::move(made);
 	}
 	for (size_t i = 0; i < _three_d_objects.size(); i++) {
 		const ThreeDObject &o = _three_d_objects[i];
@@ -14354,7 +14391,8 @@ const ThreeDObject *GetThreeDCellBuilding(uint32_t cell, TileIndex &origin)
 {
 	if (cell == UINT32_MAX) return nullptr;
 	if ((cell & WALKER_HOUSE_CELL) != 0) {
-		const TileIndex tile{cell & ~WALKER_HOUSE_CELL};
+		const TileIndex tile{cell & WALKER_HOUSE_CELL_TILE};
+		const uint32_t slot = (cell >> WALKER_HOUSE_CELL_SLOT_SHIFT) & WALKER_HOUSE_CELL_SLOT_MASK;
 		if (tile.base() < Map::Size() && IsTileType(tile, TileType::Industry)) {
 			/* A tile of an original industry with its doors into a houses' cell (the workshop, a hall, a store). */
 			const ThreeDObject *doors = GetThreeDIndustryTileDoors(tile);
@@ -14367,6 +14405,12 @@ const ThreeDObject *GetThreeDCellBuilding(uint32_t cell, TileIndex &origin)
 		if (tile + GetHouseNorthPart(north) != tile) return nullptr;
 		const ThreeDObject *house = GetThreeDHouseObjectAt(north, tile);
 		if (house == nullptr || house->house_cell.empty() || GetThreeDCell(house) == nullptr) return nullptr;
+		if (slot != 0) {
+			/* One of its other cells: the object standing for the house in it. */
+			if (slot > house->other_cell_objects.size() || house->other_cell_objects[slot - 1] >= _three_d_objects.size()) return nullptr;
+			house = &_three_d_objects[house->other_cell_objects[slot - 1]];
+			if (GetThreeDCell(house) == nullptr) return nullptr;
+		}
 		origin = tile;
 		return house;
 	}
