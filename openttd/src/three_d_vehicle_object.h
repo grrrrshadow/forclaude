@@ -86,6 +86,7 @@ std::optional<double> ThreeDVehicleDeckZ(const struct ThreeDVehicleObject &obj, 
 bool ThreeDVehicleBlocks(const struct ThreeDVehicleObject &obj, double ax, double ay, double bx, double by, double z, bool any_face = false);
 std::optional<double> ThreeDVehicleCeilingZ(const struct ThreeDVehicleObject &obj, double x, double y, double above);
 const struct ThreeDVehicleObject *ThreeDBoatRooms(const struct ThreeDVehicleObject &obj);
+const struct ThreeDVehicleObject *ThreeDCabInterior(const struct ThreeDVehicleObject &obj);
 struct ThreeDBoatFigure;
 void ForThreeDBoatFigures(const Vehicle *v, const struct ThreeDVehicleObject &obj, bool inside, const std::function<void(const ThreeDBoatFigure &)> &f);
 double ThreeDVehicleEyeZ(const Vehicle *v, double x, double y);

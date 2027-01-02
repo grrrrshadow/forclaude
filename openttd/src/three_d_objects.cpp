@@ -8805,6 +8805,18 @@ static void ReadThreeDVehicleObjects()
 				}
 				/* Its rooms and the figures on it and in them (ReadBoatRooms()). */
 				if (obj.type == VehicleType::Ship) ReadBoatRooms(e, folder, package, obj);
+				/* Its cab from inside (the player, 2. 1. 2027: "začni interierem buranu pro pohled z kabiny. chci to hezký a
+				 * levný pro gpu"): a figure of its own "<jmeno>/kabina" in the vehicle's frame, drawn round the eye from its
+				 * cab instead of the vehicle itself -- the Buran of 0.4 its true size has a cockpit of true size round its eye. */
+				if (e.contains("kabina_interier") && e.at("kabina_interier").is_object() && e.at("kabina_interier").contains("soubor") && e.at("kabina_interier").at("soubor").is_string()) {
+					ThreeDVehicleObject cockpit;
+					cockpit.package = package;
+					cockpit.file = folder + e.at("kabina_interier").at("soubor").get<std::string>();
+					cockpit.name = obj.name + "/kabina";
+					cockpit.thing = true;
+					obj.cab_interior_figure = cockpit.name;
+					_figure_objects.push_back(std::move(cockpit));
+				}
 				/* A boat's hull under its waterline, and a submarine's dive (the player, test4: "we have no buttons up and
 				 * down to steer the submarine"; the colleague's hra/3d/PROSBA-LODE-TEST4.md): ShipDiveM(). */
 				if (e.contains("ponor_m") && e.at("ponor_m").is_number()) obj.draught_m = std::clamp(e.at("ponor_m").get<float>(), 0.0f, 50.0f);

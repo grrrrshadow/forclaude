@@ -20957,6 +20957,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		target = space.heading;
 		camera.valid = false;
 		own_model.facing = static_cast<float>(space.heading * 180.0 / M_PI);
+		/* Level: not tipped up as it climbed on its rocket (the cab round the eye looked out of its roof's windows). */
+		own_model.pitch = 0;
 	}
 	/* Its place where the eye is put from: the model's, or the vehicle's. */
 	const double base_x = in_model_cab || over_model ? own_model.x : (v != nullptr ? v->x_pos : 0.0);
@@ -22524,9 +22526,22 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 	const Vehicle *own = v != nullptr ? v->First() : nullptr;
 	/* The cab the eye is in, round it -- unless the player chose the view without it (CabCamera::Bare). */
 	if (in_model_cab && cab_camera == CabCamera::Inside && !camera.msts) {
-		/* Tipped up a slope as the vehicle is, the eye in it with it (above). */
-		AddCabVehicle(own_model, false);
+		/* Tipped up a slope as the vehicle is, the eye in it with it (above). A vehicle with its cab from inside
+		 * ("kabina_interier", the Buran's cockpit): that instead of itself, in the same frame. */
+		ThreeDEyeVehicle round_eye = own_model;
+		if (const ThreeDVehicleObject *cockpit = ThreeDCabInterior(*own_model.obj); cockpit != nullptr) {
+			round_eye.obj = cockpit;
+			round_eye.state = 0;
+			round_eye.lights = 0;
+		}
+		AddCabVehicle(round_eye, false);
 		_cab_figures.back().own_cab = true;
+		/* In space no land under it to lift it with: the eye was put over it so (above); and no sky to light it, its
+		 * own lights of the cab on (black on the black of space, only a frame of a window lit by the sun). */
+		if (in_space) {
+			_cab_figures.back().base = 0;
+			_cab_figures.back().glow = Colour(150, 150, 158, ThreeDVehicleShape::GLOW_TEXTURED).data;
+		}
 	}
 	extern VehicleID FirstPersonBoatAboard();
 	const VehicleID boat_aboard = FirstPersonBoatAboard();
@@ -22704,7 +22719,9 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 			}
 		}
 		const double extent = model_shape == nullptr ? 0.0 : std::max({(model_shape->x1 - model_shape->x0) * fg.along, model_shape->y1 - model_shape->y0, model_shape->z1 - model_shape->z0}) * fg.size * OBJECT_UNITS_PER_METRE;
-		if (foot.f < -extent) continue; // all of it behind the eye
+		/* All of it behind the eye -- not the cab the eye is in: its origin may lie farther behind than it is long (the
+		 * Buran's cockpit of true size round the eye of the Buran of 0.4, its origin under the Buran's middle). */
+		if (!fg.own_cab && foot.f < -extent) continue;
 		/* Near, a finer picture: about a pixel of it to a pixel of the view; a big one far, a coarser one. */
 		const ZoomLevel fine = foot.f < 3.0 * TILE_SIZE ? ZoomLevel::In4x : (foot.f < 8.0 * TILE_SIZE ? ZoomLevel::In2x : (foot.f > CAB_COARSE ? ZoomLevel::Out2x : ZoomLevel::Normal));
 		const double per = std::pow(2.0, to_underlying(fine) - to_underlying(ZoomLevel::Normal));

@@ -1252,6 +1252,7 @@ struct ThreeDVehicleObject {
 	float floors_over = NAN;        ///< a boat's rooms (ReadBoatRooms()): their floors under its waterline lifted to so many metres over it, NAN as they are
 	std::string interior_figure;    ///< a boat with rooms ("interier", the colleague's sailing yacht): the figure of its whole hull with its cabins, walked on and drawn while the walker is aboard; empty none
 	std::vector<ThreeDBoatFigure> boat_figures; ///< and the figures on its deck and in its rooms
+	std::string cab_interior_figure; ///< "kabina_interier": the figure drawn round the eye from its cab instead of itself (the Buran's cockpit), empty none
 	std::string msts_cab;           ///< an engine of MSTS: its cab's .cvf (SimtrainsCab), empty none
 	ThreeDVehiclePaint paint;       ///< "lak"; a tree's: its first part painted by its use (its crown, "barvy_casti"), the colour its state's
 	ThreeDVehiclePaint second_paint; ///< a tree's second part painted by its use (its snow over the crown): its mask and "zacatek", the colour its state's (second_colour)

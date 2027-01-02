@@ -5293,6 +5293,14 @@ const ThreeDVehicleObject *ThreeDBoatRooms(const ThreeDVehicleObject &obj)
 	return rooms != nullptr && rooms->GetShape() != nullptr ? rooms : nullptr;
 }
 
+/** A vehicle's cab from inside (ThreeDVehicleObject::cab_interior_figure, the Buran's cockpit): its figure, its shape read; nullptr none. */
+const ThreeDVehicleObject *ThreeDCabInterior(const ThreeDVehicleObject &obj)
+{
+	if (obj.cab_interior_figure.empty()) return nullptr;
+	const ThreeDVehicleObject *cockpit = GetThreeDFigure(obj.cab_interior_figure, obj.package);
+	return cockpit != nullptr && cockpit->GetShape() != nullptr ? cockpit : nullptr;
+}
+
 /**
  * The figures on a boat and in its rooms that are there now (ThreeDVehicleObject::boat_figures): those of its deck while
  * it stands loading ("dvere_otevrene"), those of its saloon while it sails ("dvere_zavrene"), the girls only while it
