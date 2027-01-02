@@ -41,6 +41,28 @@
  },
  {
   "druh": "bunka_domu",
+  "jmeno": "arena_garaz",
+  "soubor": "arena_garaz_interier.glb",
+  "dlazdic": [
+   2,
+   2
+  ],
+  "pravidla_hospody": true,
+  "vchod": [
+   8.42,
+   1.6,
+   90.0
+  ],
+  "vychod": [
+   8.42,
+   0.4
+  ],
+  "autor": "dylanheyes (Sketchfab): Parking Garage; pro hru převedeno skriptem 3d-z-obrazku/skripty/garaz_interier.py (uzly budova, podlaha), dveře s nápisem KOTS kots_dvere.py",
+  "licence": "CC-BY-4.0 (uveď autora dylanheyes)",
+  "poznamka": "Aréna nového stadionu: podzemní garáž ve tvaru kříže 16,8 × 18,9 m, strop 3,76 m, betonové sloupy, zářivky ve stěnách; 2 × 2 dlaždice; pravidla hospody (souboj jen o Houba coin, server hlídá ring); vychod = ocelové dveře s nápisem KOTS uprostřed jižní stěny u y 0,4 (E ven). Zdroj modely-zipy/2027-01-01-test17/objekty/druha_arena_parking_garage.glb."
+ },
+ {
+  "druh": "bunka_domu",
   "jmeno": "dilna",
   "soubor": "dilna_interier.glb",
   "uzel": "dilna",

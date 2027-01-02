@@ -3676,7 +3676,7 @@
   "autor": "grrrrf: vlastní model domy/domy_moderni.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
   "poznamka": "Nový stadion s krytou tribunou, stožáry světel a stánky (2×2, HouseID 0x20–0x23); domy po roce 1955 se slunečníky a deštníky (hráč 15. 10.: „tak udělej mirne klima a zase se tam vyblbni paraplička“), nahrazuje dům z tabulek; blbosti: čtyři stožáry světel, reklamní tabule kolem hřiště, branky, rohové praporky, lavičky střídačů, světelná tabule DOMÁCÍ 1:0 HOSTÉ, deštníky fanoušků na přední tribuně, stánek OBČERSTVENÍ s markýzou, stánek PIVO se čtvercovým slunečníkem, pět stolků se slunečníky, tři kola; 19128 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 21.35 m",
-  "bunka_domu": "arena",
+  "bunka_domu": "arena_garaz",
   "poznamka_kots": "Dveře do arény na každé straně (hráč 31. 12.: „na stadiony dej dveře někam a nad ně nápis KOTS. dveře klidně patery“; 1. 1.: „dveřim areny odeber kots“ – nápis pryč), E vstoupit do buňky arena; domy/stadion_kots.py",
   "vsechny_uzly": true
  },
