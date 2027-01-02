@@ -7100,7 +7100,7 @@
   },
   "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Bílý dům s balkonem a okenicemi; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: balkon, dvě kola, kočárek, prádlo, okenice; 7796 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 8.98 m",
+  "poznamka": "Bílý dům s balkonem a okenicemi; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: balkon, dvě kola, kočárek, prádlo, okenice; 7028 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 8.98 m",
   "bunka_domu": "domek_dum_1a_domy_1"
  },
  {
@@ -8868,6 +8868,6 @@
   },
   "autor": "grrrrf: vlastní model domy/domy1950.py (stavebnice render_dum.py), objekt domy/dum_objekt.py",
   "licence": "GPL-2.0 (vlastní geometrie i textura)",
-  "poznamka": "Kino; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: tři kola u zdi sálu; 1972 trojúhelníků, atlas 2048×2048 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 10.33 m"
+  "poznamka": "Kino; bílé domy kolem roku 1950 (hráč 15. 10.: „ja chci takovy bily domečky pro rok 1950“, „udělej je pěkný jako prvnich deset“), nahrazuje dům z tabulek; blbosti: tři kola u zdi sálu; 1972 trojúhelníků, atlas 1024×1024 jen barva bez světla (světlo z normál), barva částí číslem z palety (barvy), výška 10.33 m"
  }
 ]
