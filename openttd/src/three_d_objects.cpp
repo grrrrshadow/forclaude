@@ -7423,6 +7423,9 @@ static void ReadThreeDObjectsNow()
 					ReadColourParts(e, folder, obj);
 					ReadBuildingFigures(e, obj);
 					ReadBuildingTitle(e, obj);
+					/* The game's plants by it ("rostliny": the marijuana in the pots of the Mars houses' greenhouses and
+					 * planted round their gardens, the player 2. 1.: "to jsou kytky hry, jen je tam umístit"). */
+					ReadPlants(e, obj);
 					ReadInterior(e, folder, obj);
 					_three_d_objects.push_back(std::move(obj));
 					continue;
@@ -7454,6 +7457,7 @@ static void ReadThreeDObjectsNow()
 				ReadColourParts(e, folder, obj);
 				ReadBuildingFigures(e, obj);
 				ReadBuildingTitle(e, obj);
+				ReadPlants(e, obj);
 				ReadInterior(e, folder, obj);
 				const std::string snow = houses.size() > 1 && e.contains("snih") ? folder + e.at("snih").get<std::string>() : std::string();
 				for (size_t k = 1; k < houses.size(); k++) {

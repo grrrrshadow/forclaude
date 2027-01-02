@@ -53,7 +53,7 @@
   ],
   "autor": "grrrrf (mars_glb.py: vlastní geometrie a textury, barvy podle spritů (Fixed) OpenGFX Mars Houses)",
   "licence": "GPL-2.0 (podle (Fixed) OpenGFX Mars Houses, BaNaNaS 524A450B, GPL-2.0)",
-  "poznamka": "inHab Housing Module (dům 0 sady 524A450B, vzhled B): modul otočený, skleník pod kopulí (marihuana v květináčích), nádrž na čtyřech nohách, trubky podél x, anténa, lampa; 1406 trojúhelníků, textura 512×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
+  "poznamka": "inHab Housing Module (dům 0 sady 524A450B, vzhled B): modul otočený, skleník pod kopulí (marihuana v květináčích hry), nádrž na čtyřech nohách, trubky podél x, anténa, lampa; 1118 trojúhelníků, textura 512×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
   "dvere": [
    {
     "poloha": [
@@ -75,7 +75,149 @@
    "svetla": 23,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (46 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_byty"
+  "bunka_domu": "mars_byty",
+  "rostliny": [
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     11.663,
+     5.055,
+     0.55
+    ],
+    "otoceni": 74.8,
+    "meritko": [
+     0.45,
+     0.45,
+     0.36
+    ]
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     11.663,
+     5.055,
+     0.883
+    ],
+    "otoceni": 298.2,
+    "meritko": [
+     0.676,
+     0.676,
+     0.676
+    ]
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     10.944,
+     5.688,
+     0.55
+    ],
+    "otoceni": 48.9,
+    "meritko": [
+     0.45,
+     0.45,
+     0.36
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     10.944,
+     5.688,
+     0.883
+    ],
+    "otoceni": 248.1,
+    "meritko": [
+     0.834,
+     0.834,
+     0.834
+    ]
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     10.01,
+     5.232,
+     0.55
+    ],
+    "otoceni": 344.5,
+    "meritko": [
+     0.45,
+     0.45,
+     0.36
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     10.01,
+     5.232,
+     0.883
+    ],
+    "otoceni": 297.1,
+    "meritko": [
+     0.719,
+     0.719,
+     0.719
+    ]
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     10.174,
+     4.154,
+     0.55
+    ],
+    "otoceni": 271.2,
+    "meritko": [
+     0.45,
+     0.45,
+     0.36
+    ]
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     10.174,
+     4.154,
+     0.883
+    ],
+    "otoceni": 297.8,
+    "meritko": [
+     0.854,
+     0.854,
+     0.854
+    ]
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     11.115,
+     3.957,
+     0.55
+    ],
+    "otoceni": 268.4,
+    "meritko": [
+     0.45,
+     0.45,
+     0.36
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     11.115,
+     3.957,
+     0.883
+    ],
+    "otoceni": 50.2,
+    "meritko": [
+     0.848,
+     0.848,
+     0.848
+    ]
+   }
+  ]
  },
  {
   "soubor": "mars_1_inhab_byty_a.glb",
@@ -131,7 +273,7 @@
   ],
   "autor": "grrrrf (mars_glb.py: vlastní geometrie a textury, barvy podle spritů (Fixed) OpenGFX Mars Houses)",
   "licence": "GPL-2.0 (podle (Fixed) OpenGFX Mars Houses, BaNaNaS 524A450B, GPL-2.0)",
-  "poznamka": "inHab ApartModule (dům 1 sady 524A450B, vzhled B): dva moduly, střešní skleník pod kopulí (marihuana v květináčích), přistávací modul na kruhové plošině, trubka, lampa; 1578 trojúhelníků, textura 512×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
+  "poznamka": "inHab ApartModule (dům 1 sady 524A450B, vzhled B): dva moduly, střešní skleník pod kopulí (marihuana v květináčích hry), přistávací modul na kruhové plošině, trubka, lampa; 1290 trojúhelníků, textura 512×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
   "dvere": [
    {
     "poloha": [
@@ -153,7 +295,149 @@
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (70 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_byty"
+  "bunka_domu": "mars_byty",
+  "rostliny": [
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     6.999,
+     6.046,
+     7.74
+    ],
+    "otoceni": 179.7,
+    "meritko": [
+     0.45,
+     0.45,
+     0.36
+    ]
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     6.999,
+     6.046,
+     8.073
+    ],
+    "otoceni": 216.5,
+    "meritko": [
+     0.73,
+     0.73,
+     0.73
+    ]
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     6.12,
+     7.157,
+     7.74
+    ],
+    "otoceni": 334.2,
+    "meritko": [
+     0.45,
+     0.45,
+     0.36
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     6.12,
+     7.157,
+     8.073
+    ],
+    "otoceni": 25.4,
+    "meritko": [
+     0.756,
+     0.756,
+     0.756
+    ]
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     4.67,
+     6.405,
+     7.74
+    ],
+    "otoceni": 223.9,
+    "meritko": [
+     0.45,
+     0.45,
+     0.36
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     4.67,
+     6.405,
+     8.073
+    ],
+    "otoceni": 132.8,
+    "meritko": [
+     0.853,
+     0.853,
+     0.853
+    ]
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     4.988,
+     5.117,
+     7.74
+    ],
+    "otoceni": 99.1,
+    "meritko": [
+     0.45,
+     0.45,
+     0.36
+    ]
+   },
+   {
+    "soubor": "kytka_mari_mlada",
+    "poloha": [
+     4.988,
+     5.117,
+     8.073
+    ],
+    "otoceni": 49.7,
+    "meritko": [
+     0.923,
+     0.923,
+     0.923
+    ]
+   },
+   {
+    "soubor": "kvetinac",
+    "poloha": [
+     6.391,
+     4.956,
+     7.74
+    ],
+    "otoceni": 184.5,
+    "meritko": [
+     0.45,
+     0.45,
+     0.36
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     6.391,
+     4.956,
+     8.073
+    ],
+    "otoceni": 294.0,
+    "meritko": [
+     0.863,
+     0.863,
+     0.863
+    ]
+   }
+  ]
  },
  {
   "soubor": "mars_2_inhab_kondominium_a.glb",
@@ -328,7 +612,7 @@
   ],
   "autor": "grrrrf (mars_glb.py: vlastní geometrie a textury, barvy podle spritů (Fixed) OpenGFX Mars Houses)",
   "licence": "GPL-2.0 (podle (Fixed) OpenGFX Mars Houses, BaNaNaS 524A450B, GPL-2.0)",
-  "poznamka": "LuxureHab Arcology Module (dům 4 sady 524A450B): arkologie o sedmi patrech ve dvou stupních, nahoře zahrada pod skleněnou kopulí (po obvodu zasazená marihuana), trubky, lampy; 2068 trojúhelníků, textura 1024×1024, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
+  "poznamka": "LuxureHab Arcology Module (dům 4 sady 524A450B): arkologie o sedmi patrech ve dvou stupních, nahoře zahrada pod skleněnou kopulí (po obvodu zasazená marihuana), trubky, lampy; 1788 trojúhelníků, textura 1024×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
   "dvere": [
    {
     "poloha": [
@@ -350,7 +634,345 @@
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (296 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_arkologie"
+  "bunka_domu": "mars_arkologie",
+  "doplnky": [
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     6.4,
+     6.4,
+     25.375
+    ],
+    "otoceni": 29.1,
+    "meritko": 0.34
+   },
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     5.952,
+     7.515,
+     25.375
+    ],
+    "otoceni": 62.8,
+    "meritko": 0.311
+   },
+   {
+    "jmeno": "jedle_k0",
+    "poloha": [
+     5.202,
+     5.67,
+     25.375
+    ],
+    "otoceni": 155.0,
+    "meritko": 0.647
+   },
+   {
+    "jmeno": "smrk_p0",
+    "poloha": [
+     7.318,
+     4.701,
+     25.375
+    ],
+    "otoceni": 348.8,
+    "meritko": 0.298
+   }
+  ],
+  "rostliny": [
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.135,
+     6.629,
+     25.345
+    ],
+    "otoceni": 64.0,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     8.967,
+     7.373,
+     25.345
+    ],
+    "otoceni": 339.4,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     8.649,
+     7.973,
+     25.345
+    ],
+    "otoceni": 179.2,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     8.013,
+     8.621,
+     25.345
+    ],
+    "otoceni": 345.1,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.351,
+     8.975,
+     25.345
+    ],
+    "otoceni": 188.0,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     6.374,
+     9.145,
+     25.345
+    ],
+    "otoceni": 209.5,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     5.568,
+     9.016,
+     25.345
+    ],
+    "otoceni": 177.0,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     4.927,
+     8.716,
+     25.345
+    ],
+    "otoceni": 78.1,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     4.264,
+     8.124,
+     25.345
+    ],
+    "otoceni": 68.7,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     3.889,
+     7.51,
+     25.345
+    ],
+    "otoceni": 61.5,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.66,
+     6.573,
+     25.345
+    ],
+    "otoceni": 318.3,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     3.719,
+     5.812,
+     25.345
+    ],
+    "otoceni": 15.1,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.987,
+     5.091,
+     25.345
+    ],
+    "otoceni": 295.3,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     4.452,
+     4.466,
+     25.345
+    ],
+    "otoceni": 125.3,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     5.12,
+     3.972,
+     25.345
+    ],
+    "otoceni": 179.9,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     6.008,
+     3.683,
+     25.345
+    ],
+    "otoceni": 142.2,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     6.803,
+     3.685,
+     25.345
+    ],
+    "otoceni": 38.7,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     7.601,
+     3.931,
+     25.345
+    ],
+    "otoceni": 330.4,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     8.127,
+     4.266,
+     25.345
+    ],
+    "otoceni": 283.6,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     8.7,
+     4.902,
+     25.345
+    ],
+    "otoceni": 182.1,
+    "meritko": [
+     0.936,
+     0.936,
+     0.936
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.069,
+     5.757,
+     25.345
+    ],
+    "otoceni": 189.6,
+    "meritko": [
+     0.98,
+     0.98,
+     0.98
+    ]
+   }
+  ]
  },
  {
   "soubor": "mars_5_inhab_namesti.glb",
@@ -369,7 +991,7 @@
   ],
   "autor": "grrrrf (mars_glb.py: vlastní geometrie a textury, barvy podle spritů (Fixed) OpenGFX Mars Houses)",
   "licence": "GPL-2.0 (podle (Fixed) OpenGFX Mars Houses, BaNaNaS 524A450B, GPL-2.0)",
-  "poznamka": "inHab Plaza Module (dům 5 sady 524A450B): zahrada pod velkou skleněnou kopulí se stromy a po obvodu zasazenou marihuanou, trubky ke všem sousedům, lampy v rozích; 1470 trojúhelníků, textura 1024×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
+  "poznamka": "inHab Plaza Module (dům 5 sady 524A450B): zahrada pod velkou skleněnou kopulí se stromy a po obvodu zasazenou marihuanou, trubky ke všem sousedům, lampy v rozích; 976 trojúhelníků, textura 1024×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
   "dvere": [
    {
     "poloha": [
@@ -385,7 +1007,599 @@
     "odhad": true
    }
   ],
-  "bunka_domu": "mars_namesti"
+  "bunka_domu": "mars_namesti",
+  "doplnky": [
+   {
+    "jmeno": "smrk_p0",
+    "poloha": [
+     7.4,
+     7.4,
+     0.96
+    ],
+    "otoceni": 102.9,
+    "meritko": 0.644
+   },
+   {
+    "jmeno": "smrk_p0",
+    "poloha": [
+     8.651,
+     9.083,
+     0.96
+    ],
+    "otoceni": 16.3,
+    "meritko": 0.482
+   },
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     6.548,
+     10.669,
+     0.96
+    ],
+    "otoceni": 156.6,
+    "meritko": 0.448
+   },
+   {
+    "jmeno": "jedle_k0",
+    "poloha": [
+     4.275,
+     6.885,
+     0.96
+    ],
+    "otoceni": 141.3,
+    "meritko": 1.006
+   },
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     5.435,
+     5.538,
+     0.96
+    ],
+    "otoceni": 97.7,
+    "meritko": 0.298
+   },
+   {
+    "jmeno": "smrk_p0",
+    "poloha": [
+     7.862,
+     6.043,
+     0.96
+    ],
+    "otoceni": 313.2,
+    "meritko": 0.592
+   },
+   {
+    "jmeno": "jedle_k0",
+    "poloha": [
+     9.704,
+     5.233,
+     0.96
+    ],
+    "otoceni": 254.7,
+    "meritko": 1.007
+   }
+  ],
+  "rostliny": [
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     12.158,
+     7.4,
+     0.93
+    ],
+    "otoceni": 181.2,
+    "meritko": [
+     1.118,
+     1.118,
+     1.118
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     12.081,
+     8.253,
+     0.93
+    ],
+    "otoceni": 117.0,
+    "meritko": [
+     1.303,
+     1.303,
+     1.303
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     11.86,
+     9.057,
+     0.93
+    ],
+    "otoceni": 53.7,
+    "meritko": [
+     1.249,
+     1.249,
+     1.249
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     11.5,
+     9.815,
+     0.93
+    ],
+    "otoceni": 287.6,
+    "meritko": [
+     1.018,
+     1.018,
+     1.018
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     11.053,
+     10.449,
+     0.93
+    ],
+    "otoceni": 288.0,
+    "meritko": [
+     1.154,
+     1.154,
+     1.154
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     10.45,
+     11.052,
+     0.93
+    ],
+    "otoceni": 85.0,
+    "meritko": [
+     0.907,
+     0.907,
+     0.907
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.699,
+     11.566,
+     0.93
+    ],
+    "otoceni": 30.9,
+    "meritko": [
+     1.322,
+     1.322,
+     1.322
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     9.091,
+     11.847,
+     0.93
+    ],
+    "otoceni": 342.4,
+    "meritko": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     8.179,
+     12.094,
+     0.93
+    ],
+    "otoceni": 200.2,
+    "meritko": [
+     1.02,
+     1.02,
+     1.02
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     7.422,
+     12.158,
+     0.93
+    ],
+    "otoceni": 242.8,
+    "meritko": [
+     1.242,
+     1.242,
+     1.242
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     6.684,
+     12.104,
+     0.93
+    ],
+    "otoceni": 79.9,
+    "meritko": [
+     1.22,
+     1.22,
+     1.22
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     5.982,
+     11.942,
+     0.93
+    ],
+    "otoceni": 249.2,
+    "meritko": [
+     1.218,
+     1.218,
+     1.218
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     5.177,
+     11.607,
+     0.93
+    ],
+    "otoceni": 287.5,
+    "meritko": [
+     0.997,
+     0.997,
+     0.997
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     4.495,
+     11.168,
+     0.93
+    ],
+    "otoceni": 287.3,
+    "meritko": [
+     1.09,
+     1.09,
+     1.09
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.848,
+     10.565,
+     0.93
+    ],
+    "otoceni": 220.5,
+    "meritko": [
+     1.371,
+     1.371,
+     1.371
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     3.328,
+     9.862,
+     0.93
+    ],
+    "otoceni": 260.5,
+    "meritko": [
+     1.304,
+     1.304,
+     1.304
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.049,
+     9.326,
+     0.93
+    ],
+    "otoceni": 256.6,
+    "meritko": [
+     1.324,
+     1.324,
+     1.324
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     2.772,
+     8.505,
+     0.93
+    ],
+    "otoceni": 199.2,
+    "meritko": [
+     1.14,
+     1.14,
+     1.14
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     2.645,
+     7.572,
+     0.93
+    ],
+    "otoceni": 114.2,
+    "meritko": [
+     1.101,
+     1.101,
+     1.101
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     2.659,
+     6.996,
+     0.93
+    ],
+    "otoceni": 151.3,
+    "meritko": [
+     1.216,
+     1.216,
+     1.216
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     2.858,
+     5.983,
+     0.93
+    ],
+    "otoceni": 332.5,
+    "meritko": [
+     1.064,
+     1.064,
+     1.064
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     3.169,
+     5.224,
+     0.93
+    ],
+    "otoceni": 67.6,
+    "meritko": [
+     1.312,
+     1.312,
+     1.312
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.479,
+     4.704,
+     0.93
+    ],
+    "otoceni": 145.8,
+    "meritko": [
+     0.937,
+     0.937,
+     0.937
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     4.112,
+     3.961,
+     0.93
+    ],
+    "otoceni": 298.4,
+    "meritko": [
+     0.97,
+     0.97,
+     0.97
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     4.674,
+     3.5,
+     0.93
+    ],
+    "otoceni": 92.9,
+    "meritko": [
+     1.146,
+     1.146,
+     1.146
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     5.379,
+     3.093,
+     0.93
+    ],
+    "otoceni": 38.3,
+    "meritko": [
+     1.332,
+     1.332,
+     1.332
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     6.071,
+     2.831,
+     0.93
+    ],
+    "otoceni": 161.0,
+    "meritko": [
+     0.929,
+     0.929,
+     0.929
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     6.796,
+     2.68,
+     0.93
+    ],
+    "otoceni": 70.3,
+    "meritko": [
+     1.071,
+     1.071,
+     1.071
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.826,
+     2.661,
+     0.93
+    ],
+    "otoceni": 320.3,
+    "meritko": [
+     1.14,
+     1.14,
+     1.14
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     8.51,
+     2.773,
+     0.93
+    ],
+    "otoceni": 240.1,
+    "meritko": [
+     1.329,
+     1.329,
+     1.329
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     9.25,
+     3.016,
+     0.93
+    ],
+    "otoceni": 285.7,
+    "meritko": [
+     1.099,
+     1.099,
+     1.099
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     10.016,
+     3.426,
+     0.93
+    ],
+    "otoceni": 265.5,
+    "meritko": [
+     1.151,
+     1.151,
+     1.151
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     10.667,
+     3.941,
+     0.93
+    ],
+    "otoceni": 251.0,
+    "meritko": [
+     0.903,
+     0.903,
+     0.903
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     11.108,
+     4.418,
+     0.93
+    ],
+    "otoceni": 53.7,
+    "meritko": [
+     1.007,
+     1.007,
+     1.007
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     11.578,
+     5.123,
+     0.93
+    ],
+    "otoceni": 17.6,
+    "meritko": [
+     1.009,
+     1.009,
+     1.009
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     11.933,
+     5.953,
+     0.93
+    ],
+    "otoceni": 319.0,
+    "meritko": [
+     1.075,
+     1.075,
+     1.075
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     12.104,
+     6.684,
+     0.93
+    ],
+    "otoceni": 150.0,
+    "meritko": [
+     1.24,
+     1.24,
+     1.24
+    ]
+   }
+  ]
  },
  {
   "soubor": "mars_6_luxurehab_hotel_a.glb",
@@ -402,7 +1616,7 @@
   ],
   "autor": "grrrrf (mars_glb.py: vlastní geometrie a textury, barvy podle spritů (Fixed) OpenGFX Mars Houses)",
   "licence": "GPL-2.0 (podle (Fixed) OpenGFX Mars Houses, BaNaNaS 524A450B, GPL-2.0)",
-  "poznamka": "LuxureHab Hotel Module (dům 6 sady 524A450B, vzhled A): hotel o pěti patrech se střešní zahradou pod kopulí (po obvodu marihuana), přistávací plošina s majákem, rover, trubka, lampa; 1954 trojúhelníků, textura 1024×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
+  "poznamka": "LuxureHab Hotel Module (dům 6 sady 524A450B, vzhled A): hotel o pěti patrech se střešní zahradou pod kopulí (po obvodu marihuana), přistávací plošina s majákem, rover, trubka, lampa; 1724 trojúhelníků, textura 1024×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
   "dvere": [
    {
     "poloha": [
@@ -424,7 +1638,293 @@
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (208 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_hotel"
+  "bunka_domu": "mars_hotel",
+  "doplnky": [
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     5.8,
+     6.0,
+     18.185
+    ],
+    "otoceni": 134.8,
+    "meritko": 0.294
+   },
+   {
+    "jmeno": "smrk_p0",
+    "poloha": [
+     4.609,
+     6.541,
+     18.185
+    ],
+    "otoceni": 118.8,
+    "meritko": 0.292
+   },
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     5.725,
+     5.226,
+     18.185
+    ],
+    "otoceni": 3.2,
+    "meritko": 0.281
+   }
+  ],
+  "rostliny": [
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     8.167,
+     6.243,
+     18.155
+    ],
+    "otoceni": 297.7,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     8.031,
+     6.825,
+     18.155
+    ],
+    "otoceni": 74.7,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.551,
+     7.61,
+     18.155
+    ],
+    "otoceni": 225.9,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     6.949,
+     8.083,
+     18.155
+    ],
+    "otoceni": 179.0,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     6.08,
+     8.362,
+     18.155
+    ],
+    "otoceni": 38.5,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     5.353,
+     8.337,
+     18.155
+    ],
+    "otoceni": 158.3,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     4.542,
+     8.019,
+     18.155
+    ],
+    "otoceni": 150.5,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     3.907,
+     7.441,
+     18.155
+    ],
+    "otoceni": 194.1,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.542,
+     6.749,
+     18.155
+    ],
+    "otoceni": 322.1,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     3.422,
+     5.922,
+     18.155
+    ],
+    "otoceni": 317.3,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.647,
+     4.987,
+     18.155
+    ],
+    "otoceni": 298.0,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     3.987,
+     4.459,
+     18.155
+    ],
+    "otoceni": 86.0,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     4.706,
+     3.887,
+     18.155
+    ],
+    "otoceni": 1.9,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     5.584,
+     3.631,
+     18.155
+    ],
+    "otoceni": 350.5,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     6.275,
+     3.669,
+     18.155
+    ],
+    "otoceni": 302.9,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     7.048,
+     3.975,
+     18.155
+    ],
+    "otoceni": 162.6,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.706,
+     4.577,
+     18.155
+    ],
+    "otoceni": 312.7,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     8.086,
+     5.341,
+     18.155
+    ],
+    "otoceni": 213.2,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   }
+  ]
  },
  {
   "soubor": "mars_6_luxurehab_hotel_b.glb",
@@ -441,7 +1941,7 @@
   ],
   "autor": "grrrrf (mars_glb.py: vlastní geometrie a textury, barvy podle spritů (Fixed) OpenGFX Mars Houses)",
   "licence": "GPL-2.0 (podle (Fixed) OpenGFX Mars Houses, BaNaNaS 524A450B, GPL-2.0)",
-  "poznamka": "LuxureHab Hotel Module (dům 6 sady 524A450B, vzhled B): hotel o pěti patrech se střešní zahradou (po obvodu marihuana), přistávací modul na plošině, nádrž, trubka; 2022 trojúhelníků, textura 1024×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
+  "poznamka": "LuxureHab Hotel Module (dům 6 sady 524A450B, vzhled B): hotel o pěti patrech se střešní zahradou (po obvodu marihuana), přistávací modul na plošině, nádrž, trubka; 1792 trojúhelníků, textura 1024×512, 12.0 texelů na metr; průhledné tabulky kopulí alfou",
   "dvere": [
    {
     "poloha": [
@@ -463,6 +1963,292 @@
    "svetla": 32,
    "poznamka": "v noci ukaž uzel noc přes dům: teplé tabulky 20 mm před okny z textury, asi 60 % oken (210 trojúhelníků, stejná textura: teplé políčko v nevyužitém rohu, i v textuře se sněhem); uzel den je prázdný; svetlo_NN místa pro záři (domy/noc_z_textury.py)"
   },
-  "bunka_domu": "mars_hotel"
+  "bunka_domu": "mars_hotel",
+  "doplnky": [
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     5.8,
+     6.0,
+     18.185
+    ],
+    "otoceni": 125.3,
+    "meritko": 0.294
+   },
+   {
+    "jmeno": "jedle_k0",
+    "poloha": [
+     5.267,
+     6.411,
+     18.185
+    ],
+    "otoceni": 307.5,
+    "meritko": 0.613
+   },
+   {
+    "jmeno": "listnac_p0",
+    "poloha": [
+     5.094,
+     4.694,
+     18.185
+    ],
+    "otoceni": 55.8,
+    "meritko": 0.242
+   }
+  ],
+  "rostliny": [
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     8.173,
+     6.172,
+     18.155
+    ],
+    "otoceni": 345.1,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     7.974,
+     6.967,
+     18.155
+    ],
+    "otoceni": 58.9,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.577,
+     7.582,
+     18.155
+    ],
+    "otoceni": 344.0,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     6.866,
+     8.127,
+     18.155
+    ],
+    "otoceni": 146.7,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     6.118,
+     8.358,
+     18.155
+    ],
+    "otoceni": 277.0,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     5.221,
+     8.308,
+     18.155
+    ],
+    "otoceni": 209.5,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     4.457,
+     7.963,
+     18.155
+    ],
+    "otoceni": 242.6,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     3.954,
+     7.501,
+     18.155
+    ],
+    "otoceni": 350.8,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.498,
+     6.599,
+     18.155
+    ],
+    "otoceni": 346.3,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     3.423,
+     5.908,
+     18.155
+    ],
+    "otoceni": 20.9,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     3.623,
+     5.04,
+     18.155
+    ],
+    "otoceni": 233.7,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     4.138,
+     4.298,
+     18.155
+    ],
+    "otoceni": 139.3,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     4.83,
+     3.828,
+     18.155
+    ],
+    "otoceni": 264.9,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     5.576,
+     3.632,
+     18.155
+    ],
+    "otoceni": 288.9,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     6.299,
+     3.674,
+     18.155
+    ],
+    "otoceni": 114.9,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     7.02,
+     3.958,
+     18.155
+    ],
+    "otoceni": 72.5,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_vysoka",
+    "poloha": [
+     7.694,
+     4.56,
+     18.155
+    ],
+    "otoceni": 221.2,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   {
+    "soubor": "kytka_mari_kosata",
+    "poloha": [
+     8.094,
+     5.369,
+     18.155
+    ],
+    "otoceni": 344.1,
+    "meritko": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   }
+  ]
  }
 ]

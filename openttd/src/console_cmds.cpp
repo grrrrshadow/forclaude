@@ -9982,9 +9982,9 @@ static bool ConTest3D(std::span<std::string_view> argv)
 		const bool r = o->Read();
 		bool exact = true;
 		const bool ready = ThreeDObjectReadyToDraw(o, 0, o->PaintAt(origin), &exact, false);
-		IConsolePrint(CC_DEFAULT, "test3d: domstav {} hotovy {} cteni {} stav {} trojuhelniku {} png {} urovni {} barev {} namalovano {} pripraven {} presne {}",
+		IConsolePrint(CC_DEFAULT, "test3d: domstav {} hotovy {} cteni {} stav {} trojuhelniku {} png {} urovni {} barev {} namalovano {} rostlin {} pripraven {} presne {}",
 				o->name, IsHouseCompleted(t), r, o->glb_state.value.load(), o->tri.size() / 3, o->png.size(), o->levels.size(), o->colours.size(),
-				o->painted.size(), ready, exact);
+				o->painted.size(), o->plants.size(), ready, exact);
 	} else if (what == "objektgrf" && argv.size() > 5) {
 		/* 'objektgrf <x> <y> <grf> <objekt> [pohled]': build the object of a GRF there as the player's company (the
 		 * decorative castle walls of Okrasne_hradby: "objektgrf 40 40 MAXZ 1"). */
