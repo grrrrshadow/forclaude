@@ -5266,12 +5266,13 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 			break;
 		}
 	} else if (what == "dilna") {
-		/* 'chodec bunka dilna <n>': a metre before the building of the n-th industry's workshop (0 the first; the doors of
-		 * a tile into the shared workshop, GetThreeDIndustryTileDoors()), facing its middle. */
+		/* 'chodec bunka dilna <n> [1]': a metre before the n-th building of an industry leading into a houses' cell (0
+		 * the first; GetThreeDIndustryTileDoors(): the workshop, a hall, a store), facing its middle; with 1 only those
+		 * into a hall ("hala_..."). */
 		int skip = static_cast<int>(a);
 		for (const auto t : Map::Iterate()) {
 			const ThreeDObject *doors = GetThreeDIndustryTileDoors(t);
-			if (doors == nullptr || doors->doors.empty() || skip-- > 0) continue;
+			if (doors == nullptr || doors->doors.empty() || (b == 1 && !doors->house_cell.starts_with("hala_")) || skip-- > 0) continue;
 			if (w->walker.cell != UINT32_MAX) w->LeaveCell();
 			const ThreeDObjectDoor &door = doors->doors.front();
 			const double r = door.width / 2 + 1.0;

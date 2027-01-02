@@ -1413,7 +1413,7 @@
     ],
     "sirka": 8.38,
     "odhad": true,
-    "poznamka": "kotelna uhelného dolu: E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "kotelna uhelného dolu: E vstoupit z kterékoli strany (dilna)"
    }
   ]
  },
@@ -1562,7 +1562,7 @@
     ],
     "sirka": 8.38,
     "odhad": true,
-    "poznamka": "kotelna elektrárny: E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "kotelna elektrárny: E vstoupit z kterékoli strany (dilna)"
    }
   ]
  },
@@ -1800,7 +1800,7 @@
     ],
     "sirka": 6.48,
     "odhad": true,
-    "poznamka": "dílna pily: E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "dílna pily: E vstoupit z kterékoli strany (dilna)"
    }
   ]
  },
@@ -1926,7 +1926,7 @@
     ],
     "sirka": 8.38,
     "odhad": true,
-    "poznamka": "kotelna rafinerie: E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "kotelna rafinerie: E vstoupit z kterékoli strany (dilna)"
    }
   ]
  },
@@ -2699,7 +2699,7 @@
     ],
     "sirka": 6.48,
     "odhad": true,
-    "poznamka": "dílna farmy: E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "dílna farmy: E vstoupit z kterékoli strany (dilna)"
    }
   ]
  },
@@ -2770,20 +2770,20 @@
    }
   ],
   "poznamka": "továrna: dvě haly s pilovou střechou, cihlová budova, kotelna, komín",
-  "bunka_domu": "dilna",
+  "bunka_domu": "hala_tovarna",
   "dvere": [
    {
     "poloha": [
-     22.2,
-     6.9
+     7.4,
+     7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.28,
+    "sirka": 13.28,
     "odhad": true,
-    "poznamka": "cihlová budova továrny: E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "hala továrny s pilovou střechou: E vstoupit z kterékoli strany (hala_tovarna)"
    }
   ]
  },
@@ -2823,7 +2823,23 @@
     0
    ]
   },
-  "poznamka": "součást bloku 39 (továrna: dvě haly s pilovou střechou, cihlová budova, kotelna, komín)"
+  "poznamka": "součást bloku 39 (továrna: dvě haly s pilovou střechou, cihlová budova, kotelna, komín)",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     7.36,
+     6.9
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.28,
+    "odhad": true,
+    "poznamka": "cihlová budova továrny: E vstoupit z kterékoli strany (dilna)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_042",
@@ -2914,7 +2930,7 @@
     ],
     "sirka": 12.28,
     "odhad": true,
-    "poznamka": "budova tiskárny: E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "budova tiskárny: E vstoupit z kterékoli strany (dilna)"
    }
   ]
  },
@@ -3046,7 +3062,7 @@
     ],
     "sirka": 8.38,
     "odhad": true,
-    "poznamka": "kotelna měděného dolu: E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "kotelna měděného dolu: E vstoupit z kterékoli strany (dilna)"
    }
   ]
  },
@@ -3560,7 +3576,7 @@
     ],
     "sirka": 8.38,
     "odhad": true,
-    "poznamka": "kotelna papírny: E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "kotelna papírny: E vstoupit z kterékoli strany (dilna)"
    }
   ]
  },
@@ -3861,22 +3877,6 @@
     "jednou_na_prumysl": true,
     "poznamka": "nakladač UNC ze Specialu 3D v9 stojí u větší hromady zlaté rudy, lopatou k ní (hráč: „unc bagr do každého 3D dolu až budem dělat special grf tak ho tam dame.“): záznam special_unc, prázdný a bez řidiče, nasedne se E jako na kolečko; skutečná velikost (meritko 1); jednou na důl (zlatého dolu). Bez balíčku Special 3D v9 tu není"
    }
-  ],
-  "bunka_domu": "dilna",
-  "dvere": [
-   {
-    "poloha": [
-     37.0,
-     7.4
-    ],
-    "smer": [
-     1.0,
-     0.0
-    ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna zlatého dolu: E vstoupit z kterékoli strany do společné dílny průmyslu"
-   }
   ]
  },
  {
@@ -4030,7 +4030,23 @@
     0
    ]
   },
-  "poznamka": "součást bloku 72 (zlatý důl: těžní věž, úpravna, kotelna s komínem, ruda, dopravník, budova, kanceláře)"
+  "poznamka": "součást bloku 72 (zlatý důl: těžní věž, úpravna, kotelna s komínem, ruda, dopravník, budova, kanceláře)",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     7.32,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna zlatého dolu: E vstoupit z kterékoli strany (dilna)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_081",
@@ -4325,22 +4341,6 @@
     "jednou_na_prumysl": true,
     "poznamka": "nakladač UNC ze Specialu 3D v9 stojí u větší hromady kimberlitu, lopatou k ní (hráč: „unc bagr do každého 3D dolu až budem dělat special grf tak ho tam dame.“): záznam special_unc, prázdný a bez řidiče, nasedne se E jako na kolečko; skutečná velikost (meritko 1); jednou na důl (diamantového dolu). Bez balíčku Special 3D v9 tu není"
    }
-  ],
-  "bunka_domu": "dilna",
-  "dvere": [
-   {
-    "poloha": [
-     7.4,
-     37.0
-    ],
-    "smer": [
-     1.0,
-     0.0
-    ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna diamantového dolu: E vstoupit z kterékoli strany do společné dílny průmyslu"
-   }
   ]
  },
  {
@@ -4379,7 +4379,23 @@
     2
    ]
   },
-  "poznamka": "součást bloku 91 (diamantový důl: těžní věž, úpravna, kimberlit, dopravník, kotelna, komín)"
+  "poznamka": "součást bloku 91 (diamantový důl: těžní věž, úpravna, kimberlit, dopravník, kotelna, komín)",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.32
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna diamantového dolu: E vstoupit z kterékoli strany (dilna)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_094",
@@ -4638,22 +4654,6 @@
     "jednou_na_prumysl": true,
     "poznamka": "nakladač UNC ze Specialu 3D v9 stojí u hromady železné rudy u první těžní věže, lopatou k ní (hráč: „unc bagr do každého 3D dolu až budem dělat special grf tak ho tam dame.“): záznam special_unc, prázdný a bez řidiče, nasedne se E jako na kolečko; skutečná velikost (meritko 1); jednou na důl (železného dolu). Bez balíčku Special 3D v9 tu není"
    }
-  ],
-  "bunka_domu": "dilna",
-  "dvere": [
-   {
-    "poloha": [
-     51.8,
-     7.4
-    ],
-    "smer": [
-     1.0,
-     0.0
-    ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna železného dolu: E vstoupit z kterékoli strany do společné dílny průmyslu"
-   }
   ]
  },
  {
@@ -4882,7 +4882,23 @@
     0
    ]
   },
-  "poznamka": "součást bloku 100 (železný důl: dvě těžní věže, úpravna, kotelna s komínem, ruda, dopravníky, budova, jeřáb)"
+  "poznamka": "součást bloku 100 (železný důl: dvě těžní věže, úpravna, kotelna s komínem, ruda, dopravníky, budova, jeřáb)",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     7.29,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna železného dolu: E vstoupit z kterékoli strany (dilna)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_113",
@@ -5223,7 +5239,7 @@
     ],
     "sirka": 6.48,
     "odhad": true,
-    "poznamka": "dílna vodárny: E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "dílna vodárny: E vstoupit z kterékoli strany (dilna)"
    }
   ]
  },
@@ -5318,20 +5334,20 @@
    }
   ],
   "poznamka": "továrna (subtropy, týž sestav jako v mírném klimatu)",
-  "bunka_domu": "dilna",
+  "bunka_domu": "hala_tovarna",
   "dvere": [
    {
     "poloha": [
-     22.2,
-     6.9
+     7.4,
+     7.4
     ],
     "smer": [
      1.0,
      0.0
     ],
-    "sirka": 12.28,
+    "sirka": 13.28,
     "odhad": true,
-    "poznamka": "cihlová budova továrny (subtropy): E vstoupit z kterékoli strany do společné dílny průmyslu"
+    "poznamka": "hala továrny s pilovou střechou (subtropy): E vstoupit z kterékoli strany (hala_tovarna)"
    }
   ]
  },
@@ -5371,7 +5387,23 @@
     0
    ]
   },
-  "poznamka": "součást bloku 121 (továrna (subtropy, týž sestav jako v mírném klimatu))"
+  "poznamka": "součást bloku 121 (továrna (subtropy, týž sestav jako v mírném klimatu))",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     7.36,
+     6.9
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 12.28,
+    "odhad": true,
+    "poznamka": "cihlová budova továrny (subtropy): E vstoupit z kterékoli strany (dilna)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_124",
@@ -7018,23 +7050,7 @@
   "vyrabi": [
    "CT_ALCOHOL"
   ],
-  "poznamka": "pivovar 3 × 4 (hráč 29. 12.: „slož z dílků průmyslu nový průmysl pivovar. zatim stačí přijímat zrní … a produkovat alkohol. budovu prumyslu jen připrav , do hry to dáme s mercedesem a s havlem“): varna s komínem, sladovna (sila), kotelna, čtyři ležácké tanky, potrubní most, stáčírna, kanceláře, sklad, dvůr se sudy a vysokozdvižným vozíkem; čtvrtá řada parkoviště s prázdnou Tatrou 138 valník a Mercedesem; přijímá obilí (CT_GRAIN), vyrábí alkohol (CT_ALCOHOL); ve hře IT_BREWERY od 30. 12. (prumysl/pivovar.py)",
-  "bunka_domu": "dilna",
-  "dvere": [
-   {
-    "poloha": [
-     37.0,
-     6.4
-    ],
-    "smer": [
-     1.0,
-     0.0
-    ],
-    "sirka": 8.38,
-    "odhad": true,
-    "poznamka": "kotelna pivovaru: E vstoupit z kterékoli strany do společné dílny průmyslu"
-   }
-  ]
+  "poznamka": "pivovar 3 × 4 (hráč 29. 12.: „slož z dílků průmyslu nový průmysl pivovar. zatim stačí přijímat zrní … a produkovat alkohol. budovu prumyslu jen připrav , do hry to dáme s mercedesem a s havlem“): varna s komínem, sladovna (sila), kotelna, čtyři ležácké tanky, potrubní most, stáčírna, kanceláře, sklad, dvůr se sudy a vysokozdvižným vozíkem; čtvrtá řada parkoviště s prázdnou Tatrou 138 valník a Mercedesem; přijímá obilí (CT_GRAIN), vyrábí alkohol (CT_ALCOHOL); ve hře IT_BREWERY od 30. 12. (prumysl/pivovar.py)"
  },
  {
   "jmeno": "pivovar_01",
@@ -7186,7 +7202,23 @@
     0
    ]
   },
-  "poznamka": "součást bloku pivovar_00 (pivovar)"
+  "poznamka": "součást bloku pivovar_00 (pivovar)",
+  "bunka_domu": "dilna",
+  "dvere": [
+   {
+    "poloha": [
+     7.32,
+     6.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 8.38,
+    "odhad": true,
+    "poznamka": "kotelna pivovaru: E vstoupit z kterékoli strany (dilna)"
+   }
+  ]
  },
  {
   "jmeno": "pivovar_21",
