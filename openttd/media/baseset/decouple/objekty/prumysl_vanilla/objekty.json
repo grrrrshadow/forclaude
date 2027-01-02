@@ -3530,7 +3530,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "výrobní hala"
+  "poznamka": "výrobní hala",
+  "bunka_domu": "hala_potraviny",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 13.28,
+    "odhad": true,
+    "poznamka": "výrobní hala potravinářské továrny: E vstoupit z kterékoli strany (hala_potraviny)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_061",
@@ -3764,7 +3780,23 @@
     "meritko": 1.0
    }
   ],
-  "poznamka": "papírenská hala"
+  "poznamka": "papírenská hala",
+  "bunka_domu": "hala_papirna",
+  "dvere": [
+   {
+    "poloha": [
+     7.4,
+     7.4
+    ],
+    "smer": [
+     1.0,
+     0.0
+    ],
+    "sirka": 13.28,
+    "odhad": true,
+    "poznamka": "papírenská hala papírny: E vstoupit z kterékoli strany (hala_papirna)"
+   }
+  ]
  },
  {
   "jmeno": "pv_gfx_068",
