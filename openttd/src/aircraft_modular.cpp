@@ -76,6 +76,7 @@ static constexpr uint RUNWAY_FAST_PLANE = 5;
 static constexpr uint8_t LAUNCH_WAIT_TICKS = 250;
 /** How high a rocket rises before it flies on, height units (TILE_HEIGHT a level): twice the highest land there can be. */
 static constexpr int ROCKET_APEX_Z = 2 * 255 * TILE_HEIGHT;
+int RocketApexZ() { return ROCKET_APEX_Z; }
 
 /** Is this station's airport one built tile by tile (and not an old one)? */
 bool IsModularAirportStation(const Station *st)

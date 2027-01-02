@@ -1529,7 +1529,7 @@ void ViewportAddVehicles(DrawPixelInfo *dpi)
 
 			while (v != nullptr) {
 
-				if (!v->vehstatus.Test(VehState::Hidden) && (!HasPlanetStrip() || IsTileShown(v->tile)) &&
+				if (!v->vehstatus.Test(VehState::Hidden) && (!HasPlanetStrip() || IsTileShown(TileVirtXYClampedToMap(v->x_pos, v->y_pos))) &&
 					l <= v->coord.right + xb &&
 					t <= v->coord.bottom + yb &&
 					r >= v->coord.left - xb &&

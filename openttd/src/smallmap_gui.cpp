@@ -959,7 +959,7 @@ protected:
 		for (const Vehicle *v : Vehicle::Iterate()) {
 			if (v->type == VehicleType::Effect) continue;
 			if (v->vehstatus.Any({VehState::Hidden, VehState::Unclickable})) continue;
-			if (!IsTileShown(v->tile)) continue;
+			if (!IsTileShown(TileVirtXYClampedToMap(v->x_pos, v->y_pos))) continue;
 
 			/* Remap into flat coordinates. */
 			Point pt = this->RemapTile(v->x_pos / (int)TILE_SIZE, v->y_pos / (int)TILE_SIZE);

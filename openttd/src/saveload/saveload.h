@@ -452,6 +452,7 @@ enum class SaveLoadVersion : uint16_t {
 	WalkerFists, ///< Saveload version: 396\n The bare fists, a weapon every walker has (WalkerItem::Fists).
 	WalkerRobot, ///< Saveload version: 397\n The robot photographer every walker has (WalkerItem::Robot).
 	WalkerDuelStake, ///< Saveload version: 398\n The stakes of a duel for the Houba coin in the offer of a meeting (WalkerMeeting::stake_a, stake_b).
+	PlanetStrip, ///< Saveload version: 399\n The planets' strip beyond the main area (planets.h): an aircraft's flight through space (Aircraft::space_ticks).
 
 	MaxVersion, ///< Highest possible saveload version.
 };

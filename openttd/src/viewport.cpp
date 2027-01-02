@@ -12188,6 +12188,8 @@ void UpdateViewportPosition(Window *w, uint32_t delta_ms)
 	if (vp.follow_vehicle != VehicleID::Invalid()) {
 		const Vehicle *veh = Vehicle::Get(vp.follow_vehicle)->GetMovingFront();
 		Point pt = MapXYZToViewport(vp, veh->x_pos, veh->y_pos, veh->z_pos);
+		/* A vehicle followed to another planet takes the view there (planets.h): the Buran come down over Mars. */
+		if (w->window_class == WindowClass::MainWindow && !veh->vehstatus.Test(VehState::Hidden)) ShowPlanetOfPoint(veh->x_pos, veh->y_pos);
 
 		vp.scrollpos_x = pt.x;
 		vp.scrollpos_y = pt.y;

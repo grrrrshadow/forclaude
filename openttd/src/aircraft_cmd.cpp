@@ -44,6 +44,8 @@
 
 #include "table/strings.h"
 
+#include "planets.h"
+
 #include "safeguards.h"
 
 void Aircraft::UpdateDeltaXY()
@@ -2329,6 +2331,42 @@ static void AircraftHandleDestTooFar(Aircraft *v, bool too_far)
  * @param loop How many times has this been called during this tick.
  * @return \c true iff another loop can take place, i.e. the vehicle still exists.
  */
+/** How long a flight through space to another planet takes: 20 days. */
+static constexpr uint16_t SPACE_FLIGHT_TICKS = 20 * Ticks::DAY_TICKS;
+
+/**
+ * A flight to another planet (planets.h; the player 2. 1.: "budu řídit na mars ... až buran vystoupi z interieru vesmiru
+ * tak bude na malé herní ploše 128x128"; "cokoli vystoupá tak vysoko jako buran tak se ocitne ve vesmíru"). An aircraft
+ * up in space (as high as a rocket takes the Buran) whose airport is on another planet leaves the map: hidden, for
+ * SPACE_FLIGHT_TICKS; then it is high over its airport there and comes down as the Buran back from space does.
+ * @param v the aircraft
+ * @return whether it is in space (its tick is taken)
+ */
+static bool HandleSpaceFlight(Aircraft *v)
+{
+	extern int RocketApexZ();
+	if (v->space_ticks > 0) {
+		if (--v->space_ticks > 0) return true;
+		const Station *st = Station::GetIfValid(v->targetairport);
+		TileIndex to = st != nullptr ? st->xy : TileVirtXYClampedToMap(v->x_pos, v->y_pos);
+		for (Vehicle *u = v; u != nullptr; u = u->Next()) u->vehstatus.Reset(VehState::Hidden);
+		v->state = FLYING;
+		v->modular.state = ModularAircraftState::None;
+		SetAircraftPosition(v, TileX(to) * TILE_SIZE + TILE_SIZE / 2, TileY(to) * TILE_SIZE + TILE_SIZE / 2, RocketApexZ());
+		return false;
+	}
+	if (!HasPlanetStrip() || v->z_pos < RocketApexZ() - 8 * static_cast<int>(TILE_HEIGHT)) return false;
+	const Station *st = Station::GetIfValid(v->targetairport);
+	if (st == nullptr) return false;
+	if (PlanetOfTile(TileVirtXYClampedToMap(v->x_pos, v->y_pos)) == PlanetOfTile(st->xy)) return false;
+	v->space_ticks = SPACE_FLIGHT_TICKS;
+	for (Vehicle *u = v; u != nullptr; u = u->Next()) {
+		u->vehstatus.Set(VehState::Hidden);
+		u->MarkAllViewportsDirty();
+	}
+	return true;
+}
+
 static bool AircraftEventHandler(Aircraft *v, int loop)
 {
 	if (v->vehstatus.Test(VehState::Crashed)) {
@@ -2336,6 +2374,8 @@ static bool AircraftEventHandler(Aircraft *v, int loop)
 	}
 
 	if (v->vehstatus.Test(VehState::Stopped)) return true;
+
+	if (HandleSpaceFlight(v)) return true;
 
 	v->HandleBreakdown();
 

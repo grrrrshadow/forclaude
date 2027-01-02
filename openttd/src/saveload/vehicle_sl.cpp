@@ -1142,6 +1142,7 @@ public:
 		 SLE_CONDVARNAME(Aircraft, modular.runway_dir, "modular_runway_dir", VarTypes::U8, SaveLoadVersion::ModularAircraft, SaveLoadVersion::MaxVersion),
 		 SLE_CONDVARNAME(Aircraft, modular.trackdir, "modular_trackdir", VarTypes::U8, SaveLoadVersion::ModularAircraft, SaveLoadVersion::MaxVersion),
 		 SLE_CONDVARNAME(Aircraft, modular.tile, "modular_tile", VarTypes::U32, SaveLoadVersion::ModularAircraft, SaveLoadVersion::MaxVersion),
+		 SLE_CONDVARNAME(Aircraft, space_ticks, "space_ticks", VarTypes::U16, SaveLoadVersion::PlanetStrip, SaveLoadVersion::MaxVersion),
 	};
 	static inline const SaveLoadCompatTable compat_description = _vehicle_aircraft_sl_compat;
 

@@ -27,6 +27,8 @@
 #include "table/sprites.h"
 #include "table/clear_land.h"
 
+#include "planets.h"
+
 #include "safeguards.h"
 
 /** @copydoc ClearTileProc */
@@ -483,6 +485,9 @@ static void TileLoopClearDesert(TileIndex tile)
 /** @copydoc TileLoopProc */
 static void TileLoop_Clear(TileIndex tile)
 {
+	/* On the other planets (planets.h) the bare ground stays bare: no grass, no snow, no desert. */
+	if (HasPlanetStrip() && PlanetOfTile(tile) != Planet::Earth) return;
+
 	AmbientSoundEffect(tile);
 
 	switch (SnowLandscape()) {
