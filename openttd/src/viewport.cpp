@@ -20802,9 +20802,9 @@ static bool GetEyeSpace(const Vehicle *v, EyeSpace &out)
 	out.cell = GetThreeDSpaceCell();
 	if (out.cell == nullptr) return false;
 	auto name = [](Planet p) { return p == Planet::Earth ? "zeme" : "mars"; };
-	const Station *st = Station::GetIfValid(a->targetairport);
+	extern Planet SpaceFlightPlanet(const Vehicle *v);
 	const Planet from = PlanetOfTile(TileVirtXYClampedToMap(a->x_pos, a->y_pos));
-	const Planet to = st != nullptr ? PlanetOfTile(st->xy) : (from == Planet::Earth ? Planet::Mars : Planet::Earth);
+	const Planet to = SpaceFlightPlanet(a);
 	const std::array<float, 4> *pf = nullptr, *pt = nullptr;
 	for (const auto &[n, at] : out.cell->planets) {
 		if (n == name(from)) pf = &at;

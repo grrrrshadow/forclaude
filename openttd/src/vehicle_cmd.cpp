@@ -1672,7 +1672,14 @@ CommandCost CmdCabDrive(DoCommandFlags flags, VehicleID veh_id, uint8_t op)
 				int low, high;
 				GetAircraftFlightLevelBounds(v, &low, &high);
 				low -= AIRCRAFT_MIN_FLYING_ALTITUDE / 2;
-				const int want = std::clamp(static_cast<int>(v->cab_altitude) + (what == CabDriveOp::Up ? CAB_ALTITUDE_STEP : -CAB_ALTITUDE_STEP), low, high);
+				int want = std::clamp(static_cast<int>(v->cab_altitude) + (what == CabDriveOp::Up ? CAB_ALTITUDE_STEP : -CAB_ALTITUDE_STEP), low, high);
+				/* Up once more at the highest flight level: as high as the rocket takes the Buran, into space (the player
+				 * 2. 1. 2027: "když vystoupam uplně nahoru měl by se otevřít interier vesmir", flying the Buran by hand);
+				 * down from there: back to the highest level. */
+				extern int CabFreeCeiling(const Vehicle *v, int high);
+				const int ceiling = CabFreeCeiling(v, high);
+				if (what == CabDriveOp::Up && ceiling > high && static_cast<int>(v->cab_altitude) >= high) want = ceiling;
+				if (what == CabDriveOp::Down && static_cast<int>(v->cab_altitude) > high) want = high;
 				v->cab_altitude = static_cast<uint16_t>(want);
 				break;
 			}

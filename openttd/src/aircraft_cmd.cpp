@@ -1000,6 +1000,20 @@ static bool AircraftRaidController(Aircraft *v)
 }
 
 /**
+ * How high an aircraft flown freely from its cab may be asked to go: in a game with the planets' strip as high as the
+ * rocket takes the Buran, where space begins (HandleSpaceFlight()); else the highest flight level.
+ * @param v the aircraft
+ * @param high its highest flight level (GetAircraftFlightLevelBounds())
+ * @return the height
+ */
+int CabFreeCeiling(const Vehicle *v, int high)
+{
+	extern int RocketApexZ();
+	if (v->type != VehicleType::Aircraft || !HasPlanetStrip()) return high;
+	return std::max(high, RocketApexZ());
+}
+
+/**
  * A tick of an aircraft flown freely from its cab (cab_drive.h; the player, 17. 10.: "make the turning for the little
  * aeroplane too; the arrows the height instead of the speed"): as far along its heading as its speed takes it,
  * climbing or sinking a unit a step towards the height asked for; at the edge of the map it turns round. Asked back
@@ -1025,7 +1039,9 @@ static bool AircraftFreeController(Aircraft *v)
 	}
 	int low, high;
 	GetAircraftFlightLevelBounds(v, &low, &high);
-	const int want = Clamp<int>(v->cab_altitude, low - AIRCRAFT_MIN_FLYING_ALTITUDE / 2, high);
+	const int want = Clamp<int>(v->cab_altitude, low - AIRCRAFT_MIN_FLYING_ALTITUDE / 2, CabFreeCeiling(v, high));
+	/* Over the flight levels, on the way to space or back from it: faster, else it would take a minute. */
+	const int climb = v->z_pos > high || want > high ? CAB_ALTITUDE_STEP : 1;
 	if (v->cab_reverse) {
 		/* A helicopter hanging where it is (CabDriveOp::Hover): no way on, only up or down to the height asked for and
 		 * round as it is turned. */
@@ -1034,17 +1050,25 @@ static bool AircraftFreeController(Aircraft *v)
 		const Direction d = CabYawToDirection(v->cab_yaw);
 		if (v->z_pos != want || v->direction != d) {
 			v->direction = d;
-			SetAircraftPosition(v, v->x_pos, v->y_pos, v->z_pos + Clamp(want - v->z_pos, -1, 1));
+			SetAircraftPosition(v, v->x_pos, v->y_pos, v->z_pos + Clamp(want - v->z_pos, -climb, climb));
 		}
 		return true;
 	}
 	int count = UpdateAircraftSpeed(v);
 	if (count == 0) return true;
-	const int max_x = static_cast<int>(Map::MaxX() * TILE_SIZE) - 1, max_y = static_cast<int>(Map::MaxY() * TILE_SIZE) - 1;
+	/* The edge of the planet it is over (planets.h): the main area of the Earth, a planet's square inside its void ring;
+	 * not across the void from one to the other (the Buran flown by hand from Mars came back over the Earth). */
+	int min_x = static_cast<int>(TILE_SIZE), min_y = static_cast<int>(TILE_SIZE);
+	int max_x = static_cast<int>(Map::MaxX() * TILE_SIZE) - 1, max_y = static_cast<int>(std::min(Map::MaxY(), MainAreaRows() - 1) * TILE_SIZE) - 1;
+	if (const Planet p = PlanetOfTile(TileVirtXYClampedToMap(v->x_pos, v->y_pos)); p != Planet::Earth) {
+		const TileArea a = PlanetArea(to_underlying(p));
+		min_x = static_cast<int>((TileX(a.tile) + 1) * TILE_SIZE); min_y = static_cast<int>((TileY(a.tile) + 1) * TILE_SIZE);
+		max_x = static_cast<int>((TileX(a.tile) + a.w - 1) * TILE_SIZE) - 1; max_y = static_cast<int>((TileY(a.tile) + a.h - 1) * TILE_SIZE) - 1;
+	}
 	while (count-- > 0) {
 		const int32_t px = v->cab_px + CabCos(v->cab_yaw), py = v->cab_py + CabSin(v->cab_yaw);
 		const int x = px / CAB_SUBUNIT, y = py / CAB_SUBUNIT;
-		if (px < 0 || py < 0 || x < static_cast<int>(TILE_SIZE) || y < static_cast<int>(TILE_SIZE) || x > max_x || y > max_y) {
+		if (px < 0 || py < 0 || x < min_x || y < min_y || x > max_x || y > max_y) {
 			/* The edge of the map: round, back over it. */
 			v->cab_yaw = static_cast<uint8_t>((v->cab_yaw + CAB_YAW_TURN / 2) & (CAB_YAW_TURN - 1));
 			continue;
@@ -1054,7 +1078,7 @@ static bool AircraftFreeController(Aircraft *v)
 		v->direction = CabYawToDirection(v->cab_yaw);
 		v->tile = TileVirtXY(x, y);
 		int z = v->z_pos;
-		if (z != want) z += Clamp(want - z, -1, 1);
+		if (z != want) z += Clamp(want - z, -climb, climb);
 		SetAircraftPosition(v, x, y, z);
 	}
 	return true;
@@ -2336,6 +2360,39 @@ static constexpr uint16_t SPACE_FLIGHT_TICKS = Aircraft::SPACE_FLIGHT_TICKS;
 static_assert(SPACE_FLIGHT_TICKS == 20 * Ticks::DAY_TICKS);
 
 /**
+ * Which planet a flight through space goes to: its airport's, if that is on another planet than the one it took off
+ * from; else (flown up by hand, or its airport on the same planet) the other one, Mars from the Earth, the Earth from
+ * anywhere else.
+ * @param v the aircraft, in space or about to be (x_pos, y_pos still where it left)
+ * @return the planet
+ */
+Planet SpaceFlightPlanet(const Vehicle *v)
+{
+	const Aircraft *a = Aircraft::From(v->First());
+	const Planet from = PlanetOfTile(TileVirtXYClampedToMap(a->x_pos, a->y_pos));
+	const Station *st = Station::GetIfValid(a->targetairport);
+	if (st != nullptr && PlanetOfTile(st->xy) != from) return PlanetOfTile(st->xy);
+	return from == Planet::Earth ? Planet::Mars : Planet::Earth;
+}
+
+/**
+ * Over which tile a flight through space comes out: its airport when that is on the planet it goes to, else the middle
+ * of that planet (the Earth's main area, a planet's square).
+ * @param v the aircraft in space
+ * @return the tile
+ */
+static TileIndex SpaceFlightDestination(const Aircraft *v)
+{
+	const Planet to = SpaceFlightPlanet(v);
+	const Station *st = Station::GetIfValid(v->targetairport);
+	if (st != nullptr && PlanetOfTile(st->xy) == to) return st->xy;
+	if (to == Planet::Earth) return TileXY(Map::SizeX() / 2, MainAreaRows() / 2);
+	const TileArea a = PlanetArea(to_underlying(to));
+	if (a.w == 0) return TileVirtXYClampedToMap(v->x_pos, v->y_pos);
+	return TileXY(TileX(a.tile) + a.w / 2, TileY(a.tile) + a.h / 2);
+}
+
+/**
  * A flight to another planet (planets.h; the player 2. 1.: "budu řídit na mars ... až buran vystoupi z interieru vesmiru
  * tak bude na malé herní ploše 128x128"; "cokoli vystoupá tak vysoko jako buran tak se ocitne ve vesmíru"). An aircraft
  * up in space (as high as a rocket takes the Buran) whose airport is on another planet leaves the map: hidden, for
@@ -2349,18 +2406,31 @@ static bool HandleSpaceFlight(Aircraft *v, int loop)
 	extern int RocketApexZ();
 	if (v->space_ticks > 0) {
 		if (loop != 0 || --v->space_ticks > 0) return true;
-		const Station *st = Station::GetIfValid(v->targetairport);
-		TileIndex to = st != nullptr ? st->xy : TileVirtXYClampedToMap(v->x_pos, v->y_pos);
+		TileIndex to = SpaceFlightDestination(v);
 		for (Vehicle *u = v; u != nullptr; u = u->Next()) u->vehstatus.Reset(VehState::Hidden);
 		v->state = FLYING;
 		v->modular.state = ModularAircraftState::None;
 		SetAircraftPosition(v, TileX(to) * TILE_SIZE + TILE_SIZE / 2, TileY(to) * TILE_SIZE + TILE_SIZE / 2, RocketApexZ());
+		if (v->cab_free) {
+			/* Flown by hand: down to the highest flight level, not straight back into space. */
+			int high;
+			GetAircraftFlightLevelBounds(v, nullptr, &high);
+			for (Vehicle *u = v; u != nullptr; u = u->Next()) u->cab_altitude = static_cast<uint16_t>(high);
+			v->cab_px = v->x_pos * CAB_SUBUNIT + CAB_SUBUNIT / 2;
+			v->cab_py = v->y_pos * CAB_SUBUNIT + CAB_SUBUNIT / 2;
+		}
 		return false;
 	}
 	if (!HasPlanetStrip() || v->z_pos < RocketApexZ() - 8 * static_cast<int>(TILE_HEIGHT)) return false;
+	/* Flown up there by hand (AircraftFreeController()): into space whatever its airport. */
+	const bool by_hand = v->cab_free && v->cab_altitude >= RocketApexZ();
 	const Station *st = Station::GetIfValid(v->targetairport);
-	if (st == nullptr) return false;
-	if (PlanetOfTile(TileVirtXYClampedToMap(v->x_pos, v->y_pos)) == PlanetOfTile(st->xy)) return false;
+	if (!by_hand) {
+		/* Flown by hand and not asked up: it stays (come out over Mars high up, its airport on the Earth). */
+		if (v->cab_free) return false;
+		if (st == nullptr) return false;
+		if (PlanetOfTile(TileVirtXYClampedToMap(v->x_pos, v->y_pos)) == PlanetOfTile(st->xy)) return false;
+	}
 	v->space_ticks = SPACE_FLIGHT_TICKS;
 	for (Vehicle *u = v; u != nullptr; u = u->Next()) {
 		u->vehstatus.Set(VehState::Hidden);
