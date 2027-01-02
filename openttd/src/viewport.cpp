@@ -20826,6 +20826,34 @@ static bool GetEyeSpace(const Vehicle *v, EyeSpace &out)
 	return true;
 }
 
+/** Where an aircraft in space is in the cell of space (GetEyeSpace()), for the astronaut getting out of it and back in. */
+bool GetVehicleSpacePlace(const Vehicle *v, double &x, double &y, double &z, double &heading)
+{
+	EyeSpace s;
+	if (!GetEyeSpace(v, s)) return false;
+	x = s.x; y = s.y; z = s.z; heading = s.heading;
+	return true;
+}
+
+/** The aircraft in space seen from the eyes of an astronaut out in it (the walker in WALKER_SPACE_CELL): each where it is on its way. */
+static void AddSpaceShipsToEye()
+{
+	for (const Vehicle *u : Vehicle::Iterate()) {
+		if (u->type != VehicleType::Aircraft || !u->IsPrimaryVehicle()) continue;
+		EyeSpace s;
+		if (!GetEyeSpace(u, s)) continue;
+		for (const Vehicle *p = u; p != nullptr; p = p->Next()) {
+			ThreeDEyeVehicle ev;
+			if (!GetThreeDEyeVehicle(p, ev) || ev.obj == nullptr) continue;
+			ev.x = s.x + (ev.x - u->x_pos);
+			ev.y = s.y + (ev.y - u->y_pos);
+			ev.z = s.z + (ev.z - u->z_pos);
+			ev.facing = static_cast<float>(s.heading * 180.0 / M_PI);
+			AddCabVehicle(ev, false);
+		}
+	}
+}
+
 static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int width, int height, CabViewCamera &camera, EyeFrame &out)
 {
 	/* The night as the game's; in a room shut off by its doors (the cinema's hall, FirstPersonInDarkRoom()) this player's own. */
@@ -21223,6 +21251,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		own_model.z = space.z + (own_model.z - base_z);
 	}
 	out.cell = cell != nullptr;
+	/* The cell of space, from a Buran's cab or an astronaut's eyes: all round the eye. */
+	const bool space_view = cell != nullptr && cell == GetThreeDSpaceCell();
 	/* 1. The tiles ahead: within reach and the field of view, with a margin. */
 	struct CabTile {
 		int x, y;
@@ -21704,6 +21734,8 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		/* In a cell: the others in it (NetworkRemoteWalkerNow()), nothing of the world's; its own walkers (the aliens of
 		 * the Mars cells, "chodci"): each round its way by the game's ticks (the same for all players), walking. */
 		AddNetworkWalkersToEye(CAB_FIGURE_SCALE);
+		/* In space: the Burans flying through it. */
+		if (walker != nullptr && walker->cell == WALKER_SPACE_CELL) AddSpaceShipsToEye();
 		uint32_t phase = 0;
 		for (const ThreeDObject::CellWalker &w : cell->cell_walkers) {
 			phase++;
@@ -22274,7 +22306,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		const double ox = TileX(co.origin) * TILE_SIZE, oy = TileY(co.origin) * TILE_SIZE, oz = co.ez;
 		CabPoint c = CabToEye(eye, ox + o.tiles_x * TILE_SIZE / 2.0, oy + o.tiles_y * TILE_SIZE / 2.0, oz, 0, 0);
 		/* Space is all round the eye, its middle far behind it maybe (GetEyeSpace()): never left out. */
-		if (!in_space && c.f < -1.0 * TILE_SIZE * std::max(o.tiles_x, o.tiles_y)) continue;
+		if (!space_view && c.f < -1.0 * TILE_SIZE * std::max(o.tiles_x, o.tiles_y)) continue;
 		/* Near, the ivies on its walls: a house's own, not its interior's nor its doors'. */
 		if (c.f < EYE_WALL_DETAIL_UNITS && IsTileType(co.origin, TileType::House) && !o.is_interior && o.door_node.empty()) AddEyeHouseIvies(o, co.origin, ox, oy, oz);
 		/* Near, the spalled places of its concrete (a bridge's piece), each tile its own. */
@@ -22290,7 +22322,7 @@ static bool CollectEyeFrame(const Vehicle *v, const FirstPersonEye *walker, int 
 		const double near_pixels_per_unit = eye.focal / std::max(c.f - reach, CAB_NEAR * 4);
 		int shape_level = ThreeDShapeLevel(near_pixels_per_unit * OBJECT_UNITS_PER_METRE, 1.5);
 		/* Space: its planets near the eye wherever its middle is -- their textures and shapes whole. */
-		if (in_space) level = shape_level = 0;
+		if (space_view) level = shape_level = 0;
 		jobs.push_back({&o, co.origin, ox, oy, oz, level, o.PaintAt(co.origin), nullptr, shape_level, {}, {}, pixels_per_unit});
 	}
 	/* Its texture painted and its shape simplified if they are made; else unpainted and whole meanwhile, made in the background. */

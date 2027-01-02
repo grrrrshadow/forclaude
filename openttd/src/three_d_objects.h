@@ -1781,7 +1781,9 @@ const ThreeDObject *GetThreeDIndustryCell(uint32_t cell);
 /** A walker's cell (NetworkWalkerState::cell) of a family house (ThreeDObject::house_cell): this bit and the house's north tile; without it an industry's. */
 static constexpr uint32_t WALKER_HOUSE_CELL = 0x80000000;
 /** Whether a walker's cell is an industry's (the pub's: its ring, the duels' rules there), not a house's nor the world. */
-inline bool IsWalkerIndustryCell(uint32_t cell) { return cell != UINT32_MAX && (cell & WALKER_HOUSE_CELL) == 0; }
+/** The walker in space (planets.h): an astronaut out of the Buran, in the cell of space (GetThreeDSpaceCell()), no industry's. */
+static constexpr uint32_t WALKER_SPACE_CELL = 0x7FFFFFF0;
+inline bool IsWalkerIndustryCell(uint32_t cell) { return cell != UINT32_MAX && cell != WALKER_SPACE_CELL && (cell & WALKER_HOUSE_CELL) == 0; }
 bool IsWalkerPubRulesCell(uint32_t cell);
 const ThreeDObject *GetThreeDCellBuilding(uint32_t cell, TileIndex &origin);
 const ThreeDObject *GetThreeDObjectToStandOnAt(TileIndex tile, TileIndex &origin);

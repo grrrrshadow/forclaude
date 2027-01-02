@@ -90,6 +90,8 @@
 
 #include "map_drag.h"
 
+#include "planets.h"
+
 #include "safeguards.h"
 
 /**
@@ -1130,6 +1132,7 @@ struct FirstPersonWindow : Window {
 	 * is the company's (else the walker rides along), E again gets out beside it.
 	 */
 	VehicleID riding = VehicleID::Invalid(); ///< the vehicle the walker is in, Invalid on foot
+	VehicleID space_ship = VehicleID::Invalid(); ///< out in space (WALKER_SPACE_CELL): the Buran it got out of, E back into it
 	/**
 	 * In it beside another player who drives (the player, 29. 12.: "sedime oba za volantem. řídí první kdo nastoupil. druhý
 	 * neřídí, druhýho dej na místo spolujezdce", "ne už teď ten druhy nemohl řidit, jen hi posaď vedle řidiče"): got in
@@ -1802,7 +1805,7 @@ struct FirstPersonWindow : Window {
 	/** Whether the walker in a cell is at its door out (ThreeDObject::cell_exit): E goes out (the player: "nezapomeň východ ven E"). */
 	bool AtCellExit() const
 	{
-		if (this->walker.cell == UINT32_MAX) return false;
+		if (this->walker.cell == UINT32_MAX || this->walker.cell == WALKER_SPACE_CELL) return false;
 		TileIndex origin;
 		const ThreeDObject *obj = GetThreeDCellBuilding(this->walker.cell, origin);
 		if (obj == nullptr) return true; // the cell gone: out anywhere
@@ -1980,10 +1983,111 @@ struct FirstPersonWindow : Window {
 		return best;
 	}
 
+	/**
+	 * Out of an aircraft in space (the player 2. 1.: the astronaut): into the cell of space beside it, floating there
+	 * (SpaceFly()); E takes it back in while it is still in space.
+	 * @return whether it was in space
+	 */
+	bool OutIntoSpace(const Vehicle *v)
+	{
+		extern bool GetVehicleSpacePlace(const Vehicle *v, double &x, double &y, double &z, double &heading);
+		double x, y, z, heading;
+		if (!GetVehicleSpacePlace(v, x, y, z, heading)) return false;
+		CabLetGo(v);
+		this->riding = VehicleID::Invalid();
+		this->arrows = {};
+		this->camera = {};
+		this->passenger = false;
+		this->space_ship = v->First()->index;
+		this->walker.cell = WALKER_SPACE_CELL;
+		this->walker.swimming = false;
+		/* Beside it, on its left, looking the way it flies. */
+		const double side = 6.0 * OBJECT_UNITS_PER_METRE;
+		this->walker.x = x - std::sin(heading) * side;
+		this->walker.y = y + std::cos(heading) * side;
+		this->walker.stand_z = z;
+		this->walker.stand_x = this->walker.x;
+		this->walker.stand_y = this->walker.y;
+		this->walker.heading = heading;
+		this->walker.pitch = 0;
+		this->head = 0;
+		this->walk_on = 0;
+		this->MakePicture();
+		this->SetDirty();
+		return true;
+	}
+
+	/** E in space: back into the Buran it got out of, while that is still in space; otherwise it floats on. */
+	void BackFromSpace()
+	{
+		const Vehicle *ship = Vehicle::GetIfValid(this->space_ship);
+		if (ship == nullptr || ship->type != VehicleType::Aircraft || Aircraft::From(ship)->space_ticks == 0) return;
+		this->walker.cell = UINT32_MAX;
+		this->space_ship = VehicleID::Invalid();
+		this->walker.stand_x = this->walker.stand_y = -1;
+		this->GetIn(ship);
+	}
+
+	/**
+	 * Floating in space (the player 2. 1.: "helicopter or submarine controls"): where the eyes look, up and down with
+	 * them, fast with Shift; at Earth or Mars down onto it -- onto the planet's land where the walker came to it, twenty
+	 * tiles from its edges.
+	 */
+	void SpaceFly(double ahead, double aside, double dt)
+	{
+		static constexpr double SPACE_MS = 40.0, SPACE_RUN_MS = 250.0;
+		const double norm = std::sqrt(ahead * ahead + aside * aside);
+		const double ms = ((this->running != _shift_pressed) ? SPACE_RUN_MS : SPACE_MS) * dt / norm;
+		const double fx = std::cos(this->walker.heading), fy = std::sin(this->walker.heading), rx = fy, ry = -fx;
+		const double cp = std::cos(this->walker.pitch), sp = std::sin(this->walker.pitch);
+		this->walker.x += (fx * cp * ahead + rx * aside) * ms * OBJECT_UNITS_PER_METRE;
+		this->walker.y += (fy * cp * ahead + ry * aside) * ms * OBJECT_UNITS_PER_METRE;
+		this->walker.stand_z += sp * ahead * ms * OBJECT_HEIGHT_PER_METRE;
+		this->walker.stand_x = this->walker.x;
+		this->walker.stand_y = this->walker.y;
+		const ThreeDObject *space = GetThreeDSpaceCell();
+		if (space == nullptr) return;
+		for (const auto &[name, at] : space->planets) {
+			const bool earth = name == "zeme";
+			if (!earth && name != "mars") continue;
+			const double px = at[0] * OBJECT_UNITS_PER_METRE, py = at[1] * OBJECT_UNITS_PER_METRE, pz = at[2] * OBJECT_HEIGHT_PER_METRE;
+			const double r = at[3];
+			const double dx = (this->walker.x - px) / OBJECT_UNITS_PER_METRE, dy = (this->walker.y - py) / OBJECT_UNITS_PER_METRE, dz = (this->walker.stand_z - pz) / OBJECT_HEIGHT_PER_METRE;
+			if (std::sqrt(dx * dx + dy * dy + dz * dz) > r) continue;
+			/* Its land: Mars's square, Earth's main area (the whole map without the strip). */
+			TileArea land;
+			if (!earth && HasPlanetStrip()) {
+				land = PlanetArea(to_underlying(Planet::Mars));
+			} else if (earth) {
+				land = TileArea(TileXY(0, 0), Map::SizeX(), HasPlanetStrip() ? MainAreaRows() : Map::SizeY());
+			} else {
+				continue;
+			}
+			static constexpr int MARGIN = 20;
+			const int w = std::max<int>(1, land.w - 2 * MARGIN), h = std::max<int>(1, land.h - 2 * MARGIN);
+			const double gx = std::clamp(dx / r, -1.0, 1.0), gy = std::clamp(dy / r, -1.0, 1.0);
+			const double tx = TileX(land.tile) + MARGIN + (gx + 1) / 2 * (w - 1), ty = TileY(land.tile) + MARGIN + (gy + 1) / 2 * (h - 1);
+			this->walker.cell = UINT32_MAX;
+			this->space_ship = VehicleID::Invalid();
+			this->walker.stand_x = this->walker.stand_y = -1;
+			this->walker.pitch = 0;
+			this->walk_on = 0;
+			this->PutNear(tx * TILE_SIZE + TILE_SIZE / 2, ty * TILE_SIZE + TILE_SIZE / 2);
+			ShowPlanetOfPoint(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y));
+			this->MakePicture();
+			this->SetDirty();
+			return;
+		}
+	}
+
 	void BoardOrLeave()
 	{
-		if (this->Riding() != nullptr) {
-			this->GetOut();
+		if (const Vehicle *rv = this->Riding(); rv != nullptr) {
+			if (!this->OutIntoSpace(rv)) this->GetOut();
+			return;
+		}
+		if (this->walker.cell == WALKER_SPACE_CELL) {
+			this->BackFromSpace();
 			return;
 		}
 		/* On board a boat: by its wheel E takes it again; elsewhere on its deck, over the side onto the land near, or
@@ -2651,6 +2755,11 @@ struct FirstPersonWindow : Window {
 		if (ahead == 0 && aside == 0) return;
 		/* Going: the body turns to where the eyes look, and goes there (the right button steers the walk). */
 		this->head = 0;
+		/* In space: floating after the eyes (SpaceFly()). */
+		if (this->walker.cell == WALKER_SPACE_CELL) {
+			this->SpaceFly(ahead, aside, dt);
+			return;
+		}
 		/* In the water: after the eyes, up and down too (Swim()). */
 		if (this->walker.swimming) {
 			this->Swim(ahead, aside, dt);
@@ -3890,7 +3999,7 @@ struct FirstPersonWindow : Window {
 				 * 29. 12.: "v interieru hospody je špatne město napsané v rohu obrazovky"). */
 				const Industry *in_pub = this->walker.cell != UINT32_MAX ? Industry::GetIfValid(this->cell_entered) : nullptr;
 				const bool in_house = this->walker.cell != UINT32_MAX && (this->walker.cell & WALKER_HOUSE_CELL) != 0;
-				const Town *town = in_pub != nullptr ? in_pub->town : ClosestTownFromTile(in_house ? TileIndex{this->walker.cell & ~WALKER_HOUSE_CELL} : TileVirtXY(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y)), UINT_MAX);
+				const Town *town = this->walker.cell == WALKER_SPACE_CELL ? nullptr : in_pub != nullptr ? in_pub->town : ClosestTownFromTile(in_house ? TileIndex{this->walker.cell & ~WALKER_HOUSE_CELL} : TileVirtXY(static_cast<int>(this->walker.x), static_cast<int>(this->walker.y)), UINT_MAX);
 				std::string text;
 				/* A spectator's health is of this computer (HurtLocalSpectator()). */
 				const bool spectator = c == nullptr && !Company::IsValidID(_local_company);
@@ -3909,6 +4018,10 @@ struct FirstPersonWindow : Window {
 					/* A train driven from its desk: where its controls stand (as the cab view's panel). */
 					if (const std::string desk = SimtrainsDeskText(rv); !desk.empty()) hint += "   " + desk;
 					riding = true;
+				} else if (this->walker.cell == WALKER_SPACE_CELL) {
+					/* In space: E back into the Buran while it is there, or fly down to Earth or Mars. */
+					const Vehicle *ship = Vehicle::GetIfValid(this->space_ship);
+					hint = GetString(ship != nullptr && ship->type == VehicleType::Aircraft && Aircraft::From(ship)->space_ticks > 0 ? STR_FIRST_PERSON_SPACE_BACK : STR_FIRST_PERSON_SPACE_LAND);
 				} else if (this->walker.cell != UINT32_MAX) {
 					/* In a cell: at its door out, E goes out. */
 					if (this->AtCellExit()) {
@@ -5126,6 +5239,24 @@ std::string RigFirstPersonCell(std::string_view what, double a, double b, double
 		w->walker.stand_z = cell->FloorAt(w->walker.x, w->walker.y, w->walker.stand_z + FIRST_PERSON_CELL_STEP_M * OBJECT_HEIGHT_PER_METRE).value_or(cell->FloorAt(w->walker.x, w->walker.y, 1e9).value_or(w->walker.stand_z));
 		w->walker.stand_x = w->walker.x;
 		w->walker.stand_y = w->walker.y;
+	} else if (what == "vesmir") {
+		/* 'chodec bunka vesmir 0': E (out of the Buran into space, or back); 'vesmir 1 <s>': <s> seconds fast towards Mars
+		 * (2 Earth), facing it; where the astronaut is then. */
+		if (a == 0) {
+			w->BoardOrLeave();
+		} else if (const ThreeDObject *space = GetThreeDSpaceCell(); space != nullptr && w->walker.cell == WALKER_SPACE_CELL) {
+			for (const auto &[name, at] : space->planets) {
+				if (name != (a == 2 ? "zeme" : "mars")) continue;
+				const double dx = at[0] * OBJECT_UNITS_PER_METRE - w->walker.x, dy = at[1] * OBJECT_UNITS_PER_METRE - w->walker.y;
+				const double dz = (at[2] * OBJECT_HEIGHT_PER_METRE - w->walker.stand_z) / OBJECT_HEIGHT_PER_METRE * OBJECT_UNITS_PER_METRE;
+				w->walker.heading = std::atan2(dy, dx);
+				w->walker.pitch = std::atan2(dz, std::hypot(dx, dy));
+			}
+			for (int i = 0; i < static_cast<int>(b * 25) && w->walker.cell == WALKER_SPACE_CELL; i++) w->SpaceFly(1, 0, 0.04);
+		}
+		w->MakePicture();
+		return fmt::format("{} {:.0f} {:.0f} vyska {:.0f}, lod {}", w->walker.cell == WALKER_SPACE_CELL ? "ve vesmiru" : (w->Riding() != nullptr ? "v lodi" : "na zemi"),
+				w->walker.x / OBJECT_UNITS_PER_METRE, w->walker.y / OBJECT_UNITS_PER_METRE, FirstPersonFeetZ(w->walker) / OBJECT_HEIGHT_PER_METRE, w->space_ship.base());
 	} else if (what == "krok") {
 		const double fx = std::cos(w->walker.heading), fy = std::sin(w->walker.heading);
 		const double d = a * OBJECT_UNITS_PER_METRE;

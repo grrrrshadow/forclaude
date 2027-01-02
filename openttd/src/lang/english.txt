@@ -2393,6 +2393,8 @@ STR_FIRST_PERSON_CINEMA_STOP                                    :E: stop the vid
 STR_FIRST_PERSON_CINEMA_NO_VIDEO                                :{WHITE}No video of the robot photographer in the saves folder: record one first (the robot's view, Video)
 STR_FIRST_PERSON_CELL_ENTER                                     :E: go in
 STR_FIRST_PERSON_CELL_LEAVE                                     :E: go out
+STR_FIRST_PERSON_SPACE_BACK                                     :E: back into the ship · W forward where you look, Shift fast · fly into Earth or Mars to land on it
+STR_FIRST_PERSON_SPACE_LAND                                     :Fly into Earth or Mars to land on it (W forward where you look, Shift fast)
 STR_FIRST_PERSON_CLUB_LIGHTS_DISCO                              :E: lights – disco
 STR_FIRST_PERSON_CLUB_LIGHTS_COMEDY                             :E: lights – comedian on the stage
 STR_FIRST_PERSON_CLUB_LIGHTS_PUB                                :E: lights – pub

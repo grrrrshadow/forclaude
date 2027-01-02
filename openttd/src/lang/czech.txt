@@ -2501,6 +2501,8 @@ STR_FIRST_PERSON_CINEMA_STOP                                    :E: zastavit vid
 STR_FIRST_PERSON_CINEMA_NO_VIDEO                                :{WHITE}Ve složce s uloženými hrami není žádné video z robota fotografa: nejdřív ho natoč (pohled robota, Video)
 STR_FIRST_PERSON_CELL_ENTER                                     :E: vstoupit
 STR_FIRST_PERSON_CELL_LEAVE                                     :E: vyjít ven
+STR_FIRST_PERSON_SPACE_BACK                                     :E: zpět do lodi · W dopředu kam se díváš, Shift rychle · vleť do Země nebo Marsu a přistaneš na ní
+STR_FIRST_PERSON_SPACE_LAND                                     :Vleť do Země nebo Marsu a přistaneš na ní (W dopředu kam se díváš, Shift rychle)
 STR_FIRST_PERSON_CLUB_LIGHTS_DISCO                              :E: světla – diskotéka
 STR_FIRST_PERSON_CLUB_LIGHTS_COMEDY                             :E: světla – komik na pódiu
 STR_FIRST_PERSON_CLUB_LIGHTS_PUB                                :E: světla – hospoda

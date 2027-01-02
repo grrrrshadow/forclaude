@@ -10577,7 +10577,7 @@ static bool ConTest3D(std::span<std::string_view> argv)
 			auto real = [&](size_t i) { if (i >= argv.size()) return 0.0; auto v = ParseInteger<int>(argv[i].substr(0, argv[i].find('.')), 10); double f = v.value_or(0); if (auto dot = argv[i].find('.'); dot != std::string_view::npos) { auto d = argv[i].substr(dot + 1); auto frac = ParseInteger<int>(d, 10); if (frac.has_value()) f += (f < 0 || argv[i].starts_with("-") ? -1 : 1) * *frac / std::pow(10.0, d.size()); } return f; };
 			const std::string_view what = argv.size() > 3 ? std::string_view(argv[3]) : std::string_view("dvere");
 			/* 'chodec bunka nejvys <x> <y> <degrees>': there on its highest floor (the DJ's stage over the comedians'). */
-			const bool place = argv.size() > 5 && what != "krok" && what != "podlahy" && what != "domek" && what != "nejvys";
+			const bool place = argv.size() > 5 && what != "krok" && what != "podlahy" && what != "domek" && what != "nejvys" && what != "vesmir";
 			IConsolePrint(CC_DEFAULT, "test3d: {}", RigFirstPersonCell(place ? "misto" : what, place ? real(3) : real(4), place ? real(4) : real(5), what == "nejvys" ? real(6) : real(5)));
 		} else if (argv.size() > 4 && argv[2] == "zem") {
 			/* 'chodec zem <x> <y>': at a world point the ground the walker stands on and the water there (units of height). */

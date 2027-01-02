@@ -14291,6 +14291,7 @@ const ThreeDObject *GetThreeDCell(const ThreeDObject *building)
 /** The cell of an industry (IndustryID, FirstPersonEye::cell), nullptr when it is gone or has none. */
 const ThreeDObject *GetThreeDIndustryCell(uint32_t cell)
 {
+	if (cell == WALKER_SPACE_CELL) return GetThreeDSpaceCell();
 	TileIndex origin;
 	return GetThreeDCell(GetThreeDCellBuilding(cell, origin));
 }
